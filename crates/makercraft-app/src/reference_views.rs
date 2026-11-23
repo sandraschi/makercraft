@@ -504,7 +504,7 @@ pub fn render_help_docs_window(
                         ui.heading("Core Architecture & Modules");
                         ui.label("- makercraft-core (L1): Modal G-code parser (G0/G1, G2/G3 I/J circular arc tessellation, G90/G91, G20/G21), deterministic safety linter, job time/travel estimator, filament usage/cost estimator, ASCII/binary STL parser, 5 machine profiles, and 8 embedded skills.");
                         ui.label("- makercraft-hal (L1): Hardware abstraction drivers for Moonraker HTTP (printer_live), GRBL serial (cnc_probe), Bus Pirate (bus_probe), SCPI TCP & USBTMC scopes (scope_idn, scope_usb), sigrok-cli logic analyzers (logic_usb, logic_capture), and 7 instrument_capture demo sources.");
-                        ui.label("- makercraft-mcp (L2): Unified CLI + MCP 2024-11-05 stdio server (18 tools + skill:// resources + skills list/show/export).");
+                        ui.label("- makercraft-mcp (L2): Unified CLI + MCP 2026-07-28 stdio server (18 tools + skill:// resources + skills list/show/export).");
                         ui.label("- makercraft-app (L3): Pure-Rust egui 0.37 workstation with 3D Orbit/STL viewer, G-code syntax highlighting, Z-layer scrubber, animated Workshop panorama, SQLite Kanban, Buying Decision Matrices, and local-first AI Chat Dock.");
                     }
                     HelpDocTab::Usage => {

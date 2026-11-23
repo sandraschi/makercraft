@@ -5,7 +5,7 @@
 //! [`makercraft_core::dispatch`], so CLI and MCP can never disagree.
 //!
 //! Stdio invariant: in `mcp` mode `stdout` is 100% pure line-delimited
-//! JSON-RPC (`MCP 2024-11-05`). Every diagnostic goes to `stderr`.
+//! JSON-RPC (`MCP 2026-07-28`). Every diagnostic goes to `stderr`.
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]
@@ -117,7 +117,7 @@ enum Commands {
         #[command(subcommand)]
         action: SkillAction,
     },
-    /// Run the MCP 2024-11-05 stdio server (stdout = pure JSON-RPC)
+    /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
 }
 
@@ -318,7 +318,7 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
     json!({"content": [{"type": "text", "text": text}]})
 }
 
-/// Minimal MCP 2024-11-05 server over stdio. Same `dispatch` as the CLI.
+/// Minimal MCP 2026-07-28 server over stdio. Same `dispatch` as the CLI.
 fn run_mcp_stdio() {
     eprintln!("makercraft-mcp: MCP server listening on stdio");
     let stdin = std::io::stdin();
@@ -352,7 +352,7 @@ fn run_mcp_stdio() {
 
         let result: Option<Value> = match method {
             "initialize" => Some(json!({
-                "protocolVersion": "2024-11-05",
+                "protocolVersion": "2026-07-28",
                 "capabilities": {
                     "tools": {},
                     "resources": { "listChanged": false }

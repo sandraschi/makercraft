@@ -17,6 +17,8 @@ use makercraft_core::{dispatch, Command};
 use serde_json::{json, Value};
 use std::io::{BufRead, Write as _};
 
+mod mcp_app;
+
 #[derive(Parser, Debug)]
 #[command(
     name = "makercraft-mcp",
@@ -178,7 +180,8 @@ pub fn tools_list() -> Value {
             {"name": "logic_usb", "description": "USB logic analyzer via sigrok-cli (DOWN receipt when absent). Args: driver, hz, samples", "inputSchema": {"type": "object", "properties": {"driver": {"type": "string"}, "hz": {"type": "integer"}, "samples": {"type": "integer"}}}},
             {"name": "instrument_sources", "description": "The seven bench instruments folded into MakerCraft", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "instrument_capture", "description": "Write a labelled DEMO capture file. Does not drive hardware. Args: source, dir", "inputSchema": {"type": "object", "properties": {"source": {"type": "string"}, "dir": {"type": "string"}}, "required": ["source"]}},
-            {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}}
+            {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
+            mcp_app::tool_spec()
         ]
     })
 }
@@ -364,7 +367,11 @@ fn run_mcp_stdio() {
                 let params = req.get("params").cloned().unwrap_or(json!({}));
                 let tool_name = params.get("name").and_then(|n| n.as_str()).unwrap_or("");
                 let tool_args = params.get("arguments").cloned().unwrap_or(json!({}));
-                Some(call_tool(tool_name, &tool_args))
+                if tool_name == mcp_app::TOOL_NAME {
+                    Some(mcp_app::call_dashboard())
+                } else {
+                    Some(call_tool(tool_name, &tool_args))
+                }
             }
             "resources/list" => Some(resources_list()),
             "resources/read" => {
@@ -548,7 +555,7 @@ fn main() {
 /// Pure MCP `resources/list` response for bundled skills.
 #[must_use]
 pub fn resources_list() -> Value {
-    let resources: Vec<Value> = makercraft_core::skills::skills_list()
+    let mut resources: Vec<Value> = makercraft_core::skills::skills_list()
         .iter()
         .map(|s| {
             json!({
@@ -559,11 +566,15 @@ pub fn resources_list() -> Value {
             })
         })
         .collect();
+    resources.push(mcp_app::resource_entry());
     json!({"resources": resources})
 }
 
 /// Pure MCP `resources/read` response; returns `-32002` when URI is unknown.
 pub fn resources_read(uri: &str) -> Result<Value, (i32, String)> {
+    if uri == mcp_app::APP_URI {
+        return Ok(mcp_app::resource_read());
+    }
     if let Some(s) = makercraft_core::skills::skill_by_uri(uri) {
         Ok(json!({
             "contents": [{
@@ -589,7 +600,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 18);
+        assert_eq!(tools.len(), 19);
     }
 
     #[test]
@@ -600,7 +611,7 @@ mod tests {
             .and_then(|r| r.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(arr.len(), makercraft_core::skills::skills_list().len());
+        assert_eq!(arr.len(), makercraft_core::skills::skills_list().len() + 1);
         let ok = resources_read("skill://makercraft-workflow/SKILL.md");
         assert!(ok.is_ok());
         let missing = resources_read("skill://does-not-exist/SKILL.md");

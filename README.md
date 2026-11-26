@@ -39,10 +39,12 @@ Reference rig (all lint bounds are tested against this):
 
 ## Workspace Architecture
 
-1. `crates/makercraft-hal`: Hardware abstraction interfaces for Klipper, GRBL, Bus Pirate, SCPI/USBTMC scopes, and sigrok logic analyzers.
-2. `crates/makercraft-core`: Real G-code parser, safety linter, machine profiles, job estimation, and 8 embedded skills (`skills.rs`).
-3. `crates/makercraft-mcp`: CLI plus the stdio MCP server (`makercraft-mcp`, 18 tools + `skill://` resources).
-4. `crates/makercraft-app`: Native GUI (`eframe`/`egui`, tabs: Workshop / Preview / Safety / Machines / Instruments / G-code / Vienna & Buying, plus `Ctrl+J` AI Chat Dock) and CLI (`makercraft-cli`).
+> **Operator Guide:** See [`HELP.md`](HELP.md) for the quickstart tour, keyboard shortcuts, CLI/MCP cheatsheet, and safety rules.
+
+1. [`crates/makercraft-hal`](crates/makercraft-hal/README.md): Hardware abstraction interfaces for Klipper, GRBL, Bus Pirate, SCPI/USBTMC scopes, and sigrok logic analyzers.
+2. [`crates/makercraft-core`](crates/makercraft-core/README.md): Real G-code parser, safety linter, machine profiles, job estimation, and 8 embedded skills (`skills.rs`).
+3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 18 tools + `skill://` resources).
+4. [`crates/makercraft-app`](crates/makercraft-app/README.md): Native GUI (`eframe`/`egui`, tabs: Workshop / Preview / Safety / Machines / Instruments / G-code / Vienna & Buying, plus `Ctrl+J` AI Chat Dock) and CLI (`makercraft-cli`).
 
 ---
 

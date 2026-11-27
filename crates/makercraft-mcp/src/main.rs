@@ -114,6 +114,48 @@ enum Commands {
         #[arg(long, default_value = "")]
         cli: String,
     },
+    /// Probe OctoPrint HTTP API (read-only, Demo when unreachable)
+    PrinterOctoprint {
+        #[arg(long, default_value = "")]
+        url: String,
+        #[arg(long, default_value = "")]
+        api_key: String,
+    },
+    /// Probe PrusaLink HTTP API (read-only, Demo when unreachable)
+    PrinterPrusalink {
+        #[arg(long, default_value = "")]
+        url: String,
+        #[arg(long, default_value = "")]
+        api_key: String,
+    },
+    /// Probe Marlin printer over serial M105/M115 (read-only, Demo when missing)
+    PrinterMarlin {
+        #[arg(long, default_value = "")]
+        port: String,
+    },
+    /// Probe a SCPI digital multimeter (*IDN?, MEAS:VOLT:DC?; Demo when unreachable)
+    DmmScpi {
+        #[arg(long, default_value = "")]
+        addr: String,
+    },
+    /// Probe a SCPI function generator (*IDN?, FREQ?, VOLT?; Demo when unreachable)
+    FgenScpi {
+        #[arg(long, default_value = "")]
+        addr: String,
+    },
+    /// Send a confirm-gated GRBL relative jog ($J=G91 ...) or G92 zero
+    GrblJog {
+        #[arg(long, default_value = "")]
+        port: String,
+        #[arg(long, default_value = "X")]
+        axis: String,
+        #[arg(long, default_value_t = 1.0)]
+        step_mm: f64,
+        #[arg(long, default_value_t = 600.0)]
+        feed_mm_min: f64,
+        #[arg(long, default_value_t = false)]
+        confirm: bool,
+    },
     /// Manage bundled MakerCraft skills (list, show, export)
     Skills {
         #[command(subcommand)]
@@ -180,6 +222,12 @@ pub fn tools_list() -> Value {
             {"name": "logic_usb", "description": "USB logic analyzer via sigrok-cli (DOWN receipt when absent). Args: driver, hz, samples", "inputSchema": {"type": "object", "properties": {"driver": {"type": "string"}, "hz": {"type": "integer"}, "samples": {"type": "integer"}}}},
             {"name": "instrument_sources", "description": "The seven bench instruments folded into MakerCraft", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "instrument_capture", "description": "Write a labelled DEMO capture file. Does not drive hardware. Args: source, dir", "inputSchema": {"type": "object", "properties": {"source": {"type": "string"}, "dir": {"type": "string"}}, "required": ["source"]}},
+            {"name": "printer_octoprint", "description": "Probe OctoPrint HTTP API (read-only, Demo when unreachable). Args: url, api_key", "inputSchema": {"type": "object", "properties": {"url": {"type": "string"}, "api_key": {"type": "string"}}}},
+            {"name": "printer_prusalink", "description": "Probe PrusaLink HTTP API (read-only, Demo when unreachable). Args: url, api_key", "inputSchema": {"type": "object", "properties": {"url": {"type": "string"}, "api_key": {"type": "string"}}}},
+            {"name": "printer_marlin", "description": "Probe Marlin over serial M105/M115 (read-only, Demo when missing). Args: port", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}}}},
+            {"name": "dmm_scpi", "description": "Probe bench DMM via SCPI (*IDN?, MEAS:VOLT:DC?; Demo when unreachable). Args: addr", "inputSchema": {"type": "object", "properties": {"addr": {"type": "string"}}}},
+            {"name": "fgen_scpi", "description": "Probe bench function generator via SCPI (*IDN?, FREQ?, VOLT?; Demo when unreachable). Args: addr", "inputSchema": {"type": "object", "properties": {"addr": {"type": "string"}}}},
+            {"name": "grbl_jog", "description": "Confirm-gated GRBL relative jog ($J=G91) or G92 zero (axis=ZERO). Requires confirm=true to move.", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "axis": {"type": "string"}, "step_mm": {"type": "number"}, "feed_mm_min": {"type": "number"}, "confirm": {"type": "boolean"}}, "required": ["axis"]}},
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
             mcp_app::tool_spec()
         ]
@@ -212,6 +260,14 @@ fn arg_u16(args: &Value, key: &str, fallback: u16) -> u16 {
         .and_then(|v| v.as_u64())
         .and_then(|v| u16::try_from(v).ok())
         .unwrap_or(fallback)
+}
+
+fn arg_f64(args: &Value, key: &str, fallback: f64) -> f64 {
+    args.get(key).and_then(|v| v.as_f64()).unwrap_or(fallback)
+}
+
+fn arg_bool(args: &Value, key: &str, fallback: bool) -> bool {
+    args.get(key).and_then(|v| v.as_bool()).unwrap_or(fallback)
 }
 
 fn content_text(result: &Value) -> String {
@@ -288,6 +344,30 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             hz: arg_u32(args, "hz", 1000),
             samples: arg_usize(args, "samples", 32),
             cli: arg_str(args, "cli"),
+        }),
+        "printer_octoprint" | "printer.octoprint" => run(Command::PrinterOctoprint {
+            url: arg_str(args, "url"),
+            api_key: arg_str(args, "api_key"),
+        }),
+        "printer_prusalink" | "printer.prusalink" => run(Command::PrinterPrusalink {
+            url: arg_str(args, "url"),
+            api_key: arg_str(args, "api_key"),
+        }),
+        "printer_marlin" | "printer.marlin" => run(Command::PrinterMarlin {
+            port: arg_str(args, "port"),
+        }),
+        "dmm_scpi" | "dmm.scpi" => run(Command::DmmScpi {
+            addr: arg_str(args, "addr"),
+        }),
+        "fgen_scpi" | "fgen.scpi" => run(Command::FgenScpi {
+            addr: arg_str(args, "addr"),
+        }),
+        "grbl_jog" | "grbl.jog" => run(Command::GrblJog {
+            port: arg_str(args, "port"),
+            axis: arg_str(args, "axis"),
+            step_mm: arg_f64(args, "step_mm", 1.0),
+            feed_mm_min: arg_f64(args, "feed_mm_min", 600.0),
+            confirm: arg_bool(args, "confirm", false),
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -498,6 +578,32 @@ fn main() {
                 cli,
             }));
         }
+        Commands::PrinterOctoprint { url, api_key } => {
+            show(&run(Command::PrinterOctoprint { url, api_key }));
+        }
+        Commands::PrinterPrusalink { url, api_key } => {
+            show(&run(Command::PrinterPrusalink { url, api_key }));
+        }
+        Commands::PrinterMarlin { port } => {
+            show(&run(Command::PrinterMarlin { port }));
+        }
+        Commands::DmmScpi { addr } => show(&run(Command::DmmScpi { addr })),
+        Commands::FgenScpi { addr } => show(&run(Command::FgenScpi { addr })),
+        Commands::GrblJog {
+            port,
+            axis,
+            step_mm,
+            feed_mm_min,
+            confirm,
+        } => {
+            show(&run(Command::GrblJog {
+                port,
+                axis,
+                step_mm,
+                feed_mm_min,
+                confirm,
+            }));
+        }
         Commands::Skills { action } => match action {
             SkillAction::List { json } => {
                 let skills = makercraft_core::skills::skills_list();
@@ -600,7 +706,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 19);
+        assert_eq!(tools.len(), 25);
     }
 
     #[test]
@@ -680,6 +786,11 @@ mod tests {
                 "logic_usb",
                 json!({"driver": "saleae-logic8", "cli": "DEMO_NO_SUCH_BIN_000"}),
             ),
+            ("printer_octoprint", json!({"url": "http://127.0.0.1:9"})),
+            ("printer_prusalink", json!({"url": "http://127.0.0.1:9"})),
+            ("printer_marlin", json!({"port": "DEMO_DOES_NOT_EXIST_000"})),
+            ("dmm_scpi", json!({"addr": "127.0.0.1:9"})),
+            ("fgen_scpi", json!({"addr": "127.0.0.1:9"})),
         ] {
             let text = content_text(&call_tool(tool, &args));
             assert!(text.contains("\"live\""), "{tool} must report live flag");

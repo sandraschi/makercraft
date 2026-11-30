@@ -128,6 +128,9 @@ pub struct MakerCraftApp {
     file_path_input: String,
     last_probe_json: String,
     selected_station: Option<HardwareKind>,
+    printer_firmware_idx: usize,
+    jog_step_mm: f64,
+    jog_armed: bool,
     buying_guide: BuyingGuideState,
     dashboard: DashboardState,
     welcome: WelcomeState,
@@ -184,6 +187,9 @@ impl MakerCraftApp {
             file_path_input: "sample.gcode".to_string(),
             last_probe_json: String::new(),
             selected_station: Some(HardwareKind::Printer3d),
+            printer_firmware_idx: 0,
+            jog_step_mm: 1.0,
+            jog_armed: false,
             buying_guide: BuyingGuideState::default(),
             dashboard: DashboardState::new(),
             welcome: WelcomeState::default(),
@@ -1538,6 +1544,81 @@ impl eframe::App for MakerCraftApp {
                             self.run_command("bus_probe", Command::BusProbe { port: String::new() });
                         }
                     });
+                    ui.add_space(6.0);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.group(|ui| {
+                            ui.strong("Printer Firmware Probe");
+                            ui.horizontal(|ui| {
+                                for (idx, label) in [
+                                    (0usize, "Moonraker"),
+                                    (1, "OctoPrint"),
+                                    (2, "PrusaLink"),
+                                    (3, "Marlin"),
+                                ] {
+                                    ui.selectable_value(&mut self.printer_firmware_idx, idx, label);
+                                }
+                                if ui.button("Probe Printer").clicked() {
+                                    match self.printer_firmware_idx {
+                                        0 => self.run_command("printer_live", Command::PrinterLive { url: String::new() }),
+                                        1 => self.run_command("printer_octoprint", Command::PrinterOctoprint { url: String::new(), api_key: String::new() }),
+                                        2 => self.run_command("printer_prusalink", Command::PrinterPrusalink { url: String::new(), api_key: String::new() }),
+                                        _ => self.run_command("printer_marlin", Command::PrinterMarlin { port: String::new() }),
+                                    }
+                                }
+                            });
+                        });
+                        ui.group(|ui| {
+                            ui.strong("GRBL Jog & Work Zero");
+                            if self.estop {
+                                self.jog_armed = false;
+                            }
+                            ui.horizontal(|ui| {
+                                for step in [0.1_f64, 1.0, 5.0, 10.0] {
+                                    ui.selectable_value(&mut self.jog_step_mm, step, format!("{step} mm"));
+                                }
+                                ui.add_enabled(!self.estop, egui::Checkbox::new(&mut self.jog_armed, "Arm live jog"));
+                            });
+                            ui.add_enabled_ui(!self.estop, |ui| {
+                                ui.horizontal(|ui| {
+                                    let confirm = self.jog_armed && !self.estop;
+                                    let step = self.jog_step_mm;
+                                    for (lbl, axis, sign) in [
+                                        ("X-", "X", -1.0_f64),
+                                        ("X+", "X", 1.0),
+                                        ("Y-", "Y", -1.0),
+                                        ("Y+", "Y", 1.0),
+                                        ("Z-", "Z", -1.0),
+                                        ("Z+", "Z", 1.0),
+                                    ] {
+                                        if ui.small_button(lbl).clicked() {
+                                            self.run_command(
+                                                &format!("grbl_jog({lbl})"),
+                                                Command::GrblJog {
+                                                    port: String::new(),
+                                                    axis: axis.to_string(),
+                                                    step_mm: step * sign,
+                                                    feed_mm_min: 600.0,
+                                                    confirm,
+                                                },
+                                            );
+                                        }
+                                    }
+                                    if ui.small_button("Work Zero (G92)").clicked() {
+                                        self.run_command(
+                                            "grbl_jog(ZERO)",
+                                            Command::GrblJog {
+                                                port: String::new(),
+                                                axis: "ZERO".to_string(),
+                                                step_mm: 0.0,
+                                                feed_mm_min: 600.0,
+                                                confirm,
+                                            },
+                                        );
+                                    }
+                                });
+                            });
+                        });
+                    });
                     ui.add_space(8.0);
                     ui.horizontal_wrapped(|ui| {
                         for kind in [HardwareKind::Printer3d, HardwareKind::CncRouter, HardwareKind::BusPirate] {
@@ -1616,6 +1697,12 @@ impl eframe::App for MakerCraftApp {
                                         }
                                         "bus-pirate" if ui.small_button("Probe Bus").clicked() => {
                                             self.run_command("bus_probe", Command::BusProbe { port: String::new() });
+                                        }
+                                        "multimeter" if ui.small_button("Live DMM SCPI").clicked() => {
+                                            self.run_command("dmm_scpi", Command::DmmScpi { addr: String::new() });
+                                        }
+                                        "function-generator" if ui.small_button("Live Fgen SCPI").clicked() => {
+                                            self.run_command("fgen_scpi", Command::FgenScpi { addr: String::new() });
                                         }
                                         _ => {}
                                     }

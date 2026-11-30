@@ -446,6 +446,168 @@ fn fetch_models(provider: LlmProvider, base_url: &str) -> Result<Vec<String>, St
     }
 }
 
+fn readonly_tool_specs() -> serde_json::Value {
+    json!([
+        {
+            "type": "function",
+            "function": {
+                "name": "status",
+                "description": "Get MakerCraft bench status, machine profiles, and folded instruments.",
+                "parameters": {"type": "object", "properties": {}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "gcode_lint",
+                "description": "Lint a G-code snippet for safety, feedrates, and bounds.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"gcode": {"type": "string"}},
+                    "required": ["gcode"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "printer_live",
+                "description": "Read-only Klipper/Moonraker 3D printer telemetry probe.",
+                "parameters": {"type": "object", "properties": {"url": {"type": "string"}}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "cnc_probe",
+                "description": "Read-only GRBL CNC status probe (`?`).",
+                "parameters": {"type": "object", "properties": {"port": {"type": "string"}}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "bus_probe",
+                "description": "Read-only Bus Pirate serial identity probe.",
+                "parameters": {"type": "object", "properties": {"port": {"type": "string"}}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "scope_idn",
+                "description": "Read-only SCPI *IDN? oscilloscope probe over TCP.",
+                "parameters": {"type": "object", "properties": {"addr": {"type": "string"}}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "dmm_scpi",
+                "description": "Read-only SCPI digital multimeter probe (*IDN?, MEAS:VOLT:DC?).",
+                "parameters": {"type": "object", "properties": {"addr": {"type": "string"}}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "fgen_scpi",
+                "description": "Read-only SCPI function generator probe (*IDN?, FREQ?, VOLT?).",
+                "parameters": {"type": "object", "properties": {"addr": {"type": "string"}}}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "logic_capture",
+                "description": "Read-only 4-pin logic analyzer sample.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "port": {"type": "string"},
+                        "hz": {"type": "integer"},
+                        "samples": {"type": "integer"}
+                    }
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "instrument_sources",
+                "description": "List the seven bench instruments integrated into MakerCraft.",
+                "parameters": {"type": "object", "properties": {}}
+            }
+        }
+    ])
+}
+
+fn execute_readonly_tool(name: &str, raw_args: &serde_json::Value) -> String {
+    let args = if let Some(s) = raw_args.as_str() {
+        serde_json::from_str::<serde_json::Value>(s).unwrap_or_else(|_| json!({}))
+    } else {
+        raw_args.clone()
+    };
+    let str_arg = |k: &str| {
+        args.get(k)
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    let cmd = match name {
+        "status" => makercraft_core::Command::Status,
+        "gcode_lint" => makercraft_core::Command::GcodeLint {
+            gcode: str_arg("gcode"),
+            profile: {
+                let p = str_arg("profile");
+                if p.is_empty() {
+                    "cnc".to_string()
+                } else {
+                    p
+                }
+            },
+        },
+        "printer_live" => makercraft_core::Command::PrinterLive {
+            url: str_arg("url"),
+        },
+        "cnc_probe" => makercraft_core::Command::CncProbe {
+            port: str_arg("port"),
+        },
+        "bus_probe" => makercraft_core::Command::BusProbe {
+            port: str_arg("port"),
+        },
+        "scope_idn" => makercraft_core::Command::ScopeIdn {
+            addr: str_arg("addr"),
+        },
+        "dmm_scpi" => makercraft_core::Command::DmmScpi {
+            addr: str_arg("addr"),
+        },
+        "fgen_scpi" => makercraft_core::Command::FgenScpi {
+            addr: str_arg("addr"),
+        },
+        "logic_capture" => makercraft_core::Command::LogicCapture {
+            port: str_arg("port"),
+            hz: args
+                .get("hz")
+                .and_then(|v| v.as_u64())
+                .and_then(|v| u32::try_from(v).ok())
+                .unwrap_or(1000),
+            samples: args
+                .get("samples")
+                .and_then(|v| v.as_u64())
+                .and_then(|v| usize::try_from(v).ok())
+                .unwrap_or(32),
+        },
+        "instrument_sources" => makercraft_core::Command::InstrumentSources,
+        other => {
+            return json!({"error": format!("tool '{other}' is not available in read-only chat")})
+                .to_string();
+        }
+    };
+    let val = makercraft_core::dispatch(cmd);
+    serde_json::to_string(&val).unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}"))
+}
+
 fn call_llm(
     provider: LlmProvider,
     base_url: &str,
@@ -463,70 +625,100 @@ fn call_llm(
     for (role, content) in history {
         msgs.push(json!({"role": role, "content": content}));
     }
+    let tools = readonly_tool_specs();
 
-    match provider {
-        LlmProvider::Ollama => {
-            let url = format!("{base_url}/api/chat");
-            let body = json!({
-                "model": model,
-                "messages": msgs,
-                "stream": false,
-                "think": false,
-                "options": { "num_ctx": 16384 }
-            });
-            let resp = client
-                .post(&url)
-                .json(&body)
-                .send()
-                .map_err(|e| format!("Ollama unreachable at {url}: {e}"))?;
-            if !resp.status().is_success() {
-                return Err(format!("Ollama HTTP {}", resp.status()));
+    for _round in 0..6 {
+        let assistant_msg = match provider {
+            LlmProvider::Ollama => {
+                let url = format!("{base_url}/api/chat");
+                let body = json!({
+                    "model": model,
+                    "messages": msgs,
+                    "tools": tools,
+                    "stream": false,
+                    "think": false,
+                    "options": { "num_ctx": 16384 }
+                });
+                let resp = client
+                    .post(&url)
+                    .json(&body)
+                    .send()
+                    .map_err(|e| format!("Ollama unreachable at {url}: {e}"))?;
+                if !resp.status().is_success() {
+                    return Err(format!("Ollama HTTP {}", resp.status()));
+                }
+                let val: serde_json::Value =
+                    resp.json().map_err(|e| format!("invalid JSON: {e}"))?;
+                val.get("message")
+                    .cloned()
+                    .ok_or_else(|| "Ollama missing message".to_string())?
             }
-            let val: serde_json::Value = resp.json().map_err(|e| format!("invalid JSON: {e}"))?;
-            let content = val
-                .get("message")
-                .and_then(|m| m.get("content"))
+            LlmProvider::LmStudio | LlmProvider::OpenAiCompat => {
+                let url = format!("{base_url}/v1/chat/completions");
+                let body = json!({
+                    "model": model,
+                    "messages": msgs,
+                    "tools": tools,
+                    "stream": false,
+                });
+                let mut req = client.post(&url).json(&body);
+                if !api_key.is_empty() {
+                    req = req.bearer_auth(api_key);
+                }
+                let resp = req.send().map_err(|e| format!("POST {url}: {e}"))?;
+                if !resp.status().is_success() {
+                    return Err(format!("HTTP {}", resp.status()));
+                }
+                let val: serde_json::Value =
+                    resp.json().map_err(|e| format!("invalid JSON: {e}"))?;
+                val.get("choices")
+                    .and_then(|c| c.as_array())
+                    .and_then(|a| a.first())
+                    .and_then(|x| x.get("message"))
+                    .cloned()
+                    .ok_or_else(|| "Endpoint missing choices[0].message".to_string())?
+            }
+        };
+
+        let tool_calls = assistant_msg
+            .get("tool_calls")
+            .and_then(|t| t.as_array())
+            .cloned()
+            .unwrap_or_default();
+
+        if tool_calls.is_empty() {
+            let content = assistant_msg
+                .get("content")
                 .and_then(|c| c.as_str())
                 .unwrap_or("")
                 .trim()
                 .to_string();
-            if content.is_empty() {
-                Err("Ollama returned an empty reply.".to_string())
+            return if content.is_empty() {
+                Err("Model returned an empty reply.".to_string())
             } else {
                 Ok(content)
-            }
+            };
         }
-        LlmProvider::LmStudio | LlmProvider::OpenAiCompat => {
-            let url = format!("{base_url}/v1/chat/completions");
-            let body = json!({
-                "model": model,
-                "messages": msgs,
-                "stream": false,
-            });
-            let mut req = client.post(&url).json(&body);
-            if !api_key.is_empty() {
-                req = req.bearer_auth(api_key);
-            }
-            let resp = req.send().map_err(|e| format!("POST {url}: {e}"))?;
-            if !resp.status().is_success() {
-                return Err(format!("HTTP {}", resp.status()));
-            }
-            let val: serde_json::Value = resp.json().map_err(|e| format!("invalid JSON: {e}"))?;
-            let content = val
-                .get("choices")
-                .and_then(|c| c.as_array())
-                .and_then(|a| a.first())
-                .and_then(|x| x.get("message"))
-                .and_then(|m| m.get("content"))
-                .and_then(|c| c.as_str())
-                .unwrap_or("")
-                .trim()
-                .to_string();
-            if content.is_empty() {
-                Err("Endpoint returned an empty reply.".to_string())
-            } else {
-                Ok(content)
-            }
+
+        msgs.push(assistant_msg);
+        for (idx, tc) in tool_calls.iter().enumerate() {
+            let call_id = tc
+                .get("id")
+                .and_then(|v| v.as_str())
+                .map(String::from)
+                .unwrap_or_else(|| format!("call_{idx}"));
+            let func = tc.get("function").unwrap_or(tc);
+            let name = func.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            let args = func.get("arguments").unwrap_or(&serde_json::Value::Null);
+            let result = execute_readonly_tool(name, args);
+            msgs.push(json!({
+                "role": "tool",
+                "tool_call_id": call_id,
+                "name": name,
+                "content": result,
+            }));
         }
     }
+
+    Err("Tool-calling loop exceeded 6 rounds without a final reply.".to_string())
 }

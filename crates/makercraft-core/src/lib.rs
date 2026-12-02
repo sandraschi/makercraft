@@ -656,6 +656,12 @@ pub const CMD_SCOPE_USB: &str = "scope.usb";
 pub const CMD_LOGIC_USB: &str = "logic.usb";
 pub const CMD_INSTRUMENT_SOURCES: &str = "instrument.sources";
 pub const CMD_INSTRUMENT_CAPTURE: &str = "instrument.capture";
+pub const CMD_PRINTER_OCTOPRINT: &str = "printer.octoprint";
+pub const CMD_PRINTER_PRUSALINK: &str = "printer.prusalink";
+pub const CMD_PRINTER_MARLIN: &str = "printer.marlin";
+pub const CMD_DMM_SCPI: &str = "dmm.scpi";
+pub const CMD_FGEN_SCPI: &str = "fgen.scpi";
+pub const CMD_GRBL_JOG: &str = "grbl.jog";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -683,14 +689,14 @@ pub const INSTRUMENT_SOURCES: &[InstrumentSource] = &[
     InstrumentSource {
         id: "multimeter",
         former_repo: "multimeter-mcp",
-        role: "Voltage, current, and continuity. No live meter is wired yet.",
-        live_command: None,
+        role: "Voltage, current, and continuity. Live probe via dmm.scpi.",
+        live_command: Some(CMD_DMM_SCPI),
     },
     InstrumentSource {
         id: "function-generator",
         former_repo: "function-generator-mcp",
-        role: "Stimulus plan. This command does not drive an output.",
-        live_command: None,
+        role: "Stimulus readout (FREQ?/VOLT?). Live probe via fgen.scpi.",
+        live_command: Some(CMD_FGEN_SCPI),
     },
     InstrumentSource {
         id: "spectrum-analyzer",
@@ -859,6 +865,30 @@ pub enum Command {
     InstrumentCapture {
         source: String,
         dir: String,
+    },
+    PrinterOctoprint {
+        url: String,
+        api_key: String,
+    },
+    PrinterPrusalink {
+        url: String,
+        api_key: String,
+    },
+    PrinterMarlin {
+        port: String,
+    },
+    DmmScpi {
+        addr: String,
+    },
+    FgenScpi {
+        addr: String,
+    },
+    GrblJog {
+        port: String,
+        axis: String,
+        step_mm: f64,
+        feed_mm_min: f64,
+        confirm: bool,
     },
 }
 
@@ -1265,5 +1295,37 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             })).collect::<Vec<_>>(),
         }),
         Command::InstrumentCapture { source, dir } => capture_instrument(&source, &dir),
+        Command::PrinterOctoprint { url, api_key } => {
+            makercraft_hal::live::printer_octoprint(non_empty_opt(url), non_empty_opt(api_key))
+        }
+        Command::PrinterPrusalink { url, api_key } => {
+            makercraft_hal::live::printer_prusalink(non_empty_opt(url), non_empty_opt(api_key))
+        }
+        Command::PrinterMarlin { port } => {
+            makercraft_hal::live::printer_marlin(non_empty_opt(port))
+        }
+        Command::DmmScpi { addr } => makercraft_hal::live::dmm_scpi(non_empty_opt(addr)),
+        Command::FgenScpi { addr } => makercraft_hal::live::fgen_scpi(non_empty_opt(addr)),
+        Command::GrblJog {
+            port,
+            axis,
+            step_mm,
+            feed_mm_min,
+            confirm,
+        } => makercraft_hal::live::grbl_jog(
+            non_empty_opt(port),
+            &axis,
+            step_mm,
+            feed_mm_min,
+            confirm,
+        ),
+    }
+}
+
+fn non_empty_opt(s: String) -> Option<String> {
+    if s.trim().is_empty() {
+        None
+    } else {
+        Some(s)
     }
 }

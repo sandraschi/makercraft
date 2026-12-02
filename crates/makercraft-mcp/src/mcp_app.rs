@@ -71,9 +71,7 @@ pub fn call_dashboard() -> Value {
 
     let pr_state = printer["state"].as_str().unwrap_or("UNKNOWN");
     let cnc_state = cnc["state"].as_str().unwrap_or("UNKNOWN");
-    let text = format!(
-        "MakerCraft bench ready: Klipper printer {pr_state}, GRBL CNC {cnc_state}."
-    );
+    let text = format!("MakerCraft bench ready: Klipper printer {pr_state}, GRBL CNC {cnc_state}.");
 
     json!({
         "content": [{ "type": "text", "text": text }],

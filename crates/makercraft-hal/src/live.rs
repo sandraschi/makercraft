@@ -76,16 +76,164 @@ pub fn printer_live(url_opt: Option<String>) -> Value {
             "moonraker unreachable (is Klipper + Moonraker up? set MOONRAKER_URL)",
         );
     }
+    let objects: Value = client
+        .get(format!(
+            "{base}/printer/objects/query?extruder&heater_bed&toolhead&print_stats"
+        ))
+        .send()
+        .ok()
+        .and_then(|r| r.json::<Value>().ok())
+        .unwrap_or(Value::Null);
     let mock = HardwareAdapter::mock_klipper_printer();
     json!({
         "live": true,
+        "firmware": "klipper-moonraker",
         "url": url,
         "machine_type": "Klipper3DPrinter",
         "is_connected": true,
         "toolhead_fallback_mm": [mock.toolhead_x_mm, mock.toolhead_y_mm, mock.toolhead_z_mm],
         "server": server,
         "printer": printer,
-        "note": "toolhead_fallback_mm is the Demo oracle; query /printer/objects for live XYZ (v2.1)",
+        "objects": objects,
+    })
+}
+
+/// Live OctoPrint telemetry (`/api/version` + `/api/printer`). Demo when unreachable.
+#[must_use]
+pub fn printer_octoprint(url_opt: Option<String>, api_key_opt: Option<String>) -> Value {
+    let url = {
+        let v = resolve_opt(url_opt, "OCTOPRINT_URL");
+        if v.is_empty() {
+            "http://127.0.0.1:5000".to_string()
+        } else {
+            v
+        }
+    };
+    let key = resolve_opt(api_key_opt, "OCTOPRINT_API_KEY");
+    let base = url.trim_end_matches('/');
+    let Ok(client) = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(HTTP_TIMEOUT_SECS))
+        .build()
+    else {
+        return json!({"live": false, "firmware": "octoprint", "url": url, "error": "http client init failed"});
+    };
+    let mut ver_req = client.get(format!("{base}/api/version"));
+    let mut prn_req = client.get(format!("{base}/api/printer"));
+    if !key.is_empty() {
+        ver_req = ver_req.header("X-Api-Key", &key);
+        prn_req = prn_req.header("X-Api-Key", &key);
+    }
+    let version: Value = ver_req
+        .send()
+        .ok()
+        .and_then(|r| r.json::<Value>().ok())
+        .unwrap_or(Value::Null);
+    let printer: Value = prn_req
+        .send()
+        .ok()
+        .and_then(|r| r.json::<Value>().ok())
+        .unwrap_or(Value::Null);
+    if version.is_null() && printer.is_null() {
+        let mock = HardwareAdapter::mock_klipper_printer();
+        return json!({
+            "live": false,
+            "firmware": "octoprint",
+            "url": url,
+            "error": "octoprint unreachable (set OCTOPRINT_URL / OCTOPRINT_API_KEY)",
+            "demo_temp_c": mock.extruder_or_spindle_temp,
+        });
+    }
+    json!({
+        "live": true,
+        "firmware": "octoprint",
+        "url": url,
+        "version": version,
+        "printer": printer,
+    })
+}
+
+/// Live PrusaLink telemetry (`/api/v1/status`). Demo when unreachable.
+#[must_use]
+pub fn printer_prusalink(url_opt: Option<String>, api_key_opt: Option<String>) -> Value {
+    let url = {
+        let v = resolve_opt(url_opt, "PRUSALINK_URL");
+        if v.is_empty() {
+            "http://127.0.0.1:8080".to_string()
+        } else {
+            v
+        }
+    };
+    let key = resolve_opt(api_key_opt, "PRUSALINK_API_KEY");
+    let base = url.trim_end_matches('/');
+    let Ok(client) = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(HTTP_TIMEOUT_SECS))
+        .build()
+    else {
+        return json!({"live": false, "firmware": "prusalink", "url": url, "error": "http client init failed"});
+    };
+    let mut req = client.get(format!("{base}/api/v1/status"));
+    if !key.is_empty() {
+        req = req.header("X-Api-Key", &key);
+    }
+    let status: Value = req
+        .send()
+        .ok()
+        .and_then(|r| r.json::<Value>().ok())
+        .unwrap_or(Value::Null);
+    if status.is_null() {
+        return json!({
+            "live": false,
+            "firmware": "prusalink",
+            "url": url,
+            "error": "prusalink unreachable (set PRUSALINK_URL / PRUSALINK_API_KEY)",
+            "demo_state": "IDLE",
+        });
+    }
+    json!({
+        "live": true,
+        "firmware": "prusalink",
+        "url": url,
+        "status": status,
+    })
+}
+
+/// Probe a Marlin printer over serial (`M115` firmware info, read-only). Demo when missing.
+#[must_use]
+pub fn printer_marlin(port_opt: Option<String>) -> Value {
+    let port_name = resolve_opt(port_opt, "MARLIN_PORT");
+    if port_name.is_empty() {
+        return json!({
+            "live": false,
+            "firmware": "marlin",
+            "port": "",
+            "error": "no MARLIN_PORT configured; returning Demo status",
+            "demo_firmware": "Marlin 2.1.2 (Demo)",
+        });
+    }
+    let port = serialport::new(&port_name, 115_200)
+        .timeout(Duration::from_millis(SERIAL_TIMEOUT_MS))
+        .open();
+    let mut port = match port {
+        Ok(p) => p,
+        Err(e) => {
+            return json!({
+                "live": false,
+                "firmware": "marlin",
+                "port": port_name,
+                "error": format!("serial open: {e}"),
+            });
+        }
+    };
+    let _ = port.write_all(b"M115\n");
+    let _ = port.flush();
+    let mut buf = [0u8; 512];
+    let n = port.read(&mut buf).unwrap_or(0);
+    let reply = String::from_utf8_lossy(&buf[..n]).trim().to_string();
+    json!({
+        "live": !reply.is_empty(),
+        "firmware": "marlin",
+        "port": port_name,
+        "m115_reply": reply,
     })
 }
 
@@ -373,6 +521,224 @@ fn demo_sine_8() -> Vec<f64> {
 }
 
 // ---------------------------------------------------------------------------
+// Generic SCPI TCP helper + DMM / Function Generator read-only probes
+// ---------------------------------------------------------------------------
+
+fn scpi_query_lines(addr: &str, commands: &[&str]) -> Result<Vec<String>, String> {
+    let socket: std::net::SocketAddr = addr
+        .parse()
+        .map_err(|e| format!("bad addr (want ip:port): {e}"))?;
+    let mut stream = std::net::TcpStream::connect_timeout(&socket, Duration::from_secs(2))
+        .map_err(|e| format!("tcp connect failed: {e}"))?;
+    stream
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .map_err(|_| "set_read_timeout failed".to_string())?;
+    stream
+        .set_write_timeout(Some(Duration::from_secs(2)))
+        .map_err(|_| "set_write_timeout failed".to_string())?;
+
+    let mut out = Vec::with_capacity(commands.len());
+    for cmd in commands {
+        let line_cmd = format!("{cmd}\n");
+        stream
+            .write_all(line_cmd.as_bytes())
+            .map_err(|e| format!("scpi write failed ({cmd}): {e}"))?;
+        let mut line = String::new();
+        let mut reader = std::io::BufReader::new(&stream);
+        let reply = match reader.read_line(&mut line) {
+            Ok(0) => String::new(),
+            Ok(_) => line.trim().to_string(),
+            Err(e) => return Err(format!("scpi read failed ({cmd}): {e}")),
+        };
+        out.push(reply);
+    }
+    Ok(out)
+}
+
+/// Probe a bench digital multimeter via SCPI over TCP (`*IDN?`, `MEAS:VOLT:DC?`).
+/// Read-only; falls back to Demo when unreachable.
+#[must_use]
+pub fn dmm_scpi(addr_opt: Option<String>) -> Value {
+    let addr = resolve_opt(addr_opt, "DMM_ADDR");
+    if addr.is_empty() {
+        return json!({
+            "live": false,
+            "addr": "",
+            "instrument": "multimeter",
+            "idn": "DEMO,DMM,0,v3-demo",
+            "dc_volts": 5.012,
+            "unit": "VDC",
+            "error": "no addr given (set DMM_ADDR, e.g. 192.168.1.51:5025)",
+        });
+    }
+    match scpi_query_lines(&addr, &["*IDN?", "MEAS:VOLT:DC?"]) {
+        Ok(replies) => {
+            let idn = replies.first().cloned().unwrap_or_default();
+            let raw_v = replies.get(1).cloned().unwrap_or_default();
+            let dc_volts = raw_v.parse::<f64>().ok();
+            json!({
+                "live": !idn.is_empty(),
+                "addr": addr,
+                "instrument": "multimeter",
+                "idn": idn,
+                "dc_volts": dc_volts,
+                "raw_measurement": raw_v,
+                "unit": "VDC",
+            })
+        }
+        Err(e) => json!({
+            "live": false,
+            "addr": addr,
+            "instrument": "multimeter",
+            "idn": "DEMO,DMM,0,v3-demo",
+            "dc_volts": 5.012,
+            "unit": "VDC",
+            "error": e,
+        }),
+    }
+}
+
+/// Probe a bench function generator via SCPI over TCP (`*IDN?`, `FREQ?`, `VOLT?`).
+/// Read-only; falls back to Demo when unreachable.
+#[must_use]
+pub fn fgen_scpi(addr_opt: Option<String>) -> Value {
+    let addr = resolve_opt(addr_opt, "FGEN_ADDR");
+    if addr.is_empty() {
+        return json!({
+            "live": false,
+            "addr": "",
+            "instrument": "function-generator",
+            "idn": "DEMO,FGEN,0,v3-demo",
+            "freq_hz": 1000.0,
+            "amplitude_vpp": 2.5,
+            "error": "no addr given (set FGEN_ADDR, e.g. 192.168.1.52:5025)",
+        });
+    }
+    match scpi_query_lines(&addr, &["*IDN?", "FREQ?", "VOLT?"]) {
+        Ok(replies) => {
+            let idn = replies.first().cloned().unwrap_or_default();
+            let raw_freq = replies.get(1).cloned().unwrap_or_default();
+            let raw_volt = replies.get(2).cloned().unwrap_or_default();
+            json!({
+                "live": !idn.is_empty(),
+                "addr": addr,
+                "instrument": "function-generator",
+                "idn": idn,
+                "freq_hz": raw_freq.parse::<f64>().ok(),
+                "amplitude_vpp": raw_volt.parse::<f64>().ok(),
+                "raw_freq": raw_freq,
+                "raw_volt": raw_volt,
+            })
+        }
+        Err(e) => json!({
+            "live": false,
+            "addr": addr,
+            "instrument": "function-generator",
+            "idn": "DEMO,FGEN,0,v3-demo",
+            "freq_hz": 1000.0,
+            "amplitude_vpp": 2.5,
+            "error": e,
+        }),
+    }
+}
+
+/// Send a confirm-gated GRBL relative jog (`$J=G91 ...`) or work-zero (`G92 X0 Y0 Z0`).
+/// Never moves the machine unless `confirm` is `true`.
+#[must_use]
+pub fn grbl_jog(
+    port_opt: Option<String>,
+    axis: &str,
+    step_mm: f64,
+    feed_mm_min: f64,
+    confirm: bool,
+) -> Value {
+    let axis_up = axis.trim().to_ascii_uppercase();
+    let gcode = if axis_up == "ZERO" {
+        "G92 X0 Y0 Z0".to_string()
+    } else if matches!(axis_up.as_str(), "X" | "Y" | "Z") {
+        if !step_mm.is_finite() || step_mm.abs() > 50.0 || step_mm == 0.0 {
+            return json!({
+                "live": false,
+                "confirmed": confirm,
+                "error": "step_mm must be finite, non-zero, and within [-50, 50] mm",
+            });
+        }
+        let feed = if feed_mm_min.is_finite() && feed_mm_min > 0.0 {
+            feed_mm_min.clamp(10.0, 3000.0)
+        } else {
+            600.0
+        };
+        format!("$J=G91 {axis_up}{step_mm:.3} F{feed:.0}")
+    } else {
+        return json!({
+            "live": false,
+            "confirmed": confirm,
+            "error": format!("unsupported axis '{axis}' (expected X, Y, Z, or ZERO)"),
+        });
+    };
+
+    let port = resolve_opt(port_opt, "GRBL_PORT");
+    if !confirm {
+        return json!({
+            "live": false,
+            "confirmed": false,
+            "port": port,
+            "would_send": gcode,
+            "message": "confirm=true required before sending GRBL motion/zero command",
+        });
+    }
+    if port.is_empty() {
+        return json!({
+            "live": false,
+            "confirmed": true,
+            "port": "",
+            "would_send": gcode,
+            "error": "no port given (set GRBL_PORT, e.g. COM4 or /dev/ttyUSB0)",
+        });
+    }
+    let opened = serialport::new(port.clone(), 115_200)
+        .timeout(Duration::from_millis(SERIAL_TIMEOUT_MS))
+        .open();
+    let mut stream = match opened {
+        Ok(s) => s,
+        Err(e) => {
+            return json!({
+                "live": false,
+                "confirmed": true,
+                "port": port,
+                "would_send": gcode,
+                "error": format!("serial open failed: {e}"),
+            });
+        }
+    };
+    let mut drain = [0u8; 512];
+    let _ = stream.read(&mut drain);
+    let wire = format!("{gcode}\n");
+    if stream.write_all(wire.as_bytes()).is_err() {
+        return json!({
+            "live": false,
+            "confirmed": true,
+            "port": port,
+            "sent": gcode,
+            "error": "serial write failed",
+        });
+    }
+    let mut buf = [0u8; 256];
+    let reply = match stream.read(&mut buf) {
+        Ok(0) => String::new(),
+        Ok(n) => String::from_utf8_lossy(&buf[..n]).trim().to_string(),
+        Err(e) => format!("read timeout/err: {e}"),
+    };
+    json!({
+        "live": true,
+        "confirmed": true,
+        "port": port,
+        "sent": gcode,
+        "reply": reply,
+    })
+}
+
+// ---------------------------------------------------------------------------
 // Logic sampler (4-pin Demo pattern; SUMP firmware lands in v3)
 // ---------------------------------------------------------------------------
 
@@ -485,5 +851,62 @@ mod tests {
             .cloned()
             .unwrap_or_default();
         assert_eq!(ch.len(), 4);
+    }
+
+    #[test]
+    fn octoprint_prusalink_marlin_demo_without_hardware() {
+        let octo = printer_octoprint(Some("http://127.0.0.1:9".to_string()), None);
+        assert_eq!(octo.get("live").and_then(|x| x.as_bool()), Some(false));
+        assert_eq!(
+            octo.get("firmware").and_then(|x| x.as_str()),
+            Some("octoprint")
+        );
+
+        let prusa = printer_prusalink(Some("http://127.0.0.1:9".to_string()), None);
+        assert_eq!(prusa.get("live").and_then(|x| x.as_bool()), Some(false));
+        assert_eq!(
+            prusa.get("firmware").and_then(|x| x.as_str()),
+            Some("prusalink")
+        );
+
+        let marlin = printer_marlin(Some("DEMO_DOES_NOT_EXIST_000".to_string()));
+        assert_eq!(marlin.get("live").and_then(|x| x.as_bool()), Some(false));
+        assert_eq!(
+            marlin.get("firmware").and_then(|x| x.as_str()),
+            Some("marlin")
+        );
+    }
+
+    #[test]
+    fn dmm_and_fgen_closed_port_are_demo_not_panic() {
+        let dmm = dmm_scpi(Some("127.0.0.1:9".to_string()));
+        assert_eq!(dmm.get("live").and_then(|x| x.as_bool()), Some(false));
+        assert_eq!(
+            dmm.get("instrument").and_then(|x| x.as_str()),
+            Some("multimeter")
+        );
+
+        let fgen = fgen_scpi(Some("127.0.0.1:9".to_string()));
+        assert_eq!(fgen.get("live").and_then(|x| x.as_bool()), Some(false));
+        assert_eq!(
+            fgen.get("instrument").and_then(|x| x.as_str()),
+            Some("function-generator")
+        );
+    }
+
+    #[test]
+    fn grbl_jog_requires_confirm_and_validates_bounds() {
+        let unconfirmed = grbl_jog(None, "X", 5.0, 600.0, false);
+        assert_eq!(
+            unconfirmed.get("confirmed").and_then(|x| x.as_bool()),
+            Some(false)
+        );
+        assert_eq!(
+            unconfirmed.get("would_send").and_then(|x| x.as_str()),
+            Some("$J=G91 X5.000 F600")
+        );
+
+        let bad_step = grbl_jog(None, "Z", 200.0, 600.0, true);
+        assert!(bad_step.get("error").is_some());
     }
 }

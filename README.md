@@ -30,7 +30,7 @@ Features:
 - **Bundled Skills & Local-First AI Chat (`Ctrl+J`)**: 8 embedded `SKILL.md` guides (`workflow`, `klipper-printer`, `grbl-cnc`, `oscilloscope`, `logic-analyzer`, `bus-pirate`, `vienna-makerspaces`, `buying-guide`) served over MCP `resources/list`, `makercraft_skill_read`, CLI `skills`, and used as the preprompt for the in-app AI Chat Dock (Ollama / LM Studio / OpenAI-compatible).
 - **Vienna Makerspaces & Buying Guide**: Dedicated **Vienna & Buying** tab covering Metalab, Happylab, and Maker Austria plus practical hardware buying advice.
 - **Craft Menu Bar & 5-Item Help Suite**: Universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `Command Palette...` (`Ctrl+K`), `Keyboard Shortcuts...` (`F1`), `Project Files & Docs...` (with Skills viewer & `HELP.md`), `Licenses & Notices...`, and `About MakerCraft`.
-- **MCP**: `makercraft-mcp mcp` speaks JSON-RPC 2.0 on stdin and stdout (18 tools + `skill://` resources). The window label `14130` is not a listening server.
+- **MCP**: `makercraft-mcp mcp` speaks JSON-RPC 2.0 on stdin and stdout (25 tools + `skill://` resources, including OctoPrint/PrusaLink/Marlin printer probes, DMM/Fgen SCPI probes, and confirm-gated GRBL jog). The window label `14130` is not a listening server.
 
 Reference rig (all lint bounds are tested against this):
 `Ender-3 class Klipper/Moonraker 220x220x250 + 3018 class GRBL 1.1h 300x180x45 + Bus Pirate v4 @3.3V`
@@ -43,7 +43,7 @@ Reference rig (all lint bounds are tested against this):
 
 1. [`crates/makercraft-hal`](crates/makercraft-hal/README.md): Hardware abstraction interfaces for Klipper, GRBL, Bus Pirate, SCPI/USBTMC scopes, and sigrok logic analyzers.
 2. [`crates/makercraft-core`](crates/makercraft-core/README.md): Real G-code parser, safety linter, machine profiles, job estimation, and 8 embedded skills (`skills.rs`).
-3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 18 tools + `skill://` resources).
+3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 25 tools + `skill://` resources).
 4. [`crates/makercraft-app`](crates/makercraft-app/README.md): Native GUI (`eframe`/`egui`, tabs: Workshop / Preview / Safety / Machines / Instruments / G-code / Vienna & Buying, plus `Ctrl+J` AI Chat Dock) and CLI (`makercraft-cli`).
 
 ---
@@ -68,11 +68,11 @@ cargo test
 ./target/debug/makercraft-mcp.exe skills export --to .cursor\skills
 ```
 
-## Status - 18 November 2026
+## Status - 3 December 2026
 
-**Does today:** G-code lint, printer and CNC probes, scope and logic probes, demo capture files for seven bench sources, Universal 8-menu bar + 5-item Help suite (`HELP.md`), pictorial vector diagrams for all 9 hardware devices, 8 bundled skills (`skill://` MCP resources + `makercraft_skill_read`), local-first AI Chat Dock (`Ctrl+J`), and the Vienna Makerspaces + Buying Guide tab.
+**Does today:** G-code lint, printer probes (Moonraker/Klipper, OctoPrint, PrusaLink, Marlin), GRBL CNC probe & confirm-gated jog/zero, scope/DMM/function-generator SCPI probes, logic & Bus Pirate probes, demo capture files for seven bench sources, Universal 8-menu bar + 5-item Help suite (`HELP.md`), pictorial vector diagrams for all 9 hardware devices, 8 bundled skills (`skill://` MCP resources + `makercraft_skill_read`), local-first AI Chat Dock (`Ctrl+J`) with read-only tool calling, and the Vienna Makerspaces + Buying Guide tab.
 
-**Still open:** live hardware readings inside the capture file for the meter, function generator, spectrum analyzer, and JTAG adapter; re-cutting the release NSIS installer after Tiers 4–7.
+**Still open:** live hardware readings inside the capture file for the spectrum analyzer and JTAG adapter; Tier 8+ bench config, project/BOM/batch-STL workspace, DXF/SVG 2D viewer, serial monitor, and re-cutting the release NSIS installer.
 
 **Non-goals:** no hardware in CI. Heaters, spindles, and motion stay behind a confirm gate. `instrument-capture` does not drive an output or flash a chip.
 

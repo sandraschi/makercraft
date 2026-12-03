@@ -54,3 +54,25 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 
 ### Tier 7 — Vienna Makerspaces Reference & Machine Buying Guide
 - [x] Dedicated `Vienna & Buying` tab with verified Vienna makerspaces (Metalab, Happylab, Maker Austria), prep checklist, and hardware buying guide.
+- [x] Expanded printer firmware probes (`printer_octoprint`, `printer_prusalink`, `printer_marlin`), bench SCPI probes (`dmm_scpi`, `fgen_scpi`), confirm-gated `grbl_jog`, and read-only tool calling in the `Ctrl+J` AI Chat Dock (25 MCP tools).
+
+### Tier 8 — Real Bench Setup, Gear Profiles & Live HUDs
+- [ ] Persistent `bench.toml` with gear/location profiles ("Apartment", "Home Den", "Happylab", "Metalab"), auto-detected COM ports (`serialport::available_ports()`), saved LAN endpoints, and custom machine profiles (including Laser Cutter and Portal CNC).
+- [ ] Live instrument HUDs (DMM readout/strip-chart, scope waveform plot, logic timing diagram) replacing raw JSON dumps.
+
+### Tier 9 — Multi-Discipline Project Workspace, BOM & Batch STL Auditor
+- [ ] Open any hardware project folder (e.g. `organcraft/hardware/pedalboard`) combining BOM CSV, `stl/`, `drawings/`, `ELECTRONICS.md`, and `firmware/`.
+- [ ] Interactive BOM / cut-list tracker (`wood`, `steel`, `printed`, `buy`) with status & location tags (`Home` / `Happylab` / `Metalab`).
+- [ ] Batch STL auditor (watertight/manifold check, bounding-box fit against active printer, total filament mass/cost across part quantities).
+
+### Tier 10 — 2D Fabrication (DXF/SVG) & Makerspace Export Packs
+- [ ] Native DXF/SVG 2D viewer and kerf/hole preflight.
+- [ ] Makerspace USB-stick export pack builder.
+
+### Tier 11 — Embedded Bring-Up & Live Job Execution
+- [ ] Built-in serial console + RP2040 UF2 / `probe-rs` / `esptool` wrapper.
+- [ ] Live G-code upload (Moonraker/OctoPrint/PrusaLink) and confirm-gated GRBL job streaming.
+
+### Tier 12 — Maker Calculators & Release Packaging
+- [ ] Feeds/speeds, screw/pilot holes, electronics & Hall-magnet field calculators.
+- [ ] Release NSIS installer + `.mcpb` bundle.

@@ -278,5 +278,20 @@ fn test_project_inspect_and_makerspace_profiles() {
             assert!(!r.bom_items.is_empty());
             assert!(r.firmware_detected.is_some());
         }
+
+        let dxf_path = pedal_dir.join("drawings").join("base_layout_30.dxf");
+        if let Ok(text) = std::fs::read_to_string(&dxf_path) {
+            let parsed =
+                makercraft_core::dxf::parse_dxf("base_layout_30.dxf", &text, "happylab-cnc");
+            assert!(parsed.is_ok());
+            if let Ok(d) = parsed {
+                assert!(d.width_mm > 1100.0 && d.height_mm > 750.0);
+                assert!(
+                    d.fits_machine,
+                    "1134x780 base must fit Happylab 1300x2500 portal CNC"
+                );
+                assert!(!d.hole_diameters.is_empty());
+            }
+        }
     }
 }

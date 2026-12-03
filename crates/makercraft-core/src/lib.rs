@@ -19,6 +19,8 @@
 #![deny(clippy::todo)]
 
 pub mod bench;
+pub mod calc;
+pub mod dxf;
 pub mod i18n;
 pub mod project;
 pub mod skills;
@@ -718,6 +720,11 @@ pub const CMD_GRBL_JOG: &str = "grbl.jog";
 pub const CMD_LIST_PORTS: &str = "ports.list";
 pub const CMD_PROJECT_INSPECT: &str = "project.inspect";
 pub const CMD_BATCH_STL_AUDIT: &str = "stl.batch_audit";
+pub const CMD_DXF_INSPECT: &str = "dxf.inspect";
+pub const CMD_MAKERSPACE_PACK: &str = "makerspace.pack";
+pub const CMD_CALC_FEEDS: &str = "calc.feeds_speeds";
+pub const CMD_CALC_HALL: &str = "calc.hall_magnet";
+pub const CMD_CALC_SCREWS: &str = "calc.screw_drills";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -957,6 +964,30 @@ pub enum Command {
         profile: String,
         material: String,
     },
+    DxfInspect {
+        path: String,
+        profile: String,
+    },
+    MakerspacePack {
+        project_dir: String,
+        out_dir: String,
+        printer_profile: String,
+        cnc_profile: String,
+        material: String,
+    },
+    CalcFeedsSpeeds {
+        material: String,
+        tool_dia_mm: f64,
+        flutes: u32,
+        rpm: f64,
+    },
+    CalcHallMagnet {
+        diameter_mm: f64,
+        thickness_mm: f64,
+        br_mt: f64,
+        gap_mm: f64,
+    },
+    CalcScrewDrills,
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1437,6 +1468,66 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
                 Err(e) => serde_json::json!({"error": e.to_string()}),
             }
         }
+        Command::DxfInspect { path, profile } => match std::fs::read_to_string(&path) {
+            Ok(text) => {
+                let name = std::path::Path::new(&path)
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("drawing.dxf");
+                match dxf::parse_dxf(name, &text, &profile) {
+                    Ok(d) => serde_json::json!({
+                        "name": d.name,
+                        "entity_count": d.entity_count,
+                        "width_mm": d.width_mm,
+                        "height_mm": d.height_mm,
+                        "hole_diameters": d.hole_diameters,
+                        "machine_profile": d.machine_profile,
+                        "fits_machine": d.fits_machine,
+                        "fit_note": d.fit_note,
+                    }),
+                    Err(e) => serde_json::json!({"error": e.to_string()}),
+                }
+            }
+            Err(e) => serde_json::json!({"error": format!("read {path}: {e}")}),
+        },
+        Command::MakerspacePack {
+            project_dir,
+            out_dir,
+            printer_profile,
+            cnc_profile,
+            material,
+        } => {
+            let mat = FilamentMaterial::from_name(&material);
+            let target = if out_dir.trim().is_empty() {
+                std::env::temp_dir().join("makercraft-pack")
+            } else {
+                std::path::PathBuf::from(&out_dir)
+            };
+            match dxf::export_makerspace_pack(
+                std::path::Path::new(&project_dir),
+                &target,
+                &printer_profile,
+                &cnc_profile,
+                mat,
+            ) {
+                Ok(rep) => serde_json::to_value(rep)
+                    .unwrap_or_else(|e| serde_json::json!({"error": e.to_string()})),
+                Err(e) => serde_json::json!({"error": e.to_string()}),
+            }
+        }
+        Command::CalcFeedsSpeeds {
+            material,
+            tool_dia_mm,
+            flutes,
+            rpm,
+        } => calc::cnc_feeds_speeds(&material, tool_dia_mm, flutes, rpm),
+        Command::CalcHallMagnet {
+            diameter_mm,
+            thickness_mm,
+            br_mt,
+            gap_mm,
+        } => calc::hall_magnet_field_mt(diameter_mm, thickness_mm, br_mt, gap_mm),
+        Command::CalcScrewDrills => calc::screw_drill_table(),
     }
 }
 

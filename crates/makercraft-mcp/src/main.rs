@@ -174,6 +174,48 @@ enum Commands {
         #[arg(long, default_value = "petg")]
         material: String,
     },
+    /// Inspect an ASCII DXF 2D drawing (dimensions, hole diameters, machine fit)
+    DxfInspect {
+        path: String,
+        #[arg(long, default_value = "happylab-cnc")]
+        profile: String,
+    },
+    /// Build a portable Makerspace USB-Stick Job Pack from a project folder
+    MakerspacePack {
+        project_dir: String,
+        #[arg(long, default_value = "")]
+        out_dir: String,
+        #[arg(long, default_value = "printer")]
+        printer_profile: String,
+        #[arg(long, default_value = "happylab-cnc")]
+        cnc_profile: String,
+        #[arg(long, default_value = "petg")]
+        material: String,
+    },
+    /// Calculate CNC feeds & speeds for wood/plywood/acrylic/aluminum
+    CalcFeedsSpeeds {
+        #[arg(long, default_value = "plywood")]
+        material: String,
+        #[arg(long, default_value_t = 6.0)]
+        tool_dia_mm: f64,
+        #[arg(long, default_value_t = 2)]
+        flutes: u32,
+        #[arg(long, default_value_t = 18000.0)]
+        rpm: f64,
+    },
+    /// Calculate axial magnetic field B(z) in mT for a disc magnet + DRV5023AJ verdict
+    CalcHallMagnet {
+        #[arg(long, default_value_t = 4.0)]
+        diameter_mm: f64,
+        #[arg(long, default_value_t = 2.0)]
+        thickness_mm: f64,
+        #[arg(long, default_value_t = 1300.0)]
+        br_mt: f64,
+        #[arg(long, default_value_t = 17.2)]
+        gap_mm: f64,
+    },
+    /// Show ISO metric M2-M8 tap/clearance drills and wood screw pilot hole table
+    CalcScrewDrills,
     /// Manage bundled MakerCraft skills (list, show, export)
     Skills {
         #[command(subcommand)]
@@ -249,6 +291,11 @@ pub fn tools_list() -> Value {
             {"name": "list_ports", "description": "List locally attached serial/COM ports without opening them.", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "project_inspect", "description": "Inspect a multi-discipline hardware project folder (BOM CSV, STL batch audit, DXF/SVG drawings, firmware). Args: dir, profile, material", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["dir"]}},
             {"name": "batch_stl_audit", "description": "Audit all STLs in a folder for manifold watertightness, volume, mass, and bed fit. Args: dir, profile, material", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["dir"]}},
+            {"name": "dxf_inspect", "description": "Inspect an ASCII DXF 2D drawing for sheet dimensions, hole diameters, and CNC/laser bed fit. Args: path, profile", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "profile": {"type": "string"}}, "required": ["path"]}},
+            {"name": "makerspace_pack", "description": "Build a portable Makerspace USB-Stick Job Pack (STLs, DXFs, BOM, MAKERSPACE_CHECKLIST.md). Args: project_dir, out_dir, printer_profile, cnc_profile, material", "inputSchema": {"type": "object", "properties": {"project_dir": {"type": "string"}, "out_dir": {"type": "string"}, "printer_profile": {"type": "string"}, "cnc_profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["project_dir"]}},
+            {"name": "calc_feeds_speeds", "description": "CNC feeds & speeds calculator for plywood/hardwood/mdf/acrylic/aluminum. Args: material, tool_dia_mm, flutes, rpm", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}, "tool_dia_mm": {"type": "number"}, "flutes": {"type": "integer"}, "rpm": {"type": "number"}}}},
+            {"name": "calc_hall_magnet", "description": "Axial magnetic field B(z) in mT for a cylindrical disc magnet + DRV5023AJ Hall switch verdict. Args: diameter_mm, thickness_mm, br_mt, gap_mm", "inputSchema": {"type": "object", "properties": {"diameter_mm": {"type": "number"}, "thickness_mm": {"type": "number"}, "br_mt": {"type": "number"}, "gap_mm": {"type": "number"}}}},
+            {"name": "calc_screw_drills", "description": "ISO metric M2-M8 tap/clearance drill table and wood screw pilot holes.", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
             mcp_app::tool_spec()
         ]
@@ -391,6 +438,58 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             confirm: arg_bool(args, "confirm", false),
         }),
         "list_ports" | "ports.list" => run(Command::ListPorts),
+        "dxf_inspect" | "dxf.inspect" => run(Command::DxfInspect {
+            path: arg_str(args, "path"),
+            profile: {
+                let p = arg_str(args, "profile");
+                if p.is_empty() {
+                    "happylab-cnc".to_string()
+                } else {
+                    p
+                }
+            },
+        }),
+        "makerspace_pack" | "makerspace.pack" => run(Command::MakerspacePack {
+            project_dir: arg_str(args, "project_dir"),
+            out_dir: arg_str(args, "out_dir"),
+            printer_profile: {
+                let p = arg_str(args, "printer_profile");
+                if p.is_empty() {
+                    "printer".to_string()
+                } else {
+                    p
+                }
+            },
+            cnc_profile: {
+                let p = arg_str(args, "cnc_profile");
+                if p.is_empty() {
+                    "happylab-cnc".to_string()
+                } else {
+                    p
+                }
+            },
+            material: {
+                let m = arg_str(args, "material");
+                if m.is_empty() {
+                    "petg".to_string()
+                } else {
+                    m
+                }
+            },
+        }),
+        "calc_feeds_speeds" | "calc.feeds_speeds" => run(Command::CalcFeedsSpeeds {
+            material: arg_str(args, "material"),
+            tool_dia_mm: arg_f64(args, "tool_dia_mm", 6.0),
+            flutes: arg_u32(args, "flutes", 2),
+            rpm: arg_f64(args, "rpm", 18000.0),
+        }),
+        "calc_hall_magnet" | "calc.hall_magnet" => run(Command::CalcHallMagnet {
+            diameter_mm: arg_f64(args, "diameter_mm", 4.0),
+            thickness_mm: arg_f64(args, "thickness_mm", 2.0),
+            br_mt: arg_f64(args, "br_mt", 1300.0),
+            gap_mm: arg_f64(args, "gap_mm", 17.2),
+        }),
+        "calc_screw_drills" | "calc.screw_drills" => run(Command::CalcScrewDrills),
         "project_inspect" | "project.inspect" => run(Command::ProjectInspect {
             dir: arg_str(args, "dir"),
             profile: {
@@ -687,6 +786,51 @@ fn main() {
                 material,
             }));
         }
+        Commands::DxfInspect { path, profile } => {
+            show(&run(Command::DxfInspect { path, profile }));
+        }
+        Commands::MakerspacePack {
+            project_dir,
+            out_dir,
+            printer_profile,
+            cnc_profile,
+            material,
+        } => {
+            show(&run(Command::MakerspacePack {
+                project_dir,
+                out_dir,
+                printer_profile,
+                cnc_profile,
+                material,
+            }));
+        }
+        Commands::CalcFeedsSpeeds {
+            material,
+            tool_dia_mm,
+            flutes,
+            rpm,
+        } => {
+            show(&run(Command::CalcFeedsSpeeds {
+                material,
+                tool_dia_mm,
+                flutes,
+                rpm,
+            }));
+        }
+        Commands::CalcHallMagnet {
+            diameter_mm,
+            thickness_mm,
+            br_mt,
+            gap_mm,
+        } => {
+            show(&run(Command::CalcHallMagnet {
+                diameter_mm,
+                thickness_mm,
+                br_mt,
+                gap_mm,
+            }));
+        }
+        Commands::CalcScrewDrills => show(&run(Command::CalcScrewDrills)),
         Commands::Skills { action } => match action {
             SkillAction::List { json } => {
                 let skills = makercraft_core::skills::skills_list();
@@ -789,7 +933,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 28);
+        assert_eq!(tools.len(), 33);
     }
 
     #[test]

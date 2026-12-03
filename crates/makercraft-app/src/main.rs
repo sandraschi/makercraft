@@ -1,5 +1,6 @@
 mod chat_dock;
 mod dashboard;
+mod dxf_calc_tab;
 mod hardware_viz;
 mod project_tab;
 mod reference_views;
@@ -9,6 +10,7 @@ mod welcome;
 use chat_dock::ChatDockState;
 use clap::Parser;
 use dashboard::{DashboardAction, DashboardState};
+use dxf_calc_tab::{draw_instrument_hud, DxfCalcState};
 use hardware_viz::{draw_hardware_diagram, draw_workshop_panorama, HardwareKind, WorkshopAction};
 use makercraft_core::bench::{BenchConfig, GearTier};
 use makercraft_core::{
@@ -47,6 +49,7 @@ enum BenchTab {
     Dashboard,
     Workshop,
     Project,
+    DxfCalc,
     Preview,
     Safety,
     Machines,
@@ -138,6 +141,7 @@ pub struct MakerCraftApp {
     bench_cfg: BenchConfig,
     detected_ports: Vec<String>,
     project_tab: ProjectTabState,
+    dxf_calc: DxfCalcState,
     buying_guide: BuyingGuideState,
     dashboard: DashboardState,
     welcome: WelcomeState,
@@ -200,6 +204,7 @@ impl MakerCraftApp {
             bench_cfg: BenchConfig::load_or_default(&BenchConfig::default_path()),
             detected_ports: Vec::new(),
             project_tab: ProjectTabState::default(),
+            dxf_calc: DxfCalcState::default(),
             buying_guide: BuyingGuideState::default(),
             dashboard: DashboardState::new(),
             welcome: WelcomeState::default(),
@@ -794,6 +799,7 @@ impl eframe::App for MakerCraftApp {
                         (BenchTab::Dashboard, "Dashboard & Kanban"),
                         (BenchTab::Workshop, "Workshop"),
                         (BenchTab::Project, "Project & BOM"),
+                        (BenchTab::DxfCalc, "DXF & Calc"),
                         (BenchTab::Preview, "2D Preview"),
                         (BenchTab::Safety, "Safety Lint"),
                         (BenchTab::Machines, "Machines"),
@@ -904,6 +910,7 @@ impl eframe::App for MakerCraftApp {
                     (BenchTab::Dashboard, "Dashboard"),
                     (BenchTab::Workshop, "Workshop"),
                     (BenchTab::Project, "Project & BOM"),
+                    (BenchTab::DxfCalc, "DXF & Calc"),
                     (BenchTab::Preview, "2D Preview"),
                     (BenchTab::Safety, "Safety Lint"),
                     (BenchTab::Machines, "Machines"),
@@ -1553,6 +1560,10 @@ impl eframe::App for MakerCraftApp {
                 }
             }
 
+            BenchTab::DxfCalc => {
+                self.dxf_calc.ui(ui);
+            }
+
             BenchTab::Machines => {
                 egui::ScrollArea::vertical().id_salt("machines_scroll").show(ui, |ui| {
                     big_heading(ui, "Machines & Safety Interlock");
@@ -1873,6 +1884,7 @@ impl eframe::App for MakerCraftApp {
                     });
                     if !self.last_probe_json.is_empty() {
                         ui.add_space(8.0);
+                        draw_instrument_hud(ui, &self.last_probe_json);
                         ui.strong("Last Instrument / Capture Output");
                         egui::ScrollArea::vertical()
                             .id_salt("instrument_probe_json")

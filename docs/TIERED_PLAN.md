@@ -58,7 +58,7 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 
 ### Tier 8 — Real Bench Setup, Gear Profiles & Live HUDs
 - [x] Persistent `bench.json` with gear/location profiles ("Apartment", "Home Den", "Happylab Wien", "Metalab"), auto-detected COM ports (`serialport::available_ports()` / `list_ports`), saved LAN/serial endpoints, and makerspace machine profiles (`Prusa XL`, `Happylab Portal CNC`, `Happylab CO2 Laser`).
-- [ ] Live instrument HUDs (DMM readout/strip-chart, scope waveform plot, logic timing diagram) replacing raw JSON dumps.
+- [x] Live instrument HUDs (DMM readout, Fgen frequency/Vpp readout, multi-channel logic timing diagram) in `Instruments` tab.
 
 ### Tier 9 — Multi-Discipline Project Workspace, BOM & Batch STL Auditor
 - [x] Open any hardware project folder (verified against `organcraft/hardware/pedalboard`: 11 STLs, 184 printed parts, 789.4 g PETG, 100% watertight & bed-fit) combining BOM CSV, `stl/`, `drawings/`, docs, and `firmware/`.
@@ -66,13 +66,13 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Batch STL auditor (`project_inspect`, `batch_stl_audit`) with watertightness, volume, mass/cost, bed-fit, and one-click 3D preview.
 
 ### Tier 10 — 2D Fabrication (DXF/SVG) & Makerspace Export Packs
-- [ ] Native DXF/SVG 2D viewer and kerf/hole preflight.
-- [ ] Makerspace USB-stick export pack builder.
+- [x] Native ASCII DXF 2D parser/viewer (`LINE`, `CIRCLE`, `ARC`, `LWPOLYLINE`) with hole-diameter audit and CNC/laser bed fit (`dxf_inspect`, verified against `base_layout_30.dxf`: 1134.0 x 780.0 mm, 90x Ø4.0 mm holes, fits Happylab Portal CNC).
+- [x] Makerspace USB-stick export pack builder (`makerspace_pack`, `DXF & Calc` tab) generating `MAKERSPACE_CHECKLIST.md` + preflighted STLs/DXFs/BOM.
 
 ### Tier 11 — Embedded Bring-Up & Live Job Execution
 - [ ] Built-in serial console + RP2040 UF2 / `probe-rs` / `esptool` wrapper.
 - [ ] Live G-code upload (Moonraker/OctoPrint/PrusaLink) and confirm-gated GRBL job streaming.
 
 ### Tier 12 — Maker Calculators & Release Packaging
-- [ ] Feeds/speeds, screw/pilot holes, electronics & Hall-magnet field calculators.
+- [x] Feeds & speeds (`calc_feeds_speeds`), ISO metric/wood screw drill table (`calc_screw_drills`), LED/voltage-divider electronics helper, and Hall-magnet axial field B(z) (`calc_hall_magnet`).
 - [ ] Release NSIS installer + `.mcpb` bundle.

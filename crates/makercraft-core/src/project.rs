@@ -30,6 +30,9 @@ pub struct StlPartAudit {
     pub est_mass_g_each: f64,
     pub est_mass_g_total: f64,
     pub watertight: bool,
+    /// Why a part is not watertight (and degenerate slivers even when it is).
+    #[serde(default)]
+    pub topology: MeshTopology,
     pub fits_bed: bool,
     pub fit_note: String,
 }
@@ -140,14 +143,30 @@ fn suggest_location(kind: &str, size_mm: &str) -> String {
     }
 }
 
-/// Compute signed mesh volume in cubic centimetres and check manifold watertightness
-/// (every undirected edge shared by exactly 2 triangles, quantized to 1e-3 mm).
-#[must_use]
-pub fn analyze_stl_geometry(mesh: &StlMesh) -> (f64, bool) {
-    let mut signed_vol_mm3 = 0.0_f64;
-    let mut edge_counts: HashMap<([i64; 3], [i64; 3]), u32> =
-        HashMap::with_capacity(mesh.triangles.len().saturating_mul(2));
+/// Edge topology of a triangle soup after welding vertices on a 1e-3 mm grid.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MeshTopology {
+    /// Triangles that collapse to a line or a point once welded (skipped for the edge counts).
+    pub degenerate_triangles: usize,
+    /// Edges used by one triangle only: holes or cracks in the surface.
+    pub open_edges: usize,
+    /// Edges used by more than two triangles: bodies touching along an edge, or duplicate faces.
+    pub non_manifold_edges: usize,
+}
 
+impl MeshTopology {
+    /// Closed, manifold surface. Degenerate triangles alone do not make a mesh open:
+    /// slicers drop them the same way.
+    #[must_use]
+    pub fn closed(&self) -> bool {
+        self.open_edges == 0 && self.non_manifold_edges == 0
+    }
+}
+
+/// Count degenerate triangles, open edges and non-manifold edges, welding vertices
+/// on a 1e-3 mm grid first (float noise along boolean seams is not a hole).
+#[must_use]
+pub fn mesh_topology(mesh: &StlMesh) -> MeshTopology {
     let quant = |v: [f32; 3]| -> [i64; 3] {
         [
             (f64::from(v[0]) * 1000.0).round() as i64,
@@ -155,7 +174,48 @@ pub fn analyze_stl_geometry(mesh: &StlMesh) -> (f64, bool) {
             (f64::from(v[2]) * 1000.0).round() as i64,
         ]
     };
+    let mut edge_counts: HashMap<([i64; 3], [i64; 3]), u32> =
+        HashMap::with_capacity(mesh.triangles.len().saturating_mul(2));
+    let mut topo = MeshTopology::default();
+    for tri in &mesh.triangles {
+        let q = [
+            quant(tri.verts[0]),
+            quant(tri.verts[1]),
+            quant(tri.verts[2]),
+        ];
+        if q[0] == q[1] || q[1] == q[2] || q[0] == q[2] {
+            topo.degenerate_triangles += 1;
+            continue;
+        }
+        for (i, j) in [(0, 1), (1, 2), (2, 0)] {
+            let key = if q[i] <= q[j] {
+                (q[i], q[j])
+            } else {
+                (q[j], q[i])
+            };
+            *edge_counts.entry(key).or_insert(0) += 1;
+        }
+    }
+    if edge_counts.is_empty() {
+        // Nothing left to close: report it as open rather than as a closed solid.
+        topo.open_edges = mesh.triangles.len().max(1);
+        return topo;
+    }
+    for &c in edge_counts.values() {
+        match c {
+            1 => topo.open_edges += 1,
+            2 => {}
+            _ => topo.non_manifold_edges += 1,
+        }
+    }
+    topo
+}
 
+/// Compute signed mesh volume in cubic centimetres and check manifold watertightness
+/// (see [`mesh_topology`]: no open and no non-manifold edges after welding to 1e-3 mm).
+#[must_use]
+pub fn analyze_stl_geometry(mesh: &StlMesh) -> (f64, bool) {
+    let mut signed_vol_mm3 = 0.0_f64;
     for tri in &mesh.triangles {
         let a = [
             f64::from(tri.verts[0][0]),
@@ -178,23 +238,9 @@ pub fn analyze_stl_geometry(mesh: &StlMesh) -> (f64, bool) {
             b[0] * c[1] - b[1] * c[0],
         ];
         signed_vol_mm3 += (a[0] * cross[0] + a[1] * cross[1] + a[2] * cross[2]) / 6.0;
-
-        let q = [
-            quant(tri.verts[0]),
-            quant(tri.verts[1]),
-            quant(tri.verts[2]),
-        ];
-        for (i, j) in [(0, 1), (1, 2), (2, 0)] {
-            let key = if q[i] <= q[j] {
-                (q[i], q[j])
-            } else {
-                (q[j], q[i])
-            };
-            *edge_counts.entry(key).or_insert(0) += 1;
-        }
     }
 
-    let watertight = !edge_counts.is_empty() && edge_counts.values().all(|&c| c == 2);
+    let watertight = mesh_topology(mesh).closed();
     let volume_cm3 = (signed_vol_mm3.abs() / 1000.0 * 100.0).round() / 100.0;
     (volume_cm3, watertight)
 }
@@ -219,7 +265,9 @@ pub fn audit_stl_file(
     let dy = (f64::from(mesh.max[1] - mesh.min[1]).abs() * 10.0).round() / 10.0;
     let dz = (f64::from(mesh.max[2] - mesh.min[2]).abs() * 10.0).round() / 10.0;
 
-    let (vol_cm3, watertight) = analyze_stl_geometry(&mesh);
+    let (vol_cm3, _) = analyze_stl_geometry(&mesh);
+    let topology = mesh_topology(&mesh);
+    let watertight = topology.closed();
     // 3 walls + 30% infill averages ~55% of solid volume on small functional brackets/spacers.
     let fill_factor = 0.55;
     let mass_each = ((vol_cm3 * fill_factor * material.density_g_cm3()) * 10.0).round() / 10.0;
@@ -249,6 +297,7 @@ pub fn audit_stl_file(
         est_mass_g_each: mass_each,
         est_mass_g_total: mass_total,
         watertight,
+        topology,
         fits_bed,
         fit_note,
     })
@@ -427,5 +476,34 @@ mod tests {
             vol > 0.1,
             "calibration cube volume should be > 0.1 cm3, got {vol}"
         );
+    }
+
+    #[test]
+    fn topology_tells_holes_slivers_and_non_manifold_edges_apart() {
+        let cube = sample_calibration_part_stl();
+        assert_eq!(mesh_topology(&cube), MeshTopology::default());
+
+        let mut open = cube.clone();
+        open.triangles.pop();
+        let t = mesh_topology(&open);
+        assert_eq!(t.open_edges, 3);
+        assert!(!t.closed());
+
+        // A sliver (two corners within float noise) is reported but does not open the mesh.
+        let mut sliver = cube.clone();
+        let v = sliver.triangles[0].verts[0];
+        sliver.triangles.push(crate::StlTriangle {
+            normal: [0.0, 0.0, 1.0],
+            verts: [v, [v[0] + 0.000_01, v[1], v[2]], sliver.triangles[0].verts[1]],
+        });
+        let t = mesh_topology(&sliver);
+        assert_eq!(t.degenerate_triangles, 1);
+        assert!(t.closed());
+
+        let mut doubled = cube.clone();
+        doubled.triangles.push(cube.triangles[0]);
+        let t = mesh_topology(&doubled);
+        assert_eq!(t.non_manifold_edges, 3);
+        assert!(!t.closed());
     }
 }

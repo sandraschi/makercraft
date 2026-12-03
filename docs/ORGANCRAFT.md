@@ -37,7 +37,7 @@ and plan the visit.
 | BOM rows | 24 (cut list) | from `drawings/bom.csv` |
 | STL files / printed parts | 11 / 184 | 11 / 16 |
 | All parts fit the bed | yes | yes |
-| All parts watertight | yes | **no** (see below) |
+| All parts watertight | yes | **no** at first, yes after the fix (see below) |
 | Printed volume | 1133 cm3 | 392 cm3 |
 | Filament estimate | 789 g, about 19 EUR | 274 g, about 7 EUR |
 | Firmware detected | Rust embedded | Rust embedded |
@@ -61,10 +61,25 @@ compared exactly.
 The organcraft clicker README says every STL is checked to be one closed solid; that holds with the
 generator's own (tolerant) check, not with MakerCraft's exact one. Open follow-ups:
 
-- [ ] organcraft: weld vertices and remove degenerate faces in `clicker.py`, regenerate, re-run
+- [x] organcraft: weld vertices and remove degenerate faces in `clicker.py`, regenerate, re-run
       `project-inspect`.
-- [ ] makercraft: report degenerate faces and non-manifold edges separately from open edges, and
+- [x] makercraft: report degenerate faces and non-manifold edges separately from open edges, and
       weld with a small tolerance (as slicers do) before calling a mesh open.
+- [ ] makercraft: show the `topology` counts in the Project tab of the app, not only in the JSON.
+
+### Update 2026-12-03 evening: both follow-ups done
+
+- organcraft `90105a1`: `clicker.py` snaps vertices to a 0.1 micron grid, welds them and drops
+  degenerate faces before export, then re-reads each written STL and fails on any open,
+  non-manifold or degenerate edge. `project-inspect hardware\clicker` now reports all 11 parts
+  watertight.
+- makercraft: `project-inspect` reports a `topology` block per part (`degenerate_triangles`,
+  `open_edges`, `non_manifold_edges`). Sliver triangles are counted but no longer make a closed part
+  "not watertight", the same way slicers drop them; open and non-manifold edges still do. The old
+  `crank_disc.stl` now reads watertight with 4 degenerate triangles.
+- Correction to the text above: MakerCraft never compared vertices exactly; it welds on a 1e-3 mm
+  grid. `module_plate.stl` failed because a few seam vertices straddled a grid boundary, and its
+  "edges used four times" on `crank_disc.stl` were the sliver triangles' edges.
 
 ## Makerspace split for the pedalboard
 

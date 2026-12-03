@@ -1,5 +1,10 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-03 - project-inspect: mesh topology
+
+- **STL audit tells defects apart (`makercraft-core::project`):** new `mesh_topology` and `MeshTopology` count degenerate triangles, open edges and non-manifold edges after welding to 1e-3 mm, and each `StlPartAudit` carries them as `topology`. Sliver triangles no longer mark a closed part as open (slicers drop them too); open and non-manifold edges still do. Three new unit cases (hole, sliver, duplicate face).
+- **OrganCraft hardware page (`docs/ORGANCRAFT.md`):** the DIY pedalboard and key clicker from the organcraft repo, how to inspect them, results and the Vienna makerspace split.
+
 ## 2026-11-20 — v0.3.0: 3D Orbit/STL Viewer, Multi-Printer Profiles, Buying Matrices & Expanded Help
 
 - **Interactive 3D Orbit & STL Viewer (`viewer3d.rs`, `makercraft-core`):** Added rotatable 3D build-volume viewer (`3D Orbit` / `2D XY` toggle), ASCII/binary `.stl` mesh parser + drag-and-drop `.gcode`/`.stl` loading, Z-layer scrubber, and `G2/G3` circular arc tessellation.

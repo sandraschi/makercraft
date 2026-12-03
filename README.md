@@ -76,6 +76,10 @@ cargo test
 
 **Non-goals:** no hardware in CI. Heaters, spindles, and motion stay behind a confirm gate. `instrument-capture` does not drive an output or flash a chip.
 
+## Companion hardware - OrganCraft
+
+[OrganCraft](https://github.com/sandraschi/organcraft) carries two open hardware designs meant to be built in a Vienna makerspace with MakerCraft as the bench: a DIY MIDI pedalboard (`hardware/pedalboard/`) and a key clicker for sampling real organs (`hardware/clicker/`). `makercraft-mcp project-inspect <folder>` audits their cut lists, STLs, drawings and firmware. See [docs/ORGANCRAFT.md](docs/ORGANCRAFT.md) for the commands, the current results and the makerspace split.
+
 ## Lineage - the Storytold craft-app pattern
 
 Storytold ArtCraft ([storytold/artcraft](https://github.com/storytold/artcraft) - "the IDE for artists") was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with `run.json` + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.

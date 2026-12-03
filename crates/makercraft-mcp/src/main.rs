@@ -156,6 +156,24 @@ enum Commands {
         #[arg(long, default_value_t = false)]
         confirm: bool,
     },
+    /// Enumerate locally attached serial/COM ports without opening them
+    ListPorts,
+    /// Inspect a multi-discipline hardware project folder (BOM CSV, STLs, drawings, firmware)
+    ProjectInspect {
+        dir: String,
+        #[arg(long, default_value = "printer")]
+        profile: String,
+        #[arg(long, default_value = "petg")]
+        material: String,
+    },
+    /// Audit all STL files in a folder for watertightness, volume, mass, and bed fit
+    BatchStlAudit {
+        dir: String,
+        #[arg(long, default_value = "printer")]
+        profile: String,
+        #[arg(long, default_value = "petg")]
+        material: String,
+    },
     /// Manage bundled MakerCraft skills (list, show, export)
     Skills {
         #[command(subcommand)]
@@ -228,6 +246,9 @@ pub fn tools_list() -> Value {
             {"name": "dmm_scpi", "description": "Probe bench DMM via SCPI (*IDN?, MEAS:VOLT:DC?; Demo when unreachable). Args: addr", "inputSchema": {"type": "object", "properties": {"addr": {"type": "string"}}}},
             {"name": "fgen_scpi", "description": "Probe bench function generator via SCPI (*IDN?, FREQ?, VOLT?; Demo when unreachable). Args: addr", "inputSchema": {"type": "object", "properties": {"addr": {"type": "string"}}}},
             {"name": "grbl_jog", "description": "Confirm-gated GRBL relative jog ($J=G91) or G92 zero (axis=ZERO). Requires confirm=true to move.", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "axis": {"type": "string"}, "step_mm": {"type": "number"}, "feed_mm_min": {"type": "number"}, "confirm": {"type": "boolean"}}, "required": ["axis"]}},
+            {"name": "list_ports", "description": "List locally attached serial/COM ports without opening them.", "inputSchema": {"type": "object", "properties": {}}},
+            {"name": "project_inspect", "description": "Inspect a multi-discipline hardware project folder (BOM CSV, STL batch audit, DXF/SVG drawings, firmware). Args: dir, profile, material", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["dir"]}},
+            {"name": "batch_stl_audit", "description": "Audit all STLs in a folder for manifold watertightness, volume, mass, and bed fit. Args: dir, profile, material", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["dir"]}},
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
             mcp_app::tool_spec()
         ]
@@ -368,6 +389,45 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             step_mm: arg_f64(args, "step_mm", 1.0),
             feed_mm_min: arg_f64(args, "feed_mm_min", 600.0),
             confirm: arg_bool(args, "confirm", false),
+        }),
+        "list_ports" | "ports.list" => run(Command::ListPorts),
+        "project_inspect" | "project.inspect" => run(Command::ProjectInspect {
+            dir: arg_str(args, "dir"),
+            profile: {
+                let p = arg_str(args, "profile");
+                if p.is_empty() {
+                    "printer".to_string()
+                } else {
+                    p
+                }
+            },
+            material: {
+                let m = arg_str(args, "material");
+                if m.is_empty() {
+                    "petg".to_string()
+                } else {
+                    m
+                }
+            },
+        }),
+        "batch_stl_audit" | "stl.batch_audit" => run(Command::BatchStlAudit {
+            dir: arg_str(args, "dir"),
+            profile: {
+                let p = arg_str(args, "profile");
+                if p.is_empty() {
+                    "printer".to_string()
+                } else {
+                    p
+                }
+            },
+            material: {
+                let m = arg_str(args, "material");
+                if m.is_empty() {
+                    "petg".to_string()
+                } else {
+                    m
+                }
+            },
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -604,6 +664,29 @@ fn main() {
                 confirm,
             }));
         }
+        Commands::ListPorts => show(&run(Command::ListPorts)),
+        Commands::ProjectInspect {
+            dir,
+            profile,
+            material,
+        } => {
+            show(&run(Command::ProjectInspect {
+                dir,
+                profile,
+                material,
+            }));
+        }
+        Commands::BatchStlAudit {
+            dir,
+            profile,
+            material,
+        } => {
+            show(&run(Command::BatchStlAudit {
+                dir,
+                profile,
+                material,
+            }));
+        }
         Commands::Skills { action } => match action {
             SkillAction::List { json } => {
                 let skills = makercraft_core::skills::skills_list();
@@ -706,7 +789,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 25);
+        assert_eq!(tools.len(), 28);
     }
 
     #[test]

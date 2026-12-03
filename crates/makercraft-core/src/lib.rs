@@ -18,7 +18,9 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+pub mod bench;
 pub mod i18n;
+pub mod project;
 pub mod skills;
 
 /// Embedded repository help manual (`HELP.md`).
@@ -44,6 +46,7 @@ pub enum MakerError {
 pub enum ProfileKind {
     Printer,
     Cnc,
+    Laser,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -130,6 +133,48 @@ impl MachineProfile {
             max_feedrate_mm_min: 2000.0,
             safe_z_mm: 5.0,
             max_cut_depth_mm: 12.0,
+            max_nozzle_temp_c: 0.0,
+        }
+    }
+
+    pub fn prusa_xl() -> Self {
+        Self {
+            name: "Prusa XL (Happylab / Multi-Tool)".to_string(),
+            kind: ProfileKind::Printer,
+            bed_x_mm: 360.0,
+            bed_y_mm: 360.0,
+            max_z_mm: 360.0,
+            max_feedrate_mm_min: 18000.0,
+            safe_z_mm: 10.0,
+            max_cut_depth_mm: 0.0,
+            max_nozzle_temp_c: 290.0,
+        }
+    }
+
+    pub fn happylab_portal_cnc() -> Self {
+        Self {
+            name: "Portal CNC 1300x2500 (Happylab)".to_string(),
+            kind: ProfileKind::Cnc,
+            bed_x_mm: 1300.0,
+            bed_y_mm: 2500.0,
+            max_z_mm: 150.0,
+            max_feedrate_mm_min: 6000.0,
+            safe_z_mm: 15.0,
+            max_cut_depth_mm: 25.0,
+            max_nozzle_temp_c: 0.0,
+        }
+    }
+
+    pub fn happylab_laser() -> Self {
+        Self {
+            name: "CO2 Laser 1600x1000 (Happylab)".to_string(),
+            kind: ProfileKind::Laser,
+            bed_x_mm: 1600.0,
+            bed_y_mm: 1000.0,
+            max_z_mm: 50.0,
+            max_feedrate_mm_min: 12000.0,
+            safe_z_mm: 0.0,
+            max_cut_depth_mm: 0.0,
             max_nozzle_temp_c: 0.0,
         }
     }
@@ -599,6 +644,14 @@ impl MakerEngine {
                         ));
                     }
                 }
+                ProfileKind::Laser => {
+                    if seg.to_z_mm < -1e-6 {
+                        errors.push(format!(
+                            "line {}: Z={:.2}mm below focus plane (laser cutter)",
+                            seg.line_no, seg.to_z_mm
+                        ));
+                    }
+                }
             }
             if seg.feed_mm_min > profile.max_feedrate_mm_min + 1e-6 {
                 warnings.push(format!(
@@ -662,6 +715,9 @@ pub const CMD_PRINTER_MARLIN: &str = "printer.marlin";
 pub const CMD_DMM_SCPI: &str = "dmm.scpi";
 pub const CMD_FGEN_SCPI: &str = "fgen.scpi";
 pub const CMD_GRBL_JOG: &str = "grbl.jog";
+pub const CMD_LIST_PORTS: &str = "ports.list";
+pub const CMD_PROJECT_INSPECT: &str = "project.inspect";
+pub const CMD_BATCH_STL_AUDIT: &str = "stl.batch_audit";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -890,6 +946,17 @@ pub enum Command {
         feed_mm_min: f64,
         confirm: bool,
     },
+    ListPorts,
+    ProjectInspect {
+        dir: String,
+        profile: String,
+        material: String,
+    },
+    BatchStlAudit {
+        dir: String,
+        profile: String,
+        material: String,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -898,9 +965,14 @@ pub fn pick_profile(name: &str) -> MachineProfile {
     let lower = name.to_lowercase();
     match lower.as_str() {
         "printer" | "ender-3" | "ender3" | "ender_3" => MachineProfile::default_printer(),
-        "prusa" | "mk4" | "mk4s" | "prusa_mk4s" => MachineProfile::prusa_mk4s(),
+        "prusa" | "mk4" | "mk4s" | "prusa_mk4s" | "prusa-mk4s" => MachineProfile::prusa_mk4s(),
+        "prusa-xl" | "prusa_xl" | "xl" => MachineProfile::prusa_xl(),
         "bambu" | "x1c" | "p1s" | "bambu_x1c" => MachineProfile::bambu_x1c(),
         "voron" | "voron24" | "voron_24" => MachineProfile::voron_24(),
+        "happylab-cnc" | "happylab_cnc" | "portal-cnc" | "portal_cnc" => {
+            MachineProfile::happylab_portal_cnc()
+        }
+        "laser" | "happylab-laser" | "happylab_laser" => MachineProfile::happylab_laser(),
         _ => MachineProfile::default_cnc(),
     }
 }
@@ -934,6 +1006,16 @@ impl FilamentMaterial {
             Self::Petg => 1.27,
             Self::AbsAsa => 1.04,
             Self::Tpu95a => 1.21,
+        }
+    }
+
+    #[must_use]
+    pub fn from_name(name: &str) -> Self {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "petg" => Self::Petg,
+            "abs" | "asa" | "abs_asa" | "abs/asa" => Self::AbsAsa,
+            "tpu" | "tpu95a" => Self::Tpu95a,
+            _ => Self::Pla,
         }
     }
 }
@@ -1319,6 +1401,42 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             feed_mm_min,
             confirm,
         ),
+        Command::ListPorts => makercraft_hal::live::list_serial_ports(),
+        Command::ProjectInspect {
+            dir,
+            profile,
+            material,
+        } => {
+            let mat = FilamentMaterial::from_name(&material);
+            match project::inspect_project(std::path::Path::new(&dir), &profile, mat) {
+                Ok(report) => serde_json::to_value(report)
+                    .unwrap_or_else(|e| serde_json::json!({"error": e.to_string()})),
+                Err(e) => serde_json::json!({"error": e.to_string()}),
+            }
+        }
+        Command::BatchStlAudit {
+            dir,
+            profile,
+            material,
+        } => {
+            let mat = FilamentMaterial::from_name(&material);
+            match project::inspect_project(std::path::Path::new(&dir), &profile, mat) {
+                Ok(report) => serde_json::json!({
+                    "root": report.root,
+                    "printer_profile": report.printer_profile,
+                    "material": report.material,
+                    "total_stl_files": report.total_stl_files,
+                    "total_printed_parts": report.total_printed_parts,
+                    "total_volume_cm3": report.total_volume_cm3,
+                    "total_est_mass_g": report.total_est_mass_g,
+                    "total_est_cost_eur": report.total_est_cost_eur,
+                    "all_watertight": report.all_watertight,
+                    "all_fit_bed": report.all_fit_bed,
+                    "stl_audits": report.stl_audits,
+                }),
+                Err(e) => serde_json::json!({"error": e.to_string()}),
+            }
+        }
     }
 }
 

@@ -642,6 +642,52 @@ pub fn fgen_scpi(addr_opt: Option<String>) -> Value {
     }
 }
 
+/// Enumerate locally attached serial/COM ports without opening them.
+#[must_use]
+pub fn list_serial_ports() -> Value {
+    match serialport::available_ports() {
+        Ok(ports) => {
+            let items: Vec<Value> = ports
+                .into_iter()
+                .map(|p| match p.port_type {
+                    serialport::SerialPortType::UsbPort(u) => json!({
+                        "port_name": p.port_name,
+                        "kind": "usb",
+                        "vid": u.vid,
+                        "pid": u.pid,
+                        "manufacturer": u.manufacturer,
+                        "product": u.product,
+                        "serial_number": u.serial_number,
+                    }),
+                    serialport::SerialPortType::PciPort => json!({
+                        "port_name": p.port_name,
+                        "kind": "pci",
+                    }),
+                    serialport::SerialPortType::BluetoothPort => json!({
+                        "port_name": p.port_name,
+                        "kind": "bluetooth",
+                    }),
+                    serialport::SerialPortType::Unknown => json!({
+                        "port_name": p.port_name,
+                        "kind": "unknown",
+                    }),
+                })
+                .collect();
+            json!({
+                "ok": true,
+                "count": items.len(),
+                "ports": items,
+            })
+        }
+        Err(e) => json!({
+            "ok": false,
+            "count": 0,
+            "ports": [],
+            "error": format!("serial enumeration failed: {e}"),
+        }),
+    }
+}
+
 /// Send a confirm-gated GRBL relative jog (`$J=G91 ...`) or work-zero (`G92 X0 Y0 Z0`).
 /// Never moves the machine unless `confirm` is `true`.
 #[must_use]

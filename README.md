@@ -30,7 +30,7 @@ Features:
 - **Bundled Skills & Local-First AI Chat (`Ctrl+J`)**: 8 embedded `SKILL.md` guides (`workflow`, `klipper-printer`, `grbl-cnc`, `oscilloscope`, `logic-analyzer`, `bus-pirate`, `vienna-makerspaces`, `buying-guide`) served over MCP `resources/list`, `makercraft_skill_read`, CLI `skills`, and used as the preprompt for the in-app AI Chat Dock (Ollama / LM Studio / OpenAI-compatible).
 - **Vienna Makerspaces & Buying Guide**: Dedicated **Vienna & Buying** tab covering Metalab, Happylab, and Maker Austria plus practical hardware buying advice.
 - **Craft Menu Bar & 5-Item Help Suite**: Universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `Command Palette...` (`Ctrl+K`), `Keyboard Shortcuts...` (`F1`), `Project Files & Docs...` (with Skills viewer & `HELP.md`), `Licenses & Notices...`, and `About MakerCraft`.
-- **MCP**: `makercraft-mcp mcp` speaks JSON-RPC 2.0 on stdin and stdout (25 tools + `skill://` resources, including OctoPrint/PrusaLink/Marlin printer probes, DMM/Fgen SCPI probes, and confirm-gated GRBL jog). The window label `14130` is not a listening server.
+- **MCP**: `makercraft-mcp mcp` speaks JSON-RPC 2.0 on stdin and stdout (28 tools + `skill://` resources, including OctoPrint/PrusaLink/Marlin printer probes, DMM/Fgen SCPI probes, confirm-gated GRBL jog, serial port discovery, and project/BOM/batch-STL inspection). The window label `14130` is not a listening server.
 
 Reference rig (all lint bounds are tested against this):
 `Ender-3 class Klipper/Moonraker 220x220x250 + 3018 class GRBL 1.1h 300x180x45 + Bus Pirate v4 @3.3V`
@@ -43,7 +43,7 @@ Reference rig (all lint bounds are tested against this):
 
 1. [`crates/makercraft-hal`](crates/makercraft-hal/README.md): Hardware abstraction interfaces for Klipper, GRBL, Bus Pirate, SCPI/USBTMC scopes, and sigrok logic analyzers.
 2. [`crates/makercraft-core`](crates/makercraft-core/README.md): Real G-code parser, safety linter, machine profiles, job estimation, and 8 embedded skills (`skills.rs`).
-3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 25 tools + `skill://` resources).
+3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 28 tools + `skill://` resources).
 4. [`crates/makercraft-app`](crates/makercraft-app/README.md): Native GUI (`eframe`/`egui`, tabs: Workshop / Preview / Safety / Machines / Instruments / G-code / Vienna & Buying, plus `Ctrl+J` AI Chat Dock) and CLI (`makercraft-cli`).
 
 ---

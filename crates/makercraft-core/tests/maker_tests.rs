@@ -245,3 +245,38 @@ fn test_printer_profiles_filament_and_stl() {
     let parsed = makercraft_core::parse_stl("tri.stl", ascii_stl).expect("ascii stl");
     assert_eq!(parsed.triangles.len(), 1);
 }
+
+#[test]
+fn test_project_inspect_and_makerspace_profiles() {
+    assert!(pick_profile("prusa-xl").bed_x_mm >= 360.0);
+    assert!(pick_profile("happylab-cnc").bed_x_mm >= 1300.0);
+    assert_eq!(
+        pick_profile("happylab-laser").kind,
+        makercraft_core::ProfileKind::Laser
+    );
+
+    let ports = dispatch(Command::ListPorts);
+    assert!(ports.get("ports").and_then(|p| p.as_array()).is_some());
+
+    // Live fixture check against OrganCraft DIY pedalboard when present on disk.
+    let pedal_dir = std::path::Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard");
+    if pedal_dir.is_dir() {
+        let rep = makercraft_core::project::inspect_project(
+            pedal_dir,
+            "printer",
+            makercraft_core::FilamentMaterial::Petg,
+        );
+        assert!(rep.is_ok(), "pedalboard inspect failed: {rep:?}");
+        if let Ok(r) = rep {
+            assert_eq!(r.total_stl_files, 11);
+            assert!(r.total_printed_parts >= 180);
+            assert!(
+                r.all_watertight,
+                "all pedalboard STLs should be closed solids"
+            );
+            assert!(r.all_fit_bed, "all pedalboard STLs should fit Ender-3 bed");
+            assert!(!r.bom_items.is_empty());
+            assert!(r.firmware_detected.is_some());
+        }
+    }
+}

@@ -1,6 +1,7 @@
 mod chat_dock;
 mod dashboard;
 mod hardware_viz;
+mod project_tab;
 mod reference_views;
 mod viewer3d;
 mod welcome;
@@ -9,10 +10,12 @@ use chat_dock::ChatDockState;
 use clap::Parser;
 use dashboard::{DashboardAction, DashboardState};
 use hardware_viz::{draw_hardware_diagram, draw_workshop_panorama, HardwareKind, WorkshopAction};
+use makercraft_core::bench::{BenchConfig, GearTier};
 use makercraft_core::{
     dispatch, estimate_filament, parse_stl, sample_calibration_part_stl, Command, FilamentMaterial,
     MachineProfile, MakerEngine, StlMesh, ToolpathLintReport, INSTRUMENT_SOURCES,
 };
+use project_tab::ProjectTabState;
 use reference_views::{
     render_help_docs_window, render_licenses_window, render_shortcuts_window,
     render_vienna_and_buying_tab, BuyingGuideState, HelpDocTab,
@@ -43,6 +46,7 @@ const OK_GREEN: egui::Color32 = egui::Color32::from_rgb(120, 255, 170);
 enum BenchTab {
     Dashboard,
     Workshop,
+    Project,
     Preview,
     Safety,
     Machines,
@@ -131,6 +135,9 @@ pub struct MakerCraftApp {
     printer_firmware_idx: usize,
     jog_step_mm: f64,
     jog_armed: bool,
+    bench_cfg: BenchConfig,
+    detected_ports: Vec<String>,
+    project_tab: ProjectTabState,
     buying_guide: BuyingGuideState,
     dashboard: DashboardState,
     welcome: WelcomeState,
@@ -190,6 +197,9 @@ impl MakerCraftApp {
             printer_firmware_idx: 0,
             jog_step_mm: 1.0,
             jog_armed: false,
+            bench_cfg: BenchConfig::load_or_default(&BenchConfig::default_path()),
+            detected_ports: Vec::new(),
+            project_tab: ProjectTabState::default(),
             buying_guide: BuyingGuideState::default(),
             dashboard: DashboardState::new(),
             welcome: WelcomeState::default(),
@@ -783,6 +793,7 @@ impl eframe::App for MakerCraftApp {
                     for (tab, label) in [
                         (BenchTab::Dashboard, "Dashboard & Kanban"),
                         (BenchTab::Workshop, "Workshop"),
+                        (BenchTab::Project, "Project & BOM"),
                         (BenchTab::Preview, "2D Preview"),
                         (BenchTab::Safety, "Safety Lint"),
                         (BenchTab::Machines, "Machines"),
@@ -892,6 +903,7 @@ impl eframe::App for MakerCraftApp {
                 for (tab, label) in [
                     (BenchTab::Dashboard, "Dashboard"),
                     (BenchTab::Workshop, "Workshop"),
+                    (BenchTab::Project, "Project & BOM"),
                     (BenchTab::Preview, "2D Preview"),
                     (BenchTab::Safety, "Safety Lint"),
                     (BenchTab::Machines, "Machines"),
@@ -1518,10 +1530,121 @@ impl eframe::App for MakerCraftApp {
                 }
             }
 
+            BenchTab::Project => {
+                self.project_tab.ui(ui);
+                if let Some(stl_path) = self.project_tab.pending_stl_preview.take() {
+                    if let Ok(bytes) = std::fs::read(&stl_path) {
+                        let name = std::path::Path::new(&stl_path)
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .unwrap_or("part.stl");
+                        match parse_stl(name, &bytes) {
+                            Ok(mesh) => {
+                                self.stl_mesh = Some(mesh);
+                                self.preview_3d = true;
+                                self.active_tab = BenchTab::Preview;
+                                self.status_msg = format!("Loaded 3D STL: {name}");
+                            }
+                            Err(e) => {
+                                self.status_msg = format!("STL load failed: {e}");
+                            }
+                        }
+                    }
+                }
+            }
+
             BenchTab::Machines => {
                 egui::ScrollArea::vertical().id_salt("machines_scroll").show(ui, |ui| {
                     big_heading(ui, "Machines & Safety Interlock");
                     body_text(ui, MakerEngine::reference_rig());
+                    ui.add_space(6.0);
+                    ui.group(|ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.strong("Bench Profile:");
+                            for preset in ["Apartment", "Home Den", "Happylab Wien", "Metalab"] {
+                                if ui
+                                    .selectable_label(self.bench_cfg.active_location == preset, preset)
+                                    .clicked()
+                                {
+                                    self.bench_cfg.apply_location_preset(preset);
+                                    self.status_msg = format!(
+                                        "Bench location: {} ({})",
+                                        self.bench_cfg.active_location,
+                                        self.bench_cfg.gear_tier.label()
+                                    );
+                                }
+                            }
+                            ui.separator();
+                            for tier in GearTier::all() {
+                                ui.selectable_value(
+                                    &mut self.bench_cfg.gear_tier,
+                                    *tier,
+                                    tier.label(),
+                                );
+                            }
+                            if ui.small_button("Scan COM Ports").clicked() {
+                                let v = dispatch(Command::ListPorts);
+                                self.detected_ports = v
+                                    .get("ports")
+                                    .and_then(|a| a.as_array())
+                                    .map(|arr| {
+                                        arr.iter()
+                                            .filter_map(|p| {
+                                                p.get("port_name")
+                                                    .and_then(|s| s.as_str())
+                                                    .map(String::from)
+                                            })
+                                            .collect()
+                                    })
+                                    .unwrap_or_default();
+                                self.last_probe_json =
+                                    serde_json::to_string_pretty(&v).unwrap_or_default();
+                                self.status_msg = format!(
+                                    "Detected {} serial port(s)",
+                                    self.detected_ports.len()
+                                );
+                            }
+                            if ui.small_button("Save Bench").clicked() {
+                                match self.bench_cfg.save(&BenchConfig::default_path()) {
+                                    Ok(()) => {
+                                        self.status_msg = "Saved bench.json".to_string();
+                                    }
+                                    Err(e) => {
+                                        self.status_msg = format!("Save failed: {e}");
+                                    }
+                                }
+                            }
+                        });
+                        ui.small(self.bench_cfg.gear_tier.summary());
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label("Printer URL:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.bench_cfg.printer_url)
+                                    .desired_width(170.0)
+                                    .hint_text("http://192.168.1.40:7125"),
+                            );
+                            ui.label("GRBL Port:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.bench_cfg.grbl_port)
+                                    .desired_width(85.0)
+                                    .hint_text("COM4"),
+                            );
+                            ui.label("Bus Port:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.bench_cfg.bus_pirate_port)
+                                    .desired_width(85.0)
+                                    .hint_text("COM5"),
+                            );
+                            if !self.detected_ports.is_empty() {
+                                ui.label("Found:");
+                                for p in self.detected_ports.clone() {
+                                    if ui.small_button(&p).clicked() {
+                                        self.bench_cfg.grbl_port = p;
+                                    }
+                                }
+                            }
+                        });
+                    });
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
                         if self.estop {
@@ -1535,13 +1658,28 @@ impl eframe::App for MakerCraftApp {
                             self.status_msg = "EMERGENCY STOP: ALL MOTORS CUT".to_string();
                         }
                         if ui.button("Probe Klipper (Moonraker)").clicked() {
-                            self.run_command("printer_live", Command::PrinterLive { url: String::new() });
+                            self.run_command(
+                                "printer_live",
+                                Command::PrinterLive {
+                                    url: self.bench_cfg.printer_url.clone(),
+                                },
+                            );
                         }
                         if ui.button("Probe GRBL (Serial)").clicked() {
-                            self.run_command("cnc_probe", Command::CncProbe { port: String::new() });
+                            self.run_command(
+                                "cnc_probe",
+                                Command::CncProbe {
+                                    port: self.bench_cfg.grbl_port.clone(),
+                                },
+                            );
                         }
                         if ui.button("Probe Bus Pirate").clicked() {
-                            self.run_command("bus_probe", Command::BusProbe { port: String::new() });
+                            self.run_command(
+                                "bus_probe",
+                                Command::BusProbe {
+                                    port: self.bench_cfg.bus_pirate_port.clone(),
+                                },
+                            );
                         }
                     });
                     ui.add_space(6.0);
@@ -1559,10 +1697,32 @@ impl eframe::App for MakerCraftApp {
                                 }
                                 if ui.button("Probe Printer").clicked() {
                                     match self.printer_firmware_idx {
-                                        0 => self.run_command("printer_live", Command::PrinterLive { url: String::new() }),
-                                        1 => self.run_command("printer_octoprint", Command::PrinterOctoprint { url: String::new(), api_key: String::new() }),
-                                        2 => self.run_command("printer_prusalink", Command::PrinterPrusalink { url: String::new(), api_key: String::new() }),
-                                        _ => self.run_command("printer_marlin", Command::PrinterMarlin { port: String::new() }),
+                                        0 => self.run_command(
+                                            "printer_live",
+                                            Command::PrinterLive {
+                                                url: self.bench_cfg.printer_url.clone(),
+                                            },
+                                        ),
+                                        1 => self.run_command(
+                                            "printer_octoprint",
+                                            Command::PrinterOctoprint {
+                                                url: self.bench_cfg.printer_url.clone(),
+                                                api_key: self.bench_cfg.printer_api_key.clone(),
+                                            },
+                                        ),
+                                        2 => self.run_command(
+                                            "printer_prusalink",
+                                            Command::PrinterPrusalink {
+                                                url: self.bench_cfg.printer_url.clone(),
+                                                api_key: self.bench_cfg.printer_api_key.clone(),
+                                            },
+                                        ),
+                                        _ => self.run_command(
+                                            "printer_marlin",
+                                            Command::PrinterMarlin {
+                                                port: self.bench_cfg.printer_port.clone(),
+                                            },
+                                        ),
                                     }
                                 }
                             });
@@ -1582,6 +1742,7 @@ impl eframe::App for MakerCraftApp {
                                 ui.horizontal(|ui| {
                                     let confirm = self.jog_armed && !self.estop;
                                     let step = self.jog_step_mm;
+                                    let port = self.bench_cfg.grbl_port.clone();
                                     for (lbl, axis, sign) in [
                                         ("X-", "X", -1.0_f64),
                                         ("X+", "X", 1.0),
@@ -1594,7 +1755,7 @@ impl eframe::App for MakerCraftApp {
                                             self.run_command(
                                                 &format!("grbl_jog({lbl})"),
                                                 Command::GrblJog {
-                                                    port: String::new(),
+                                                    port: port.clone(),
                                                     axis: axis.to_string(),
                                                     step_mm: step * sign,
                                                     feed_mm_min: 600.0,
@@ -1607,7 +1768,7 @@ impl eframe::App for MakerCraftApp {
                                         self.run_command(
                                             "grbl_jog(ZERO)",
                                             Command::GrblJog {
-                                                port: String::new(),
+                                                port,
                                                 axis: "ZERO".to_string(),
                                                 step_mm: 0.0,
                                                 feed_mm_min: 600.0,

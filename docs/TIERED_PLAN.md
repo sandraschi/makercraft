@@ -57,13 +57,13 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Expanded printer firmware probes (`printer_octoprint`, `printer_prusalink`, `printer_marlin`), bench SCPI probes (`dmm_scpi`, `fgen_scpi`), confirm-gated `grbl_jog`, and read-only tool calling in the `Ctrl+J` AI Chat Dock (25 MCP tools).
 
 ### Tier 8 — Real Bench Setup, Gear Profiles & Live HUDs
-- [ ] Persistent `bench.toml` with gear/location profiles ("Apartment", "Home Den", "Happylab", "Metalab"), auto-detected COM ports (`serialport::available_ports()`), saved LAN endpoints, and custom machine profiles (including Laser Cutter and Portal CNC).
+- [x] Persistent `bench.json` with gear/location profiles ("Apartment", "Home Den", "Happylab Wien", "Metalab"), auto-detected COM ports (`serialport::available_ports()` / `list_ports`), saved LAN/serial endpoints, and makerspace machine profiles (`Prusa XL`, `Happylab Portal CNC`, `Happylab CO2 Laser`).
 - [ ] Live instrument HUDs (DMM readout/strip-chart, scope waveform plot, logic timing diagram) replacing raw JSON dumps.
 
 ### Tier 9 — Multi-Discipline Project Workspace, BOM & Batch STL Auditor
-- [ ] Open any hardware project folder (e.g. `organcraft/hardware/pedalboard`) combining BOM CSV, `stl/`, `drawings/`, `ELECTRONICS.md`, and `firmware/`.
-- [ ] Interactive BOM / cut-list tracker (`wood`, `steel`, `printed`, `buy`) with status & location tags (`Home` / `Happylab` / `Metalab`).
-- [ ] Batch STL auditor (watertight/manifold check, bounding-box fit against active printer, total filament mass/cost across part quantities).
+- [x] Open any hardware project folder (verified against `organcraft/hardware/pedalboard`: 11 STLs, 184 printed parts, 789.4 g PETG, 100% watertight & bed-fit) combining BOM CSV, `stl/`, `drawings/`, docs, and `firmware/`.
+- [x] Interactive BOM / cut-list tracker (`wood`, `steel`, `printed`, `buy`) with status & location tags (`Home` / `Happylab` / `Metalab`) in `Project & BOM` tab.
+- [x] Batch STL auditor (`project_inspect`, `batch_stl_audit`) with watertightness, volume, mass/cost, bed-fit, and one-click 3D preview.
 
 ### Tier 10 — 2D Fabrication (DXF/SVG) & Makerspace Export Packs
 - [ ] Native DXF/SVG 2D viewer and kerf/hole preflight.

@@ -494,7 +494,11 @@ mod tests {
         let v = sliver.triangles[0].verts[0];
         sliver.triangles.push(crate::StlTriangle {
             normal: [0.0, 0.0, 1.0],
-            verts: [v, [v[0] + 0.000_01, v[1], v[2]], sliver.triangles[0].verts[1]],
+            verts: [
+                v,
+                [v[0] + 0.000_01, v[1], v[2]],
+                sliver.triangles[0].verts[1],
+            ],
         });
         let t = mesh_topology(&sliver);
         assert_eq!(t.degenerate_triangles, 1);

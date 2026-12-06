@@ -161,6 +161,28 @@ impl MeshTopology {
     pub fn closed(&self) -> bool {
         self.open_edges == 0 && self.non_manifold_edges == 0
     }
+
+    /// Short text for a table cell: "Closed", "Closed (4 slivers)" or
+    /// "Open: 3 open edges, 2 non-manifold".
+    #[must_use]
+    pub fn summary(&self) -> String {
+        let slivers = match self.degenerate_triangles {
+            0 => String::new(),
+            1 => " (1 sliver)".to_string(),
+            n => format!(" ({n} slivers)"),
+        };
+        if self.closed() {
+            return format!("Closed{slivers}");
+        }
+        let mut parts = Vec::new();
+        if self.open_edges > 0 {
+            parts.push(format!("{} open edges", self.open_edges));
+        }
+        if self.non_manifold_edges > 0 {
+            parts.push(format!("{} non-manifold", self.non_manifold_edges));
+        }
+        format!("Open: {}{slivers}", parts.join(", "))
+    }
 }
 
 /// Count degenerate triangles, open edges and non-manifold edges, welding vertices
@@ -494,7 +516,11 @@ mod tests {
         let v = sliver.triangles[0].verts[0];
         sliver.triangles.push(crate::StlTriangle {
             normal: [0.0, 0.0, 1.0],
-            verts: [v, [v[0] + 0.000_01, v[1], v[2]], sliver.triangles[0].verts[1]],
+            verts: [
+                v,
+                [v[0] + 0.000_01, v[1], v[2]],
+                sliver.triangles[0].verts[1],
+            ],
         });
         let t = mesh_topology(&sliver);
         assert_eq!(t.degenerate_triangles, 1);
@@ -505,5 +531,24 @@ mod tests {
         let t = mesh_topology(&doubled);
         assert_eq!(t.non_manifold_edges, 3);
         assert!(!t.closed());
+    }
+
+    #[test]
+    fn topology_summary_reads_well_in_a_table() {
+        assert_eq!(MeshTopology::default().summary(), "Closed");
+        let slivers = MeshTopology {
+            degenerate_triangles: 4,
+            ..MeshTopology::default()
+        };
+        assert_eq!(slivers.summary(), "Closed (4 slivers)");
+        let broken = MeshTopology {
+            degenerate_triangles: 1,
+            open_edges: 3,
+            non_manifold_edges: 2,
+        };
+        assert_eq!(
+            broken.summary(),
+            "Open: 3 open edges, 2 non-manifold (1 sliver)"
+        );
     }
 }

@@ -65,7 +65,9 @@ generator's own (tolerant) check, not with MakerCraft's exact one. Open follow-u
       `project-inspect`.
 - [x] makercraft: report degenerate faces and non-manifold edges separately from open edges, and
       weld with a small tolerance (as slicers do) before calling a mesh open.
-- [ ] makercraft: show the `topology` counts in the Project tab of the app, not only in the JSON.
+- [x] makercraft: show the `topology` counts in the Project tab of the app, not only in the JSON
+      (2026-12-07: the Manifold column reads "Closed", "Closed (4 slivers)" or "Open: 3 open
+      edges, 2 non-manifold", with a tooltip explaining the terms).
 
 ### Update 2026-12-03 evening: both follow-ups done
 

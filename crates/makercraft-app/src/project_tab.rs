@@ -218,7 +218,12 @@ impl ProjectTabState {
                                     a.size_mm[0], a.size_mm[1], a.size_mm[2]
                                 ));
                                 ui.label(format!("{:.1} g", a.est_mass_g_total));
-                                ui.label(if a.watertight { "Closed" } else { "Open!" });
+                                ui.label(a.topology.summary()).on_hover_text(
+                                    "Edges checked after welding vertices to 0.001 mm. \
+                                     Open edges are holes; non-manifold edges are shared by more \
+                                     than two triangles. Slivers are zero-area triangles: \
+                                     counted, but slicers drop them, so they do not open a part.",
+                                );
                                 ui.label(&a.fit_note);
                                 if ui.small_button("View 3D").clicked() {
                                     self.pending_stl_preview = Some(a.path.clone());

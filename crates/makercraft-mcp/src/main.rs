@@ -216,6 +216,53 @@ enum Commands {
     },
     /// Show ISO metric M2-M8 tap/clearance drills and wood screw pilot hole table
     CalcScrewDrills,
+    /// Bounded serial console exchange (optional send line + read timeout)
+    SerialExchange {
+        #[arg(long, default_value = "")]
+        port: String,
+        #[arg(long, default_value_t = 115200)]
+        baud: u32,
+        #[arg(long, default_value = "")]
+        send_line: String,
+        #[arg(long, default_value_t = 300)]
+        read_ms: u64,
+    },
+    /// Probe installed MCU flashers (probe-rs, elf2uf2-rs, picotool, esptool) and RPI-RP2 UF2 drives
+    McuProbe,
+    /// Confirm-gated RP2040/RP2350 UF2 flasher (requires INFO_UF2.TXT on target drive)
+    McuFlashUf2 {
+        uf2_path: String,
+        #[arg(long, default_value = "")]
+        drive: String,
+        #[arg(long, default_value_t = false)]
+        confirm: bool,
+    },
+    /// Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink
+    PrinterUploadGcode {
+        #[arg(long, default_value = "moonraker")]
+        firmware: String,
+        #[arg(long, default_value = "")]
+        url: String,
+        #[arg(long, default_value = "")]
+        api_key: String,
+        #[arg(long, default_value = "makercraft_job.gcode")]
+        filename: String,
+        #[arg(long, default_value = "")]
+        path: String,
+        #[arg(long, default_value_t = false)]
+        start_print: bool,
+        #[arg(long, default_value_t = false)]
+        confirm: bool,
+    },
+    /// Safety-linted, confirm-gated line-by-line GRBL G-code streamer
+    GrblStreamGcode {
+        #[arg(long, default_value = "")]
+        port: String,
+        #[arg(long, default_value = "")]
+        path: String,
+        #[arg(long, default_value_t = false)]
+        confirm: bool,
+    },
     /// Manage bundled MakerCraft skills (list, show, export)
     Skills {
         #[command(subcommand)]
@@ -296,6 +343,11 @@ pub fn tools_list() -> Value {
             {"name": "calc_feeds_speeds", "description": "CNC feeds & speeds calculator for plywood/hardwood/mdf/acrylic/aluminum. Args: material, tool_dia_mm, flutes, rpm", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}, "tool_dia_mm": {"type": "number"}, "flutes": {"type": "integer"}, "rpm": {"type": "number"}}}},
             {"name": "calc_hall_magnet", "description": "Axial magnetic field B(z) in mT for a cylindrical disc magnet + DRV5023AJ Hall switch verdict. Args: diameter_mm, thickness_mm, br_mt, gap_mm", "inputSchema": {"type": "object", "properties": {"diameter_mm": {"type": "number"}, "thickness_mm": {"type": "number"}, "br_mt": {"type": "number"}, "gap_mm": {"type": "number"}}}},
             {"name": "calc_screw_drills", "description": "ISO metric M2-M8 tap/clearance drill table and wood screw pilot holes.", "inputSchema": {"type": "object", "properties": {}}},
+            {"name": "serial_exchange", "description": "Bounded USB-UART serial console exchange (optional send_line + read). Args: port, baud, send_line, read_ms", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "baud": {"type": "integer"}, "send_line": {"type": "string"}, "read_ms": {"type": "integer"}}}},
+            {"name": "mcu_probe", "description": "Probe installed MCU flashers (probe-rs, elf2uf2-rs, picotool, esptool) and mounted RPI-RP2 UF2 bootloader drives.", "inputSchema": {"type": "object", "properties": {}}},
+            {"name": "mcu_flash_uf2", "description": "Confirm-gated RP2040/RP2350 UF2 flasher (requires INFO_UF2.TXT on target drive and confirm=true). Args: uf2_path, drive, confirm", "inputSchema": {"type": "object", "properties": {"uf2_path": {"type": "string"}, "drive": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["uf2_path"]}},
+            {"name": "printer_upload_gcode", "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, start_print, confirm", "inputSchema": {"type": "object", "properties": {"firmware": {"type": "string"}, "url": {"type": "string"}, "api_key": {"type": "string"}, "filename": {"type": "string"}, "gcode": {"type": "string"}, "start_print": {"type": "boolean"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
+            {"name": "grbl_stream_gcode", "description": "Safety-linted, confirm-gated line-by-line GRBL G-code streamer (aborts on error:/ALARM:). Args: port, gcode, confirm", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "gcode": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
             mcp_app::tool_spec()
         ]
@@ -490,6 +542,39 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             gap_mm: arg_f64(args, "gap_mm", 17.2),
         }),
         "calc_screw_drills" | "calc.screw_drills" => run(Command::CalcScrewDrills),
+        "serial_exchange" | "serial.exchange" => run(Command::SerialExchange {
+            port: arg_str(args, "port"),
+            baud: arg_u32(args, "baud", 115_200),
+            send_line: arg_str(args, "send_line"),
+            read_ms: u64::from(arg_u32(args, "read_ms", 300)),
+        }),
+        "mcu_probe" | "mcu.probe" => run(Command::McuProbe),
+        "mcu_flash_uf2" | "mcu.flash_uf2" => run(Command::McuFlashUf2 {
+            uf2_path: arg_str(args, "uf2_path"),
+            drive: arg_str(args, "drive"),
+            confirm: arg_bool(args, "confirm", false),
+        }),
+        "printer_upload_gcode" | "printer.upload_gcode" => run(Command::PrinterUploadGcode {
+            firmware: {
+                let f = arg_str(args, "firmware");
+                if f.is_empty() {
+                    "moonraker".to_string()
+                } else {
+                    f
+                }
+            },
+            url: arg_str(args, "url"),
+            api_key: arg_str(args, "api_key"),
+            filename: arg_str(args, "filename"),
+            gcode: arg_str(args, "gcode"),
+            start_print: arg_bool(args, "start_print", false),
+            confirm: arg_bool(args, "confirm", false),
+        }),
+        "grbl_stream_gcode" | "grbl.stream_gcode" => run(Command::GrblStreamGcode {
+            port: arg_str(args, "port"),
+            gcode: arg_str(args, "gcode"),
+            confirm: arg_bool(args, "confirm", false),
+        }),
         "project_inspect" | "project.inspect" => run(Command::ProjectInspect {
             dir: arg_str(args, "dir"),
             profile: {
@@ -831,6 +916,61 @@ fn main() {
             }));
         }
         Commands::CalcScrewDrills => show(&run(Command::CalcScrewDrills)),
+        Commands::SerialExchange {
+            port,
+            baud,
+            send_line,
+            read_ms,
+        } => {
+            show(&run(Command::SerialExchange {
+                port,
+                baud,
+                send_line,
+                read_ms,
+            }));
+        }
+        Commands::McuProbe => show(&run(Command::McuProbe)),
+        Commands::McuFlashUf2 {
+            uf2_path,
+            drive,
+            confirm,
+        } => {
+            show(&run(Command::McuFlashUf2 {
+                uf2_path,
+                drive,
+                confirm,
+            }));
+        }
+        Commands::PrinterUploadGcode {
+            firmware,
+            url,
+            api_key,
+            filename,
+            path,
+            start_print,
+            confirm,
+        } => {
+            show(&run(Command::PrinterUploadGcode {
+                firmware,
+                url,
+                api_key,
+                filename,
+                gcode: read_or_sample(&path),
+                start_print,
+                confirm,
+            }));
+        }
+        Commands::GrblStreamGcode {
+            port,
+            path,
+            confirm,
+        } => {
+            show(&run(Command::GrblStreamGcode {
+                port,
+                gcode: read_or_sample(&path),
+                confirm,
+            }));
+        }
         Commands::Skills { action } => match action {
             SkillAction::List { json } => {
                 let skills = makercraft_core::skills::skills_list();
@@ -933,7 +1073,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 33);
+        assert_eq!(tools.len(), 38);
     }
 
     #[test]

@@ -10,6 +10,7 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+pub mod embedded;
 pub mod live;
 pub mod usb;
 

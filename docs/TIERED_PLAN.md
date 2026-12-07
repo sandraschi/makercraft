@@ -70,8 +70,8 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Makerspace USB-stick export pack builder (`makerspace_pack`, `DXF & Calc` tab) generating `MAKERSPACE_CHECKLIST.md` + preflighted STLs/DXFs/BOM.
 
 ### Tier 11 — Embedded Bring-Up & Live Job Execution
-- [ ] Built-in serial console + RP2040 UF2 / `probe-rs` / `esptool` wrapper.
-- [ ] Live G-code upload (Moonraker/OctoPrint/PrusaLink) and confirm-gated GRBL job streaming.
+- [x] Built-in USB-UART serial console (`serial_exchange`) + RP2040 UF2 / `probe-rs` / `elf2uf2-rs` / `picotool` / `esptool` probe (`mcu_probe`) and confirm-gated UF2 flasher (`mcu_flash_uf2` with `INFO_UF2.TXT` guard) in `Bring-Up & Jobs` tab.
+- [x] Safety-linted, confirm-gated G-code upload to Moonraker/OctoPrint/PrusaLink (`printer_upload_gcode`) and line-by-line GRBL G-code streaming (`grbl_stream_gcode`).
 
 ### Tier 12 — Maker Calculators & Release Packaging
 - [x] Feeds & speeds (`calc_feeds_speeds`), ISO metric/wood screw drill table (`calc_screw_drills`), LED/voltage-divider electronics helper, and Hall-magnet axial field B(z) (`calc_hall_magnet`).

@@ -295,3 +295,34 @@ fn test_project_inspect_and_makerspace_profiles() {
         }
     }
 }
+
+#[test]
+fn test_tier11_safety_gates_block_unsafe_gcode_even_when_confirmed() {
+    // Rapid plunge below stock top must be blocked by GRBL safety lint even with confirm=true.
+    let res = dispatch(Command::GrblStreamGcode {
+        port: "COM99".to_string(),
+        gcode: "G21\nG90\nG0 Z-5.0\nM2".to_string(),
+        confirm: true,
+    });
+    assert_eq!(
+        res.get("blocked_by_safety_lint").and_then(|v| v.as_bool()),
+        Some(true)
+    );
+    assert_eq!(res.get("streamed").and_then(|v| v.as_bool()), Some(false));
+
+    // Sub-bed Z move must be blocked by printer safety lint even with confirm=true.
+    let up = dispatch(Command::PrinterUploadGcode {
+        firmware: "moonraker".to_string(),
+        url: "http://127.0.0.1:9".to_string(),
+        api_key: String::new(),
+        filename: "bad.gcode".to_string(),
+        gcode: "G21\nG90\nG1 Z-2.0 F600\nM2".to_string(),
+        start_print: false,
+        confirm: true,
+    });
+    assert_eq!(
+        up.get("blocked_by_safety_lint").and_then(|v| v.as_bool()),
+        Some(true)
+    );
+    assert_eq!(up.get("uploaded").and_then(|v| v.as_bool()), Some(false));
+}

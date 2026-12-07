@@ -725,6 +725,11 @@ pub const CMD_MAKERSPACE_PACK: &str = "makerspace.pack";
 pub const CMD_CALC_FEEDS: &str = "calc.feeds_speeds";
 pub const CMD_CALC_HALL: &str = "calc.hall_magnet";
 pub const CMD_CALC_SCREWS: &str = "calc.screw_drills";
+pub const CMD_SERIAL_EXCHANGE: &str = "serial.exchange";
+pub const CMD_MCU_PROBE: &str = "mcu.probe";
+pub const CMD_MCU_FLASH_UF2: &str = "mcu.flash_uf2";
+pub const CMD_PRINTER_UPLOAD: &str = "printer.upload_gcode";
+pub const CMD_GRBL_STREAM: &str = "grbl.stream_gcode";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -988,6 +993,32 @@ pub enum Command {
         gap_mm: f64,
     },
     CalcScrewDrills,
+    SerialExchange {
+        port: String,
+        baud: u32,
+        send_line: String,
+        read_ms: u64,
+    },
+    McuProbe,
+    McuFlashUf2 {
+        uf2_path: String,
+        drive: String,
+        confirm: bool,
+    },
+    PrinterUploadGcode {
+        firmware: String,
+        url: String,
+        api_key: String,
+        filename: String,
+        gcode: String,
+        start_print: bool,
+        confirm: bool,
+    },
+    GrblStreamGcode {
+        port: String,
+        gcode: String,
+        confirm: bool,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1528,6 +1559,81 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             gap_mm,
         } => calc::hall_magnet_field_mt(diameter_mm, thickness_mm, br_mt, gap_mm),
         Command::CalcScrewDrills => calc::screw_drill_table(),
+        Command::SerialExchange {
+            port,
+            baud,
+            send_line,
+            read_ms,
+        } => makercraft_hal::embedded::serial_exchange(
+            non_empty_opt(port),
+            baud,
+            non_empty_opt(send_line),
+            read_ms,
+        ),
+        Command::McuProbe => makercraft_hal::embedded::mcu_probe_flashers(),
+        Command::McuFlashUf2 {
+            uf2_path,
+            drive,
+            confirm,
+        } => makercraft_hal::embedded::mcu_flash_uf2(&uf2_path, non_empty_opt(drive), confirm),
+        Command::PrinterUploadGcode {
+            firmware,
+            url,
+            api_key,
+            filename,
+            gcode,
+            start_print,
+            confirm,
+        } => {
+            // Safety gate: never upload unsafe printer G-code even if confirm=true.
+            match MakerEngine::lint_gcode_with_profile(&gcode, &MachineProfile::default_printer()) {
+                Ok(rep) if !rep.passes_safety => serde_json::json!({
+                    "uploaded": false,
+                    "blocked_by_safety_lint": true,
+                    "errors": rep.errors,
+                    "message": "refused to upload G-code that failed printer safety lint",
+                }),
+                Err(e) => serde_json::json!({
+                    "uploaded": false,
+                    "blocked_by_safety_lint": true,
+                    "error": e.to_string(),
+                }),
+                Ok(_) => makercraft_hal::embedded::printer_upload_gcode(
+                    &firmware,
+                    non_empty_opt(url),
+                    non_empty_opt(api_key),
+                    &filename,
+                    &gcode,
+                    start_print,
+                    confirm,
+                ),
+            }
+        }
+        Command::GrblStreamGcode {
+            port,
+            gcode,
+            confirm,
+        } => {
+            // Safety gate: never stream unsafe CNC G-code even if confirm=true.
+            match MakerEngine::lint_gcode_with_profile(&gcode, &MachineProfile::default_cnc()) {
+                Ok(rep) if !rep.passes_safety => serde_json::json!({
+                    "streamed": false,
+                    "blocked_by_safety_lint": true,
+                    "errors": rep.errors,
+                    "message": "refused to stream G-code that failed GRBL CNC safety lint",
+                }),
+                Err(e) => serde_json::json!({
+                    "streamed": false,
+                    "blocked_by_safety_lint": true,
+                    "error": e.to_string(),
+                }),
+                Ok(_) => makercraft_hal::embedded::grbl_stream_gcode(
+                    non_empty_opt(port),
+                    &gcode,
+                    confirm,
+                ),
+            }
+        }
     }
 }
 

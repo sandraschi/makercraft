@@ -1,6 +1,7 @@
 mod chat_dock;
 mod dashboard;
 mod dxf_calc_tab;
+mod embedded_tab;
 mod hardware_viz;
 mod project_tab;
 mod reference_views;
@@ -11,6 +12,7 @@ use chat_dock::ChatDockState;
 use clap::Parser;
 use dashboard::{DashboardAction, DashboardState};
 use dxf_calc_tab::{draw_instrument_hud, DxfCalcState};
+use embedded_tab::EmbeddedTabState;
 use hardware_viz::{draw_hardware_diagram, draw_workshop_panorama, HardwareKind, WorkshopAction};
 use makercraft_core::bench::{BenchConfig, GearTier};
 use makercraft_core::{
@@ -50,6 +52,7 @@ enum BenchTab {
     Workshop,
     Project,
     DxfCalc,
+    Embedded,
     Preview,
     Safety,
     Machines,
@@ -142,6 +145,7 @@ pub struct MakerCraftApp {
     detected_ports: Vec<String>,
     project_tab: ProjectTabState,
     dxf_calc: DxfCalcState,
+    embedded_tab: EmbeddedTabState,
     buying_guide: BuyingGuideState,
     dashboard: DashboardState,
     welcome: WelcomeState,
@@ -205,6 +209,7 @@ impl MakerCraftApp {
             detected_ports: Vec::new(),
             project_tab: ProjectTabState::default(),
             dxf_calc: DxfCalcState::default(),
+            embedded_tab: EmbeddedTabState::default(),
             buying_guide: BuyingGuideState::default(),
             dashboard: DashboardState::new(),
             welcome: WelcomeState::default(),
@@ -800,6 +805,7 @@ impl eframe::App for MakerCraftApp {
                         (BenchTab::Workshop, "Workshop"),
                         (BenchTab::Project, "Project & BOM"),
                         (BenchTab::DxfCalc, "DXF & Calc"),
+                        (BenchTab::Embedded, "Bring-Up & Jobs"),
                         (BenchTab::Preview, "2D Preview"),
                         (BenchTab::Safety, "Safety Lint"),
                         (BenchTab::Machines, "Machines"),
@@ -911,6 +917,7 @@ impl eframe::App for MakerCraftApp {
                     (BenchTab::Workshop, "Workshop"),
                     (BenchTab::Project, "Project & BOM"),
                     (BenchTab::DxfCalc, "DXF & Calc"),
+                    (BenchTab::Embedded, "Bring-Up & Jobs"),
                     (BenchTab::Preview, "2D Preview"),
                     (BenchTab::Safety, "Safety Lint"),
                     (BenchTab::Machines, "Machines"),
@@ -1562,6 +1569,11 @@ impl eframe::App for MakerCraftApp {
 
             BenchTab::DxfCalc => {
                 self.dxf_calc.ui(ui);
+            }
+
+            BenchTab::Embedded => {
+                self.embedded_tab
+                    .ui(ui, &self.bench_cfg, &self.gcode_buffer, self.estop);
             }
 
             BenchTab::Machines => {

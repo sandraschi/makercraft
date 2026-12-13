@@ -44,3 +44,34 @@
 | **RobotCraft** | URDF kinematics, Yahboom/VLA robotics | Robotics actuators live in RobotCraft, not MakerCraft |
 | **DevCraft** | Fleet orchestration, ports, git, worktrees | Manages repo builds; MakerCraft handles bench hardware |
 | **RevCraft** | Binary reverse engineering & firmware | Inspects firmware binaries; MakerCraft probes hardware buses |
+
+The same, as a list (tables are cut off in the in-app Help Center):
+
+- **CADCraft** makes the parametric 3D models and DXF, STEP or STL geometry; MakerCraft slices or
+  mills what it exports.
+- **RobotCraft** owns robotics (URDF kinematics, Yahboom, VLA); actuators live there, not here.
+- **DevCraft** manages repos, ports, builds and worktrees; MakerCraft handles the bench hardware.
+- **RevCraft** inspects firmware binaries; MakerCraft probes the hardware buses.
+
+## Common Pitfalls & Safety
+
+- **Some tools move real machines or write firmware.** `grbl_jog`, `grbl_stream_gcode`,
+  `printer_upload_gcode` and `mcu_flash_uf2` act on connected hardware. Stand at the machine,
+  keep the stock clamped and your hand near the physical E-stop. In the window, Esc latches the
+  software E-stop.
+- **Lint before every job.** The linter rejects rapid plunges, moves outside the bed envelope,
+  negative Z on printers and over-temperature, but only for the profile you chose; a wrong
+  profile means wrong limits. `check` exits 2 when a file is unsafe.
+- **Read-only probes stay read-only.** `cnc_probe` only asks GRBL for its status (`?`) and never
+  sends motion; live Moonraker and serial bridges need `--confirm`.
+- **Demo data is labelled.** `instrument_capture` writes labelled demo files; it does not drive an
+  output, halt a CPU or flash firmware. Do not mistake a demo trace for a measurement.
+- **Oscilloscope ground clips** are earth-referenced: never clip one to a node that is not at
+  ground, or you short it through the scope.
+
+## Planned Extensions
+
+From `docs/TIERED_PLAN.md` (as of 2026-12-13):
+
+- A standalone release with the NSIS installer, re-cut after Tier 7.
+- The NSIS installer and the `.mcpb` bundle as release assets.

@@ -36,6 +36,9 @@
 - On the **2D Preview** canvas, scroll the mouse wheel to zoom, drag to pan, and press `Ctrl+0` to fit the bed.
 - Use the **Vienna & Buying** tab (or ask the `Ctrl+J` chat) for Vienna makerspace prep checklists (Metalab, Happylab, Maker Austria) and instrument buying advice.
 - Never connect an earth-referenced oscilloscope ground clip to a non-ground-referenced node.
+- Run `makercraft-cli check sample.gcode`; it exits 2 when the file is unsafe, so scripts can stop
+  on it.
+- Pick the right machine profile before linting; the limits come from the profile.
 
 ## 5. Other Crafts
 | Craft App | Role & Handoff | Boundary |

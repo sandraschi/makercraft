@@ -22,6 +22,7 @@ pub mod bench;
 pub mod calc;
 pub mod dxf;
 pub mod i18n;
+pub mod packs;
 pub mod project;
 pub mod skills;
 
@@ -730,6 +731,8 @@ pub const CMD_MCU_PROBE: &str = "mcu.probe";
 pub const CMD_MCU_FLASH_UF2: &str = "mcu.flash_uf2";
 pub const CMD_PRINTER_UPLOAD: &str = "printer.upload_gcode";
 pub const CMD_GRBL_STREAM: &str = "grbl.stream_gcode";
+pub const CMD_PACKS_LIST: &str = "packs.list";
+pub const CMD_PACK_READ: &str = "pack.read";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -1018,6 +1021,17 @@ pub enum Command {
         port: String,
         gcode: String,
         confirm: bool,
+    },
+    /// Data packs in effect: built in, then the user's folder, then `dir` if not empty.
+    PacksList {
+        dir: String,
+    },
+    /// One file of one pack as text. `file` is relative to the pack and cannot leave it.
+    PackRead {
+        kind: String,
+        id: String,
+        file: String,
+        dir: String,
     },
 }
 
@@ -1559,6 +1573,13 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             gap_mm,
         } => calc::hall_magnet_field_mt(diameter_mm, thickness_mm, br_mt, gap_mm),
         Command::CalcScrewDrills => calc::screw_drill_table(),
+        Command::PacksList { dir } => packs::list_json(&dir, chrono::Local::now().date_naive()),
+        Command::PackRead {
+            kind,
+            id,
+            file,
+            dir,
+        } => packs::read_json(&kind, &id, &file, &dir),
         Command::SerialExchange {
             port,
             baud,

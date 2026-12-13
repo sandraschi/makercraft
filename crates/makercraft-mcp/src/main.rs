@@ -11,6 +11,8 @@
 #![deny(clippy::panic)]
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
+// The tool catalog is one `json!` array; with 40 entries it passes the default expansion depth.
+#![recursion_limit = "256"]
 
 use clap::{Parser, Subcommand};
 use makercraft_core::{dispatch, Command};
@@ -268,8 +270,34 @@ enum Commands {
         #[command(subcommand)]
         action: SkillAction,
     },
+    /// Data packs: city, machine, material, build and other content loaded as data
+    Packs {
+        #[command(subcommand)]
+        action: PackAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum PackAction {
+    /// List the packs in effect: built in, the user's folder, then --dir
+    List {
+        /// A project or pack folder to layer on top
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Print one file of one pack, for example: packs show city vienna spaces/happylab.toml
+    Show {
+        kind: String,
+        id: String,
+        #[arg(default_value = "pack.toml")]
+        file: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -349,6 +377,8 @@ pub fn tools_list() -> Value {
             {"name": "printer_upload_gcode", "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, start_print, confirm", "inputSchema": {"type": "object", "properties": {"firmware": {"type": "string"}, "url": {"type": "string"}, "api_key": {"type": "string"}, "filename": {"type": "string"}, "gcode": {"type": "string"}, "start_print": {"type": "boolean"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
             {"name": "grbl_stream_gcode", "description": "Safety-linted, confirm-gated line-by-line GRBL G-code streamer (aborts on error:/ALARM:). Args: port, gcode, confirm", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "gcode": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
+            {"name": "packs_list", "description": "List the data packs in effect (city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin): built in, then the user's pack folder, then dir if given. Shows review state, overridden packs, packs that failed to load and unmet requirements. Args: dir (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}}},
+            {"name": "pack_read", "description": "Read one file of one data pack as text. The file path is relative to the pack and cannot leave it. Args: kind, id, file, dir (optional)", "inputSchema": {"type": "object", "properties": {"kind": {"type": "string"}, "id": {"type": "string"}, "file": {"type": "string"}, "dir": {"type": "string"}}, "required": ["kind", "id", "file"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -612,6 +642,15 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
                     m
                 }
             },
+        }),
+        "packs_list" | "packs.list" => run(Command::PacksList {
+            dir: arg_str(args, "dir"),
+        }),
+        "pack_read" | "pack.read" => run(Command::PackRead {
+            kind: arg_str(args, "kind"),
+            id: arg_str(args, "id"),
+            file: arg_str(args, "file"),
+            dir: arg_str(args, "dir"),
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -1021,6 +1060,62 @@ fn main() {
                 }
             }
         },
+        Commands::Packs { action } => match action {
+            PackAction::List { dir, json } => {
+                let out = run(Command::PacksList { dir });
+                if json {
+                    show(&out);
+                } else {
+                    let empty = Vec::new();
+                    for p in out["packs"].as_array().unwrap_or(&empty) {
+                        println!(
+                            "{:<10} {:<28} {:<8} {:<11} on-site {} / published {} / unconfirmed {}  {}",
+                            p["kind"].as_str().unwrap_or(""),
+                            p["id"].as_str().unwrap_or(""),
+                            p["origin"].as_str().unwrap_or(""),
+                            p["review_state"].as_str().unwrap_or(""),
+                            p["facts"]["on_site"].as_u64().unwrap_or(0),
+                            p["facts"]["published"].as_u64().unwrap_or(0),
+                            p["facts"]["unconfirmed"].as_u64().unwrap_or(0),
+                            p["title"].as_str().unwrap_or(""),
+                        );
+                    }
+                    for p in out["problems"].as_array().unwrap_or(&empty) {
+                        eprintln!(
+                            "problem: {}: {}",
+                            p["path"].as_str().unwrap_or(""),
+                            p["message"].as_str().unwrap_or(""),
+                        );
+                    }
+                    for u in out["unmet_requires"].as_array().unwrap_or(&empty) {
+                        eprintln!(
+                            "unmet: {} needs {}",
+                            u["pack"].as_str().unwrap_or(""),
+                            u["missing"].as_str().unwrap_or(""),
+                        );
+                    }
+                }
+            }
+            PackAction::Show {
+                kind,
+                id,
+                file,
+                dir,
+            } => {
+                let out = run(Command::PackRead {
+                    kind,
+                    id,
+                    file,
+                    dir,
+                });
+                if let Some(content) = out["content"].as_str() {
+                    print!("{content}");
+                } else {
+                    eprintln!("{}", out["error"].as_str().unwrap_or("pack read failed"));
+                    std::process::exit(1);
+                }
+            }
+        },
         Commands::Mcp => run_mcp_stdio(),
     }
 }
@@ -1073,7 +1168,49 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 38);
+        assert_eq!(tools.len(), 40);
+    }
+
+    #[test]
+    fn every_tool_in_the_catalog_is_answered_by_call_tool() {
+        let catalog = tools_list();
+        let tools = catalog
+            .get("tools")
+            .and_then(|t| t.as_array())
+            .cloned()
+            .unwrap_or_default();
+        for name in ["packs_list", "pack_read"] {
+            assert!(
+                tools.iter().any(|t| t["name"] == name),
+                "{name} missing from the catalog"
+            );
+            let text = content_text(&call_tool(name, &json!({})));
+            assert!(!text.contains("unknown tool"), "{name} is not dispatched");
+        }
+    }
+
+    #[test]
+    fn packs_list_tool_shows_the_builtin_vienna_pack() {
+        let text = content_text(&call_tool("packs_list", &json!({})));
+        assert!(text.contains("\"id\": \"vienna\""), "{text}");
+        assert!(text.contains("review_state"));
+        let dotted = content_text(&call_tool("packs.list", &json!({})));
+        assert_eq!(text, dotted);
+    }
+
+    #[test]
+    fn pack_read_tool_returns_a_fact_file_and_refuses_traversal() {
+        let ok = content_text(&call_tool(
+            "pack_read",
+            &json!({"kind": "city", "id": "vienna", "file": "spaces/happylab.toml"}),
+        ));
+        assert!(ok.contains("Thunderlaser"), "{ok}");
+        let bad = content_text(&call_tool(
+            "pack_read",
+            &json!({"kind": "city", "id": "vienna", "file": "../../Cargo.toml"}),
+        ));
+        assert!(bad.contains("error"));
+        assert!(!bad.contains("[workspace]"));
     }
 
     #[test]

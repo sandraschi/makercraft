@@ -430,6 +430,7 @@ Checked on Goliath on 2026-12-13.
 | robotics-mcp (Python) | Fleet robotics server | One Saschibot file (`pipeline/09_saschibot_active_inference_arm_lift.py`); the build is not there. `rust-saschirob-mcp` is archived, its content ported into robotcraft | Nothing to do for MakerCraft |
 | patterncraft (8,300 lines) | Vector to machine process: Pattern IR, SVG ingest, plotter, CNC, laser, embroidery output | Direct overlap with E5 (2D CAM) and E12 (laser workbench) | One 2D kernel, not two. Preferred: publish the Pattern IR and path operations as a crate on crates.io and use it from both apps, so neither has a sibling path dependency. MakerCraft then adds only what is specific to it: preflight for a named machine, city mapping, kerf coupons, job card |
 | Python bench servers | Live instruments today | Same instruments as `makercraft-hal` | Port (decided); optional peers afterwards |
+| reversecraft (13,100 lines in 14 crates) | Understanding an existing thing: binaries, sites, and a hardware lane | `reversecraft-board` does board triage from a photo (mock backend only, says so on every result). Parked ideas in its plan: netlist recovery, remake, bench comparison, table leg, figurine, bookcase. "Remake" and "bench comparison" reach into MakerCraft's ground | ReverseCraft owns finding out what a thing is; MakerCraft owns making it and owns the instruments. The hand-over is a `build` pack: a remake ends as a manifest MakerCraft can open. Bench comparison calls MakerCraft's bench over MCP when present |
 
 Saschibot is therefore the second build after the pedalboard, and a harder test of the format:
 printed and cut parts, a box made at Happylab, a KiCad board, a URDF. If one manifest format
@@ -441,7 +442,160 @@ E0 (pack system) is new and comes first. E7 grows because drivers are ported. E9
 city content is data. E5 and E12 wait for the PatternCraft decision. The Storytold checklist is
 in `docs/STORYTOLD_BETA_TODO.md`.
 
-## 13. BoardCraft notes from the same session
+## 14. The product layer (added 2026-12-13, third round)
+
+Sandra's brief: an extensive catalog of skills, how-tos, external references and cookbooks for
+several types of maker project; very good onboarding and a first-time helper; dashboard and
+kanban; extensive multilevel README and help; agentic workflows; advanced chat; LLM onboarding;
+skinning; i18n. "A jewel in our crown."
+
+### 14.1 What is already there
+
+| Piece | State found |
+|---|---|
+| Welcome screen | `welcome.rs`, 281 lines, starter cards, show-on-startup preference |
+| Dashboard and kanban | `dashboard.rs`, 478 lines: bench readiness, handholding guides, kanban in SQLite. Cards are free text, not tied to builds or gates |
+| Chat dock | `chat_dock.rs`, 693 lines: Ollama, LM Studio, OpenAI-compatible; all eight skills assembled into the preprompt; read-only tool calls |
+| Skills | 8 `SKILL.md` files, embedded, served over MCP |
+| Help | `HELP.md`, 68 lines in seven sections; four sub-guides of about 1 kB each; owner's manual booklet |
+| i18n | `i18n.rs`, 148 lines, compile-time `enum I18nKey`, seven locales declared. This is the model `CRAFT_I18N_STANDARD` (2026-12-12) retired in favour of catalog rows over upstream `craft-i18n` |
+| Skins | Dark and light and a density setting in `main.rs`; no theme data, no zoom code found |
+
+So most of the brief has a first version. What is missing is depth, and one idea that ties the
+pieces together: everything the user reads or the agent follows is a pack, and everything on the
+dashboard is derived from the state of a build.
+
+### 14.2 Knowledge catalog
+
+Four levels, each a pack kind, each linking down to the next:
+
+| Level | Pack kind | Answers | Reader |
+|---|---|---|---|
+| Skill | `skill` | One technique: "measure kerf", "tune first layer", "read a shift-register chain" | agent, chat model, human |
+| How-to | `howto` | One task on one machine from start to finish | human at the machine |
+| Cookbook | `cookbook` | One type of project: what it takes, in what order, with which gates, and what goes wrong | human planning, agent planning |
+| Build | `build` | One specific thing (pedalboard, Saschibot) | everyone |
+
+plus `reference`: curated external links, each with what it is good for, licence note and the
+date it was last checked. Links only, no copied text. A link checker runs in CI and marks dead
+entries instead of deleting them.
+
+Project types for the first cookbooks:
+
+1. Printed functional parts and enclosures
+2. Laser-cut boxes, panels and jigs
+3. CNC-routed wood and plastic parts
+4. Electronics assembly and board bring-up (with BoardCraft)
+5. USB input devices: MIDI and HID (pedalboard, button boxes, controllers)
+6. Small robots and mechatronics (Saschibot is the worked example)
+7. Workshop furniture, fixtures and wood-shop work in a makerspace
+8. Repair and remake of an existing object (with ReverseCraft)
+9. Musical instrument building (with OrganCraft)
+10. Sensor nodes and their housings
+
+Each cookbook has the same parts: what you end up with, skills needed, equipment (owned or in a
+space), steps with their gates, cost and time ranges, pitfalls, and a small starter build pack
+that can actually be made.
+
+Target for a first serious catalog: about 40 skills, 60 how-tos, 10 cookbooks, 150 references.
+This is writing, not Rust, and it does not count toward the line total. Budget about 10 agent
+days, and it is the part that most needs a human at a real machine. Every page states which of
+three levels it has reached: written from published sources, checked by an agent against the
+tools, or done on a real machine by a person. "No false green" applies to advice as well.
+
+### 14.3 Onboarding and first-time helper
+
+A first run that ends with a configured bench and something to make, in under ten minutes:
+
+1. **Bench interview.** What do you own, what can you use elsewhere, what do you want to make.
+   Produces the bench profile, picks a city pack if one matches, and names the first cookbook.
+2. **Tool probe.** Slicer, CAD CLIs, sigrok, serial ports, printers on the LAN. Each is found,
+   missing with an install hint, or not needed for what was chosen.
+3. **LLM onboarding.** Detect Ollama and LM Studio, list the models present, recommend by the
+   machine's memory following `CRAFT_LLM_PROVIDER_STANDARD`, run one test prompt and one tool-call
+   test, and say plainly when no model is available. The app stays fully usable without one.
+4. **First build.** A bundled small build (a calibration piece plus a fit coupon) so the gates,
+   the plates and the job card are seen once on something harmless.
+5. **Helper afterwards.** A "what next" strip derived from build state, and context help on every
+   tab that opens the matching how-to.
+
+### 14.4 Dashboard and kanban
+
+Keep the kanban, change where cards come from. Cards are generated from build manifests: one per
+assembly or per plate, per visit, per order. Gated columns move by gate result, not by dragging:
+a card cannot sit in "done" while its gate is stale. Free cards stay possible for everything
+else. The dashboard shows, in this order: next action, builds and their gates, job queue, bench
+readiness, the next makerspace visit with what to bring.
+
+### 14.5 Documentation
+
+README stack as in `CRAFT_README_STACK_STANDARD` (root README, PRD, architecture, plan, HELP,
+sub-guides), with counts generated from the code so they cannot drift again. In the app: a
+searchable help center over all how-tos and skills, a generated MCP and CLI reference, and the
+booklet built from the same sources.
+
+### 14.6 Agentic workflows
+
+Named, inspectable procedures as a `workflow` pack kind: an ordered list of MCP tools with
+inputs, stop conditions and confirm points. First set: "geometry to checked plates", "fit test
+by parameter sweep", "prepare a makerspace day", "board bring-up", "flash and verify a USB
+device". Offered three ways: MCP prompts for outside agents, slash commands in the chat, buttons
+in the app. Every workflow has a dry run. Anything that heats, moves, flashes or writes outside
+the project stays behind the existing confirm gates; a workflow cannot pre-approve them.
+
+### 14.7 Advanced chat
+
+- Multi-turn with tool calling: read-only by default, actuation only through the confirm gates.
+- Grounded in the open build: its manifest, gate state and last job outcomes are context.
+- Skill retrieval instead of stuffing: with 40 skills and 60 how-tos the preprompt cannot hold
+  them all, so the chat selects the few that match (a plain keyword ranking is enough to start).
+- Answers point to the how-to or skill they rest on.
+- Optional photo input for vision-capable models (a failed print, a solder joint), clearly
+  marked as the model's opinion.
+- History kept per build and exportable into the build journal.
+
+### 14.8 Skins
+
+Themes as data (`skin` pack: palette, fonts, density). A test computes contrast for every text
+and background pair in every shipped skin and fails below a set ratio, which turns the "never
+light grey on white" rule into a gate. Ctrl+mouse-wheel zoom. A bench mode with large targets for
+a touch screen or dirty hands next to the machine.
+
+### 14.9 i18n
+
+Move from the enum model to catalog rows over `craft-i18n` at the pinned rev in
+`CRAFT_SHARED_CRATES.md`, as the standard requires. Packs carry their own language field, so the
+Vienna pack can exist in German and English without touching the app catalog. Check what the
+seven declared locales really cover before listing them anywhere.
+
+### 14.10 Extensions and budget
+
+| # | Extension | Lines | Days |
+|---|---|---|---|
+| E13 | Catalog engine: pack kinds `howto`, `cookbook`, `reference`, `workflow`, `skin`; browser, search, link checker | 2,000 | 2 |
+| E14 | Onboarding, tool probe, LLM onboarding, first build | 1,800 | 2 |
+| E15 | Dashboard and build-driven kanban | 1,500 | 2 |
+| E16 | Agentic workflows | 1,800 | 2 |
+| E17 | Advanced chat | 2,200 | 2 |
+| E18 | Skins, contrast gate, zoom, bench mode | 1,000 | 1 |
+| E19 | i18n migration to `craft-i18n` | 1,200 | 2 |
+| E20 | README stack and in-app help center | 800 | 1 |
+| | **Product layer** | **12,300** | **14** |
+| | Catalog content (not Rust) | | about 10 |
+
+With section 7 this comes to 13,240 + 32,100 + 12,300 = about 57,600 lines and about 44 agent
+days plus content. The 40k target is passed well before the end; it should be read as a floor.
+
+### 14.11 A caution on order
+
+The list above is broad, and breadth is what the repo already has. What it lacks is one path
+that has been walked to the end on real hardware. A jewel is judged by that. Suggested order:
+first the pedalboard path to one playing key (section 7, P1), then the product layer wrapped
+around a path that is known to work, with the first cookbook written from that experience. E13
+(the catalog engine) and E19 (i18n) can run in parallel from the start because they touch
+different files.
+
+## 15. BoardCraft notes from the same session
 
 - `verify.ps1` passes (154 tests, smoke OK: 3 demos, 5 gates each, none green before a tool run).
 - STEP export exists (`adapters/kicad.rs` `export_step`, written as `preview.step` by

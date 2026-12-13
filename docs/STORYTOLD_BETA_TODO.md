@@ -74,6 +74,13 @@ Target intake: https://getartcraft.com/beta
 - [ ] Real dark and light screenshots in `assets/` (no `assets/` folder at the root)
 - [ ] High-contrast light theme checked on every tab
 - [ ] Ctrl+mouse-wheel zoom
+- [ ] i18n on catalog rows over `craft-i18n` at the fleet's pinned rev (today: compile-time
+      `enum I18nKey`, the retired model)
+- [ ] First run ends with a configured bench and a first build (welcome screen exists; no bench
+      interview, tool probe or LLM onboarding yet)
+- [ ] Kanban cards derived from build state (today: free cards in SQLite)
+- [ ] Knowledge catalog with each page marked: from sources, agent-checked, or done on a machine
+- [ ] Skins as data with a contrast test
 - [ ] Accessibility standard (not checked)
 - [ ] App-agents standard (not checked)
 
@@ -89,4 +96,6 @@ Target intake: https://getartcraft.com/beta
    platforms, toolchain file, deny.toml): about 1 day.
 2. Pack system and moving Vienna and the pedalboard out of the source (roadmap E0): about 2 days.
 3. Bench in Rust (roadmap E7): about 4 days.
-4. Screenshots, naming and collision checks, PatternCraft decision, then submit.
+4. Product layer (roadmap section 14): onboarding, build-driven kanban, catalog, chat, skins,
+   i18n migration: about 14 days plus content.
+5. Screenshots, naming and collision checks, PatternCraft decision, then submit.

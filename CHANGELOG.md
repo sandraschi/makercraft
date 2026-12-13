@@ -4,6 +4,7 @@
 
 - **`docs/ANALYSIS_AND_ROADMAP_40K.md`:** who MakerCraft is for, an equipment ladder, a gap list checked against the code, twelve proposed extensions with line and day budgets, the pedalboard trajectory, and a plan for pluggable city packs (Vienna first) with a laser file-preparation workbench. No code change.
 - **Structure decisions (same doc, section 12):** bench drivers are ported into Rust, the Python fleet servers stay optional peers; city, machine, material, build, recipe and skill content become data packs; builds are divided into assemblies; ownership table against organcraft, boardcraft, robotcraft and patterncraft.
+- **Product layer (same doc, section 14):** knowledge catalog in four levels (skill, how-to, cookbook, build) plus references, ten project types, onboarding with tool probe and LLM onboarding, build-driven kanban, agentic workflows, advanced chat, skins with a contrast gate, i18n migration to `craft-i18n`; extensions E13 to E20 with budgets. ReverseCraft's hardware lane added to the ownership table.
 - **`docs/STORYTOLD_BETA_TODO.md`:** readiness checklist for the Storytold community beta, with the state found on 2026-12-13.
 
 ## 2026-12-07 - Project tab shows mesh topology

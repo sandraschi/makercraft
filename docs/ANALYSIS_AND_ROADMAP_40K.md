@@ -1,0 +1,358 @@
+# MakerCraft: analysis, gaps and the road to 40k lines
+
+Date: 2026-12-13. Author: Claude (Fable 5.2, Claude app, working on Goliath through winops).
+Scope: makercraft at `c35106d`, with boardcraft, organcraft `hardware/`, the installed SolidCraft
+and CADCraft CLIs and the Python bench/CAD MCP repos as context.
+
+What was run, not just read:
+
+- `cargo test --workspace` in makercraft: 58 passed, 0 failed (all simulated, no hardware).
+- `scripts\verify.ps1` in boardcraft: 154 passed, smoke OK, craft-floor ok.
+- Everything else below comes from reading code and docs and from grep counts. Nothing was built
+  for release and no machine or instrument was connected.
+
+## 1. Verdict in short
+
+MakerCraft is a wide and honest toolbox (37 MCP tool names found, 13,240 lines of Rust in four
+crates) that is strong at one thing nobody else in the chain does: checking a build before it
+leaves the house. It audits STLs, inspects DXFs, lints G-code, knows the makerspace machines and
+packs a USB stick.
+
+It has three structural holes:
+
+1. **No link to CAD in code.** The source has zero references to SolidCraft, CADCraft,
+   freecad-mcp, qcad-mcp or codecad-mcp. The connection is a folder convention (`stl/`,
+   `drawings/`). The organcraft pedalboard STLs come from `cad/pedalboard.py` (trimesh and
+   manifold3d), not from SolidCraft.
+2. **No middle.** It audits an STL and it lints G-code, and nothing turns the first into the
+   second. The same holds for DXF to CNC toolpath. Print time is therefore unknown, and the
+   filament figure is volume times density.
+3. **No spine.** BoardCraft has gates with staleness and history. MakerCraft has eleven tiers of
+   tools and no project state that says where a build stands. "No false green" has nothing to
+   attach to here yet.
+
+Close those three and the agent chain from the Hacker News comment (model, CAD, printer) runs
+through MakerCraft end to end, with the pedalboard as the first real proof.
+
+## 2. How the pieces fit together
+
+```
+idea / spec
+  |  LLM (any) writes scripts or drives MCP
+  v
+GEOMETRY SOURCES                               ELECTRONICS
+  SolidCraft   solidcraft-cli run --param --out   BoardCraft: KiCad + bspice gates,
+  CADCraft     cadcraft-cli (2D/DXF)              gerbers, BOM, preview.step
+  codecad-mcp  build123d -> STEP
+  freecad-mcp, qcad-mcp (Python MCP servers)
+  generators   organcraft cad/*.py
+  |  STL / 3MF / STEP / DXF                        |  BOM, board outline, STEP
+  v                                                v
+MAKERCRAFT today: project_inspect, batch_stl_audit, dxf_inspect, makerspace_pack
+  |
+  |  MISSING: slice (FDM) and CAM (CNC, laser)
+  v
+MAKERCRAFT today: gcode_lint/check/estimate/preview, printer_upload_gcode, grbl_stream_gcode
+  |
+  v
+machine at home or in the makerspace
+  |
+  v
+BRING-UP: mcu_probe, mcu_flash_uf2, serial_exchange, scope_usb, logic_usb, dmm_scpi, fgen_scpi
+  and, outside MakerCraft, the Python bench servers: oscilloscope-mcp (PicoScope, Hantek),
+  logic-analyzer-mcp (decode, VCD), multimeter-mcp, bus-pirate-mcp, jtag-swd-mcp,
+  bench-orchestrator-mcp
+```
+
+MakerCraft's natural seat is the desk between design and machine: it owns preflight, job
+preparation, the trip to the makerspace and bring-up. It should not model (SolidCraft does) and
+should not design boards (BoardCraft does).
+
+Two stacks overlap on the bench. The PRD says the bench lives in MakerCraft and `lib.rs` lists
+`oscilloscope-mcp` as a former repo, but the Python servers cover hardware and functions the Rust
+side does not: PicoScope and Hantek scopes, measurements (frequency, Vpp, duty, rise time),
+UART/I2C/SPI decode, VCD export. MakerCraft's scope path is SCPI over LAN and Rigol-style USBTMC;
+there is no `vcd` anywhere in its source. Section 7 proposes to delegate to those servers over a
+mesh, as BoardCraft does with kicad-mcp, and to port only the pure-math parts.
+
+## 3. Who this is for
+
+| Who | What they need | Fit today |
+|---|---|---|
+| A. Makerspace member without machines at home (the pedalboard case) | Check parts at home, know which machine in which space makes which part, carry a pack | Best fit: Tiers 8 to 10 do this |
+| B. Home bench owner (one printer, maybe a 3018, a scope) | One place to preflight and send jobs | Partly: lint and upload exist, slicing and a job queue do not |
+| C. Agent-driven builder (model + SolidCraft + printer) | A closed loop from script to printed part with checks an LLM cannot talk past | Weak: no CAD adapter, no slicer step, no gates |
+| D. Embedded bring-up after a board arrives | Flash, talk serial, measure, decode | Partly: flash and serial exist; measurement and decode live in the Python servers |
+| E. Author of an open hardware project (organcraft pedalboard, clicker) | A reproducible build pack others can follow, with a build log | Partly: pack builder exists; no build journal, no first-article loop |
+| F. Makerspace staff and course leaders | Machine profiles, induction checklists | Thin: two spaces as static text |
+
+Not for: production shops, 4/5-axis work, anyone who wants a slicer or CAD replacement.
+
+Recommended identity, in one line: **the gate desk for physical builds that span home and
+makerspace**, sibling of BoardCraft's gate desk for boards. A and E are served now and are
+Sandra's own case; C is the growth path and the reason to wire SolidCraft in.
+
+## 4. What equipment one acquires
+
+Rule: own what you touch weekly and what must sit next to the work (measuring, soldering, small
+prints). Rent access to what is big, loud, dusty or dangerous (panel saw, thicknesser, portal CNC,
+laser, lathe). Price bands are rough orders of magnitude from general knowledge, not checked
+quotes; models are in the `makercraft-buying-guide` skill and age quickly.
+
+| Stage | Acquire | Rough band | Why at this point |
+|---|---|---|---|
+| 0. Measure and hold | Digital calipers, steel rule, engineer's square, hex and screwdriver set, side cutters, deburring tool, clamps, safety glasses, hearing protection | 100 to 200 EUR | Nothing downstream can be checked without calipers |
+| 1. Electronics bench | Multimeter with proper input protection, USB-C soldering iron with stand and fume extraction, helping hands, USB-UART adapter, 8-channel logic analyzer clone, Pico debug probe, small bench supply, breadboard stock | 250 to 450 EUR | Covers flashing, serial, I2C/SPI/shift-register debugging |
+| 2. Printer | One reliable FDM printer that prints PETG, filament dryer or dry box, spare nozzles, build plates | 300 to 800 EUR | Small functional parts in quantity are the one thing a makerspace is slow at |
+| 3. Scope | 4-channel 12-bit scope with LAN or USBTMC | 400 to 550 EUR | Needed once analog, power or timing problems appear; not before |
+| 4. Makerspace membership | Happylab or Metalab access, plus the safety briefings | monthly fee, check current terms | Wood machining, portal CNC, laser, lathe, large format |
+| 5. Own CNC (optional) | 3018 class for PCB isolation and small plastic or wood parts; anything rigid costs ten times more | 250 EUR to several thousand | Only if milled weekly; otherwise the portal mill in the space is better |
+| Always | Consumables and safety: filament, felt, screws, solder, flux, isopropanol, dust mask, extraction | recurring | The usually forgotten third of the budget |
+
+For the pedalboard specifically: stage 0 and 1 in full, stage 2 for 184 printed parts (789 g
+PETG), stage 4 for the key strips, the base and `base_layout_30.dxf`. A scope is not needed; the
+logic analyzer covers the shift-register chain and the multimeter covers the Hall switches.
+
+Gap behind this section: the buying guide is static text. Extension E9 turns it into a computed
+answer: what this project needs, what each of your benches has, what is missing.
+
+## 5. Gap list (checked against the repo)
+
+Structure and safety:
+
+- **G1 No CAD adapters** (zero source references). `solidcraft-cli run` with `--param NAME=EXPR`
+  and `--out part.stl|3mf|step` is installed on Goliath and is exactly the interface needed.
+- **G2 No slicing and no CAM.** STL in, nothing out. DXF in, nothing out.
+- **G3 No build state.** No gates, no staleness, no history.
+- **G4 No path sandbox on the MCP side.** BoardCraft has `--automation-*-root`; makercraft has no
+  equivalent (no hits for sandbox or root confinement), while `serial_exchange`,
+  `mcu_flash_uf2`, `printer_upload_gcode` and `grbl_stream_gcode` are agent-callable. They are
+  confirm-gated, which is good, but an agent can point them at any path or port.
+- **G5 Arcs without I/J become straight lines.** I/J arcs are interpolated; R-form arcs fall back
+  to a chord with a warning, so envelope and time are wrong for them.
+- **G6 Hardware has never been touched.** All 58 tests are simulated. Streaming, flashing and
+  upload from Tier 11 are the riskiest code and have no hardware-in-the-loop record.
+- **G7 Laser is a profile without rules.** No kerf, no power/speed tables, no forbidden-material
+  check (PVC and similar).
+
+Function:
+
+- **G8 STL only.** No 3MF or STEP reading; BoardCraft writes `preview.step` that MakerCraft
+  cannot open, so the "mill the enclosure from the board's STEP" story in
+  `boardcraft/docs/MAKERCRAFT_BRIDGE.md` does not close.
+- **G9 G-code view has no per-layer numbers.** The 3D orbit view and the Z-layer filter exist
+  (`viewer3d.rs`, `main.rs`), for G-code and STL. Missing are per-layer time and material, a
+  travel/extrusion split and a comparison of two G-codes.
+- **G10 No job queue, no live progress.** No websocket client; Moonraker is polled over HTTP.
+- **G11 Bench capture is a labelled demo file.** Honest, but it means no measurement, decode or
+  export in Rust.
+- **G12 No first-article loop.** The pedalboard README says to check one spacer on the rod before
+  printing 28 and to build one key first. Nothing records measured against nominal.
+- **G13 Cost is filament only.** No wood, steel, bought parts or machine hours.
+- **G14 No device test.** The pedalboard is a USB MIDI device; there is no MIDI code in the repo
+  to verify 30 notes on channel 4.
+- **G15 Firmware is detected, not built.** `mcu_flash_uf2` exists; build, flash and verify are
+  not one step.
+
+Docs and hygiene:
+
+- Tool count: README says 38, PRD says 18, TIERED_PLAN says 17 and 25; grep finds 37 names.
+- PRD says "No database"; `rusqlite` is a dependency and the app code refers to SQLite.
+- PRD has the "HAL traits" heading twice and uses em dashes; README shows mojibake in its link
+  row; TIERED_PLAN lists the NSIS installer as open while `installer/` and `dist/` exist.
+- HELP.md names CADCraft as the model source, PRD names solidcraft, README names neither.
+- `makercraft-app/src/main.rs` (2,122 lines) and `makercraft-core/src/lib.rs` (1,587 lines) are
+  monoliths; app, hal and mcp crates have no `tests/` folder.
+- HANDOVER still lists `scripts/install-craft.ps1` as untracked work to verify; two identical
+  "HELP.md seven sections" commits sit at the top of the log.
+
+## 6. Improve before extending (about 2 days, little net growth)
+
+1. One truth for counts and status: generate the tool list in README, PRD and plan from
+   `tools/list`, as a test that fails on drift.
+2. Split `main.rs` and `lib.rs` by workbench and by command family; no behaviour change.
+3. Add read and write roots for the MCP server, same flags as BoardCraft.
+4. R-form arcs: compute the centre, interpolate, drop the fallback.
+5. One hardware session with whatever is physically available, written down as a dated record:
+   which calls were exercised on which device, what failed. Until then README should say
+   "simulated only" next to Tier 11.
+6. Decide the bench policy (section 9, decision 1) and say it in the PRD.
+
+## 7. Extensions to 40k lines
+
+Current: 13,240 lines. Budgets include tests. LOC is a size marker, not the goal; each extension
+has an acceptance check that works as a gate.
+
+| # | Extension | What it adds | Lines | Days | Accepts when |
+|---|---|---|---|---|---|
+| E1 | Build gates and project state | `project.json` beside the files; gates `geometry_ready`, `printable`, `sliced`, `toolpath_safe`, `fabricated`, `fits`, `bring_up`; input hashes, staleness, history; a gate passes only through its own tool run; gate dashboard; MCP gate tools | 2,500 | 2 | Changing one STL turns `printable` and everything after it stale |
+| E2 | Geometry source adapters | Trait `GeometrySource`; SolidCraft (`solidcraft-cli run --param --out`, `eval` for mass), CADCraft CLI for DXF, generator scripts (`uv run ... cad/*.py`), mesh to codecad-mcp, freecad-mcp, qcad-mcp like BoardCraft's kicad mesh; "regenerate" and source-newer-than-output staleness | 3,000 | 3 | A parameter change in a SolidCraft script regenerates the STL and re-audits it in one command |
+| E3 | Slicer orchestration | Probe PrusaSlicer or OrcaSlicer CLI; map machine profile and material to slicer config; plate packing for many small parts (184 for the pedalboard); slice per plate; read time and filament from the G-code; feed the result to the existing linter | 3,000 | 3 | The pedalboard yields N plate G-codes with real print hours, all through `gcode_check` |
+| E4 | G-code engine v2 | R arcs, firmware flavours (Klipper, Marlin, GRBL), per-layer statistics on top of the existing 3D view and Z filter, diff of two G-codes, 3MF and STEP bounding data | 2,500 | 2 | Per-layer time and material match the slicer's own numbers within a stated tolerance |
+| E5 | 2.5D CAM for DXF and SVG (mill) | Shared 2D kernel (import, clean-up, offset, ordering, nesting) used by E5 and E12; profile, pocket, drill, tabs, lead-in; tool library; feeds from `calc_feeds_speeds`; polyline offsetting through an existing crate (candidate `cavalier_contours`, check crates.io first); GRBL output through the linter | 3,500 | 3 | `base_layout_30.dxf` becomes a drilling program for the Happylab portal profile that passes lint |
+| E6 | Job queue and machine sessions | Queue in SQLite; live progress (Moonraker websocket, OctoPrint, PrusaLink, GRBL); confirm-gated pause and cancel; job journal with outcome and failure reason; webcam snapshot where the printer offers one | 3,000 | 3 | A plate goes from queue to "done" with a journal entry, on real hardware |
+| E7 | Bench measurement core | Measurements on captured waveforms (frequency, Vpp, duty, rise); UART, I2C, SPI decode on logic captures; CSV and VCD export; mesh to the Python bench servers for PicoScope, Hantek, JTAG; bring-up recipes (expected rails, expected bus traffic) with pass or fail | 3,500 | 3 | A recipe file for the pedalboard controller passes or fails the `bring_up` gate |
+| E8 | First article and metrology | Fit coupons requested through E2 parameters, measured-vs-nominal log, per-printer compensation hints (hole shrink), "one before many" rule in the gates | 1,200 | 1 | Printing 28 spacers is blocked until one measured spacer is recorded as fitting the rod |
+| E9 | City packs and capability planner | Pluggable city data (`cities/vienna/`, section 9): spaces, machines, briefings, booking, house rules, file conventions, how-tos, each fact dated and sourced; project needs against home and space profiles; where each part gets made; what is missing; visit plan; cost roll-up over all BOM categories | 2,400 | 3 | The pedalboard produces a per-location plan with the briefings to book first; a second city loads from data alone, with no Rust change |
+| E10 | Device test bench | Firmware build wrapper (cargo, elf to UF2), flash, serial check; USB MIDI monitor and note-map test through an existing crate (candidate `midir`, check crates.io first); HID later | 1,300 | 1 | "Press every pedal" ticks 30 notes on channel 4 and writes the result to the gate |
+| E11 | Build book | From project state: Markdown build guide with BOM, plates, drawings, measured values and photos, for others to rebuild | 1,000 | 1 | organcraft's pedalboard README section is generated, not hand-kept |
+| E12 | Laser workbench | The friendly front end the makerspace lasers lack (section 9): import SVG, DXF, PDF; fix the usual faults (units, open paths, duplicates, text not converted, stroke width); cut, score and engrave as named operations mapped to each machine's own convention; kerf and fit tests; nesting on real sheet sizes; time and cost estimate; material allow and deny list; export in the form the space's laser software takes, plus a one-page job card | 3,000 | 3 | A box with finger joints goes from SolidCraft or DXF to a Happylab-ready file and job card; a PVC job is refused; first cut fits without a second trip |
+| | **Total** | | **29,900** | **28** | 13,240 + 29,900 = about 43,100; the 40k mark is passed before E11 and the E4 viewer extras |
+
+The day figures are agent working days with one agent in the repo; several can run in parallel
+where crates do not overlap (E5 and E7, for example), so the calendar time is closer to two weeks.
+
+### Pathways
+
+- **P1 Pedalboard to first key** (Sandra's own, proves A and E): E1, E2 (generator adapter
+  first), E3, E8, E10. About 10 days. Ends with one key built, measured and playing a note.
+- **P2 Model to printed part** (the Hacker News chain, proves C): E2 (SolidCraft), E3, E6.
+  Shares E2 and E3 with P1.
+- **P3 Board to bring-up** (with BoardCraft, proves D): E7, E10, plus STEP read from E4 so the
+  board's `preview.step` gives an enclosure envelope.
+- **P4 Makerspace and laser day** (proves A at Happylab, and is the one most other people will
+  use): E9, E12, then E5, then the existing `makerspace_pack`. Sandra is not buying a laser; the
+  spaces have them, so this pathway is entirely about arriving with a file that works first time.
+
+Start with P1. It is a real build with a real end state, it forces the spine (E1) and the middle
+(E3) into existence, and P2 falls out of it almost for free.
+
+## 8. The pedalboard trajectory, step by step
+
+| Step | Where | MakerCraft today | Missing |
+|---|---|---|---|
+| Set dimensions for your organ | home, `cad/pedalboard.py` | none | E2 generator adapter, staleness |
+| Audit 11 STLs, 184 parts | home | `project_inspect`, `batch_stl_audit` (done 2026-12-03) | gate record (E1) |
+| Print one spacer, one sensor mount, one guide block; check on the 8 mm rod | home printer | none | E3 slicing, E8 first article |
+| Print the rest in plates | home or Happylab Prusas | upload exists | E3 plate packing and time, E6 queue |
+| Key strips and base | Happylab wood shop (ASU Holz briefing first) | cut list tags, pack | E9 visit plan and cost |
+| Drill base from `base_layout_30.dxf` | Happylab portal CNC | `dxf_inspect` fit check | E5 CAM, or paper template as fallback |
+| Controller board, Hall switches, shift registers | Metalab or home | serial, logic capture | E7 decode and recipe |
+| Build and flash firmware | home | `mcu_probe`, `mcu_flash_uf2` | E10 build wrapper |
+| One key end to end | home | none | E10 MIDI test, E8 record |
+| All 30 keys, then into OrganCraft on channel 4 | home | none | E10 note-map test, E11 build book |
+
+Status today, in the words of the organcraft README: a design, not yet a built and tested
+instrument. The fastest honest progress is one physical key, not more software; P1 is ordered so
+that the software needed for that key comes first.
+
+## 9. Vienna pack and the makerspace laser
+
+Added after Sandra's note of 2026-12-13: MakerCraft should carry very extensive advice and
+how-tos for the existing Vienna makerspaces, with other cities pluggable later, and should make
+the makerspace lasers usable, because their own software is what keeps people away.
+
+### What exists
+
+`skills/makercraft-vienna-makerspaces/SKILL.md` is about 25 lines for three spaces, compiled into
+the binary, and the `Vienna & Buying` tab shows the same. One laser profile exists
+(`CO2 Laser 1600x1000 (Happylab)`), and its only rule is a Z-below-focus warning. That is a
+placeholder, not advice.
+
+### What the web says today (looked up 2026-12-13, to be re-checked on site)
+
+- Happylab's laser briefing covers two machine families: Trotec and Thunderlaser, each with its
+  own slides and wiki page. Trotec's customer story names a Speedy 400 and a Q500 at Happylab.
+  Two families means two different software paths for the same drawing.
+- Happylab's CNC courses are built on Vectric Cut2D and Cut3D.
+- Happylab describes its laser cutters as its most popular machines and easy to use. That does
+  not match "underused in a corner"; the complaint may fit other spaces better, or fit first-time
+  users rather than regulars. Worth asking in each space before building for the wrong problem.
+- Happylab Wien is closed from 24 Dec 2026 to 6 Jan 2027 (co-working stays open).
+- The 1600 x 1000 mm bed in MakerCraft's laser profile was not confirmed by anything found today.
+- Other Vienna spaces to cover beyond the three in the skill: TMW techLAB, Werksalon, Mz
+  Baltazar's Laboratory, Vienna OpenLab. None of their machine lists was checked.
+
+### Why these lasers feel hard
+
+The typical Trotec path is: draw in a vector program, encode the operation in the stroke colour
+(exact RGB values), make every cut line a hairline, print through a printer driver into the laser
+software, pick a material entry, sort vectors, focus, start. The Thunderlaser path is a different
+program with layers instead of print colours. A beginner fails on things no one mentions in the
+room: wrong units after DXF import, a 0.1 mm stroke that engraves instead of cutting, doubled
+lines that cut twice, text that was not converted, a drawing larger than the sheet, material the
+space forbids. Each failure costs booked machine time.
+
+MakerCraft cannot and should not replace the laser software on the space's PC. It can remove
+every one of those failures before the visit:
+
+1. **Operations, not colours.** The user says cut, score, engrave. The city pack knows that this
+   machine wants this colour and this stroke, and the export writes it that way.
+2. **Preflight with repair.** Units, scale, open and duplicate paths, text, stroke width, sheet
+   fit, minimum feature size, parts that fall out of engraved areas.
+3. **Fit before the trip.** Kerf value per machine and material from the pack, a kerf and
+   finger-joint test coupon as the first job, compensation applied to the real parts.
+4. **Sheet planning.** Nesting on the sheet sizes the space sells or allows, a cut order that
+   keeps inner contours first, a time and cost estimate.
+5. **Job card.** One printed or phone page: which machine, which material entry, focus, the steps
+   on that machine's software in order, with the space's own wording, what to clean up after.
+6. **Material rules.** Allow and deny per space (PVC and other chlorinated plastics refused
+   everywhere), with the reason shown.
+
+Sending jobs to a laser directly is a later question. Thunderlaser machines use Ruida
+controllers, for which open tooling exists, but whether a space allows a foreign sender on its
+machine is the space's decision. Not planned here.
+
+### City pack format
+
+Data, not Rust, so another city is a folder:
+
+```
+cities/vienna/
+  city.toml               name, language, currency, last full review date
+  spaces/happylab.toml    address, access model, briefings, booking, house rules, sources
+  spaces/metalab.toml
+  spaces/maker-austria.toml
+  machines/*.toml         per machine: kind, envelope, software path, file convention,
+                          operation mapping, materials allowed and refused, kerf table,
+                          briefing required, each value with source and date checked
+  howto/*.md              first visit, first laser job, first portal CNC job, first Prusa
+                          job, wood shop, what to bring, what it costs, who to ask
+```
+
+Rules for the pack, in the spirit of "no false green":
+
+- Every fact carries a source and a date. A value seen on site by a person outranks a web page.
+- Anything older than twelve months, or never confirmed on site, is shown as unconfirmed in the
+  app and on the job card.
+- Prices, opening hours and membership terms are linked, not copied, because they change.
+- The built-in Vienna pack ships with the app; a pack folder beside the config overrides it.
+
+### How-to coverage for Vienna (target for the first pack)
+
+Getting in (which space for which kind of work, tours, membership and briefings in the order they
+must be booked), the laser (first job end to end on each machine family, materials and where to
+buy sheet stock in Vienna, kerf and fit, engraving photos, living hinges, boxes), the portal CNC
+(from DXF to Vectric and to MakerCraft's own toolpath once E5 exists, clamping, tools to bring),
+printing on the space's Prusas (slicer profiles, what to bring, queue etiquette), the wood shop
+(what the briefing covers, what cut lists should look like, what to have cut by a supplier
+instead), electronics benches (what is there, what to bring), a realistic cost page per project
+type, and a "day plan" template. Roughly 15 to 20 how-to pages. Most of this needs one or two
+visits with a notebook; the first version should mark clearly which pages are written from the
+spaces' own published material and which from a visit.
+
+## 10. Decisions needed from Sandra
+
+1. **Bench policy.** Delegate live instruments to the Python bench servers over a mesh and port
+   only measurement and decode math (recommended), or port the drivers into `makercraft-hal`.
+2. **SQLite for jobs.** The PRD forbids a database until a job queue exists; E6 is that queue.
+3. **Slicer.** PrusaSlicer or OrcaSlicer as the first supported CLI.
+4. **Reference rig.** Which printer and CNC are physically available for the hardware session;
+   the reference rig in the docs is Ender-3 class and 3018 class.
+5. **Pedalboard CAD.** Keep the Python generator (works today) or re-author the printed parts as
+   a SolidCraft script so the project shows the SolidCraft path.
+6. **PRD non-goals.** "No slicer engine" stays true with E3 (orchestration only). "No CAD
+   modeling" stays true with E2. E5 is a real CAM engine and needs the non-goal list amended.
+7. **Which laser problem.** Is the target the first-time user at Happylab (who has working but
+   unfriendly software), or a space where the laser really sits unused? The answer decides
+   whether file preparation is enough or a sender is wanted, and which space to visit first.
+
+## 11. BoardCraft notes from the same session
+
+- `verify.ps1` passes (154 tests, smoke OK: 3 demos, 5 gates each, none green before a tool run).
+- STEP export exists (`adapters/kicad.rs` `export_step`, written as `preview.step` by
+  `pcb_preview.rs`), but its result is discarded (`let _ =`), so a failed export is silent, and
+  nothing consumes the file yet.
+- `demo-pcb-01`: CHANGELOG 0.4.0 says its DRC errors were fixed and it passes; HANDOVER line 43
+  still says it stays red on purpose. Stale text, not a false green. README's feature matrix is
+  still headed v0.3.2 and HANDOVER's state block still describes v0.3.1.

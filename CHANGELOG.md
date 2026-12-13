@@ -1,5 +1,9 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-13 - Analysis and roadmap (docs only)
+
+- **`docs/ANALYSIS_AND_ROADMAP_40K.md`:** who MakerCraft is for, an equipment ladder, a gap list checked against the code, twelve proposed extensions with line and day budgets, the pedalboard trajectory, and a plan for pluggable city packs (Vienna first) with a laser file-preparation workbench. No code change.
+
 ## 2026-12-07 - Project tab shows mesh topology
 
 - **Manifold column (`project_tab.rs`):** shows `MeshTopology::summary()` ("Closed", "Closed (4 slivers)", "Open: 3 open edges, 2 non-manifold") instead of Closed/Open!, with a tooltip on what the counts mean. Unit case for the summary text.

@@ -72,8 +72,9 @@ Two stacks overlap on the bench. The PRD says the bench lives in MakerCraft and 
 `oscilloscope-mcp` as a former repo, but the Python servers cover hardware and functions the Rust
 side does not: PicoScope and Hantek scopes, measurements (frequency, Vpp, duty, rise time),
 UART/I2C/SPI decode, VCD export. MakerCraft's scope path is SCPI over LAN and Rigol-style USBTMC;
-there is no `vcd` anywhere in its source. Section 7 proposes to delegate to those servers over a
-mesh, as BoardCraft does with kicad-mcp, and to port only the pure-math parts.
+there is no `vcd` anywhere in its source. Decided 2026-12-13 (section 12): because MakerCraft is
+meant for the Storytold community space, the bench is ported into Rust; the Python servers may
+remain optional runtime peers and are never required.
 
 ## 3. Who this is for
 
@@ -185,27 +186,28 @@ has an acceptance check that works as a gate.
 
 | # | Extension | What it adds | Lines | Days | Accepts when |
 |---|---|---|---|---|---|
+| E0 | Pack system | Loader, manifest, validation and search path for data packs (section 12): city, machine, material, build, recipe, skill; built-in packs embedded, user and project packs override; Vienna and the pedalboard move out of Rust source into packs | 2,000 | 2 | The app starts with no pack and is still complete; adding a folder adds a city or a build with no Rust change |
 | E1 | Build gates and project state | `project.json` beside the files; gates `geometry_ready`, `printable`, `sliced`, `toolpath_safe`, `fabricated`, `fits`, `bring_up`; input hashes, staleness, history; a gate passes only through its own tool run; gate dashboard; MCP gate tools | 2,500 | 2 | Changing one STL turns `printable` and everything after it stale |
 | E2 | Geometry source adapters | Trait `GeometrySource`; SolidCraft (`solidcraft-cli run --param --out`, `eval` for mass), CADCraft CLI for DXF, generator scripts (`uv run ... cad/*.py`), mesh to codecad-mcp, freecad-mcp, qcad-mcp like BoardCraft's kicad mesh; "regenerate" and source-newer-than-output staleness | 3,000 | 3 | A parameter change in a SolidCraft script regenerates the STL and re-audits it in one command |
 | E3 | Slicer orchestration | Probe PrusaSlicer or OrcaSlicer CLI; map machine profile and material to slicer config; plate packing for many small parts (184 for the pedalboard); slice per plate; read time and filament from the G-code; feed the result to the existing linter | 3,000 | 3 | The pedalboard yields N plate G-codes with real print hours, all through `gcode_check` |
 | E4 | G-code engine v2 | R arcs, firmware flavours (Klipper, Marlin, GRBL), per-layer statistics on top of the existing 3D view and Z filter, diff of two G-codes, 3MF and STEP bounding data | 2,500 | 2 | Per-layer time and material match the slicer's own numbers within a stated tolerance |
 | E5 | 2.5D CAM for DXF and SVG (mill) | Shared 2D kernel (import, clean-up, offset, ordering, nesting) used by E5 and E12; profile, pocket, drill, tabs, lead-in; tool library; feeds from `calc_feeds_speeds`; polyline offsetting through an existing crate (candidate `cavalier_contours`, check crates.io first); GRBL output through the linter | 3,500 | 3 | `base_layout_30.dxf` becomes a drilling program for the Happylab portal profile that passes lint |
 | E6 | Job queue and machine sessions | Queue in SQLite; live progress (Moonraker websocket, OctoPrint, PrusaLink, GRBL); confirm-gated pause and cancel; job journal with outcome and failure reason; webcam snapshot where the printer offers one | 3,000 | 3 | A plate goes from queue to "done" with a journal entry, on real hardware |
-| E7 | Bench measurement core | Measurements on captured waveforms (frequency, Vpp, duty, rise); UART, I2C, SPI decode on logic captures; CSV and VCD export; mesh to the Python bench servers for PicoScope, Hantek, JTAG; bring-up recipes (expected rails, expected bus traffic) with pass or fail | 3,500 | 3 | A recipe file for the pedalboard controller passes or fails the `bring_up` gate |
+| E7 | Bench in Rust | Measurements on captured waveforms (frequency, Vpp, duty, rise); UART, I2C, SPI decode on logic captures; CSV and VCD export; SWD/JTAG through an existing crate (candidate `probe-rs`, check crates.io first); Hantek over `rusb` if the protocol allows; PicoScope stays an optional peer (vendor SDK needs FFI, which `forbid(unsafe_code)` rules out); bring-up recipes with pass or fail | 4,500 | 4 | A recipe file for the pedalboard controller passes or fails the `bring_up` gate |
 | E8 | First article and metrology | Fit coupons requested through E2 parameters, measured-vs-nominal log, per-printer compensation hints (hole shrink), "one before many" rule in the gates | 1,200 | 1 | Printing 28 spacers is blocked until one measured spacer is recorded as fitting the rod |
-| E9 | City packs and capability planner | Pluggable city data (`cities/vienna/`, section 9): spaces, machines, briefings, booking, house rules, file conventions, how-tos, each fact dated and sourced; project needs against home and space profiles; where each part gets made; what is missing; visit plan; cost roll-up over all BOM categories | 2,400 | 3 | The pedalboard produces a per-location plan with the briefings to book first; a second city loads from data alone, with no Rust change |
+| E9 | Capability planner on city packs | Reads city and machine packs (loader is E0, Vienna content is data, section 9): project needs against home and space profiles; where each part gets made; what is missing; briefings to book; visit plan; cost roll-up over all BOM categories | 1,600 | 2 | The pedalboard produces a per-location plan with the briefings to book first; a second city loads from data alone, with no Rust change |
 | E10 | Device test bench | Firmware build wrapper (cargo, elf to UF2), flash, serial check; USB MIDI monitor and note-map test through an existing crate (candidate `midir`, check crates.io first); HID later | 1,300 | 1 | "Press every pedal" ticks 30 notes on channel 4 and writes the result to the gate |
 | E11 | Build book | From project state: Markdown build guide with BOM, plates, drawings, measured values and photos, for others to rebuild | 1,000 | 1 | organcraft's pedalboard README section is generated, not hand-kept |
 | E12 | Laser workbench | The friendly front end the makerspace lasers lack (section 9): import SVG, DXF, PDF; fix the usual faults (units, open paths, duplicates, text not converted, stroke width); cut, score and engrave as named operations mapped to each machine's own convention; kerf and fit tests; nesting on real sheet sizes; time and cost estimate; material allow and deny list; export in the form the space's laser software takes, plus a one-page job card | 3,000 | 3 | A box with finger joints goes from SolidCraft or DXF to a Happylab-ready file and job card; a PVC job is refused; first cut fits without a second trip |
-| | **Total** | | **29,900** | **28** | 13,240 + 29,900 = about 43,100; the 40k mark is passed before E11 and the E4 viewer extras |
+| | **Total** | | **32,100** | **30** | 13,240 + 32,100 = about 45,300; the 40k mark is passed before E11 and E4. If PatternCraft owns the 2D kernel (section 12), E5 and E12 shrink by roughly 2,500 and the total lands near 43k |
 
 The day figures are agent working days with one agent in the repo; several can run in parallel
 where crates do not overlap (E5 and E7, for example), so the calendar time is closer to two weeks.
 
 ### Pathways
 
-- **P1 Pedalboard to first key** (Sandra's own, proves A and E): E1, E2 (generator adapter
-  first), E3, E8, E10. About 10 days. Ends with one key built, measured and playing a note.
+- **P1 Pedalboard to first key** (Sandra's own, proves A and E): E0, E1, E2 (generator adapter
+  first), E3, E8, E10. About 12 days. Ends with one key built, measured and playing a note.
 - **P2 Model to printed part** (the Hacker News chain, proves C): E2 (SolidCraft), E3, E6.
   Shares E2 and E3 with P1.
 - **P3 Board to bring-up** (with BoardCraft, proves D): E7, E10, plus STEP read from E4 so the
@@ -333,8 +335,8 @@ spaces' own published material and which from a visit.
 
 ## 10. Decisions needed from Sandra
 
-1. **Bench policy.** Delegate live instruments to the Python bench servers over a mesh and port
-   only measurement and decode math (recommended), or port the drivers into `makercraft-hal`.
+1. **Bench policy.** DECIDED 2026-12-13: port into Rust, Python servers optional peers only
+   (section 12). Open sub-question: drop PicoScope or keep it as an optional peer.
 2. **SQLite for jobs.** The PRD forbids a database until a job queue exists; E6 is that queue.
 3. **Slicer.** PrusaSlicer or OrcaSlicer as the first supported CLI.
 4. **Reference rig.** Which printer and CNC are physically available for the hardware session;
@@ -343,11 +345,103 @@ spaces' own published material and which from a visit.
    a SolidCraft script so the project shows the SolidCraft path.
 6. **PRD non-goals.** "No slicer engine" stays true with E3 (orchestration only). "No CAD
    modeling" stays true with E2. E5 is a real CAM engine and needs the non-goal list amended.
-7. **Which laser problem.** Is the target the first-time user at Happylab (who has working but
+7. **2D kernel.** Shared crate with PatternCraft (preferred), fold PatternCraft into MakerCraft,
+   or keep both and limit MakerCraft to file preparation.
+8. **Which laser problem.** Is the target the first-time user at Happylab (who has working but
    unfriendly software), or a space where the laser really sits unused? The answer decides
    whether file preparation is enough or a sender is wanted, and which space to visit first.
 
-## 11. BoardCraft notes from the same session
+## 12. Structure decisions of 2026-12-13: packs, builds, ownership
+
+Three instructions from Sandra after the first version of this document: MakerCraft is to go for
+the Storytold community space; city-specific material must be a plugin type, with other plugin
+types to follow; and specific projects such as the organ pedalboard must sit in well organized
+subdivisions. She also pointed at RobotCraft and robotics-mcp as a further overlap.
+
+### 12.1 Why this forces a pack system
+
+A Storytold app must build from a fresh clone, alone, on three platforms, and be useful to a
+stranger. Today the Rust source mentions Vienna, Happylab, Metalab or Maker Austria 69 times in
+10 files and organcraft or the pedalboard in 5 files (including `calc.rs` and the core tests).
+That is Sandra's city and Sandra's project compiled into a general tool. It has to become data.
+
+Plugins here mean data packs, not loaded code: no dynamic libraries, nothing executed from a
+pack, so `forbid(unsafe_code)` and the hostile-input rule both hold. A pack is a folder with a
+manifest.
+
+```
+<pack>/pack.toml     kind, id, title, version, language, requires, reviewed (date), sources
+```
+
+| Kind | Holds | First instance |
+|---|---|---|
+| `city` | Spaces, access, briefings, booking, house rules, how-to pages | Vienna |
+| `machine` | Envelope, software path, file convention, operation mapping, kerf and feed tables | Happylab lasers, portal CNC, Prusas; the reference rig |
+| `material` | Density, price band, print and cut settings, allowed and refused processes | PETG, birch ply, acrylic |
+| `build` | One physical project in subdivisions (12.2) | organ pedalboard |
+| `recipe` | Bring-up and test procedures with expected values | pedalboard controller |
+| `skill` | Agent guides, as the eight bundled today | existing `skills/` |
+
+Search order: packs embedded in the binary (a small generic set, so the app is complete with
+nothing installed), then the user's config folder, then the open project folder. Later wins. A
+city pack may ship machine packs inside it. Later kinds that fit the same loader: supplier lists,
+language packs, course material for makerspace staff.
+
+For the Storytold pitch the Vienna pack is the worked example that proves the mechanism, in the
+same way TravelCraft's cartridges do. It ships as a pack, visibly dated, not as text in the UI.
+
+### 12.2 Builds in subdivisions
+
+A build is one physical thing. It is divided into assemblies, an assembly into parts, and every
+part names its process. The manifest maps onto files where they already are; nothing in
+organcraft has to move.
+
+```
+hardware/pedalboard/              (stays in the organcraft repo, which owns the design)
+  build.toml                      id, title, status: design | first-article | built, packs needed
+  assemblies/
+    frame.toml                    base board, cheeks, stop rail      -> saw, portal CNC
+    keys.toml                     30 key strips, sharp blocks        -> wood shop
+    pivot.toml                    rod, supports, spacers             -> buy, print
+    sensing.toml                  magnets, carriers, sensor mounts   -> print, buy
+    controller.toml               Pico, shift registers, case        -> solder, print
+    firmware.toml                 crate path, target, test recipe
+  cad/  stl/  drawings/  firmware/   (as today)
+  journal/                        first-article measurements, job outcomes, photos
+```
+
+Each part line carries: name, quantity, process (`print`, `mill`, `laser`, `saw`, `turn`, `buy`,
+`solder`, `flash`), source file, material, and optionally where it is to be made. Gates (E1) then
+run per assembly, so "sensing is printable and first-article checked, keys are not cut yet" is a
+state the app can show. A repo with several builds (organcraft has pedalboard and clicker) lists
+them in a `builds.toml` at the `hardware/` level. The existing flat cut list CSV stays valid as
+input; the manifest adds the grouping.
+
+### 12.3 Who owns what
+
+Checked on Goliath on 2026-12-13.
+
+| Repo | Owns | Overlap found | Resolution |
+|---|---|---|---|
+| makercraft | Build format, gates, preflight, slicing and job desk, bench, packs | | |
+| organcraft | The instrument; the pedalboard and clicker designs | none in code | Add `build.toml` there; MakerCraft reads it |
+| boardcraft | Board design gates; `saschirob-pdu` electronics | STEP hand-over not consumed | STEP read in E4; PDU appears as an assembly of the Saschibot build |
+| robotcraft (12,000 lines of Rust in four crates) | Robot studio: URDF, kinematics, simulation, tele-op; Saschibot design data | `docs/saschibot/` holds the physical build: `PLAN_HARDWARE_BUILD.md`, `KIT.md`, `BOX_FABRICATION_HAPPYLAB.md`; `assets/saschibot/fabrication/` holds 10 STLs and 4 DXFs; `saschibot.rs` has `bom` and `makerspace` subsystems | The build becomes a `build` pack in the robotcraft repo, same format as the pedalboard; RobotCraft keeps embodiment and drops its own BOM and makerspace answers in favour of the manifest |
+| robotics-mcp (Python) | Fleet robotics server | One Saschibot file (`pipeline/09_saschibot_active_inference_arm_lift.py`); the build is not there. `rust-saschirob-mcp` is archived, its content ported into robotcraft | Nothing to do for MakerCraft |
+| patterncraft (8,300 lines) | Vector to machine process: Pattern IR, SVG ingest, plotter, CNC, laser, embroidery output | Direct overlap with E5 (2D CAM) and E12 (laser workbench) | One 2D kernel, not two. Preferred: publish the Pattern IR and path operations as a crate on crates.io and use it from both apps, so neither has a sibling path dependency. MakerCraft then adds only what is specific to it: preflight for a named machine, city mapping, kerf coupons, job card |
+| Python bench servers | Live instruments today | Same instruments as `makercraft-hal` | Port (decided); optional peers afterwards |
+
+Saschibot is therefore the second build after the pedalboard, and a harder test of the format:
+printed and cut parts, a box made at Happylab, a KiCad board, a URDF. If one manifest format
+describes both, the subdivision design is right.
+
+### 12.4 Effect on the plan
+
+E0 (pack system) is new and comes first. E7 grows because drivers are ported. E9 shrinks because
+city content is data. E5 and E12 wait for the PatternCraft decision. The Storytold checklist is
+in `docs/STORYTOLD_BETA_TODO.md`.
+
+## 13. BoardCraft notes from the same session
 
 - `verify.ps1` passes (154 tests, smoke OK: 3 demos, 5 gates each, none green before a tool run).
 - STEP export exists (`adapters/kicad.rs` `export_step`, written as `preview.step` by

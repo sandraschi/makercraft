@@ -1,0 +1,23 @@
+title = "Maker Austria"
+
+[[fact]]
+key = "what_it_is"
+value = "An association-run open workshop, founded in October 2014 with a pay-as-you-wish membership, set up to cover wood and textile work alongside digital tools."
+source = "https://www.diezeitschrift.at/print/1857"
+checked = "2026-12-13"
+confidence = "published"
+note = "The article describes the founding years; membership terms may have changed since."
+
+[[fact]]
+key = "address"
+value = "Schönbrunner Strasse 125, 1050 Wien"
+source = "MakerCraft skill makercraft-vienna-makerspaces (2026-11); origin not recorded"
+checked = "2026-12-13"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "machine_list"
+value = "Not verified."
+source = "none found"
+checked = "2026-12-13"
+confidence = "unconfirmed"

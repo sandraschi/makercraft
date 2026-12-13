@@ -1,0 +1,12 @@
+kind = "machine"
+id = "happylab-laser-trotec"
+title = "Happylab Wien: Trotec CO2 lasers"
+version = "0.1.0"
+language = "en"
+description = "Placeholder for the Trotec lasers at Happylab Wien. Only the family and the model names are published; envelope, software path and file convention still have to be confirmed on site."
+requires = ["city:vienna"]
+reviewed = "2026-12-13"
+sources = [
+    "https://happylab.at/en_vie/workshops/einschulungen/laser-cutter",
+    "https://www.troteclaser.com/en/about-us/customer-stories/happylab",
+]

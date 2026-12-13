@@ -1,0 +1,60 @@
+title = "Happylab Wien"
+
+[[fact]]
+key = "address"
+value = "Schönngasse 15-17, 1020 Wien"
+source = "https://happylab.at/en_vie/news/coming-soon-trotec-q500"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Membership card gives access around the clock; machines are reserved online."
+source = "https://happylab.at/en_vie/zielgruppen/studenten"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "laser_families"
+value = "Trotec and Thunderlaser. One laser briefing covers both; each family has its own slides and wiki page."
+source = "https://happylab.at/en_vie/workshops/einschulungen/laser-cutter"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "laser_models_trotec"
+value = "Speedy 400 and Q500"
+source = "https://www.troteclaser.com/en/about-us/customer-stories/happylab"
+checked = "2026-12-13"
+confidence = "published"
+note = "Named in the vendor's customer story, not on a Happylab equipment list."
+
+[[fact]]
+key = "laser_bed"
+value = "1600 x 1000 mm"
+source = "MakerCraft built-in profile 'CO2 Laser 1600x1000 (Happylab)'; origin of the figure not recorded"
+checked = "2026-12-13"
+confidence = "unconfirmed"
+note = "No published page found that states this size. Measure or ask on site."
+
+[[fact]]
+key = "cnc_software"
+value = "The CNC courses are built on Vectric Cut2D and Cut3D."
+source = "https://happylab.at/en_vie/ausstattung"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "fdm_printers"
+value = "6x Prusa i3 MK3S and 2x Prusa XL with multiple tool heads"
+source = "https://happylab.at/en_vie/ausstattung"
+checked = "2026-10-18"
+confidence = "published"
+note = "Taken from an earlier read of the equipment page; not re-read on the pack's review date."
+
+[[fact]]
+key = "wood_workshop_briefing"
+value = "The wood workshop needs the 'ASU Holz' safety briefing first."
+source = "MakerCraft docs/ORGANCRAFT.md (2026-12-03); origin not recorded"
+checked = "2026-12-03"
+confidence = "unconfirmed"

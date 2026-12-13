@@ -1,0 +1,38 @@
+title = "Trotec CO2 lasers at Happylab Wien"
+
+[[fact]]
+key = "process"
+value = "laser"
+source = "https://happylab.at/en_vie/workshops/einschulungen/laser-cutter"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "models"
+value = "Speedy 400 and Q500"
+source = "https://www.troteclaser.com/en/about-us/customer-stories/happylab"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "envelope_mm"
+value = "unknown"
+source = "none found"
+checked = "2026-12-13"
+confidence = "unconfirmed"
+note = "Read the bed size off the machine or the space's wiki. Do not plan a sheet from this pack until this is confirmed."
+
+[[fact]]
+key = "software_path"
+value = "unknown"
+source = "none found"
+checked = "2026-12-13"
+confidence = "unconfirmed"
+note = "Which laser software the space runs, and the colour and stroke convention it expects, were not checked."
+
+[[fact]]
+key = "briefing_required"
+value = "Laser cutter briefing (covers Trotec and Thunderlaser)"
+source = "https://happylab.at/en_vie/workshops/einschulungen/laser-cutter"
+checked = "2026-12-13"
+confidence = "published"

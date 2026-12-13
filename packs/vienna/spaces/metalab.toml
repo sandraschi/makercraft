@@ -1,0 +1,30 @@
+title = "Metalab"
+
+[[fact]]
+key = "what_it_is"
+value = "A community space for pursuing your own technical curiosity, realising ideas and meeting others who do."
+source = "https://metalab.at"
+checked = "2026-12-13"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "Rathausstrasse 6, 1010 Wien"
+source = "MakerCraft skill makercraft-vienna-makerspaces (2026-11); origin not recorded"
+checked = "2026-12-13"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "access"
+value = "Drop in at open evenings or public events and ask for a tour; members get round-the-clock keycard access."
+source = "MakerCraft skill makercraft-vienna-makerspaces (2026-11); origin not recorded"
+checked = "2026-12-13"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "machine_list"
+value = "Not verified. The wiki that lists the machines could not be read remotely."
+source = "https://metalab.at/wiki"
+checked = "2026-10-18"
+confidence = "unconfirmed"
+note = "Ask on site or in the space's chat before relying on any machine being there."

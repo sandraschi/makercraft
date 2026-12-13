@@ -1,4 +1,4 @@
-# CLI Reference & 38-Tool MCP Server
+# CLI Reference & 40-Tool MCP Server
 
 MakerCraft ships a shared L1/L2/L3 Rust workspace (`makercraft-hal`, `makercraft-core`, `makercraft-mcp`, `makercraft-app`) so human operators and AI agents drive the exact same command bus.
 
@@ -17,7 +17,7 @@ makercraft-mcp skills list
 makercraft-mcp skills export --to .cursor\skills
 ```
 
-## MCP `2026-07-28` Stdio Server (38 Tools)
+## MCP `2026-07-28` Stdio Server (40 Tools)
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.

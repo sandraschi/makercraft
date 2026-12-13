@@ -13,7 +13,7 @@ What was run, not just read:
 
 ## 1. Verdict in short
 
-MakerCraft is a wide and honest toolbox (37 MCP tool names found, 13,240 lines of Rust in four
+MakerCraft is a wide and honest toolbox (38 MCP tools at the time of writing, 13,240 lines of Rust in four
 crates) that is strong at one thing nobody else in the chain does: checking a build before it
 leaves the house. It audits STLs, inspects DXFs, lints G-code, knows the makerspace machines and
 packs a USB stick.
@@ -157,7 +157,8 @@ Function:
 
 Docs and hygiene:
 
-- Tool count: README says 38, PRD says 18, TIERED_PLAN says 17 and 25; grep finds 37 names.
+- Tool count: README says 38, which is right (a test holds it; my first count of 37 missed the
+  app tool); PRD says 18 and TIERED_PLAN says 17 and 25, both stale. 40 since E0 slice 1.
 - PRD says "No database"; `rusqlite` is a dependency and the app code refers to SQLite.
 - PRD has the "HAL traits" heading twice and uses em dashes; README shows mojibake in its link
   row; TIERED_PLAN lists the NSIS installer as open while `installer/` and `dist/` exist.
@@ -594,6 +595,19 @@ first the pedalboard path to one playing key (section 7, P1), then the product l
 around a path that is known to work, with the first cookbook written from that experience. E13
 (the catalog engine) and E19 (i18n) can run in parallel from the start because they touch
 different files.
+
+## 16. Progress log
+
+- 2026-12-13, E0 slice 1 (Claude, Fable 5.2): `makercraft-core::packs` with manifest parsing and
+  validation, folder scanning, layering (built in, user folder, project), requirement checks,
+  confined file reads, sourced and dated fact files with three confidence levels, and a per-pack
+  count of what its facts rest on. Commands `packs.list` and `pack.read`, MCP tools `packs_list`
+  and `pack_read`, CLI `packs list` and `packs show`. First built-in packs as data under
+  `packs/vienna/`. 37 new tests (34 core, 3 MCP); workspace at 95 passing, clippy and fmt clean.
+  Format guide: [PACKS.md](PACKS.md).
+- Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
+  source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
+  `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.
 
 ## 15. BoardCraft notes from the same session
 

@@ -1,5 +1,14 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-13 - Pack system, slice 1 (roadmap E0)
+
+- **Data packs (`makercraft-core::packs`):** a pack is a folder with a `pack.toml` manifest; kinds city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin. Manifests are validated (id charset, unknown fields refused, 64 kB cap, review date, `requires` as `kind:id`). Folders are scanned with broken packs reported and not hiding good ones; layers are built in, user folder, project, later wins, overrides listed. File reads cannot leave the pack folder.
+- **Fact files:** every fact carries source, check date and confidence (`published`, `on-site`, `unconfirmed`); a file with an unsourced fact is invalid. `packs list` counts facts per level, and the review state is called `current`, not confirmed, because it is about the date only.
+- **Commands:** `packs.list` and `pack.read`; MCP tools `packs_list` and `pack_read` (catalog now 40); CLI `packs list` and `packs show`.
+- **First packs as data:** `packs/vienna/` (city, three spaces, one how-to) and a nested machine placeholder for Happylab's Trotec lasers. Desk review only: 0 facts on site, 11 published, 9 unconfirmed.
+- **Tests:** 37 new (34 core, 3 MCP), 95 in the workspace. New dependency `toml`.
+- **Not yet:** Vienna and pedalboard text is still in the Rust source and the bundled skill; the app tabs do not read packs. Format guide in `docs/PACKS.md`.
+
 ## 2026-12-13 - Analysis and roadmap (docs only)
 
 - **`docs/ANALYSIS_AND_ROADMAP_40K.md`:** who MakerCraft is for, an equipment ladder, a gap list checked against the code, twelve proposed extensions with line and day budgets, the pedalboard trajectory, and a plan for pluggable city packs (Vienna first) with a laser file-preparation workbench. No code change.

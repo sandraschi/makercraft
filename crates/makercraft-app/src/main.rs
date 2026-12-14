@@ -2,6 +2,7 @@ mod chat_dock;
 mod dashboard;
 mod dxf_calc_tab;
 mod embedded_tab;
+mod gates_panel;
 mod hardware_viz;
 mod project_tab;
 mod reference_views;

@@ -280,8 +280,38 @@ enum Commands {
         #[command(subcommand)]
         action: BuildAction,
     },
+    /// Geometry source discovery, staleness check, and confirm-gated regeneration (E2)
+    Geometry {
+        #[command(subcommand)]
+        action: GeometryAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum GeometryAction {
+    /// Discover parametric CAD source scripts and report source-newer-than-output staleness
+    Sources {
+        /// Project or build directory to scan
+        dir: String,
+    },
+    /// Plan (dry-run) or execute (--confirm) geometry regeneration from a source script
+    Regenerate {
+        /// Project or build directory
+        dir: String,
+        /// Relative path to script inside dir (e.g. cad/pedalboard.py)
+        script: String,
+        /// Optional relative output directory inside dir
+        #[arg(long, default_value = "")]
+        out_dir: String,
+        /// Optional key=value parameter overrides (may be repeated)
+        #[arg(long = "param")]
+        params: Vec<String>,
+        /// Actually execute the external generator CLI (otherwise dry-run)
+        #[arg(long)]
+        confirm: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -311,13 +341,16 @@ enum BuildAction {
     GateRun {
         /// Assembly id, for example frame
         assembly: String,
-        /// Gate name, for example geometry_ready
+        /// Gate name, for example geometry_ready or printable
         gate: String,
         /// Build id; may be left out when --dir holds exactly one build
         #[arg(long, default_value = "")]
         id: String,
         #[arg(long, default_value = "")]
         dir: String,
+        /// Optional machine profile for printable/toolpath_safe (e.g. ender3, prusa_mk4s, prusa_xl, happylab_cnc)
+        #[arg(long, default_value = "")]
+        profile: String,
     },
 }
 
@@ -423,7 +456,9 @@ pub fn tools_list() -> Value {
             {"name": "pack_read", "description": "Read one file of one data pack as text. The file path is relative to the pack and cannot leave it. Args: kind, id, file, dir (optional)", "inputSchema": {"type": "object", "properties": {"kind": {"type": "string"}, "id": {"type": "string"}, "file": {"type": "string"}, "dir": {"type": "string"}}, "required": ["kind", "id", "file"]}},
             {"name": "build_show", "description": "Show one build pack: status (design, first-article, built), assemblies with their parts (name, qty, process, source file, material), totals per process, and problems such as a missing source file or a status that no journal record backs. With no id the build is chosen when exactly one is loaded; otherwise the ids are listed. Args: dir (folder holding build packs, optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
         {"name": "build_gates", "description": "Gate state of one build, per assembly. Gates, in the order they must pass: geometry_ready, printable, sliced, toolpath_safe, fabricated, fits, bring_up; an assembly has only the gates its parts call for. Each gate is unrun, pass, fail, inconclusive or stale (a file it looked at changed, or an earlier gate was run again). Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
-        {"name": "gate_run", "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (only geometry_ready has one: STL must be a closed mesh, DXF must hold drawing entities). Args: assembly, gate, dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "assembly": {"type": "string"}, "gate": {"type": "string"}}, "required": ["assembly", "gate"]}},
+        {"name": "gate_run", "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (implemented: geometry_ready, printable, toolpath_safe). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable/toolpath_safe)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "assembly": {"type": "string"}, "gate": {"type": "string"}, "profile": {"type": "string"}}, "required": ["assembly", "gate"]}},
+        {"name": "geometry_sources", "description": "Discover parametric geometry source scripts (cad/*.py, *.solid, *.scad, *.cadcraft) in a project folder, probe installed CAD/generator CLIs (uv, solidcraft-cli, cadcraft-cli), and report source-newer-than-output staleness. Read only. Args: dir", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}, "required": ["dir"]}},
+        {"name": "geometry_regenerate", "description": "Plan (dry-run by default) or execute (confirm=true) geometry regeneration from a parametric source script (Python generator via uv, SolidCraft, or CADCraft). Refuses paths escaping dir. Args: dir, script, params (optional key->value object), out_dir (optional), confirm (optional bool, default false)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "script": {"type": "string"}, "params": {"type": "object", "additionalProperties": {"type": "string"}}, "out_dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["dir", "script"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -710,7 +745,33 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             id: arg_str(args, "id"),
             assembly: arg_str(args, "assembly"),
             gate: arg_str(args, "gate"),
+            profile: arg_str(args, "profile"),
         }),
+        "geometry_sources" | "geometry.sources" => run(Command::GeometrySources {
+            dir: arg_str(args, "dir"),
+        }),
+        "geometry_regenerate" | "geometry.regenerate" => {
+            let mut params = std::collections::BTreeMap::new();
+            if let Some(obj) = args.get("params").and_then(|v| v.as_object()) {
+                for (k, v) in obj {
+                    let val = v
+                        .as_str()
+                        .map(str::to_string)
+                        .unwrap_or_else(|| v.to_string());
+                    params.insert(k.clone(), val);
+                }
+            }
+            run(Command::GeometryRegenerate {
+                dir: arg_str(args, "dir"),
+                script: arg_str(args, "script"),
+                params,
+                out_dir: arg_str(args, "out_dir"),
+                confirm: args
+                    .get("confirm")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
+            })
+        }
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
             if skill_name.is_empty() {
@@ -1207,12 +1268,14 @@ fn main() {
                 gate,
                 id,
                 dir,
+                profile,
             } => {
                 let out = run(Command::GateRun {
                     dir,
                     id,
                     assembly,
                     gate,
+                    profile,
                 });
                 if let Some(err) = out["error"].as_str() {
                     eprintln!("{err}");
@@ -1231,6 +1294,30 @@ fn main() {
                 if outcome != "pass" {
                     std::process::exit(2);
                 }
+            }
+        },
+        Commands::Geometry { action } => match action {
+            GeometryAction::Sources { dir } => show(&run(Command::GeometrySources { dir })),
+            GeometryAction::Regenerate {
+                dir,
+                script,
+                out_dir,
+                params,
+                confirm,
+            } => {
+                let mut map = std::collections::BTreeMap::new();
+                for kv in params {
+                    if let Some((k, v)) = kv.split_once('=') {
+                        map.insert(k.trim().to_string(), v.trim().to_string());
+                    }
+                }
+                show(&run(Command::GeometryRegenerate {
+                    dir,
+                    script,
+                    params: map,
+                    out_dir,
+                    confirm,
+                }));
             }
         },
         Commands::Mcp => run_mcp_stdio(),
@@ -1367,7 +1454,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 43);
+        assert_eq!(tools.len(), 45);
     }
 
     #[test]
@@ -1408,6 +1495,8 @@ mod tests {
             "build_show",
             "build_gates",
             "gate_run",
+            "geometry_sources",
+            "geometry_regenerate",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

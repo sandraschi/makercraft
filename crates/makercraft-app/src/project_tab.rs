@@ -1,6 +1,7 @@
 //! Multi-discipline Project Workspace, Interactive BOM / Cut-List Tracker,
 //! and Batch STL Auditor UI tab (`BenchTab::Project`).
 
+use crate::gates_panel::GatesPanelState;
 use eframe::egui;
 use makercraft_core::project::{inspect_project, ProjectReport};
 use makercraft_core::FilamentMaterial;
@@ -44,6 +45,7 @@ pub struct ProjectTabState {
     pub error: Option<String>,
     pub bom_status: HashMap<String, BomStatus>,
     pub pending_stl_preview: Option<String>,
+    pub gates_panel: GatesPanelState,
 }
 
 impl Default for ProjectTabState {
@@ -62,6 +64,7 @@ impl Default for ProjectTabState {
             error: None,
             bom_status: HashMap::new(),
             pending_stl_preview: None,
+            gates_panel: GatesPanelState::default(),
         }
     }
 }
@@ -83,6 +86,7 @@ impl ProjectTabState {
                 self.report = None;
             }
         }
+        self.gates_panel.refresh(trimmed);
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui) {
@@ -193,6 +197,10 @@ impl ProjectTabState {
                         ui.small(format!("Mesh: {wt} | Bed: {fit} ({})", rep.printer_profile));
                     });
                 });
+
+                let dir_snapshot = self.dir_input.clone();
+                let profile_snapshot = self.printer_profile.clone();
+                self.gates_panel.ui(ui, &dir_snapshot, &profile_snapshot);
 
                 if !rep.stl_audits.is_empty() {
                     ui.add_space(8.0);

@@ -3,8 +3,8 @@
 
 use makercraft_core::builds::{load_build, parse_assembly, parse_build, Build};
 use makercraft_core::gates::{
-    gate_applies, gate_inputs, gate_report, run_gate, sha256_file, GateError, GateId, GateOutcome,
-    GateState, GATES_FILE,
+    gate_applies, gate_inputs, gate_report, run_gate, run_gate_with_profile, sha256_file,
+    GateError, GateId, GateOutcome, GateState, GATES_FILE,
 };
 use makercraft_core::packs::{scan_dir, Pack, PackKind, PackOrigin};
 use makercraft_core::{dispatch, Command};
@@ -336,18 +336,16 @@ fn a_gate_with_no_check_behind_it_cannot_be_passed_and_writes_nothing() -> T {
     let root = shelf("nocheck")?;
     let (pack, build) = loaded(&root)?;
     run_gate(&pack, &build, "frame", GateId::GeometryReady).map_err(|e| e.to_string())?;
+    run_gate(&pack, &build, "frame", GateId::Printable).map_err(|e| e.to_string())?;
     let before = record_lines(&root)?.len();
-    let err = run_gate(&pack, &build, "frame", GateId::Printable);
+    let err = run_gate(&pack, &build, "frame", GateId::Sliced);
     assert!(matches!(err, Err(GateError::NoCheck(_))), "{err:?}");
     assert_eq!(
         record_lines(&root)?.len(),
         before,
         "a refused run must leave no record"
     );
-    assert_eq!(
-        state_of(&root, "frame", GateId::Printable)?,
-        GateState::Unrun
-    );
+    assert_eq!(state_of(&root, "frame", GateId::Sliced)?, GateState::Unrun);
     cleanup(&root)
 }
 
@@ -545,6 +543,7 @@ fn the_command_bus_shows_and_runs_gates() -> T {
         id: "shelf".to_string(),
         assembly: "frame".to_string(),
         gate: "geometry_ready".to_string(),
+        profile: String::new(),
     });
     assert_eq!(ran["outcome"], "pass", "{ran}");
     assert_eq!(ran["seq"], 1);
@@ -555,11 +554,22 @@ fn the_command_bus_shows_and_runs_gates() -> T {
     });
     assert_eq!(shown["assemblies"][0]["gates"][0]["state"], "pass");
 
-    let refused = dispatch(Command::GateRun {
+    let printable = dispatch(Command::GateRun {
         dir: dir.clone(),
         id: "shelf".to_string(),
         assembly: "frame".to_string(),
         gate: "printable".to_string(),
+        profile: "prusa_mk4s".to_string(),
+    });
+    assert_eq!(printable["outcome"], "pass", "{printable}");
+    assert_eq!(printable["seq"], 2);
+
+    let refused = dispatch(Command::GateRun {
+        dir: dir.clone(),
+        id: "shelf".to_string(),
+        assembly: "frame".to_string(),
+        gate: "sliced".to_string(),
+        profile: String::new(),
     });
     assert!(refused["error"].as_str().is_some(), "{refused}");
     let unknown = dispatch(Command::GateRun {
@@ -567,7 +577,162 @@ fn the_command_bus_shows_and_runs_gates() -> T {
         id: "shelf".to_string(),
         assembly: "frame".to_string(),
         gate: "launch".to_string(),
+        profile: String::new(),
     });
     assert!(unknown["error"].as_str().is_some(), "{unknown}");
+    cleanup(&root)
+}
+
+fn tetra_stl(dx: f32, dy: f32, dz: f32) -> String {
+    format!(
+        "solid t\n\
+facet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex {dx} 0 0\nvertex 0 {dy} 0\nendloop\nendfacet\n\
+facet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 0 0 {dz}\nvertex {dx} 0 0\nendloop\nendfacet\n\
+facet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 0 {dy} 0\nvertex 0 0 {dz}\nendloop\nendfacet\n\
+facet normal 0 0 0\nouter loop\nvertex {dx} 0 0\nvertex 0 0 {dz}\nvertex 0 {dy} 0\nendloop\nendfacet\n\
+endsolid t\n"
+    )
+}
+
+#[test]
+fn printable_checks_bed_envelope_and_passes_on_larger_printer() -> T {
+    let root = shelf("printable_bed")?;
+    // 280x280x20 mm closed tetrahedron: too large for Ender-3 (220x220x250), fits Prusa XL (360x360x360).
+    write(
+        &root.join("shelf/stl/bracket.stl"),
+        &tetra_stl(280.0, 280.0, 20.0),
+    )?;
+    let (pack, build) = loaded(&root)?;
+    let geo = run_gate(&pack, &build, "frame", GateId::GeometryReady).map_err(|e| e.to_string())?;
+    assert_eq!(geo.outcome, GateOutcome::Pass);
+
+    let small = run_gate_with_profile(&pack, &build, "frame", GateId::Printable, Some("ender3"))
+        .map_err(|e| e.to_string())?;
+    assert_eq!(small.outcome, GateOutcome::Fail);
+    assert!(
+        small.detail.iter().any(|d| d.contains("exceeds")),
+        "{small:?}"
+    );
+    assert_eq!(
+        state_of(&root, "frame", GateId::Printable)?,
+        GateState::Fail
+    );
+
+    let large = run_gate_with_profile(&pack, &build, "frame", GateId::Printable, Some("prusa_xl"))
+        .map_err(|e| e.to_string())?;
+    assert_eq!(large.outcome, GateOutcome::Pass);
+    assert_eq!(large.upstream.get("geometry_ready"), Some(&geo.seq));
+    assert_eq!(
+        state_of(&root, "frame", GateId::Printable)?,
+        GateState::Pass
+    );
+
+    // Changing the STL after printable passes makes both geometry_ready and printable stale.
+    write(
+        &root.join("shelf/stl/bracket.stl"),
+        &tetra_stl(20.0, 20.0, 20.0),
+    )?;
+    assert_eq!(
+        state_of(&root, "frame", GateId::GeometryReady)?,
+        GateState::Stale
+    );
+    assert_eq!(
+        state_of(&root, "frame", GateId::Printable)?,
+        GateState::Stale
+    );
+    cleanup(&root)
+}
+
+#[test]
+fn printable_rejects_degenerate_thin_mesh() -> T {
+    let root = shelf("printable_thin")?;
+    write(
+        &root.join("shelf/stl/bracket.stl"),
+        &tetra_stl(20.0, 20.0, 0.1),
+    )?;
+    let (pack, build) = loaded(&root)?;
+    run_gate(&pack, &build, "frame", GateId::GeometryReady).map_err(|e| e.to_string())?;
+    let rec = run_gate(&pack, &build, "frame", GateId::Printable).map_err(|e| e.to_string())?;
+    assert_eq!(rec.outcome, GateOutcome::Fail);
+    assert!(
+        rec.detail.iter().any(|d| d.contains("degenerate")),
+        "{rec:?}"
+    );
+    cleanup(&root)
+}
+
+#[test]
+fn toolpath_safe_lints_cnc_gcode_and_flags_raw_dxf_inconclusive() -> T {
+    let root = scratch("toolpath_safe")?;
+    let b = root.join("router");
+    write(
+        &b.join("pack.toml"),
+        "kind = \"build\"\nid = \"router\"\ntitle = \"router\"\nversion = \"0.1.0\"\n",
+    )?;
+    write(
+        &b.join("build.toml"),
+        "status = \"design\"\nassemblies = [\"plate\", \"raw\"]\n",
+    )?;
+    write(
+        &b.join("assemblies/plate.toml"),
+        "title = \"Plate\"\n\n[[part]]\nname = \"base\"\nqty = 1\nprocess = \"mill\"\nsource = \"gcode/base.nc\"\n",
+    )?;
+    write(
+        &b.join("assemblies/raw.toml"),
+        "title = \"Raw\"\n\n[[part]]\nname = \"side\"\nqty = 1\nprocess = \"mill\"\nsource = \"dxf/side.dxf\"\n",
+    )?;
+    // Safe GRBL program inside 300x180x45 envelope
+    write(
+        &b.join("gcode/base.nc"),
+        "G21\nG90\nG0 Z10\nG0 X10 Y10\nG1 Z-2 F200\nG1 X50 Y10 F400\nG0 Z10\nM30\n",
+    )?;
+    write(&b.join("dxf/side.dxf"), DXF)?;
+    let (pack, build) = loaded(&root)?;
+
+    // Raw DXF passes geometry_ready, then toolpath_safe is inconclusive (no CAM G-code yet).
+    let raw_geo =
+        run_gate(&pack, &build, "raw", GateId::GeometryReady).map_err(|e| e.to_string())?;
+    assert_eq!(raw_geo.outcome, GateOutcome::Pass);
+    let raw_tp = run_gate(&pack, &build, "raw", GateId::ToolpathSafe).map_err(|e| e.to_string())?;
+    assert_eq!(raw_tp.outcome, GateOutcome::Inconclusive);
+    assert_eq!(
+        state_of(&root, "raw", GateId::ToolpathSafe)?,
+        GateState::Inconclusive
+    );
+
+    // Plate assembly with safe .nc file passes geometry_ready and toolpath_safe.
+    let plate_geo =
+        run_gate(&pack, &build, "plate", GateId::GeometryReady).map_err(|e| e.to_string())?;
+    assert_eq!(plate_geo.outcome, GateOutcome::Pass);
+    let plate_tp =
+        run_gate(&pack, &build, "plate", GateId::ToolpathSafe).map_err(|e| e.to_string())?;
+    assert_eq!(plate_tp.outcome, GateOutcome::Pass, "{plate_tp:?}");
+    assert_eq!(
+        state_of(&root, "plate", GateId::ToolpathSafe)?,
+        GateState::Pass
+    );
+
+    // Replace with out-of-envelope + rapid-plunge G-code: geometry_ready & toolpath_safe go stale,
+    // re-running geometry_ready passes syntax, and toolpath_safe fails safety lint.
+    write(
+        &b.join("gcode/base.nc"),
+        "G21\nG90\nG0 X999 Y999 Z-25\nM30\n",
+    )?;
+    assert_eq!(
+        state_of(&root, "plate", GateId::ToolpathSafe)?,
+        GateState::Stale
+    );
+    run_gate(&pack, &build, "plate", GateId::GeometryReady).map_err(|e| e.to_string())?;
+    let unsafe_tp =
+        run_gate(&pack, &build, "plate", GateId::ToolpathSafe).map_err(|e| e.to_string())?;
+    assert_eq!(unsafe_tp.outcome, GateOutcome::Fail, "{unsafe_tp:?}");
+    assert!(
+        unsafe_tp.detail.iter().any(|d| d.contains("error(s)")),
+        "{unsafe_tp:?}"
+    );
+    assert_eq!(
+        state_of(&root, "plate", GateId::ToolpathSafe)?,
+        GateState::Fail
+    );
     cleanup(&root)
 }

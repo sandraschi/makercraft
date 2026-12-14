@@ -23,6 +23,7 @@ pub mod builds;
 pub mod calc;
 pub mod dxf;
 pub mod gates;
+pub mod geometry_source;
 pub mod i18n;
 pub mod packs;
 pub mod project;
@@ -1056,6 +1057,20 @@ pub enum Command {
         id: String,
         assembly: String,
         gate: String,
+        profile: String,
+    },
+    /// Discover parametric geometry source scripts (cad/*.py, *.solid, *.scad, *.cadcraft)
+    /// and check source-newer-than-output staleness.
+    GeometrySources {
+        dir: String,
+    },
+    /// Plan or confirm-gated regenerate geometry from a parametric source script.
+    GeometryRegenerate {
+        dir: String,
+        script: String,
+        params: std::collections::BTreeMap<String, String>,
+        out_dir: String,
+        confirm: bool,
     },
 }
 
@@ -1611,7 +1626,16 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             id,
             assembly,
             gate,
-        } => gates::run_json(&dir, &id, &assembly, &gate),
+            profile,
+        } => gates::run_json(&dir, &id, &assembly, &gate, &profile),
+        Command::GeometrySources { dir } => geometry_source::sources_json(&dir),
+        Command::GeometryRegenerate {
+            dir,
+            script,
+            params,
+            out_dir,
+            confirm,
+        } => geometry_source::regenerate_json(&dir, &script, &params, &out_dir, confirm),
         Command::SerialExchange {
             port,
             baud,

@@ -20,8 +20,8 @@
 use crate::builds::{Assembly, Build, Process, JOURNAL_DIR};
 use crate::dxf::parse_dxf;
 use crate::packs::{is_confined, Pack};
-use crate::parse_stl;
 use crate::project::mesh_topology;
+use crate::{parse_stl, pick_profile, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -511,6 +511,26 @@ fn check_geometry(root: &Path, assembly: &Assembly) -> Finding {
                     )),
                 },
             },
+            "gcode" | "nc" | "ngc" | "tap" | "gco" => match std::fs::read_to_string(&path) {
+                Err(e) => {
+                    fail = true;
+                    detail.push(format!("{rel}: {e}"));
+                }
+                Ok(text) => match MakerEngine::lint_gcode(&text) {
+                    Err(e) => {
+                        fail = true;
+                        detail.push(format!("{rel}: {e}"));
+                    }
+                    Ok(report) if report.total_lines == 0 => {
+                        fail = true;
+                        detail.push(format!("{rel}: empty G-code file"));
+                    }
+                    Ok(report) => detail.push(format!(
+                        "{rel}: valid G-code ({} lines, {} segments)",
+                        report.total_lines, report.segment_count
+                    )),
+                },
+            },
             other => {
                 unknown = true;
                 let kind = if other.is_empty() {
@@ -532,19 +552,228 @@ fn check_geometry(root: &Path, assembly: &Assembly) -> Finding {
     Finding { outcome, detail }
 }
 
-fn has_check(gate: GateId) -> bool {
-    gate == GateId::GeometryReady
+/// Minimum dimension (mm) along any axis for an FDM-printable part (one 0.4 mm nozzle line).
+const MIN_PRINTABLE_DIM_MM: f64 = 0.4;
+
+/// `printable`: every `Process::Print` STL opens, is a closed manifold mesh, has non-degenerate
+/// thickness (>= 0.4 mm on all axes), and fits inside the target printer's build envelope
+/// (allowing 90 deg XY rotation). Non-STL sources are inconclusive, never a pass.
+fn check_printable(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> Finding {
+    let mut fail = false;
+    let mut unknown = false;
+    let mut detail = Vec::new();
+    let sources: BTreeSet<&str> = assembly
+        .parts
+        .iter()
+        .filter(|p| p.process == Process::Print)
+        .filter_map(|p| p.source.as_deref())
+        .collect();
+    for rel in sources {
+        let path = match confined(root, rel) {
+            Ok(p) => p,
+            Err(e) => {
+                fail = true;
+                detail.push(format!("{rel}: {e}"));
+                continue;
+            }
+        };
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or(rel);
+        match ext.as_str() {
+            "stl" => match std::fs::read(&path) {
+                Err(e) => {
+                    fail = true;
+                    detail.push(format!("{rel}: {e}"));
+                }
+                Ok(bytes) => match parse_stl(name, &bytes) {
+                    Err(e) => {
+                        fail = true;
+                        detail.push(format!("{rel}: {e}"));
+                    }
+                    Ok(mesh) => {
+                        let topo = mesh_topology(&mesh);
+                        let dx = f64::from(mesh.max[0] - mesh.min[0]).abs();
+                        let dy = f64::from(mesh.max[1] - mesh.min[1]).abs();
+                        let dz = f64::from(mesh.max[2] - mesh.min[2]).abs();
+                        let fits_xy = (dx <= profile.bed_x_mm && dy <= profile.bed_y_mm)
+                            || (dy <= profile.bed_x_mm && dx <= profile.bed_y_mm);
+                        let fits_z = dz <= profile.max_z_mm;
+                        let thick_enough = dx >= MIN_PRINTABLE_DIM_MM
+                            && dy >= MIN_PRINTABLE_DIM_MM
+                            && dz >= MIN_PRINTABLE_DIM_MM;
+                        if !topo.closed() {
+                            fail = true;
+                            detail.push(format!("{rel}: not watertight ({})", topo.summary()));
+                        } else if !thick_enough {
+                            fail = true;
+                            detail.push(format!(
+                                "{rel}: degenerate dimensions {dx:.2} x {dy:.2} x {dz:.2} mm (< {MIN_PRINTABLE_DIM_MM:.1} mm)"
+                            ));
+                        } else if !(fits_xy && fits_z) {
+                            fail = true;
+                            detail.push(format!(
+                                "{rel}: {dx:.1} x {dy:.1} x {dz:.1} mm exceeds {} ({:.0}x{:.0}x{:.0} mm)",
+                                profile.name, profile.bed_x_mm, profile.bed_y_mm, profile.max_z_mm
+                            ));
+                        } else {
+                            detail.push(format!(
+                                "{rel}: {dx:.1} x {dy:.1} x {dz:.1} mm, closed mesh, fits {} ({:.0}x{:.0}x{:.0} mm)",
+                                profile.name, profile.bed_x_mm, profile.bed_y_mm, profile.max_z_mm
+                            ));
+                        }
+                    }
+                },
+            },
+            other => {
+                unknown = true;
+                let kind = if other.is_empty() {
+                    "this kind of"
+                } else {
+                    other
+                };
+                detail.push(format!(
+                    "{rel}: printable check only reads STL so far (got {kind}), not judged"
+                ));
+            }
+        }
+    }
+    let outcome = if fail {
+        GateOutcome::Fail
+    } else if unknown {
+        GateOutcome::Inconclusive
+    } else {
+        GateOutcome::Pass
+    };
+    Finding { outcome, detail }
 }
 
-fn checker_name(gate: GateId) -> String {
-    format!(
-        "makercraft-core {} {}/1",
-        env!("CARGO_PKG_VERSION"),
-        gate.as_str()
+/// `toolpath_safe`: every mill/laser/turn G-code source passes [`MakerEngine::lint_gcode_with_profile`]
+/// with zero safety errors. Raw geometry sources (DXF, SVG, STEP) without a generated toolpath
+/// are inconclusive, never a pass.
+fn check_toolpath_safe(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> Finding {
+    let mut fail = false;
+    let mut unknown = false;
+    let mut detail = Vec::new();
+    let sources: BTreeSet<&str> = assembly
+        .parts
+        .iter()
+        .filter(|p| matches!(p.process, Process::Mill | Process::Laser | Process::Turn))
+        .filter_map(|p| p.source.as_deref())
+        .collect();
+    for rel in sources {
+        let path = match confined(root, rel) {
+            Ok(p) => p,
+            Err(e) => {
+                fail = true;
+                detail.push(format!("{rel}: {e}"));
+                continue;
+            }
+        };
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        match ext.as_str() {
+            "gcode" | "nc" | "ngc" | "tap" | "gco" => match std::fs::read_to_string(&path) {
+                Err(e) => {
+                    fail = true;
+                    detail.push(format!("{rel}: {e}"));
+                }
+                Ok(text) => match MakerEngine::lint_gcode_with_profile(&text, profile) {
+                    Err(e) => {
+                        fail = true;
+                        detail.push(format!("{rel}: {e}"));
+                    }
+                    Ok(report) if report.total_lines == 0 => {
+                        fail = true;
+                        detail.push(format!("{rel}: empty G-code program"));
+                    }
+                    Ok(report) if !report.passes_safety || !report.errors.is_empty() => {
+                        fail = true;
+                        let first = report
+                            .errors
+                            .first()
+                            .map(String::as_str)
+                            .unwrap_or("safety violation");
+                        detail.push(format!(
+                            "{rel}: {} error(s) against {} ({first})",
+                            report.errors.len(),
+                            profile.name
+                        ));
+                    }
+                    Ok(report) => {
+                        detail.push(format!(
+                            "{rel}: safe against {} ({} lines, {} warning(s), {:.1} min)",
+                            profile.name,
+                            report.total_lines,
+                            report.warnings.len(),
+                            report.estimated_minutes
+                        ));
+                    }
+                },
+            },
+            other => {
+                unknown = true;
+                let kind = if other.is_empty() { "non-gcode" } else { other };
+                detail.push(format!(
+                    "{rel}: source is {kind}, not a toolpath G-code yet; run CAM first"
+                ));
+            }
+        }
+    }
+    let outcome = if fail {
+        GateOutcome::Fail
+    } else if unknown {
+        GateOutcome::Inconclusive
+    } else {
+        GateOutcome::Pass
+    };
+    Finding { outcome, detail }
+}
+
+fn has_check(gate: GateId) -> bool {
+    matches!(
+        gate,
+        GateId::GeometryReady | GateId::Printable | GateId::ToolpathSafe
     )
 }
 
-/// Run one gate: check the files, write the record, return it.
+fn resolve_gate_profile(gate: GateId, profile: Option<&str>) -> Option<MachineProfile> {
+    match gate {
+        GateId::Printable => Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(name) => pick_profile(name),
+            None => MachineProfile::default_printer(),
+        }),
+        GateId::ToolpathSafe => Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(name) => pick_profile(name),
+            None => MachineProfile::default_cnc(),
+        }),
+        _ => None,
+    }
+}
+
+fn checker_name(gate: GateId, profile: Option<&MachineProfile>) -> String {
+    match profile {
+        Some(p) => format!(
+            "makercraft-core {} {}/1 [{}]",
+            env!("CARGO_PKG_VERSION"),
+            gate.as_str(),
+            p.name
+        ),
+        None => format!(
+            "makercraft-core {} {}/1",
+            env!("CARGO_PKG_VERSION"),
+            gate.as_str()
+        ),
+    }
+}
+
+/// Run one gate with default machine profile: check the files, write the record, return it.
 ///
 /// Refused, with nothing written, when the assembly does not have the gate, when an earlier
 /// gate of the assembly is not passing, when no check exists for the gate, or when the build
@@ -554,6 +783,18 @@ pub fn run_gate(
     build: &Build,
     assembly: &str,
     gate: GateId,
+) -> Result<GateRecord, GateError> {
+    run_gate_with_profile(pack, build, assembly, gate, None)
+}
+
+/// Run one gate against an optional machine profile name (e.g. `prusa_mk4s`, `prusa_xl`,
+/// `happylab_cnc`). Ignored for gates that do not depend on a machine envelope.
+pub fn run_gate_with_profile(
+    pack: &Pack,
+    build: &Build,
+    assembly: &str,
+    gate: GateId,
+    profile: Option<&str>,
 ) -> Result<GateRecord, GateError> {
     let asm = find_assembly(build, assembly)?;
     if !gate_applies(asm, gate) {
@@ -575,7 +816,25 @@ pub fn run_gate(
         return Err(GateError::NoCheck(gate.as_str().to_string()));
     }
 
-    let mut finding = check_geometry(root, asm);
+    let machine = resolve_gate_profile(gate, profile);
+    let mut finding = match gate {
+        GateId::GeometryReady => check_geometry(root, asm),
+        GateId::Printable => {
+            let prof = machine
+                .as_ref()
+                .cloned()
+                .unwrap_or_else(MachineProfile::default_printer);
+            check_printable(root, asm, &prof)
+        }
+        GateId::ToolpathSafe => {
+            let prof = machine
+                .as_ref()
+                .cloned()
+                .unwrap_or_else(MachineProfile::default_cnc);
+            check_toolpath_safe(root, asm, &prof)
+        }
+        _ => return Err(GateError::NoCheck(gate.as_str().to_string())),
+    };
     let mut inputs = BTreeMap::new();
     for rel in input_files(asm, gate) {
         match confined(root, &rel).and_then(|p| sha256_file(&p)) {
@@ -598,7 +857,7 @@ pub fn run_gate(
         outcome: finding.outcome,
         inputs,
         upstream,
-        checker: checker_name(gate),
+        checker: checker_name(gate, machine.as_ref()),
         detail: finding.detail,
     };
     append_record(root, &record)?;
@@ -635,7 +894,13 @@ pub fn report_json(dir: &str, id: &str) -> serde_json::Value {
 
 /// `gate.run`: run one gate of one assembly and return the record it wrote.
 #[must_use]
-pub fn run_json(dir: &str, id: &str, assembly: &str, gate: &str) -> serde_json::Value {
+pub fn run_json(
+    dir: &str,
+    id: &str,
+    assembly: &str,
+    gate: &str,
+    profile: &str,
+) -> serde_json::Value {
     let Some(gate_id) = GateId::parse(gate) else {
         let names: Vec<&str> = GateId::ALL.iter().map(|g| g.as_str()).collect();
         return serde_json::json!({
@@ -643,8 +908,9 @@ pub fn run_json(dir: &str, id: &str, assembly: &str, gate: &str) -> serde_json::
             "gates": names,
         });
     };
+    let prof = (!profile.trim().is_empty()).then_some(profile.trim());
     crate::builds::with_build(dir, id, |pack, build| {
-        match run_gate(pack, build, assembly.trim(), gate_id) {
+        match run_gate_with_profile(pack, build, assembly.trim(), gate_id, prof) {
             Ok(record) => serde_json::to_value(&record)
                 .unwrap_or_else(|e| serde_json::json!({"error": e.to_string()})),
             Err(e) => serde_json::json!({"error": e.to_string()}),

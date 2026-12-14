@@ -605,6 +605,15 @@ different files.
   and `pack_read`, CLI `packs list` and `packs show`. First built-in packs as data under
   `packs/vienna/`. 37 new tests (34 core, 3 MCP); workspace at 95 passing, clippy and fmt clean.
   Format guide: [PACKS.md](PACKS.md).
+- 2026-12-14, E0 slice 2 (Claude, Fable 5.2): build manifests. `makercraft-core::builds` reads
+  `build.toml` and `assemblies/*.toml` of a build pack, with statuses design, first-article and
+  built, eight processes, totals per process, and problems reported for a missing assembly, a
+  missing source file, a part in two assemblies and a status no journal record backs. Command
+  `build.show`, MCP tool `build_show`, CLI `build show`. The pedalboard manifest is written in
+  the organcraft repo (six assemblies) and loads with no problems: 184 printed pieces in 11
+  lines, as in the cut list. 30 new tests; workspace at 125 passing. The manifest uses
+  `pack.toml` plus `build.toml`, where section 12.2 sketched `build.toml` alone, so that a
+  build is found by the same scan as every other pack.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

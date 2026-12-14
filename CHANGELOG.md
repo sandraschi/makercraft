@@ -1,5 +1,14 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-14 - Build manifests (roadmap E0, slice 2)
+
+- **Builds (`makercraft-core::builds`):** a build pack has a `build.toml` (status `design`, `first-article` or `built`, and the ordered assemblies) and one `assemblies/<id>.toml` per assembly; each part has a quantity, a process (`print`, `mill`, `laser`, `saw`, `turn`, `buy`, `solder`, `flash`) and optionally a source file, material, size, place and note. Totals per process.
+- **Problems, not silence:** a missing or invalid assembly file, a part whose source file is not in the folder, a part named in two assemblies, and a status beyond `design` with an empty `journal/` are reported while the rest still loads.
+- **Commands:** `build.show`; MCP tool `build_show` (catalog now 41); CLI `build show [id] --dir <folder>`.
+- **Packs:** `target` and `node_modules` folders are never listed or scanned; source files are checked by path (`Pack::has_file`), not through the capped listing; in a build pack only `facts/*.toml` count as fact files.
+- **First real build:** the organcraft pedalboard manifest (in the organcraft repo) loads with no problems: six assemblies, 184 printed pieces in 11 lines.
+- **Tests:** 30 new (29 core, 1 MCP), 125 in the workspace.
+
 ## 2026-12-13 - Pack system, slice 1 (roadmap E0)
 
 - **Data packs (`makercraft-core::packs`):** a pack is a folder with a `pack.toml` manifest; kinds city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin. Manifests are validated (id charset, unknown fields refused, 64 kB cap, review date, `requires` as `kind:id`). Folders are scanned with broken packs reported and not hiding good ones; layers are built in, user folder, project, later wins, overrides listed. File reads cannot leave the pack folder.

@@ -623,7 +623,7 @@ different files.
   refused until their tools exist (E3 slicer, E5 CAM, E8 first article, E10 bench). Commands
   `build.gates` and `gate.run`, MCP tools `build_gates` and `gate_run`, CLI `build gates` and
   `build gate-run`. The gate history no longer counts as a journal record for the status rule.
-  21 new tests; workspace at 147 passing. On a copy of the pedalboard, `geometry_ready` passes
+  22 new tests; workspace at 147 passing. On a copy of the pedalboard, `geometry_ready` passes
   for frame, keys, pivot and sensing; the controller assembly was not run. Two mutations
   (ignore file changes, ignore re-runs of earlier gates) each made the matching tests fail.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust

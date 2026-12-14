@@ -8,7 +8,7 @@
 - **Journal rule:** `gates.jsonl` does not count as a record that something was made or measured, so it cannot back a `first-article` or `built` status.
 - **Commands:** `build.gates`, `gate.run`; MCP tools `build_gates` and `gate_run` (catalog now 43); CLI `build gates` and `build gate-run <assembly> <gate>` (exit 2 when the gate does not pass).
 - **New dependency:** `sha2` 0.10.
-- **Tests:** 21 new (20 gates, 1 journal rule), 147 in the workspace.
+- **Tests:** 22 new (20 gates, 1 journal rule, 1 MCP), 147 in the workspace.
 
 ## 2026-12-14 - Build manifests (roadmap E0, slice 2)
 

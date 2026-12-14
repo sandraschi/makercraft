@@ -614,6 +614,18 @@ different files.
   lines, as in the cut list. 30 new tests; workspace at 125 passing. The manifest uses
   `pack.toml` plus `build.toml`, where section 12.2 sketched `build.toml` alone, so that a
   build is found by the same scan as every other pack.
+- 2026-12-14, E1 slice 1 (Claude, Sonnet 5.5): gates. `makercraft-core::gates` holds the seven
+  gates per assembly, applicable by what the parts are, an append-only history in
+  `journal/gates.jsonl` with SHA-256 input hashes and the upstream run each record followed,
+  and staleness from changed files, deleted files, a changed assembly file or a later run of an
+  earlier gate. `run_gate` is the only writer and takes no outcome. Only `geometry_ready` has a
+  check (closed STL mesh, DXF with entities; other types are inconclusive). The other six are
+  refused until their tools exist (E3 slicer, E5 CAM, E8 first article, E10 bench). Commands
+  `build.gates` and `gate.run`, MCP tools `build_gates` and `gate_run`, CLI `build gates` and
+  `build gate-run`. The gate history no longer counts as a journal record for the status rule.
+  21 new tests; workspace at 147 passing. On a copy of the pedalboard, `geometry_ready` passes
+  for frame, keys, pivot and sensing; the controller assembly was not run. Two mutations
+  (ignore file changes, ignore re-runs of earlier gates) each made the matching tests fail.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

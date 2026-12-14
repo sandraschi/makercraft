@@ -22,6 +22,7 @@ pub mod bench;
 pub mod builds;
 pub mod calc;
 pub mod dxf;
+pub mod gates;
 pub mod i18n;
 pub mod packs;
 pub mod project;
@@ -735,6 +736,8 @@ pub const CMD_GRBL_STREAM: &str = "grbl.stream_gcode";
 pub const CMD_PACKS_LIST: &str = "packs.list";
 pub const CMD_PACK_READ: &str = "pack.read";
 pub const CMD_BUILD_SHOW: &str = "build.show";
+pub const CMD_BUILD_GATES: &str = "build.gates";
+pub const CMD_GATE_RUN: &str = "gate.run";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -1040,6 +1043,19 @@ pub enum Command {
     BuildShow {
         dir: String,
         id: String,
+    },
+    /// Gate state of one build: per assembly, each gate it has, pass, fail, stale or unrun.
+    BuildGates {
+        dir: String,
+        id: String,
+    },
+    /// Run one gate of one assembly and append the record it produced to the gate history.
+    /// The caller cannot supply an outcome; a gate with no check behind it is refused.
+    GateRun {
+        dir: String,
+        id: String,
+        assembly: String,
+        gate: String,
     },
 }
 
@@ -1589,6 +1605,13 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             dir,
         } => packs::read_json(&kind, &id, &file, &dir),
         Command::BuildShow { dir, id } => builds::show_json(&dir, &id),
+        Command::BuildGates { dir, id } => gates::report_json(&dir, &id),
+        Command::GateRun {
+            dir,
+            id,
+            assembly,
+            gate,
+        } => gates::run_json(&dir, &id, &assembly, &gate),
         Command::SerialExchange {
             port,
             baud,

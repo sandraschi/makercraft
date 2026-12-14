@@ -297,6 +297,28 @@ enum BuildAction {
         #[arg(long)]
         json: bool,
     },
+    /// Show the gates of a build: per assembly, pass, fail, stale or unrun
+    Gates {
+        /// Build id; may be left out when --dir holds exactly one build
+        #[arg(default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Run one gate of one assembly and record what the check found
+    GateRun {
+        /// Assembly id, for example frame
+        assembly: String,
+        /// Gate name, for example geometry_ready
+        gate: String,
+        /// Build id; may be left out when --dir holds exactly one build
+        #[arg(long, default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -400,6 +422,8 @@ pub fn tools_list() -> Value {
             {"name": "packs_list", "description": "List the data packs in effect (city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin): built in, then the user's pack folder, then dir if given. Shows review state, overridden packs, packs that failed to load and unmet requirements. Args: dir (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}}},
             {"name": "pack_read", "description": "Read one file of one data pack as text. The file path is relative to the pack and cannot leave it. Args: kind, id, file, dir (optional)", "inputSchema": {"type": "object", "properties": {"kind": {"type": "string"}, "id": {"type": "string"}, "file": {"type": "string"}, "dir": {"type": "string"}}, "required": ["kind", "id", "file"]}},
             {"name": "build_show", "description": "Show one build pack: status (design, first-article, built), assemblies with their parts (name, qty, process, source file, material), totals per process, and problems such as a missing source file or a status that no journal record backs. With no id the build is chosen when exactly one is loaded; otherwise the ids are listed. Args: dir (folder holding build packs, optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
+        {"name": "build_gates", "description": "Gate state of one build, per assembly. Gates, in the order they must pass: geometry_ready, printable, sliced, toolpath_safe, fabricated, fits, bring_up; an assembly has only the gates its parts call for. Each gate is unrun, pass, fail, inconclusive or stale (a file it looked at changed, or an earlier gate was run again). Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
+        {"name": "gate_run", "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (only geometry_ready has one: STL must be a closed mesh, DXF must hold drawing entities). Args: assembly, gate, dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "assembly": {"type": "string"}, "gate": {"type": "string"}}, "required": ["assembly", "gate"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -676,6 +700,16 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
         "build_show" | "build.show" => run(Command::BuildShow {
             dir: arg_str(args, "dir"),
             id: arg_str(args, "id"),
+        }),
+        "build_gates" | "build.gates" => run(Command::BuildGates {
+            dir: arg_str(args, "dir"),
+            id: arg_str(args, "id"),
+        }),
+        "gate_run" | "gate.run" => run(Command::GateRun {
+            dir: arg_str(args, "dir"),
+            id: arg_str(args, "id"),
+            assembly: arg_str(args, "assembly"),
+            gate: arg_str(args, "gate"),
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -1157,8 +1191,80 @@ fn main() {
                     print_build(&out);
                 }
             }
+            BuildAction::Gates { id, dir, json } => {
+                let out = run(Command::BuildGates { dir, id });
+                if json {
+                    show(&out);
+                } else if let Some(err) = out["error"].as_str() {
+                    eprintln!("{err}");
+                    std::process::exit(1);
+                } else {
+                    print_gates(&out);
+                }
+            }
+            BuildAction::GateRun {
+                assembly,
+                gate,
+                id,
+                dir,
+            } => {
+                let out = run(Command::GateRun {
+                    dir,
+                    id,
+                    assembly,
+                    gate,
+                });
+                if let Some(err) = out["error"].as_str() {
+                    eprintln!("{err}");
+                    std::process::exit(1);
+                }
+                let outcome = out["outcome"].as_str().unwrap_or("");
+                println!(
+                    "{} {}: {outcome} (run {})",
+                    out["assembly"].as_str().unwrap_or(""),
+                    out["gate"].as_str().unwrap_or(""),
+                    out["seq"].as_u64().unwrap_or(0)
+                );
+                for d in out["detail"].as_array().map_or(&[][..], Vec::as_slice) {
+                    println!("  {}", d.as_str().unwrap_or(""));
+                }
+                if outcome != "pass" {
+                    std::process::exit(2);
+                }
+            }
         },
         Commands::Mcp => run_mcp_stdio(),
+    }
+}
+
+/// Human-readable form of a `build.gates` result.
+fn print_gates(out: &Value) {
+    let empty = Vec::new();
+    println!("Gates of {}", out["id"].as_str().unwrap_or(""));
+    for a in out["assemblies"].as_array().unwrap_or(&empty) {
+        println!(
+            "\n[{}] {}",
+            a["id"].as_str().unwrap_or(""),
+            a["title"].as_str().unwrap_or("")
+        );
+        for g in a["gates"].as_array().unwrap_or(&empty) {
+            let reason = g["reason"].as_str().unwrap_or("");
+            println!(
+                "  {:<15} {:<13} {} run(s){}{}",
+                g["gate"].as_str().unwrap_or(""),
+                g["state"].as_str().unwrap_or(""),
+                g["runs"].as_u64().unwrap_or(0),
+                if reason.is_empty() { "" } else { "  - " },
+                reason,
+            );
+        }
+    }
+    let problems = out["problems"].as_array().unwrap_or(&empty);
+    if !problems.is_empty() {
+        println!("\nProblems in the history:");
+        for p in problems {
+            println!("  - {}", p.as_str().unwrap_or(""));
+        }
     }
 }
 
@@ -1261,7 +1367,31 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 41);
+        assert_eq!(tools.len(), 43);
+    }
+
+    #[test]
+    fn gate_run_tool_refuses_an_unknown_gate_and_a_missing_build() {
+        let unknown = content_text(&call_tool(
+            "gate_run",
+            &json!({"id": "pedalboard", "assembly": "frame", "gate": "launch"}),
+        ));
+        assert!(unknown.contains("unknown gate: launch"), "{unknown}");
+        assert!(unknown.contains("geometry_ready"), "{unknown}");
+        let missing = content_text(&call_tool(
+            "gate_run",
+            &json!({"id": "no-such-build-anywhere", "assembly": "frame", "gate": "fits"}),
+        ));
+        assert!(
+            missing.contains("no such build: no-such-build-anywhere"),
+            "{missing}"
+        );
+        assert!(!missing.contains("\"outcome\""), "{missing}");
+        let gates = content_text(&call_tool(
+            "build.gates",
+            &json!({"id": "no-such-build-anywhere"}),
+        ));
+        assert!(gates.contains("no such build"), "{gates}");
     }
 
     #[test]
@@ -1272,7 +1402,13 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        for name in ["packs_list", "pack_read", "build_show"] {
+        for name in [
+            "packs_list",
+            "pack_read",
+            "build_show",
+            "build_gates",
+            "gate_run",
+        ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),
                 "{name} missing from the catalog"

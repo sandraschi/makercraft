@@ -1,5 +1,15 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-14 - Build gates, first slice (roadmap E1)
+
+- **Gates (`makercraft-core::gates`):** `geometry_ready`, `printable`, `sliced`, `toolpath_safe`, `fabricated`, `fits`, `bring_up`, per assembly, only where the parts call for them, in a fixed order.
+- **Only a run can pass a gate.** `gate_run` takes no result: it runs the check and records the finding. A gate with no check is refused and writes nothing; so is a gate whose earlier gates are not passing. Only `geometry_ready` has a check so far (closed STL mesh, DXF with entities; other file types are inconclusive, never a pass).
+- **History and staleness:** records are appended to `journal/gates.jsonl`, never rewritten. Each names the SHA-256 of the assembly file and of every file it looked at, and the earlier run it followed. A changed or deleted file, an edited assembly file, or a later run of an earlier gate makes the record `stale`. Damaged lines are reported and the rest still count.
+- **Journal rule:** `gates.jsonl` does not count as a record that something was made or measured, so it cannot back a `first-article` or `built` status.
+- **Commands:** `build.gates`, `gate.run`; MCP tools `build_gates` and `gate_run` (catalog now 43); CLI `build gates` and `build gate-run <assembly> <gate>` (exit 2 when the gate does not pass).
+- **New dependency:** `sha2` 0.10.
+- **Tests:** 21 new (20 gates, 1 journal rule), 147 in the workspace.
+
 ## 2026-12-14 - Build manifests (roadmap E0, slice 2)
 
 - **Builds (`makercraft-core::builds`):** a build pack has a `build.toml` (status `design`, `first-article` or `built`, and the ordered assemblies) and one `assemblies/<id>.toml` per assembly; each part has a quantity, a process (`print`, `mill`, `laser`, `saw`, `turn`, `buy`, `solder`, `flash`) and optionally a source file, material, size, place and note. Totals per process.

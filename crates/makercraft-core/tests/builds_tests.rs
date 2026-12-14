@@ -290,6 +290,22 @@ fn a_status_beyond_design_with_an_empty_journal_is_a_problem() -> T {
 }
 
 #[test]
+fn the_gate_history_does_not_back_a_claim_that_something_was_made() -> T {
+    let root = shelf("gatesnotproof")?;
+    write(
+        &root.join("shelf/build.toml"),
+        &BUILD.replace("design", "built"),
+    )?;
+    // Running a gate writes this file. It records a check of files, not a made or measured
+    // thing, so it must not satisfy the journal rule.
+    write(&root.join("shelf/journal/gates.jsonl"), "{}\n")?;
+    let build = load_build(&only_pack(&root)?).map_err(|e| e.to_string())?;
+    assert_eq!(build.problems.len(), 1, "{:?}", build.problems);
+    assert!(build.problems[0].contains("journal"));
+    cleanup(&root)
+}
+
+#[test]
 fn toml_files_of_a_build_are_not_counted_as_broken_fact_files() -> T {
     let root = shelf("facts")?;
     // A build folder holds other people's TOML too, such as a firmware crate manifest.

@@ -109,7 +109,7 @@ part with quantity 0 or no name, a source path that leaves the folder, unknown f
 Reported as problems, without hiding the rest: an assembly file that is missing or invalid, a
 part whose source file is not there, a part named in two assemblies, and a status of
 `first-article` or `built` while `journal/` is empty. The status is the author's claim; the
-journal rule is the first check on it, and gates will follow.
+journal rule is the first check on it, and the gates below are the second.
 
 ```powershell
 makercraft-mcp build show --dir path\to\repo\hardware
@@ -119,6 +119,47 @@ makercraft-mcp build show pedalboard --dir path\to\repo\hardware --json
 MCP: `build_show` (`dir`, `id`, both optional). With no id the build is chosen when exactly one
 is loaded; otherwise the ids are listed. Folders named `target` and `node_modules` are never
 listed or scanned.
+
+### Gates
+
+Each assembly has gates, in this order: `geometry_ready`, `printable`, `sliced`, `toolpath_safe`,
+`fabricated`, `fits`, `bring_up`. An assembly has only the gates its parts call for: nothing is
+`sliced` when nothing is printed, `bring_up` needs a solder or flash part, `toolpath_safe` needs
+a milled, cut or turned part with a source file. `fabricated` and `fits` apply to every
+assembly that makes anything, and `fits` to all of them.
+
+```powershell
+makercraft-mcp build gates --dir path\to\repo\hardware
+makercraft-mcp build gate-run frame geometry_ready --dir path\to\repo\hardware
+```
+
+MCP: `build_gates` (read only) and `gate_run` (`assembly`, `gate`, `dir`, `id`).
+
+The rules:
+
+- **A gate passes only by running its check.** `gate_run` takes no result. It runs the check and
+  writes what the check found, pass or fail. A gate with no check behind it is refused and
+  writes nothing. Today only `geometry_ready` has one: every STL must be a closed mesh, every
+  DXF must hold drawing entities. A geometry file of any other type (STEP, say) makes the run
+  inconclusive, never a pass. The others arrive with the slicer step (`printable`, `sliced`),
+  the CAM step (`toolpath_safe`), the first-article loop (`fabricated`, `fits`) and the device
+  bench (`bring_up`).
+- **A gate waits for the ones before it.** Running `printable` while `geometry_ready` is not
+  passing is refused.
+- **Every run is kept.** Records are appended to `journal/gates.jsonl` and never rewritten, so a
+  failure stays in the history after a later pass.
+- **Stale is not pass.** A record names the SHA-256 of the assembly file and of every source
+  file the gate looks at, and the run of each earlier gate it was made after. Change one of those
+  files, delete one, or run an earlier gate again, and the later gates show `stale`.
+- **The history does not prove anything was made.** `journal/gates.jsonl` is not a record that
+  something was built or measured, so it does not satisfy the rule that a status of
+  `first-article` or `built` needs a journal entry.
+
+The history file is plain text and a person can edit it. The guarantee is narrower than
+tamper-proof: no command, MCP tool or screen of makercraft writes a pass without running the
+check, and a hand-written line is judged by the same hash and chain rules, so it shows as stale
+unless it matches the files exactly. A pass means the files were checked as described, nothing
+more: it does not mean a part fits or prints.
 
 ## Layers
 

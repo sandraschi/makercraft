@@ -298,7 +298,11 @@ pub fn load_build(pack: &Pack) -> Result<Build, PackError> {
         }
     }
 
-    if spec.status != BuildStatus::Design && !pack.has_files_under(JOURNAL_DIR) {
+    // The gate history lives in journal/ too, but it records checks of files, not anything
+    // made or measured, so it does not count as a record here.
+    if spec.status != BuildStatus::Design
+        && !pack.has_files_under_except(JOURNAL_DIR, crate::gates::GATES_FILE)
+    {
         problems.push(format!(
             "status is {} but {JOURNAL_DIR}/ holds no record of anything made or measured",
             spec.status.as_str()
@@ -312,12 +316,14 @@ pub fn load_build(pack: &Pack) -> Result<Build, PackError> {
     })
 }
 
-/// `build.show`: one build with its assemblies, totals and problems.
+/// Pick one build from the layers (with `dir` on top) and hand it, loaded, to `f`.
 ///
 /// With an empty `id` the build is chosen if exactly one is loaded; otherwise the ids are
-/// listed. Builds come from the same layers as every other pack, with `dir` on top.
-#[must_use]
-pub fn show_json(dir: &str, id: &str) -> serde_json::Value {
+/// listed in an error value. Shared by every command that works on one build.
+pub(crate) fn with_build<F>(dir: &str, id: &str, f: F) -> serde_json::Value
+where
+    F: FnOnce(&Pack, &Build) -> serde_json::Value,
+{
     let trimmed_dir = dir.trim();
     let project = if trimmed_dir.is_empty() {
         None
@@ -353,7 +359,22 @@ pub fn show_json(dir: &str, id: &str) -> serde_json::Value {
     };
 
     match load_build(pack) {
-        Ok(build) => serde_json::json!({
+        Ok(build) => f(pack, &build),
+        Err(e) => serde_json::json!({
+            "error": format!("build {}: {e}", pack.manifest.id),
+            "builds": ids,
+        }),
+    }
+}
+
+/// `build.show`: one build with its assemblies, totals and problems.
+///
+/// With an empty `id` the build is chosen if exactly one is loaded; otherwise the ids are
+/// listed. Builds come from the same layers as every other pack, with `dir` on top.
+#[must_use]
+pub fn show_json(dir: &str, id: &str) -> serde_json::Value {
+    with_build(dir, id, |pack, build| {
+        serde_json::json!({
             "id": pack.manifest.id,
             "title": pack.manifest.title,
             "version": pack.manifest.version,
@@ -365,10 +386,6 @@ pub fn show_json(dir: &str, id: &str) -> serde_json::Value {
             "totals": build.totals(),
             "pieces": build.pieces(),
             "problems": build.problems,
-        }),
-        Err(e) => serde_json::json!({
-            "error": format!("build {}: {e}", pack.manifest.id),
-            "builds": ids,
-        }),
-    }
+        })
+    })
 }

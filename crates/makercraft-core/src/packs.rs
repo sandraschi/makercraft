@@ -462,6 +462,28 @@ impl Pack {
         }
     }
 
+    /// Like [`Pack::has_files_under`], but the file `dir/except` does not count.
+    #[must_use]
+    pub fn has_files_under_except(&self, dir: &str, except: &str) -> bool {
+        if !is_confined(dir) {
+            return false;
+        }
+        let skip = format!("{dir}/{except}");
+        match &self.source {
+            PackSource::Embedded(files) => {
+                let prefix = format!("{dir}/");
+                files
+                    .iter()
+                    .any(|(name, _)| name.starts_with(&prefix) && *name != skip)
+            }
+            PackSource::Dir(root) => {
+                let mut found = Vec::new();
+                list_files(&root.join(dir), dir, 0, &mut found);
+                found.iter().any(|f| *f != skip)
+            }
+        }
+    }
+
     /// Files of this pack, relative, with forward slashes, sorted. Files of a pack nested inside
     /// this one belong to the nested pack and are not listed. Build output folders
     /// ([`SKIPPED_DIRS`]) are left out, and the list is capped at [`MAX_ENTRIES`].

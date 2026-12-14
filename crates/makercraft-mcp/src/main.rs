@@ -275,8 +275,28 @@ enum Commands {
         #[command(subcommand)]
         action: PackAction,
     },
+    /// Builds: one physical thing divided into assemblies and parts
+    Build {
+        #[command(subcommand)]
+        action: BuildAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum BuildAction {
+    /// Show a build: assemblies, parts, totals per process, problems
+    Show {
+        /// Build id; may be left out when --dir holds exactly one build
+        #[arg(default_value = "")]
+        id: String,
+        /// Folder that holds build packs, for example a repo's hardware folder
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -379,6 +399,7 @@ pub fn tools_list() -> Value {
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
             {"name": "packs_list", "description": "List the data packs in effect (city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin): built in, then the user's pack folder, then dir if given. Shows review state, overridden packs, packs that failed to load and unmet requirements. Args: dir (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}}},
             {"name": "pack_read", "description": "Read one file of one data pack as text. The file path is relative to the pack and cannot leave it. Args: kind, id, file, dir (optional)", "inputSchema": {"type": "object", "properties": {"kind": {"type": "string"}, "id": {"type": "string"}, "file": {"type": "string"}, "dir": {"type": "string"}}, "required": ["kind", "id", "file"]}},
+            {"name": "build_show", "description": "Show one build pack: status (design, first-article, built), assemblies with their parts (name, qty, process, source file, material), totals per process, and problems such as a missing source file or a status that no journal record backs. With no id the build is chosen when exactly one is loaded; otherwise the ids are listed. Args: dir (folder holding build packs, optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
             mcp_app::tool_spec()
         ]
     })
@@ -651,6 +672,10 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             id: arg_str(args, "id"),
             file: arg_str(args, "file"),
             dir: arg_str(args, "dir"),
+        }),
+        "build_show" | "build.show" => run(Command::BuildShow {
+            dir: arg_str(args, "dir"),
+            id: arg_str(args, "id"),
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -1116,7 +1141,75 @@ fn main() {
                 }
             }
         },
+        Commands::Build { action } => match action {
+            BuildAction::Show { id, dir, json } => {
+                let out = run(Command::BuildShow { dir, id });
+                if json {
+                    show(&out);
+                } else if let Some(err) = out["error"].as_str() {
+                    eprintln!("{err}");
+                    let empty = Vec::new();
+                    for b in out["builds"].as_array().unwrap_or(&empty) {
+                        eprintln!("  build: {}", b.as_str().unwrap_or(""));
+                    }
+                    std::process::exit(1);
+                } else {
+                    print_build(&out);
+                }
+            }
+        },
         Commands::Mcp => run_mcp_stdio(),
+    }
+}
+
+/// Human-readable form of a `build.show` result.
+fn print_build(out: &Value) {
+    let empty = Vec::new();
+    println!(
+        "{} ({})  status: {}  pieces: {}",
+        out["title"].as_str().unwrap_or(""),
+        out["id"].as_str().unwrap_or(""),
+        out["status"].as_str().unwrap_or(""),
+        out["pieces"].as_u64().unwrap_or(0),
+    );
+    for a in out["assemblies"].as_array().unwrap_or(&empty) {
+        println!(
+            "\n[{}] {}",
+            a["id"].as_str().unwrap_or(""),
+            a["title"].as_str().unwrap_or("")
+        );
+        for p in a["parts"].as_array().unwrap_or(&empty) {
+            println!(
+                "  {:>4} x {:<44} {:<7} {}{}",
+                p["qty"].as_u64().unwrap_or(0),
+                p["name"].as_str().unwrap_or(""),
+                p["process"].as_str().unwrap_or(""),
+                p["source"].as_str().unwrap_or(""),
+                if p["optional"].as_bool().unwrap_or(false) {
+                    "  (optional)"
+                } else {
+                    ""
+                },
+            );
+        }
+    }
+    println!("\nTotals:");
+    for t in out["totals"].as_array().unwrap_or(&empty) {
+        println!(
+            "  {:<7} {:>3} lines {:>5} pieces",
+            t["process"].as_str().unwrap_or(""),
+            t["lines"].as_u64().unwrap_or(0),
+            t["pieces"].as_u64().unwrap_or(0),
+        );
+    }
+    let problems = out["problems"].as_array().unwrap_or(&empty);
+    if problems.is_empty() {
+        println!("\nNo problems found in the manifest.");
+    } else {
+        println!("\nProblems:");
+        for p in problems {
+            println!("  - {}", p.as_str().unwrap_or(""));
+        }
     }
 }
 
@@ -1168,7 +1261,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 40);
+        assert_eq!(tools.len(), 41);
     }
 
     #[test]
@@ -1179,7 +1272,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        for name in ["packs_list", "pack_read"] {
+        for name in ["packs_list", "pack_read", "build_show"] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),
                 "{name} missing from the catalog"
@@ -1187,6 +1280,24 @@ mod tests {
             let text = content_text(&call_tool(name, &json!({})));
             assert!(!text.contains("unknown tool"), "{name} is not dispatched");
         }
+    }
+
+    #[test]
+    fn build_show_tool_names_the_missing_build_instead_of_inventing_one() {
+        let text = content_text(&call_tool(
+            "build_show",
+            &json!({"id": "no-such-build-anywhere"}),
+        ));
+        assert!(
+            text.contains("no such build: no-such-build-anywhere"),
+            "{text}"
+        );
+        assert!(!text.contains("assemblies"));
+        let dotted = content_text(&call_tool(
+            "build.show",
+            &json!({"id": "no-such-build-anywhere"}),
+        ));
+        assert_eq!(text, dotted);
     }
 
     #[test]

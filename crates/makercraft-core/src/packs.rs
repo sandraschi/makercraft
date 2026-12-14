@@ -25,6 +25,9 @@ pub const MAX_SCAN_DEPTH: usize = 5;
 pub const MAX_ENTRIES: usize = 4000;
 /// A review older than this many days no longer counts as confirmed.
 pub const REVIEW_MAX_AGE_DAYS: i64 = 365;
+/// Folders that hold build output or dependencies. They are never listed and never scanned for
+/// packs: they can be huge and nothing in them is authored content.
+pub const SKIPPED_DIRS: &[&str] = &["target", "node_modules"];
 /// Environment variable that replaces the default user pack folder.
 pub const USER_DIR_ENV: &str = "MAKERCRAFT_PACKS_DIR";
 
@@ -126,6 +129,8 @@ pub enum PackError {
     Io(String),
     #[error("fact: {0}")]
     BadFact(String),
+    #[error("build: {0}")]
+    BadBuild(String),
 }
 
 /// A reference to another pack, written `kind:id`.
@@ -219,7 +224,7 @@ struct RawManifest {
     sources: Vec<String>,
 }
 
-fn valid_id(id: &str) -> bool {
+pub(crate) fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 64
         && !id.starts_with('-')
@@ -233,7 +238,7 @@ fn parse_date(text: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(text.trim(), "%Y-%m-%d").ok()
 }
 
-fn check_size(len: usize, limit: usize) -> Result<(), PackError> {
+pub(crate) fn check_size(len: usize, limit: usize) -> Result<(), PackError> {
     if len > limit {
         return Err(PackError::TooLarge {
             bytes: len as u64,
@@ -361,12 +366,16 @@ pub struct FactSummary {
 }
 
 /// Count the facts of a pack by confidence. Every `.toml` file other than the manifest is a
-/// fact file.
+/// fact file. A build pack is the exception: its folder also holds the build files and other
+/// people's TOML (a firmware crate manifest, say), so there only `facts/*.toml` are fact files.
 #[must_use]
 pub fn fact_summary(pack: &Pack) -> FactSummary {
     let mut sum = FactSummary::default();
     for rel in pack.files() {
         if !rel.ends_with(".toml") || rel == MANIFEST_NAME {
+            continue;
+        }
+        if pack.manifest.kind == PackKind::Build && !rel.starts_with("facts/") {
             continue;
         }
         match read_pack_file(pack, &rel).and_then(|text| parse_facts(&text)) {
@@ -421,8 +430,41 @@ impl Pack {
         }
     }
 
+    /// True when `rel` names a file of this pack. Checked by path, so it is right even when
+    /// [`Pack::files`] is capped.
+    #[must_use]
+    pub fn has_file(&self, rel: &str) -> bool {
+        if !is_confined(rel) {
+            return false;
+        }
+        match &self.source {
+            PackSource::Embedded(files) => files.iter().any(|(name, _)| *name == rel),
+            PackSource::Dir(root) => root.join(rel).is_file(),
+        }
+    }
+
+    /// True when the folder `dir` of this pack holds at least one file, at any depth.
+    #[must_use]
+    pub fn has_files_under(&self, dir: &str) -> bool {
+        if !is_confined(dir) {
+            return false;
+        }
+        match &self.source {
+            PackSource::Embedded(files) => {
+                let prefix = format!("{dir}/");
+                files.iter().any(|(name, _)| name.starts_with(&prefix))
+            }
+            PackSource::Dir(root) => {
+                let mut found = Vec::new();
+                list_files(&root.join(dir), dir, 0, &mut found);
+                !found.is_empty()
+            }
+        }
+    }
+
     /// Files of this pack, relative, with forward slashes, sorted. Files of a pack nested inside
-    /// this one belong to the nested pack and are not listed.
+    /// this one belong to the nested pack and are not listed. Build output folders
+    /// ([`SKIPPED_DIRS`]) are left out, and the list is capped at [`MAX_ENTRIES`].
     #[must_use]
     pub fn files(&self) -> Vec<String> {
         let mut out = match &self.source {
@@ -471,14 +513,17 @@ fn list_files(dir: &Path, prefix: &str, depth: usize, out: &mut Vec<String>) {
         };
         if file_type.is_file() {
             out.push(rel);
-        } else if file_type.is_dir() && !entry.path().join(MANIFEST_NAME).is_file() {
+        } else if file_type.is_dir()
+            && !SKIPPED_DIRS.contains(&entry.file_name().to_string_lossy().as_ref())
+            && !entry.path().join(MANIFEST_NAME).is_file()
+        {
             list_files(&entry.path(), &rel, depth + 1, out);
         }
     }
 }
 
 /// True when `rel` is a plain relative path that cannot leave a folder.
-fn is_confined(rel: &str) -> bool {
+pub(crate) fn is_confined(rel: &str) -> bool {
     !rel.is_empty()
         && !rel.starts_with('/')
         && !rel.contains('\\')
@@ -581,7 +626,8 @@ fn scan_into(dir: &Path, origin: PackOrigin, depth: usize, scan: &mut PackScan) 
             continue;
         };
         // Links are not followed: a pack folder is a real folder.
-        if !file_type.is_dir() || entry.file_name().to_string_lossy().starts_with('.') {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if !file_type.is_dir() || name.starts_with('.') || SKIPPED_DIRS.contains(&name.as_str()) {
             continue;
         }
         let path = entry.path();

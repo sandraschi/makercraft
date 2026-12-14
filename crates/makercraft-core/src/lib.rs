@@ -19,6 +19,7 @@
 #![deny(clippy::todo)]
 
 pub mod bench;
+pub mod builds;
 pub mod calc;
 pub mod dxf;
 pub mod i18n;
@@ -733,6 +734,7 @@ pub const CMD_PRINTER_UPLOAD: &str = "printer.upload_gcode";
 pub const CMD_GRBL_STREAM: &str = "grbl.stream_gcode";
 pub const CMD_PACKS_LIST: &str = "packs.list";
 pub const CMD_PACK_READ: &str = "pack.read";
+pub const CMD_BUILD_SHOW: &str = "build.show";
 
 /// One bench instrument that used to be its own MCP server.
 pub struct InstrumentSource {
@@ -1032,6 +1034,12 @@ pub enum Command {
         id: String,
         file: String,
         dir: String,
+    },
+    /// One build pack with its assemblies, totals per process and problems. An empty `id`
+    /// selects the build when exactly one is loaded.
+    BuildShow {
+        dir: String,
+        id: String,
     },
 }
 
@@ -1580,6 +1588,7 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             file,
             dir,
         } => packs::read_json(&kind, &id, &file, &dir),
+        Command::BuildShow { dir, id } => builds::show_json(&dir, &id),
         Command::SerialExchange {
             port,
             baud,

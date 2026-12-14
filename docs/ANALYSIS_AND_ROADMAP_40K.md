@@ -626,6 +626,9 @@ different files.
   22 new tests; workspace at 147 passing. On a copy of the pedalboard, `geometry_ready` passes
   for frame, keys, pivot and sensing; the controller assembly was not run. Two mutations
   (ignore file changes, ignore re-runs of earlier gates) each made the matching tests fail.
+- 2026-12-14, E1 slice 2 + E2 slice 1 (AGY):
+  - E1 slice 2: implemented `printable` (closed STL, >= 0.4 mm thickness, bed envelope fit with 90 deg XY rotation, optional `--profile`) and `toolpath_safe` (G-code safety lint against machine profile; raw DXF/SVG stays `inconclusive`) in `makercraft-core::gates`, plus the Build Gates Dashboard (`crates/makercraft-app/src/gates_panel.rs`) embedded in the Project Workspace tab via `dispatch`.
+  - E2 slice 1: `makercraft-core::geometry_source` with `GeometrySource` trait (`GeneratorScriptAdapter`, `SolidCraftAdapter`, `CadCraftAdapter`), CLI probing (`uv`, `solidcraft-cli`, `cadcraft-cli`), source-newer-than-output staleness, and confirm-gated `regenerate_geometry`. Commands `geometry.sources` and `geometry.regenerate`, MCP tools `geometry_sources` and `geometry_regenerate` (catalog 45), CLI `geometry sources` and `geometry regenerate`. Verified live against `organcraft/hardware/pedalboard` (detected `cad/pedalboard.py`, 13 outputs, `stale_source_newer`, `uv` and `solidcraft-cli` available on PATH). 7 new tests; workspace at 154 passing.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

@@ -1,5 +1,18 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-14 - Build gates slice 2 & geometry source adapters (roadmap E1 + E2 slice 1)
+
+- **Gates slice 2 (`makercraft-core::gates`, `makercraft-app::gates_panel`):**
+  - Implemented `printable` gate check: verifies every `Process::Print` STL is a closed manifold mesh, meets minimum 0.4 mm printable thickness on all axes, and fits the target printer's bed envelope (allowing 90 deg XY rotation). Supports `--profile` / `profile` arg (`ender3`, `prusa_mk4s`, `prusa_xl`, `bambu_x1c`, `voron_24`).
+  - Implemented `toolpath_safe` gate check: runs `MakerEngine::lint_gcode_with_profile` on mill/laser/turn G-code sources (`.gcode`, `.nc`, `.ngc`, `.tap`, `.gco`) and returns `inconclusive` (never a false green) for raw DXF/SVG geometry before CAM. `geometry_ready` also validates G-code syntax when a part source is already a toolpath.
+  - Added Build Gates Dashboard (`crates/makercraft-app/src/gates_panel.rs`) inside the Project Workspace tab with color-coded per-assembly gate badges, hover detail/staleness tooltips, and inline Run buttons routed through `dispatch`.
+- **Geometry source adapters (`makercraft-core::geometry_source`, E2 slice 1):**
+  - `GeometrySource` trait with `GeneratorScriptAdapter` (`uv run python`), `SolidCraftAdapter` (`solidcraft-cli run`), and `CadCraftAdapter` (`cadcraft-cli export`).
+  - Source discovery, CLI availability probing, SHA-256 hashing, and source-newer-than-output staleness (`fresh`, `stale_source_newer`, `no_outputs`, `no_sources`).
+  - Confirm-gated `regenerate_geometry` (dry-run by default, path-confined inside project folder).
+  - Commands `geometry.sources`, `geometry.regenerate`; MCP tools `geometry_sources`, `geometry_regenerate` (catalog now 45); CLI `geometry sources <dir>` and `geometry regenerate <dir> <script> [--param k=v] [--confirm]`.
+- **Tests:** 7 new (3 gates, 4 geometry_source), 154 passing in the workspace; clippy, fmt, and GUI `--smoke` clean.
+
 ## 2026-12-14 - Build gates, first slice (roadmap E1)
 
 - **Gates (`makercraft-core::gates`):** `geometry_ready`, `printable`, `sliced`, `toolpath_safe`, `fabricated`, `fits`, `bring_up`, per assembly, only where the parts call for them, in a fixed order.

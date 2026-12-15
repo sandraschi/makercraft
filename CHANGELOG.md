@@ -1,5 +1,17 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - Build Book (E11) & City-Pack Capability Planner (E9 slice 1)
+
+- **Build Book generator (`makercraft-core::build_book`, E11):**
+  - Renders a complete Markdown Build Book from any build pack's manifest, process totals, live gate matrix, per-assembly BOM tables, 3D print plate plan, first-article metrology hints, and device bring-up records.
+  - Dry-run preview by default; `confirm=true` writes confined `BUILD_BOOK.md` inside the build folder.
+  - Command `build.book`, MCP tool `build_book`, CLI `build book [id] --dir <dir> [--confirm]`.
+- **City-Pack Capability Planner (`makercraft-core::planner`, E9 slice 1):**
+  - Reads `spaces/*.toml` from any loaded `PackKind::City` pack (built-in Vienna or any user/project city pack with zero Rust changes) and routes every part across Home Bench, local makerspaces, or Supplier/Buy given `GearTier`.
+  - Extracts required safety briefings (e.g. Happylab `ASU Holz`) and USB transfer files; verified on `organcraft/hardware/pedalboard` with `unresolved_parts: []` and on a second synthetic city pack (`graz`) loaded purely from data.
+  - Command `build.plan`, MCP tool `build_plan` (catalog now **55 tools**), CLI `build plan [id] --dir <dir> [--city vienna]`.
+- **Tests:** 2 new integration tests (`planner_book_tests.rs`), **173 passing** in the workspace; clippy and fmt clean.
+
 ## 2026-12-15 - Pathway P1 E10 slice 1 (Device Bench) & wired `sliced`/`fits`/`bring_up` gates
 
 - **Gates wired end-to-end (`makercraft-core::gates`, `makercraft-app::gates_panel`):**

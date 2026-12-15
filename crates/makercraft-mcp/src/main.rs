@@ -305,8 +305,36 @@ enum Commands {
         #[command(subcommand)]
         action: LaserAction,
     },
+    /// Inspectable agentic workflows with explicit confirm checkpoints (E16)
+    Workflows {
+        #[command(subcommand)]
+        action: WorkflowsAction,
+    },
+    /// First-run onboarding tool & environment probe (E14)
+    Onboarding {
+        #[command(subcommand)]
+        action: OnboardingAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum WorkflowsAction {
+    /// List available agentic workflows
+    List,
+    /// Show dry-run execution plan and confirm checkpoints for a workflow
+    Plan {
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum OnboardingAction {
+    /// Probe CAD CLIs, slicers, embedded toolchain, sigrok, serial ports, city packs, and LLM config
+    Probe,
 }
 
 #[derive(Subcommand, Debug)]
@@ -572,6 +600,11 @@ pub fn tools_list() -> Value {
         {"name": "build_kanban", "description": "Derive a gate-locked Kanban board (backlog, in_progress, blocked_or_stale, done) from a build pack's assemblies and live gate states. A card cannot sit in done while any gate is stale or failing. Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
         {"name": "laser_material_check", "description": "Check a material against the CO2 laser safety allow/deny list (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE, foam; returns typical kerf for allowed materials). Read only. Args: material", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}}, "required": ["material"]}},
         {"name": "laser_preflight", "description": "Run CO2 laser preflight on a DXF or SVG file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)", "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "material": {"type": "string"}, "thickness_mm": {"type": "number"}, "profile": {"type": "string"}}, "required": ["file", "material"]}},
+        {"name": "workflows_list", "description": "List named, inspectable agentic workflows (geometry_to_checked_plates, fit_test_first_article, prepare_makerspace_day, board_bring_up) with step and confirm-checkpoint counts. Read only.", "inputSchema": {"type": "object", "properties": {}}},
+        {"name": "workflow_plan", "description": "Return a dry-run execution plan for one agentic workflow, naming every tool step, stop condition, and non-bypassable confirm checkpoint. Read only. Args: id, dir (optional)", "inputSchema": {"type": "object", "properties": {"id": {"type": "string"}, "dir": {"type": "string"}}, "required": ["id"]}},
+        {"name": "onboarding_probe", "description": "Run a comprehensive read-only first-run environment probe: CAD CLIs (uv, solidcraft-cli, cadcraft-cli), slicers (PrusaSlicer, OrcaSlicer), embedded toolchain (cargo, elf2uf2-rs, picotool, probe-rs), sigrok-cli, serial ports, loaded city packs, and redacted LLM config status.", "inputSchema": {"type": "object", "properties": {}}},
+        {"name": "gcode_layers", "description": "Compute per-layer G-code statistics: Z height, segment count, extrusion vs travel mm, filament extruded mm, and estimated duration per layer. Read only. Args: gcode", "inputSchema": {"type": "object", "properties": {"gcode": {"type": "string"}}, "required": ["gcode"]}},
+        {"name": "gcode_diff", "description": "Structurally diff two G-code programs: layer count deltas, extrusion/travel/filament/time deltas, and first 20 differing motion lines. Read only. Args: gcode_a, gcode_b", "inputSchema": {"type": "object", "properties": {"gcode_a": {"type": "string"}, "gcode_b": {"type": "string"}}, "required": ["gcode_a", "gcode_b"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -1001,6 +1034,19 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
                 .unwrap_or(3.0),
             profile: arg_str(args, "profile"),
         }),
+        "workflows_list" | "workflows.list" => run(Command::WorkflowsList),
+        "workflow_plan" | "workflow.plan" => run(Command::WorkflowPlan {
+            id: arg_str(args, "id"),
+            dir: arg_str(args, "dir"),
+        }),
+        "onboarding_probe" | "onboarding.probe" => run(Command::OnboardingProbe),
+        "gcode_layers" | "gcode.layers" => run(Command::GcodeLayers {
+            gcode: arg_str(args, "gcode"),
+        }),
+        "gcode_diff" | "gcode.diff" => run(Command::GcodeDiff {
+            gcode_a: arg_str(args, "gcode_a"),
+            gcode_b: arg_str(args, "gcode_b"),
+        }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
             if skill_name.is_empty() {
@@ -1142,6 +1188,22 @@ fn run_mcp_stdio() {
 /// stays a plain sync `main`: `reqwest::blocking` panics inside a Tokio
 /// runtime, and nothing here needs async.
 fn main() {
+    // Windows defaults the main-thread stack to 1 MB (vs 8 MB on Linux/macOS);
+    // debug builds with a large clap CLI enum + dispatch match need an 8 MB stack.
+    let handle = std::thread::Builder::new()
+        .name("makercraft-mcp".to_string())
+        .stack_size(8 * 1024 * 1024)
+        .spawn(run_cli);
+    match handle {
+        Ok(h) => {
+            let _ = h.join();
+        }
+        Err(_) => run_cli(),
+    }
+}
+
+#[inline(never)]
+fn run_cli() {
     let cli = Cli::parse();
     match cli.command {
         Commands::Status => show(&run(Command::Status)),
@@ -1577,6 +1639,13 @@ fn main() {
                 profile,
             })),
         },
+        Commands::Workflows { action } => match action {
+            WorkflowsAction::List => show(&run(Command::WorkflowsList)),
+            WorkflowsAction::Plan { id, dir } => show(&run(Command::WorkflowPlan { id, dir })),
+        },
+        Commands::Onboarding { action } => match action {
+            OnboardingAction::Probe => show(&run(Command::OnboardingProbe)),
+        },
         Commands::Geometry { action } => match action {
             GeometryAction::Sources { dir } => show(&run(Command::GeometrySources { dir })),
             GeometryAction::Regenerate {
@@ -1754,7 +1823,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 58);
+        assert_eq!(tools.len(), 63);
     }
 
     #[test]
@@ -1810,6 +1879,11 @@ mod tests {
             "build_kanban",
             "laser_material_check",
             "laser_preflight",
+            "workflows_list",
+            "workflow_plan",
+            "onboarding_probe",
+            "gcode_layers",
+            "gcode_diff",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

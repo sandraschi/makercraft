@@ -25,18 +25,21 @@ pub mod calc;
 pub mod device_bench;
 pub mod dxf;
 pub mod gates;
+pub mod gcode_v2;
 pub mod geometry_source;
 pub mod i18n;
 pub mod kanban;
 pub mod laser;
 pub mod llm_config;
 pub mod metrology;
+pub mod onboarding;
 pub mod packs;
 pub mod planner;
 pub mod project;
 pub mod skills;
 pub mod skins;
 pub mod slicer;
+pub mod workflows;
 
 /// Embedded repository help manual (`HELP.md`).
 pub const HELP_MD: &str = include_str!("../../../HELP.md");
@@ -1164,6 +1167,24 @@ pub enum Command {
         thickness_mm: f64,
         profile: String,
     },
+    /// List named inspectable agentic workflows (E16).
+    WorkflowsList,
+    /// Dry-run plan for one agentic workflow showing confirm checkpoints (E16).
+    WorkflowPlan {
+        id: String,
+        dir: String,
+    },
+    /// Comprehensive read-only first-run onboarding tool & environment probe (E14).
+    OnboardingProbe,
+    /// Per-layer G-code statistics (Z height, extrusion/travel mm, filament, time) (E4).
+    GcodeLayers {
+        gcode: String,
+    },
+    /// Structural diff between two G-code programs (E4).
+    GcodeDiff {
+        gcode_a: String,
+        gcode_b: String,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1808,6 +1829,11 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             thickness_mm,
             profile,
         } => laser::preflight_json(&file, &material, thickness_mm, &profile),
+        Command::WorkflowsList => workflows::list_json(),
+        Command::WorkflowPlan { id, dir } => workflows::plan_json(&id, &dir),
+        Command::OnboardingProbe => onboarding::probe_json(),
+        Command::GcodeLayers { gcode } => gcode_v2::layers_json(&gcode),
+        Command::GcodeDiff { gcode_a, gcode_b } => gcode_v2::diff_json(&gcode_a, &gcode_b),
         Command::SerialExchange {
             port,
             baud,

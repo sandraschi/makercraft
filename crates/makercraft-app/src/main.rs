@@ -624,7 +624,8 @@ impl eframe::App for MakerCraftApp {
                 };
                 self.ui_zoom = (self.ui_zoom * step).clamp(0.8, 2.0);
             }
-            if i.key_pressed(egui::Key::Escape) && !self.show_command_palette {
+            if i.key_pressed(egui::Key::Escape) && !self.show_command_palette && !self.welcome.open
+            {
                 self.estop = true;
                 self.status_msg = "EMERGENCY STOP LATCHED (Esc)".to_string();
             }
@@ -2157,7 +2158,25 @@ impl eframe::App for MakerCraftApp {
         }
 
         // Modal: Welcome Screen (First-Time User Studio Onboarding)
-        match self.welcome.draw(ui.ctx()) {
+        match self.welcome.draw(
+            ui.ctx(),
+            &mut self.skin_id,
+            &mut self.ui_zoom,
+            &mut self.locale,
+            &mut self.bench_cfg.gear_tier,
+        ) {
+            WelcomeAction::OpenProjectBuild => {
+                self.active_tab = BenchTab::Project;
+                if !self.project_tab.dir_input.trim().is_empty() {
+                    self.project_tab.scan();
+                }
+                self.status_msg = "Project Workspace, Build Gates & Kanban ready".to_string();
+            }
+            WelcomeAction::OpenLaserWorkbench => {
+                self.dxf_calc.laser.show_laser_mode = true;
+                self.active_tab = BenchTab::DxfCalc;
+                self.status_msg = "CO2 Laser Safety Workbench ready".to_string();
+            }
             WelcomeAction::LaunchDemo3d => {
                 self.active_profile = ActiveProfile::Cnc3018;
                 self.set_gcode("G90\nG21\nG0 Z25.0 F3000\nG0 X80 Y50\nG1 Z-1.0 F300\nG2 X80 Y50 I-30 J0 F900\nG0 Z25\nM2".to_string());
@@ -2165,14 +2184,6 @@ impl eframe::App for MakerCraftApp {
                 self.preview_3d = true;
                 self.active_tab = BenchTab::Preview;
                 self.status_msg = "Loaded 3D Calibration STL + G2 Arc Demo".to_string();
-            }
-            WelcomeAction::OpenWorkshop => {
-                self.active_tab = BenchTab::Workshop;
-                self.status_msg = "Workshop & ESD Workbench ready".to_string();
-            }
-            WelcomeAction::OpenDashboardGuide => {
-                self.active_tab = BenchTab::Dashboard;
-                self.status_msg = "Guided Quickstart & Project Kanban".to_string();
             }
             WelcomeAction::EnterWorkspace | WelcomeAction::None => {}
         }

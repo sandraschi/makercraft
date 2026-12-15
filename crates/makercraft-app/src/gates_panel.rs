@@ -3,6 +3,7 @@
 //! Strictly honors L1: all gate reads and runs go through [`makercraft_core::dispatch`]
 //! (`Command::BuildGates` and `Command::GateRun`).
 
+use crate::workbench_panels::{pill_badge, styled_card};
 use eframe::egui;
 use makercraft_core::{dispatch, Command};
 use serde_json::Value;
@@ -96,49 +97,56 @@ impl GatesPanelState {
 
         let mut pending_run: Option<(String, String)> = None;
 
-        egui::Grid::new("project_gates_grid")
-            .striped(true)
-            .min_col_width(72.0)
-            .show(ui, |ui| {
-                ui.strong("Assembly");
-                for col in GATE_COLUMNS {
-                    ui.strong(short_gate_label(col));
-                }
-                ui.end_row();
-
-                for asm in assemblies {
-                    let asm_id = asm["assembly"].as_str().unwrap_or("?");
-                    let title = asm["title"].as_str().unwrap_or(asm_id);
-                    ui.strong(title).on_hover_text(format!("id: {asm_id}"));
-
-                    let gates = asm["gates"].as_array();
+        styled_card(ui, egui::Color32::from_rgb(76, 128, 200), |ui| {
+            egui::Grid::new("project_gates_grid")
+                .striped(true)
+                .min_col_width(78.0)
+                .show(ui, |ui| {
+                    ui.strong("Assembly");
                     for col in GATE_COLUMNS {
-                        let entry = gates
-                            .and_then(|list| list.iter().find(|g| g["gate"].as_str() == Some(col)));
-                        if let Some(g) = entry {
-                            let state = g["state"].as_str().unwrap_or("unrun");
-                            let (color, badge) = state_badge(state);
-                            let tooltip = build_gate_tooltip(g);
-                            ui.horizontal(|ui| {
-                                ui.colored_label(color, badge).on_hover_text(&tooltip);
-                                if is_runnable(col)
-                                    && ui
-                                        .small_button("Run")
-                                        .on_hover_text(format!(
-                                            "Run {col} on {asm_id} (profile: {printer_profile})"
-                                        ))
-                                        .clicked()
-                                {
-                                    pending_run = Some((asm_id.to_string(), col.to_string()));
-                                }
-                            });
-                        } else {
-                            ui.weak("-");
-                        }
+                        ui.strong(short_gate_label(col));
                     }
                     ui.end_row();
-                }
-            });
+
+                    for asm in assemblies {
+                        let asm_id = asm["assembly"].as_str().unwrap_or("?");
+                        let title = asm["title"].as_str().unwrap_or(asm_id);
+                        ui.strong(title).on_hover_text(format!("id: {asm_id}"));
+
+                        let gates = asm["gates"].as_array();
+                        for col in GATE_COLUMNS {
+                            let entry = gates.and_then(|list| {
+                                list.iter().find(|g| g["gate"].as_str() == Some(col))
+                            });
+                            if let Some(g) = entry {
+                                let state = g["state"].as_str().unwrap_or("unrun");
+                                let (bg, badge) = state_badge(state);
+                                let tooltip = build_gate_tooltip(g);
+                                ui.horizontal(|ui| {
+                                    ui.scope(|ui| {
+                                        pill_badge(ui, bg, egui::Color32::WHITE, badge);
+                                    })
+                                    .response
+                                    .on_hover_text(&tooltip);
+                                    if is_runnable(col)
+                                        && ui
+                                            .small_button("Run")
+                                            .on_hover_text(format!(
+                                                "Run {col} on {asm_id} (profile: {printer_profile})"
+                                            ))
+                                            .clicked()
+                                    {
+                                        pending_run = Some((asm_id.to_string(), col.to_string()));
+                                    }
+                                });
+                            } else {
+                                ui.weak("-");
+                            }
+                        }
+                        ui.end_row();
+                    }
+                });
+        });
 
         if let Some((asm_id, gate)) = pending_run {
             let prof = if gate == "printable" {
@@ -173,11 +181,11 @@ fn is_runnable(gate: &str) -> bool {
 
 fn state_badge(state: &str) -> (egui::Color32, &'static str) {
     match state {
-        "pass" => (egui::Color32::from_rgb(70, 200, 100), "PASS"),
-        "stale" => (egui::Color32::from_rgb(230, 175, 50), "STALE"),
-        "fail" => (egui::Color32::from_rgb(230, 75, 75), "FAIL"),
-        "inconclusive" => (egui::Color32::from_rgb(90, 175, 230), "INCONC"),
-        _ => (egui::Color32::from_rgb(150, 150, 160), "UNRUN"),
+        "pass" => (egui::Color32::from_rgb(28, 126, 66), "PASS"),
+        "stale" => (egui::Color32::from_rgb(184, 118, 18), "STALE"),
+        "fail" => (egui::Color32::from_rgb(186, 36, 36), "FAIL"),
+        "inconclusive" => (egui::Color32::from_rgb(36, 108, 168), "INCONC"),
+        _ => (egui::Color32::from_rgb(88, 96, 110), "UNRUN"),
     }
 }
 

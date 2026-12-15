@@ -9,6 +9,7 @@ mod project_tab;
 mod reference_views;
 mod viewer3d;
 mod welcome;
+mod workbench_panels;
 
 use chat_dock::ChatDockState;
 use clap::Parser;
@@ -499,16 +500,23 @@ impl eframe::App for MakerCraftApp {
         v.widgets.active.fg_stroke = egui::Stroke::new(2.0, c(p.accent_text));
         v.widgets.active.bg_fill = c(p.accent);
         v.widgets.open.fg_stroke = egui::Stroke::new(2.0, c(p.accent));
+        v.window_corner_radius = egui::CornerRadius::same(8);
+        v.menu_corner_radius = egui::CornerRadius::same(6);
+        v.widgets.noninteractive.corner_radius = egui::CornerRadius::same(6);
+        v.widgets.inactive.corner_radius = egui::CornerRadius::same(6);
+        v.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
+        v.widgets.active.corner_radius = egui::CornerRadius::same(6);
+        v.widgets.open.corner_radius = egui::CornerRadius::same(6);
         ui.ctx().set_visuals(v);
         ui.ctx().set_zoom_factor(self.ui_zoom.clamp(0.8, 2.0));
         ui.ctx().all_styles_mut(|style| {
             style.spacing.interact_size.y = active_skin.min_button_height;
             if active_skin.bench_mode {
-                style.spacing.button_padding = egui::vec2(12.0, 8.0);
+                style.spacing.button_padding = egui::vec2(14.0, 9.0);
                 style.spacing.item_spacing = egui::vec2(10.0, 8.0);
             } else {
-                style.spacing.button_padding = egui::vec2(6.0, 3.0);
-                style.spacing.item_spacing = egui::vec2(8.0, 5.0);
+                style.spacing.button_padding = egui::vec2(8.0, 4.0);
+                style.spacing.item_spacing = egui::vec2(8.0, 6.0);
             }
         });
 

@@ -1,6 +1,7 @@
 //! Bench Readiness Dashboard, Interactive Handholding Guides, and SQLite-backed
 //! Maker Project Kanban board.
 
+use crate::workbench_panels::StudioHomePanelsState;
 use makercraft_core::{ToolpathLintReport, INSTRUMENT_SOURCES};
 use rusqlite::Connection;
 use std::path::PathBuf;
@@ -79,6 +80,7 @@ pub struct DashboardState {
     pub new_notes: String,
     pub active_guide: usize,
     pub storage_note: String,
+    pub studio_panels: StudioHomePanelsState,
 }
 
 impl Default for DashboardState {
@@ -99,6 +101,7 @@ impl DashboardState {
             new_notes: String::new(),
             active_guide: 0,
             storage_note,
+            studio_panels: StudioHomePanelsState::default(),
         };
         state.load_or_seed();
         state
@@ -212,6 +215,7 @@ impl DashboardState {
             .show(ui, |ui| {
                 ui.heading("MakerCraft Bench Dashboard & Project Kanban");
                 ui.small(&self.storage_note);
+                self.studio_panels.ui(ui);
                 ui.add_space(6.0);
 
                 // 1. Readiness KPI strip

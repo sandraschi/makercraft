@@ -2,6 +2,7 @@
 //! and Batch STL Auditor UI tab (`BenchTab::Project`).
 
 use crate::gates_panel::GatesPanelState;
+use crate::workbench_panels::{BuildWorkbenchState, ProjectSubView};
 use eframe::egui;
 use makercraft_core::project::{inspect_project, ProjectReport};
 use makercraft_core::FilamentMaterial;
@@ -46,6 +47,7 @@ pub struct ProjectTabState {
     pub bom_status: HashMap<String, BomStatus>,
     pub pending_stl_preview: Option<String>,
     pub gates_panel: GatesPanelState,
+    pub workbench: BuildWorkbenchState,
 }
 
 impl Default for ProjectTabState {
@@ -65,6 +67,7 @@ impl Default for ProjectTabState {
             bom_status: HashMap::new(),
             pending_stl_preview: None,
             gates_panel: GatesPanelState::default(),
+            workbench: BuildWorkbenchState::default(),
         }
     }
 }
@@ -87,6 +90,7 @@ impl ProjectTabState {
             }
         }
         self.gates_panel.refresh(trimmed);
+        self.workbench.refresh_all(trimmed, &self.printer_profile);
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui) {
@@ -152,6 +156,26 @@ impl ProjectTabState {
                         }
                     }
                 });
+
+                let dir_snapshot = self.dir_input.clone();
+                let profile_snapshot = self.printer_profile.clone();
+                ui.add_space(4.0);
+                self.workbench
+                    .ui_subview_tabs(ui, &dir_snapshot, &profile_snapshot);
+
+                match self.workbench.sub_view {
+                    ProjectSubView::KanbanBoard => {
+                        self.workbench
+                            .ui_kanban(ui, &dir_snapshot, &profile_snapshot);
+                        return;
+                    }
+                    ProjectSubView::PlanAndBook => {
+                        self.workbench
+                            .ui_plan_and_book(ui, &dir_snapshot, &profile_snapshot);
+                        return;
+                    }
+                    ProjectSubView::OverviewAndGates => {}
+                }
 
                 if let Some(err) = &self.error {
                     ui.add_space(4.0);

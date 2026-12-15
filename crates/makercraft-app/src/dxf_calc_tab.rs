@@ -1,6 +1,7 @@
 //! 2D DXF Viewer, Makerspace USB-Stick Pack Builder, and Maker Engineering Calculators
 //! (`BenchTab::DxfCalc`) plus live visual HUD helpers for bench instruments.
 
+use crate::workbench_panels::LaserWorkbenchState;
 use eframe::egui;
 use makercraft_core::calc::{cnc_feeds_speeds, electronics_calc, hall_magnet_field_mt};
 use makercraft_core::dxf::{export_makerspace_pack, parse_dxf, DxfDrawing, DxfEntity, PackReport};
@@ -28,6 +29,7 @@ pub struct DxfCalcState {
     pub led_vsup: f64,
     pub led_vf: f64,
     pub led_ima: f64,
+    pub laser: LaserWorkbenchState,
 }
 
 impl Default for DxfCalcState {
@@ -69,6 +71,7 @@ impl Default for DxfCalcState {
             led_vsup: 3.3,
             led_vf: 2.0,
             led_ima: 5.0,
+            laser: LaserWorkbenchState::default(),
         }
     }
 }
@@ -108,8 +111,22 @@ impl DxfCalcState {
         egui::ScrollArea::vertical()
             .id_salt("dxf_calc_scroll")
             .show(ui, |ui| {
-                ui.heading("2D DXF Preflight, Makerspace Pack & Calculators");
+                ui.horizontal_wrapped(|ui| {
+                    ui.heading("2D DXF Preflight, Laser Workbench & Calculators");
+                    ui.separator();
+                    ui.selectable_value(&mut self.laser.show_laser_mode, false, "DXF & Calculators");
+                    ui.selectable_value(
+                        &mut self.laser.show_laser_mode,
+                        true,
+                        "CO2 Laser Workbench (E12)",
+                    );
+                });
                 ui.add_space(6.0);
+                if self.laser.show_laser_mode {
+                    let fallback = self.dxf_path.clone();
+                    self.laser.ui(ui, &fallback);
+                    return;
+                }
 
                 // 1. 2D DXF Inspector
                 ui.group(|ui| {

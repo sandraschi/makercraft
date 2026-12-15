@@ -643,6 +643,10 @@ different files.
 - 2026-12-15, E12 slice 1 Laser Workbench + E15 slice 1 Build-Driven Kanban (AGY):
   - E12 slice 1: `makercraft-core::laser` (`laser.material_check`, `laser.preflight`, MCP `laser_material_check` / `laser_preflight`, CLI `laser check-material|preflight`) with hard allow/deny material safety list (refuses PVC, ABS, PC, FR4, PTFE, foam), DXF/SVG bed fit + unconverted `<text>` + Trotec RGB checks, and one-page Markdown job card.
   - E15 slice 1: `makercraft-core::kanban` (`build.kanban`, MCP `build_kanban`, CLI `build kanban`) deriving gate-locked cards (`backlog`, `in_progress`, `blocked_or_stale`, `done`) with `next_action` hints; stale/failing gates block `done`. MCP catalog now 58 tools; workspace at 176 passing tests.
+- 2026-12-15, E16 slice 1 Workflows + E14 slice 1 Onboarding Probe + E4 slice 1 G-code v2 (AGY):
+  - E16 slice 1: `makercraft-core::workflows` (`workflows_list`, `workflow_plan`, CLI `workflows list|plan`) with 4 inspectable workflows and non-bypassable confirm checkpoints.
+  - E14 slice 1: `makercraft-core::onboarding` (`onboarding_probe`, CLI `onboarding probe`) probing CAD, slicers, embedded toolchain, sigrok, serial ports, city packs, and redacted LLM config.
+  - E4 slice 1: `makercraft-core::gcode_v2` (`gcode_layers`, `gcode_diff`) computing per-layer stats and structural G-code diffs. Fixed Windows 1 MB debug main-thread stack overflow in `makercraft-mcp`. MCP catalog now 63 tools; workspace at 179 passing tests.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

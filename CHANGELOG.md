@@ -1,5 +1,19 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - Agentic Workflows (E16), Onboarding Probe (E14) & G-code v2 (E4 slice 1)
+
+- **Agentic Workflows (`makercraft-core::workflows`, E16 slice 1):**
+  - Four built-in inspectable procedures (`geometry_to_checked_plates`, `fit_test_first_article`, `prepare_makerspace_day`, `board_bring_up`) with explicit step ordering, stop conditions, and non-bypassable `requires_confirm` checkpoints.
+  - Commands `workflows.list`, `workflow.plan`; MCP tools `workflows_list`, `workflow_plan`; CLI `workflows list|plan <id>`.
+- **Onboarding Tool Probe (`makercraft-core::onboarding`, E14 slice 1):**
+  - Read-only environment probe across CAD CLIs (`uv`, `solidcraft-cli`, `cadcraft-cli`), slicers (`prusa_slicer`, `orca_slicer`), embedded toolchain (`cargo`, `rustup`, `elf2uf2-rs`, `picotool`, `probe-rs`), `sigrok-cli`, serial ports, loaded city packs, and redacted `~/.craft/ai_config.json` status (`app_usable_without_llm: true`).
+  - Command `onboarding.probe`, MCP tool `onboarding_probe`, CLI `onboarding probe`.
+- **G-code Engine v2 (`makercraft-core::gcode_v2`, E4 slice 1):**
+  - Per-layer statistics (`analyze_layers`: Z height, segment count, extrusion vs travel mm, filament extruded mm, estimated layer seconds) and structural G-code diff (`diff_gcode`: layer/extrusion/travel/filament/time deltas + first 20 differing motion lines).
+  - Commands `gcode.layers`, `gcode.diff`; MCP tools `gcode_layers`, `gcode_diff` (catalog now **63 tools**).
+- **Windows CLI stack fix:** `makercraft-mcp` runs `run_cli` on an 8 MB stack thread so debug builds on Windows (1 MB default main-thread stack) never overflow as the CLI grows.
+- **Tests:** 3 new integration tests (`workflows_gcode_tests.rs`), **179 passing** in the workspace; clippy and fmt clean.
+
 ## 2026-12-15 - Laser Workbench (E12 slice 1) & Build-Driven Kanban (E15 slice 1)
 
 - **Laser Workbench (`makercraft-core::laser`, E12 slice 1):**

@@ -1,0 +1,28 @@
+@id	language.name	English
+@id	menu.file	File
+@id	menu.edit	Edit
+@id	menu.view	View
+@id	menu.insert	Insert
+@id	menu.modify	Modify
+@id	menu.commands	Commands
+@id	menu.window	Window
+@id	menu.help	Help
+@id	tab.dashboard	Dashboard
+@id	tab.workshop	Workshop
+@id	tab.project	Project & BOM
+@id	tab.dxf_calc	DXF & Calc
+@id	tab.embedded	Bring-Up & Jobs
+@id	tab.preview	2D Preview
+@id	tab.safety	Safety Lint
+@id	tab.machines	Machines
+@id	tab.gcode	G-code
+@id	tab.instruments	Instruments
+@id	tab.vienna	Vienna & Buying
+@id	ui.chat_open	Chat (Ctrl+J)
+@id	ui.chat_on	Chat On
+@id	ui.estop_active	ESTOP ACTIVE
+@id	ui.bench_heading	MakerCraft Bench
+@id	ui.zoom_in	UI Zoom In (Ctrl+Wheel Up)
+@id	ui.zoom_out	UI Zoom Out (Ctrl+Wheel Down)
+@id	ui.zoom_reset	Reset UI Zoom (100%)
+@id	ui.skin_heading	Skin (WCAG AA checked):

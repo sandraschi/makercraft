@@ -1,0 +1,28 @@
+@id	language.name	‏[ar-XB]‎
+@id	menu.file	‏[eliF]‎
+@id	menu.edit	‏[tidE]‎
+@id	menu.view	‏[weiV]‎
+@id	menu.insert	‏[tresnI]‎
+@id	menu.modify	‏[yfidoM]‎
+@id	menu.commands	‏[sdnammoC]‎
+@id	menu.window	‏[wodniW]‎
+@id	menu.help	‏[pleH]‎
+@id	tab.dashboard	‏[draobhsaD]‎
+@id	tab.workshop	‏[pohskroW]‎
+@id	tab.project	‏[MOB & tcejorP]‎
+@id	tab.dxf_calc	‏[claC & FXD]‎
+@id	tab.embedded	‏[sboJ & pU-gnirB]‎
+@id	tab.preview	‏[weiverP D2]‎
+@id	tab.safety	‏[tniL ytefaS]‎
+@id	tab.machines	‏[senihcaM]‎
+@id	tab.gcode	‏[edoc-G]‎
+@id	tab.instruments	‏[stnemurtsnI]‎
+@id	tab.vienna	‏[gniyuB & anneiV]‎
+@id	ui.chat_open	‏[(J+lrtC) tahC]‎
+@id	ui.chat_on	‏[nO tahC]‎
+@id	ui.estop_active	‏[EVITCA POTSE]‎
+@id	ui.bench_heading	‏[hcneB tfarCrekaM]‎
+@id	ui.zoom_in	‏[(pU leehW+lrtC) nI mooZ IU]‎
+@id	ui.zoom_out	‏[(nwoD leehW+lrtC) tuO mooZ IU]‎
+@id	ui.zoom_reset	‏[(%001) mooZ IU teseR]‎
+@id	ui.skin_heading	‏[:dekcehc AA GACW( nikS]‎

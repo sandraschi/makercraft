@@ -1,0 +1,28 @@
+@id	language.name	Deutsch
+@id	menu.file	Datei
+@id	menu.edit	Bearbeiten
+@id	menu.view	Ansicht
+@id	menu.insert	Einfügen
+@id	menu.modify	Ändern
+@id	menu.commands	Befehle
+@id	menu.window	Fenster
+@id	menu.help	Hilfe
+@id	tab.dashboard	Übersicht
+@id	tab.workshop	Werkstatt
+@id	tab.project	Projekt & Stückliste
+@id	tab.dxf_calc	DXF & Rechner
+@id	tab.embedded	Inbetriebnahme & Jobs
+@id	tab.preview	2D Vorschau
+@id	tab.safety	Sicherheitsprüfung
+@id	tab.machines	Maschinen
+@id	tab.gcode	G-Code
+@id	tab.instruments	Messgeräte
+@id	tab.vienna	Wien & Einkauf
+@id	ui.chat_open	Chat (Strg+J)
+@id	ui.chat_on	Chat aktiv
+@id	ui.estop_active	NOT-AUS AKTIV
+@id	ui.bench_heading	MakerCraft Werkbank
+@id	ui.zoom_in	Oberfläche vergrößern (Strg+Mausrad)
+@id	ui.zoom_out	Oberfläche verkleinern (Strg+Mausrad)
+@id	ui.zoom_reset	Zoom zurücksetzen (100%)
+@id	ui.skin_heading	Design (WCAG AA geprüft):

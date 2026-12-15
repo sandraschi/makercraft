@@ -1,8 +1,11 @@
-//! MakerCraft Internationalization (i18n) Engine.
+//! MakerCraft interface translations over upstream `craft-i18n`
+//! (`storytold/craft-libs`, pinned rev `249a41bd9306a1b34330ac94e596a1a8b881378a`).
 //!
-//! Follows the fleet standard: typed locale enums, zero-panic string lookups,
-//! multi-language translations (EN, DE, FR, ES, JA, KO, ZH),
-//! and 3D printing / CNC milling G-code terminology localization.
+//! Replaces the retired compile-time `enum I18nKey` model per `CRAFT_I18N_STANDARD`:
+//! - Embedded TSV catalogs (`i18n/*.tsv`) with stable `@id` keys.
+//! - Mandatory `en-XA` (pseudo-Latin) and `ar-XB` (pseudo-RTL) catalogs embedded for QA.
+//! - Real German umlauts (no ASCII transliteration).
+//! - Only complete locales whose scripts render with shipped fonts are offered in the picker.
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]
@@ -10,155 +13,237 @@
 #![deny(clippy::todo)]
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::sync::{
+    atomic::{AtomicU8, Ordering},
+    LazyLock,
+};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-pub enum AppLocale {
+/// Embedded locale identifiers (offered locales + mandatory pseudo-locales).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
+pub enum Lang {
     #[default]
-    En, // English (Global Default)
-    De, // German (Precision CNC / German Engineering native)
-    Fr, // French
-    Es, // Spanish
-    Ja, // Japanese (Monozukuri / Precision machining native)
-    Ko, // Korean
-    Zh, // Chinese (Additive Manufacturing / CNC hub native)
+    En,
+    De,
+    EnXa,
+    ArXb,
 }
 
-impl AppLocale {
-    pub fn all() -> &'static [AppLocale] {
-        &[
-            AppLocale::En,
-            AppLocale::De,
-            AppLocale::Fr,
-            AppLocale::Es,
-            AppLocale::Ja,
-            AppLocale::Ko,
-            AppLocale::Zh,
-        ]
-    }
+impl Lang {
+    /// Locales offered in the user-facing language picker (font-verified & 100% complete).
+    pub const OFFERED: [Self; 2] = [Self::En, Self::De];
 
-    pub fn code(&self) -> &'static str {
+    /// All embedded locales including mandatory QA pseudo-locales.
+    pub const ALL_EMBEDDED: [Self; 4] = [Self::En, Self::De, Self::EnXa, Self::ArXb];
+
+    #[must_use]
+    pub const fn code(self) -> &'static str {
         match self {
-            AppLocale::En => "en",
-            AppLocale::De => "de",
-            AppLocale::Fr => "fr",
-            AppLocale::Es => "es",
-            AppLocale::Ja => "ja",
-            AppLocale::Ko => "ko",
-            AppLocale::Zh => "zh",
+            Self::En => "en",
+            Self::De => "de",
+            Self::EnXa => "en-xa",
+            Self::ArXb => "ar-xb",
         }
     }
 
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            AppLocale::En => "English (US/UK)",
-            AppLocale::De => "Deutsch (DE/AT/CH)",
-            AppLocale::Fr => "Français (FR)",
-            AppLocale::Es => "Español (ES/LATAM)",
-            AppLocale::Ja => "日本語 (JA)",
-            AppLocale::Ko => "한국어 (KO)",
-            AppLocale::Zh => "中文 (ZH)",
+    /// Display name from `@id language.name` (never hardcoded).
+    #[must_use]
+    pub fn display_name(self) -> String {
+        t(self, "language.name")
+    }
+
+    #[must_use]
+    pub fn from_code(code: &str) -> Self {
+        let trimmed = code.trim();
+        if trimmed.eq_ignore_ascii_case("en-xa") {
+            return Self::EnXa;
+        }
+        if trimmed.eq_ignore_ascii_case("ar-xb") {
+            return Self::ArXb;
+        }
+        let base = trimmed
+            .split(['-', '_'])
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        match base.as_str() {
+            "de" => Self::De,
+            _ => Self::En,
         }
     }
 
-    pub fn flag(&self) -> &'static str {
-        match self {
-            AppLocale::En => "🇬🇧",
-            AppLocale::De => "🇩🇪",
-            AppLocale::Fr => "🇫🇷",
-            AppLocale::Es => "🇪🇸",
-            AppLocale::Ja => "🇯🇵",
-            AppLocale::Ko => "🇰🇷",
-            AppLocale::Zh => "🇨🇳",
-        }
+    fn to_craft(self) -> craft_i18n::Lang {
+        ENGINE
+            .from_code(self.code())
+            .unwrap_or(craft_i18n::Lang::EN)
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum I18nKey {
-    // Machine & Slicing
-    BedTemperature,
-    NozzleTemperature,
-    SpindleSpeedRpm,
-    FeedRateMmMin,
-    GcodeVisualizer,
-    SlicingEngine,
-    ToolpathSimulation,
-    EmergencyStop,
-    StatusReady,
+const EN_TSV: &str = include_str!("../i18n/en.tsv");
+const EN_XA_TSV: &str = include_str!("../i18n/en-XA.tsv");
+const AR_XB_TSV: &str = include_str!("../i18n/ar-XB.tsv");
+
+static EMBEDDED: &craft_i18n::Embedded = &[
+    ("de", "", include_str!("../i18n/de.tsv")),
+    ("ar-xb", "", AR_XB_TSV),
+];
+
+fn parse_id_tsv(raw: &'static str) -> BTreeMap<&'static str, &'static str> {
+    let mut map = BTreeMap::new();
+    for line in raw.lines() {
+        let mut parts = line.splitn(3, '\t');
+        if let (Some("@id"), Some(id), Some(val)) = (parts.next(), parts.next(), parts.next()) {
+            map.insert(id, val);
+        }
+    }
+    map
 }
 
-pub fn t(key: I18nKey, locale: AppLocale) -> &'static str {
-    match (key, locale) {
-        (I18nKey::BedTemperature, AppLocale::En) => "Heated Bed (°C)",
-        (I18nKey::BedTemperature, AppLocale::De) => "Druckbett-Temperatur (°C)",
-        (I18nKey::BedTemperature, AppLocale::Fr) => "Lit chauffant (°C)",
-        (I18nKey::BedTemperature, AppLocale::Es) => "Cama caliente (°C)",
-        (I18nKey::BedTemperature, AppLocale::Ja) => "ヒートベッド温度 (°C)",
-        (I18nKey::BedTemperature, AppLocale::Ko) => "히팅 베드 온도 (°C)",
-        (I18nKey::BedTemperature, AppLocale::Zh) => "热床加热温度 (°C)",
+/// English `@id` source table parsed once from `i18n/en.tsv` (`craft-i18n` treats `Lang::EN` as
+/// pass-through so we resolve `@id` keys for English and fallback directly from `en.tsv`).
+static EN_IDS: LazyLock<BTreeMap<&'static str, &'static str>> =
+    LazyLock::new(|| parse_id_tsv(EN_TSV));
+static EN_XA_IDS: LazyLock<BTreeMap<&'static str, &'static str>> =
+    LazyLock::new(|| parse_id_tsv(EN_XA_TSV));
+static AR_XB_IDS: LazyLock<BTreeMap<&'static str, &'static str>> =
+    LazyLock::new(|| parse_id_tsv(AR_XB_TSV));
 
-        (I18nKey::NozzleTemperature, AppLocale::En) => "Extruder Nozzle (°C)",
-        (I18nKey::NozzleTemperature, AppLocale::De) => "Extruder-Düse (°C)",
-        (I18nKey::NozzleTemperature, AppLocale::Fr) => "Buse d'extrusion (°C)",
-        (I18nKey::NozzleTemperature, AppLocale::Es) => "Boquilla de extrusión (°C)",
-        (I18nKey::NozzleTemperature, AppLocale::Ja) => "ノズル押出部温度 (°C)",
-        (I18nKey::NozzleTemperature, AppLocale::Ko) => "익스트루더 노즐 온도 (°C)",
-        (I18nKey::NozzleTemperature, AppLocale::Zh) => "挤出机喷嘴温度 (°C)",
+static ENGINE: LazyLock<craft_i18n::I18n> = LazyLock::new(|| {
+    let offered: Vec<&str> = Lang::OFFERED.iter().map(|l| l.code()).collect();
+    let (i18n, problems) = craft_i18n::I18n::new(EMBEDDED, &offered);
+    for p in &problems {
+        eprintln!("translation catalog: {p}");
+    }
+    i18n
+});
 
-        (I18nKey::SpindleSpeedRpm, AppLocale::En) => "CNC Spindle Speed (RPM)",
-        (I18nKey::SpindleSpeedRpm, AppLocale::De) => "CNC-Spindeldrehzahl (RPM)",
-        (I18nKey::SpindleSpeedRpm, AppLocale::Fr) => "Vitesse de broche CNC (RPM)",
-        (I18nKey::SpindleSpeedRpm, AppLocale::Es) => "Velocidad de husillo CNC (RPM)",
-        (I18nKey::SpindleSpeedRpm, AppLocale::Ja) => "CNC 主軸回転速度 (RPM)",
-        (I18nKey::SpindleSpeedRpm, AppLocale::Ko) => "CNC 주축 회전수 (RPM)",
-        (I18nKey::SpindleSpeedRpm, AppLocale::Zh) => "CNC 主轴转速 (RPM)",
+/// Warm the catalogs at startup so the first frame does not pay for parsing.
+pub fn init() {
+    LazyLock::force(&EN_IDS);
+    LazyLock::force(&EN_XA_IDS);
+    LazyLock::force(&AR_XB_IDS);
+    LazyLock::force(&ENGINE);
+}
 
-        (I18nKey::FeedRateMmMin, AppLocale::En) => "Feed Rate (mm/min)",
-        (I18nKey::FeedRateMmMin, AppLocale::De) => "Vorschubgeschwindigkeit (mm/min)",
-        (I18nKey::FeedRateMmMin, AppLocale::Fr) => "Vitesse d'avance (mm/min)",
-        (I18nKey::FeedRateMmMin, AppLocale::Es) => "Velocidad de avance (mm/min)",
-        (I18nKey::FeedRateMmMin, AppLocale::Ja) => "送り速度 (mm/min)",
-        (I18nKey::FeedRateMmMin, AppLocale::Ko) => "이송 속도 (mm/min)",
-        (I18nKey::FeedRateMmMin, AppLocale::Zh) => "进给切削速度 (mm/min)",
+/// Stable `@id` lookup. Never fails: falls back to `i18n/en.tsv`, then `id`.
+#[must_use]
+pub fn t(lang: Lang, id: &str) -> String {
+    match lang {
+        Lang::En => EN_IDS.get(id).copied().unwrap_or(id).to_string(),
+        Lang::EnXa => EN_XA_IDS
+            .get(id)
+            .or_else(|| EN_IDS.get(id))
+            .copied()
+            .unwrap_or(id)
+            .to_string(),
+        Lang::ArXb => AR_XB_IDS
+            .get(id)
+            .or_else(|| EN_IDS.get(id))
+            .copied()
+            .unwrap_or(id)
+            .to_string(),
+        Lang::De => ENGINE
+            .get(lang.to_craft(), "@id", id)
+            .or_else(|| EN_IDS.get(id).copied())
+            .unwrap_or(id)
+            .to_string(),
+    }
+}
 
-        (I18nKey::GcodeVisualizer, AppLocale::En) => "G-Code 3D Layer Visualizer",
-        (I18nKey::GcodeVisualizer, AppLocale::De) => "G-Code 3D-Schicht-Visualisierer",
-        (I18nKey::GcodeVisualizer, AppLocale::Fr) => "Visualiseur 3D de G-Code",
-        (I18nKey::GcodeVisualizer, AppLocale::Es) => "Visualizador 3D de G-Code",
-        (I18nKey::GcodeVisualizer, AppLocale::Ja) => "G-Code 3D積層ビューアー",
-        (I18nKey::GcodeVisualizer, AppLocale::Ko) => "G-Code 3D 적층 뷰어",
-        (I18nKey::GcodeVisualizer, AppLocale::Zh) => "G-Code 3D 切片轨迹可视化",
+/// Lookup with explicit context.
+#[must_use]
+pub fn tc(lang: Lang, context: &str, key: &str) -> String {
+    ENGINE.tc(lang.to_craft(), context, key).to_string()
+}
 
-        (I18nKey::SlicingEngine, AppLocale::En) => "Parametric Slicing Engine",
-        (I18nKey::SlicingEngine, AppLocale::De) => "Parametrische Slicing-Engine",
-        (I18nKey::SlicingEngine, AppLocale::Fr) => "Moteur de tranchage paramétrique",
-        (I18nKey::SlicingEngine, AppLocale::Es) => "Motor de laminado paramétrico",
-        (I18nKey::SlicingEngine, AppLocale::Ja) => "パラメトリック・スライサーエンジン",
-        (I18nKey::SlicingEngine, AppLocale::Ko) => "파라메트릭 슬라이싱 엔진",
-        (I18nKey::SlicingEngine, AppLocale::Zh) => "参数化切片内核引擎",
+/// CLDR plural lookup.
+#[must_use]
+pub fn trn(lang: Lang, one: &str, other: &str, n: i64) -> String {
+    let count = u64::try_from(n.max(0)).unwrap_or(0);
+    ENGINE.trn(lang.to_craft(), count, one, other)
+}
 
-        (I18nKey::ToolpathSimulation, AppLocale::En) => "Toolpath Collision Check",
-        (I18nKey::ToolpathSimulation, AppLocale::De) => "Werkzeugbahn-Kollisionsprüfung",
-        (I18nKey::ToolpathSimulation, AppLocale::Fr) => "Vérification des collisions d'outils",
-        (I18nKey::ToolpathSimulation, AppLocale::Es) => "Comprobación de colisión de trayectoria",
-        (I18nKey::ToolpathSimulation, AppLocale::Ja) => "ツールパス干渉・衝突チェック",
-        (I18nKey::ToolpathSimulation, AppLocale::Ko) => "공구 경로 간섭 및 충돌 검사",
-        (I18nKey::ToolpathSimulation, AppLocale::Zh) => "刀具切削路径干涉与碰撞检测",
+/// Fill `{name}` placeholders in one pass.
+#[must_use]
+pub fn fmt(template: &str, args: &[(&str, &str)]) -> String {
+    craft_i18n::fmt(template, args)
+}
 
-        (I18nKey::EmergencyStop, AppLocale::En) => "🛑 EMERGENCY STOP",
-        (I18nKey::EmergencyStop, AppLocale::De) => "🛑 NOT-AUS",
-        (I18nKey::EmergencyStop, AppLocale::Fr) => "🛑 ARRÊT D'URGENCE",
-        (I18nKey::EmergencyStop, AppLocale::Es) => "🛑 PARADA DE EMERGENCIA",
-        (I18nKey::EmergencyStop, AppLocale::Ja) => "🛑 非常停止 (E-STOP)",
-        (I18nKey::EmergencyStop, AppLocale::Ko) => "🛑 비상 정지",
-        (I18nKey::EmergencyStop, AppLocale::Zh) => "🛑 机床紧急急停",
+/// Offered locales for the language picker.
+#[must_use]
+pub fn offered() -> &'static [Lang] {
+    &Lang::OFFERED
+}
 
-        (I18nKey::StatusReady, AppLocale::En) => "MakerCraft CNC/3D Fabrication HAL Ready",
-        (I18nKey::StatusReady, AppLocale::De) => "MakerCraft CNC/3D Fertigungs-HAL bereit",
-        (I18nKey::StatusReady, AppLocale::Fr) => "HAL de fabrication 3D/CNC MakerCraft prêt",
-        (I18nKey::StatusReady, AppLocale::Es) => "HAL de fabricación 3D/CNC MakerCraft listo",
-        (I18nKey::StatusReady, AppLocale::Ja) => "MakerCraft CNC/3D 造形HAL 準備完了",
-        (I18nKey::StatusReady, AppLocale::Ko) => "MakerCraft 3D/CNC 가공 HAL 준비완료",
-        (I18nKey::StatusReady, AppLocale::Zh) => "MakerCraft 数控与增材制造硬件抽象层就绪",
+/// Every problem reported by `craft-i18n` across all embedded catalogs.
+#[must_use]
+pub fn check_all() -> Vec<String> {
+    ENGINE.check_all()
+}
+
+static ACTIVE: AtomicU8 = AtomicU8::new(0);
+
+/// Stamp the active locale for this frame.
+pub fn set_active(lang: Lang) {
+    let code = match lang {
+        Lang::En => 0,
+        Lang::De => 1,
+        Lang::EnXa => 2,
+        Lang::ArXb => 3,
+    };
+    ACTIVE.store(code, Ordering::Relaxed);
+}
+
+/// Active locale stamped for the current frame.
+#[must_use]
+pub fn active() -> Lang {
+    match ACTIVE.load(Ordering::Relaxed) {
+        1 => Lang::De,
+        2 => Lang::EnXa,
+        3 => Lang::ArXb,
+        _ => Lang::En,
+    }
+}
+
+/// Shorthand lookup using the frame-active locale.
+#[must_use]
+pub fn tr(id: &str) -> String {
+    t(active(), id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalogs_pass_craft_i18n_check_all() {
+        init();
+        let problems = check_all();
+        assert!(
+            problems.is_empty(),
+            "i18n catalog problems:\n{}",
+            problems.join("\n")
+        );
+    }
+
+    #[test]
+    fn german_uses_real_umlauts_and_pseudo_locales_exist() {
+        assert_eq!(t(Lang::En, "menu.insert"), "Insert");
+        assert_eq!(t(Lang::De, "menu.insert"), "Einfügen");
+        assert_eq!(t(Lang::De, "menu.modify"), "Ändern");
+        assert_eq!(t(Lang::De, "tab.dashboard"), "Übersicht");
+        assert_eq!(
+            t(Lang::De, "ui.zoom_in"),
+            "Oberfläche vergrößern (Strg+Mausrad)"
+        );
+        assert!(t(Lang::EnXa, "menu.file").contains("Fîlë"));
+        assert!(t(Lang::ArXb, "menu.file").contains("eliF"));
+    }
+
+    #[test]
+    fn offered_locales_are_only_complete_font_verified_locales() {
+        assert_eq!(offered(), &[Lang::En, Lang::De]);
+        assert_eq!(Lang::En.display_name(), "English");
+        assert_eq!(Lang::De.display_name(), "Deutsch");
     }
 }

@@ -102,7 +102,7 @@ impl ActiveProfile {
 
 pub struct MakerCraftApp {
     status_msg: String,
-    locale: makercraft_core::i18n::AppLocale,
+    locale: makercraft_core::i18n::Lang,
     gcode_buffer: String,
     undo_stack: Vec<String>,
     redo_stack: Vec<String>,
@@ -167,7 +167,7 @@ impl MakerCraftApp {
         let lint_report = MakerEngine::lint_gcode(&gcode_buffer).ok();
         Self {
             status_msg: "Fabrication Bench Ready".to_string(),
-            locale: makercraft_core::i18n::AppLocale::default(),
+            locale: makercraft_core::i18n::Lang::default(),
             gcode_buffer,
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
@@ -468,6 +468,7 @@ fn highlight_gcode_job(text: &str, dark: bool) -> egui::text::LayoutJob {
 
 impl eframe::App for MakerCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        makercraft_core::i18n::set_active(self.locale);
         let active_skin = makercraft_core::skins::skin_by_id(&self.skin_id);
         let p = &active_skin.palette;
         let c = |rgb: makercraft_core::skins::Rgb| egui::Color32::from_rgb(rgb.r, rgb.g, rgb.b);
@@ -621,9 +622,10 @@ impl eframe::App for MakerCraftApp {
         });
 
         // 0. Universal 8-Menu Bar (File, Edit, View, Insert, Modify, Commands, Window, Help)
+        let tr = makercraft_core::i18n::tr;
         egui::Panel::top("desktop_menu_bar").show(ui, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
-                ui.menu_button("File", |ui| {
+                ui.menu_button(tr("menu.file"), |ui| {
                     if ui.button("New Program (Ctrl+N)").clicked() {
                         self.set_gcode("G90\nG21\nG0 Z25.0\nM2".to_string());
                         self.active_tab = BenchTab::Gcode;
@@ -653,7 +655,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("Edit", |ui| {
+                ui.menu_button(tr("menu.edit"), |ui| {
                     if ui.button("Undo G-code (Ctrl+Z)").clicked() {
                         self.undo_gcode();
                         ui.close();
@@ -675,7 +677,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("View", |ui| {
+                ui.menu_button(tr("menu.view"), |ui| {
                     if ui.button("Zoom In (Ctrl+=)").clicked() {
                         self.preview_zoom = (self.preview_zoom * 1.25).clamp(0.25, 8.0);
                         ui.close();
@@ -698,20 +700,20 @@ impl eframe::App for MakerCraftApp {
                     }
                     ui.separator();
                     ui.label(format!("UI Zoom: {:.0}%", self.ui_zoom * 100.0));
-                    if ui.button("UI Zoom In (Ctrl+Wheel Up)").clicked() {
+                    if ui.button(tr("ui.zoom_in")).clicked() {
                         self.ui_zoom = (self.ui_zoom * 1.1).clamp(0.8, 2.0);
                         ui.close();
                     }
-                    if ui.button("UI Zoom Out (Ctrl+Wheel Down)").clicked() {
+                    if ui.button(tr("ui.zoom_out")).clicked() {
                         self.ui_zoom = (self.ui_zoom / 1.1).clamp(0.8, 2.0);
                         ui.close();
                     }
-                    if ui.button("Reset UI Zoom (100%)").clicked() {
+                    if ui.button(tr("ui.zoom_reset")).clicked() {
                         self.ui_zoom = 1.0;
                         ui.close();
                     }
                     ui.separator();
-                    ui.label("Skin (WCAG AA checked):");
+                    ui.label(tr("ui.skin_heading"));
                     for s in makercraft_core::skins::builtin_skins() {
                         let selected = self.skin_id == s.id;
                         if ui.selectable_label(selected, &s.name).clicked() {
@@ -722,7 +724,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("Insert", |ui| {
+                ui.menu_button(tr("menu.insert"), |ui| {
                     if ui.button("Sample 60x60 CNC Square").clicked() {
                         self.set_gcode("G90\nG21\nG0 Z25.0 F3000\nG1 X20 Y20 F1200\nG1 Z-1.0 F300\nG1 X80 Y20\nG1 X80 Y80\nG1 X20 Y80\nG1 X20 Y20\nG0 Z25\nM2".to_string());
                         self.active_tab = BenchTab::Preview;
@@ -748,7 +750,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("Modify", |ui| {
+                ui.menu_button(tr("menu.modify"), |ui| {
                     for prof in ActiveProfile::ALL {
                         if ui.button(format!("Profile: {}", prof.short_label())).clicked() {
                             self.active_profile = *prof;
@@ -769,7 +771,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("Commands", |ui| {
+                ui.menu_button(tr("menu.commands"), |ui| {
                     if ui.button("Run Safety Lint (F5)").clicked() {
                         self.analyze();
                         self.active_tab = BenchTab::Safety;
@@ -813,7 +815,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("Window", |ui| {
+                ui.menu_button(tr("menu.window"), |ui| {
                     if ui.button("Reset Panel Layout").clicked() {
                         self.show_telemetry_panel = true;
                         self.chat.open = false;
@@ -849,7 +851,7 @@ impl eframe::App for MakerCraftApp {
                     }
                 });
 
-                ui.menu_button("Help", |ui| {
+                ui.menu_button(tr("menu.help"), |ui| {
                     if ui.button("Welcome Screen...").clicked() {
                         self.welcome.open = true;
                         ui.close();
@@ -911,22 +913,27 @@ impl eframe::App for MakerCraftApp {
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let cur_loc = self.locale;
-                    let label = format!("{} {}", cur_loc.flag(), cur_loc.code().to_uppercase());
                     egui::ComboBox::from_id_salt("topbar_locale_selector")
-                        .selected_text(label)
+                        .selected_text(cur_loc.display_name())
                         .show_ui(ui, |ui| {
-                            for loc_item in makercraft_core::i18n::AppLocale::all() {
-                                let text =
-                                    format!("{} {}", loc_item.flag(), loc_item.display_name());
+                            for loc_item in makercraft_core::i18n::offered() {
+                                let text = loc_item.display_name();
                                 let _ = ui.selectable_value(&mut self.locale, *loc_item, text);
                             }
                         });
 
-                    if ui.small_button(if self.chat.open { "Chat On" } else { "Chat (Ctrl+J)" }).clicked() {
+                    if ui
+                        .small_button(if self.chat.open {
+                            tr("ui.chat_on")
+                        } else {
+                            tr("ui.chat_open")
+                        })
+                        .clicked()
+                    {
                         self.chat.open = !self.chat.open;
                     }
                     if self.estop {
-                        ui.colored_label(ROSE, "ESTOP ACTIVE");
+                        ui.colored_label(ROSE, tr("ui.estop_active"));
                     }
                     let next_skin_label = match self.skin_id.as_str() {
                         "dark_studio" => "Light",
@@ -949,22 +956,25 @@ impl eframe::App for MakerCraftApp {
         // 1. Tab bar + status
         egui::Panel::top("bench_tabs").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
-                ui.heading("MakerCraft Bench");
+                ui.heading(tr("ui.bench_heading"));
                 ui.separator();
-                for (tab, label) in [
-                    (BenchTab::Dashboard, "Dashboard"),
-                    (BenchTab::Workshop, "Workshop"),
-                    (BenchTab::Project, "Project & BOM"),
-                    (BenchTab::DxfCalc, "DXF & Calc"),
-                    (BenchTab::Embedded, "Bring-Up & Jobs"),
-                    (BenchTab::Preview, "2D Preview"),
-                    (BenchTab::Safety, "Safety Lint"),
-                    (BenchTab::Machines, "Machines"),
-                    (BenchTab::Instruments, "Instruments"),
-                    (BenchTab::Gcode, "G-code"),
-                    (BenchTab::ViennaBuying, "Vienna & Buying"),
+                for (tab, key) in [
+                    (BenchTab::Dashboard, "tab.dashboard"),
+                    (BenchTab::Workshop, "tab.workshop"),
+                    (BenchTab::Project, "tab.project"),
+                    (BenchTab::DxfCalc, "tab.dxf_calc"),
+                    (BenchTab::Embedded, "tab.embedded"),
+                    (BenchTab::Preview, "tab.preview"),
+                    (BenchTab::Safety, "tab.safety"),
+                    (BenchTab::Machines, "tab.machines"),
+                    (BenchTab::Instruments, "tab.instruments"),
+                    (BenchTab::Gcode, "tab.gcode"),
+                    (BenchTab::ViennaBuying, "tab.vienna"),
                 ] {
-                    if ui.selectable_label(self.active_tab == tab, label).clicked() {
+                    if ui
+                        .selectable_label(self.active_tab == tab, tr(key))
+                        .clicked()
+                    {
                         self.active_tab = tab;
                     }
                 }

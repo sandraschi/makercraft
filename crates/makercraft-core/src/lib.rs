@@ -21,6 +21,7 @@
 pub mod bench;
 pub mod builds;
 pub mod calc;
+pub mod device_bench;
 pub mod dxf;
 pub mod gates;
 pub mod geometry_source;
@@ -1111,6 +1112,23 @@ pub enum Command {
     MetrologyReport {
         dir: String,
     },
+    /// Probe embedded firmware/flash toolchain (cargo, elf2uf2-rs, picotool, probe-rs) (E10).
+    DeviceBenchProbe,
+    /// Plan (dry-run) or execute (confirm=true) Cargo firmware build inside a project (E10).
+    FirmwareBuild {
+        dir: String,
+        firmware_dir: String,
+        confirm: bool,
+    },
+    /// Verify MIDI Note-On events against a note-map plan and optionally record journal/bring_up.jsonl (E10).
+    MidiVerify {
+        dir: String,
+        assembly: String,
+        channel: u8,
+        start_note: u8,
+        count: u8,
+        events: Vec<device_bench::MidiEvent>,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1720,6 +1738,20 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             &note,
         ),
         Command::MetrologyReport { dir } => metrology::report_json(&dir),
+        Command::DeviceBenchProbe => device_bench::probe_json(),
+        Command::FirmwareBuild {
+            dir,
+            firmware_dir,
+            confirm,
+        } => device_bench::firmware_build_json(&dir, &firmware_dir, confirm),
+        Command::MidiVerify {
+            dir,
+            assembly,
+            channel,
+            start_note,
+            count,
+            events,
+        } => device_bench::midi_verify_json(&dir, &assembly, channel, start_note, count, &events),
         Command::SerialExchange {
             port,
             baud,

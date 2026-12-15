@@ -295,8 +295,27 @@ enum Commands {
         #[command(subcommand)]
         action: MetrologyAction,
     },
+    /// Embedded firmware build wrapper & MIDI note-map verifier (E10)
+    Bench {
+        #[command(subcommand)]
+        action: BenchAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum BenchAction {
+    /// Probe cargo, rustup, elf2uf2-rs, picotool, probe-rs
+    Probe,
+    /// Plan (dry-run) or execute (--confirm) Cargo firmware build
+    FirmwareBuild {
+        dir: String,
+        #[arg(long, default_value = "firmware")]
+        firmware_dir: String,
+        #[arg(long)]
+        confirm: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -492,6 +511,9 @@ pub fn tools_list() -> Value {
         {"name": "slicer_slice", "description": "Plan (dry-run by default) or execute (confirm=true) slicing an STL with PrusaSlicer/OrcaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "stl": {"type": "string"}, "out_gcode": {"type": "string"}, "profile": {"type": "string"}, "layer_height_mm": {"type": "number"}, "infill_pct": {"type": "integer"}, "confirm": {"type": "boolean"}}, "required": ["dir", "stl", "out_gcode"]}},
         {"name": "metrology_record", "description": "Append a measured-vs-nominal first-article metrology record to journal/metrology.jsonl (backs the one-before-many batch rule and hole-shrink hints). Args: dir, assembly, part, kind (hole_diameter|shaft_diameter|outer_dimension|slot_width|fit_check), nominal_mm, measured_mm, tolerance_mm (optional), printer (optional), material (optional), fits (optional bool), note (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "part": {"type": "string"}, "printer": {"type": "string"}, "material": {"type": "string"}, "kind": {"type": "string"}, "nominal_mm": {"type": "number"}, "measured_mm": {"type": "number"}, "tolerance_mm": {"type": "number"}, "fits": {"type": "boolean"}, "note": {"type": "string"}}, "required": ["dir", "assembly", "part", "kind", "nominal_mm", "measured_mm"]}},
         {"name": "metrology_report", "description": "Read recorded first-article measurements from journal/metrology.jsonl and compute per-printer/material XY hole-shrink compensation hints. Read only. Args: dir", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}, "required": ["dir"]}},
+        {"name": "device_bench_probe", "description": "Probe embedded firmware/flash toolchain (cargo, rustup, elf2uf2-rs, picotool, probe-rs) on PATH. Read only.", "inputSchema": {"type": "object", "properties": {}}},
+        {"name": "firmware_build", "description": "Plan (dry-run by default) or execute (confirm=true) Cargo release firmware build inside a project folder. Refuses paths escaping dir. Args: dir, firmware_dir (optional, default firmware), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "firmware_dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["dir"]}},
+        {"name": "midi_verify", "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. OrganCraft 30-key pedalboard ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "channel": {"type": "integer"}, "start_note": {"type": "integer"}, "count": {"type": "integer"}, "events": {"type": "array", "items": {"type": "object", "properties": {"channel": {"type": "integer"}, "note": {"type": "integer"}, "velocity": {"type": "integer"}}}}}, "required": ["channel", "start_note", "count", "events"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -854,6 +876,41 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
         "metrology_report" | "metrology.report" => run(Command::MetrologyReport {
             dir: arg_str(args, "dir"),
         }),
+        "device_bench_probe" | "device_bench.probe" => run(Command::DeviceBenchProbe),
+        "firmware_build" | "firmware.build" => run(Command::FirmwareBuild {
+            dir: arg_str(args, "dir"),
+            firmware_dir: arg_str(args, "firmware_dir"),
+            confirm: args
+                .get("confirm")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        }),
+        "midi_verify" | "midi.verify" => {
+            let events: Vec<makercraft_core::device_bench::MidiEvent> = args
+                .get("events")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            run(Command::MidiVerify {
+                dir: arg_str(args, "dir"),
+                assembly: arg_str(args, "assembly"),
+                channel: args
+                    .get("channel")
+                    .and_then(|v| v.as_u64())
+                    .and_then(|n| u8::try_from(n).ok())
+                    .unwrap_or(4),
+                start_note: args
+                    .get("start_note")
+                    .and_then(|v| v.as_u64())
+                    .and_then(|n| u8::try_from(n).ok())
+                    .unwrap_or(36),
+                count: args
+                    .get("count")
+                    .and_then(|v| v.as_u64())
+                    .and_then(|n| u8::try_from(n).ok())
+                    .unwrap_or(30),
+                events,
+            })
+        }
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
             if skill_name.is_empty() {
@@ -1409,6 +1466,18 @@ fn main() {
         Commands::Metrology { action } => match action {
             MetrologyAction::Report { dir } => show(&run(Command::MetrologyReport { dir })),
         },
+        Commands::Bench { action } => match action {
+            BenchAction::Probe => show(&run(Command::DeviceBenchProbe)),
+            BenchAction::FirmwareBuild {
+                dir,
+                firmware_dir,
+                confirm,
+            } => show(&run(Command::FirmwareBuild {
+                dir,
+                firmware_dir,
+                confirm,
+            })),
+        },
         Commands::Mcp => run_mcp_stdio(),
     }
 }
@@ -1543,7 +1612,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 50);
+        assert_eq!(tools.len(), 53);
     }
 
     #[test]
@@ -1591,6 +1660,9 @@ mod tests {
             "slicer_slice",
             "metrology_record",
             "metrology_report",
+            "device_bench_probe",
+            "firmware_build",
+            "midi_verify",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

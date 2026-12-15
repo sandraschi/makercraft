@@ -18,9 +18,12 @@
 //! judged by the same hash and chain rules and shows as stale unless it matches the files.
 
 use crate::builds::{Assembly, Build, Process, JOURNAL_DIR};
+use crate::device_bench::read_bring_up_records;
 use crate::dxf::parse_dxf;
+use crate::metrology::{check_batch_readiness, read_measurements};
 use crate::packs::{is_confined, Pack};
 use crate::project::mesh_topology;
+use crate::slicer::parse_sliced_gcode_meta;
 use crate::{parse_stl, pick_profile, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -736,19 +739,210 @@ fn check_toolpath_safe(root: &Path, assembly: &Assembly, profile: &MachineProfil
     Finding { outcome, detail }
 }
 
+/// `sliced`: every `Process::Print` STL has a corresponding sliced G-code file under
+/// `gcode/<stem>.gcode` or `plates/<stem>.gcode` (or `gcode/<assembly>.gcode`), parses with
+/// non-empty lines, and passes [`MakerEngine::lint_gcode_with_profile`]. Missing G-code makes
+/// the gate inconclusive, never a pass.
+fn check_sliced(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> Finding {
+    let mut fail = false;
+    let mut unknown = false;
+    let mut detail = Vec::new();
+    let sources: BTreeSet<&str> = assembly
+        .parts
+        .iter()
+        .filter(|p| p.process == Process::Print)
+        .filter_map(|p| p.source.as_deref())
+        .collect();
+    for rel in sources {
+        let stem = Path::new(rel)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("");
+        let candidates = [
+            format!("gcode/{stem}.gcode"),
+            format!("plates/{stem}.gcode"),
+            format!("gcode/{}.gcode", assembly.id),
+        ];
+        let found = candidates.iter().find_map(|cand| {
+            let p = confined(root, cand).ok()?;
+            p.is_file().then_some((cand.clone(), p))
+        });
+        let Some((gcode_rel, gcode_path)) = found else {
+            unknown = true;
+            detail.push(format!(
+                "{rel}: no sliced G-code found (expected gcode/{stem}.gcode or plates/{stem}.gcode)"
+            ));
+            continue;
+        };
+        match std::fs::read_to_string(&gcode_path) {
+            Err(e) => {
+                fail = true;
+                detail.push(format!("{gcode_rel}: {e}"));
+            }
+            Ok(text) => match MakerEngine::lint_gcode_with_profile(&text, profile) {
+                Err(e) => {
+                    fail = true;
+                    detail.push(format!("{gcode_rel}: {e}"));
+                }
+                Ok(report) if report.total_lines == 0 => {
+                    fail = true;
+                    detail.push(format!("{gcode_rel}: empty G-code"));
+                }
+                Ok(report) if !report.passes_safety || !report.errors.is_empty() => {
+                    fail = true;
+                    let first = report
+                        .errors
+                        .first()
+                        .map(String::as_str)
+                        .unwrap_or("safety violation");
+                    detail.push(format!("{gcode_rel}: lint failed ({first})"));
+                }
+                Ok(report) => {
+                    let meta = parse_sliced_gcode_meta(&text);
+                    let mins = meta.estimated_minutes.unwrap_or(report.estimated_minutes);
+                    let g = meta
+                        .filament_grams
+                        .map(|v| format!(", {v:.1} g"))
+                        .unwrap_or_default();
+                    detail.push(format!(
+                        "{gcode_rel}: safe against {} ({} lines, {:.1} min{g})",
+                        profile.name, report.total_lines, mins
+                    ));
+                }
+            },
+        }
+    }
+    let outcome = if fail {
+        GateOutcome::Fail
+    } else if unknown {
+        GateOutcome::Inconclusive
+    } else {
+        GateOutcome::Pass
+    };
+    Finding { outcome, detail }
+}
+
+/// `fits`: enforces the E8 "one before many" rule for printed parts with `qty > 1` and verifies
+/// passing metrology records in `journal/metrology.jsonl`.
+fn check_fits(root: &Path, assembly: &Assembly) -> Finding {
+    let batch = match check_batch_readiness(root, assembly) {
+        Ok(b) => b,
+        Err(e) => {
+            return Finding {
+                outcome: GateOutcome::Fail,
+                detail: vec![e],
+            };
+        }
+    };
+    if !batch.blocked_parts.is_empty() {
+        return Finding {
+            outcome: GateOutcome::Fail,
+            detail: batch.blocked_parts,
+        };
+    }
+    if !batch.cleared_parts.is_empty() {
+        return Finding {
+            outcome: GateOutcome::Pass,
+            detail: batch.cleared_parts,
+        };
+    }
+    // Assembly has no multi-qty printed parts: require at least one recorded fit measurement.
+    let recs = match read_measurements(root) {
+        Ok(r) => r,
+        Err(e) => {
+            return Finding {
+                outcome: GateOutcome::Fail,
+                detail: vec![e],
+            };
+        }
+    };
+    let asm_recs: Vec<_> = recs
+        .iter()
+        .filter(|r| r.assembly.eq_ignore_ascii_case(&assembly.id))
+        .collect();
+    if asm_recs.is_empty() {
+        Finding {
+            outcome: GateOutcome::Inconclusive,
+            detail: vec![format!(
+                "{}: no metrology records in journal/metrology.jsonl yet",
+                assembly.id
+            )],
+        }
+    } else if asm_recs.iter().any(|r| r.fits) {
+        Finding {
+            outcome: GateOutcome::Pass,
+            detail: vec![format!(
+                "{}: {} metrology record(s), fit verified",
+                assembly.id,
+                asm_recs.len()
+            )],
+        }
+    } else {
+        Finding {
+            outcome: GateOutcome::Fail,
+            detail: vec![format!(
+                "{}: {} metrology record(s), none marked fits=true",
+                assembly.id,
+                asm_recs.len()
+            )],
+        }
+    }
+}
+
+/// `bring_up`: checks the latest record for `assembly` in `journal/bring_up.jsonl`.
+fn check_bring_up(root: &Path, assembly: &Assembly) -> Finding {
+    let recs = match read_bring_up_records(root) {
+        Ok(r) => r,
+        Err(e) => {
+            return Finding {
+                outcome: GateOutcome::Fail,
+                detail: vec![e],
+            };
+        }
+    };
+    let latest = recs
+        .iter()
+        .rev()
+        .find(|r| r.assembly.eq_ignore_ascii_case(&assembly.id));
+    match latest {
+        None => Finding {
+            outcome: GateOutcome::Inconclusive,
+            detail: vec![format!(
+                "{}: no bring-up test recorded in journal/bring_up.jsonl yet",
+                assembly.id
+            )],
+        },
+        Some(r) if r.ok => Finding {
+            outcome: GateOutcome::Pass,
+            detail: vec![format!("{} [{}]: {}", r.kind, r.seq, r.detail)],
+        },
+        Some(r) => Finding {
+            outcome: GateOutcome::Fail,
+            detail: vec![format!("{} [{}]: {}", r.kind, r.seq, r.detail)],
+        },
+    }
+}
+
 fn has_check(gate: GateId) -> bool {
     matches!(
         gate,
-        GateId::GeometryReady | GateId::Printable | GateId::ToolpathSafe
+        GateId::GeometryReady
+            | GateId::Printable
+            | GateId::Sliced
+            | GateId::ToolpathSafe
+            | GateId::Fits
+            | GateId::BringUp
     )
 }
 
 fn resolve_gate_profile(gate: GateId, profile: Option<&str>) -> Option<MachineProfile> {
     match gate {
-        GateId::Printable => Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
-            Some(name) => pick_profile(name),
-            None => MachineProfile::default_printer(),
-        }),
+        GateId::Printable | GateId::Sliced => {
+            Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
+                Some(name) => pick_profile(name),
+                None => MachineProfile::default_printer(),
+            })
+        }
         GateId::ToolpathSafe => Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
             Some(name) => pick_profile(name),
             None => MachineProfile::default_cnc(),
@@ -826,6 +1020,13 @@ pub fn run_gate_with_profile(
                 .unwrap_or_else(MachineProfile::default_printer);
             check_printable(root, asm, &prof)
         }
+        GateId::Sliced => {
+            let prof = machine
+                .as_ref()
+                .cloned()
+                .unwrap_or_else(MachineProfile::default_printer);
+            check_sliced(root, asm, &prof)
+        }
         GateId::ToolpathSafe => {
             let prof = machine
                 .as_ref()
@@ -833,6 +1034,8 @@ pub fn run_gate_with_profile(
                 .unwrap_or_else(MachineProfile::default_cnc);
             check_toolpath_safe(root, asm, &prof)
         }
+        GateId::Fits => check_fits(root, asm),
+        GateId::BringUp => check_bring_up(root, asm),
         _ => return Err(GateError::NoCheck(gate.as_str().to_string())),
     };
     let mut inputs = BTreeMap::new();

@@ -165,7 +165,10 @@ fn short_gate_label(gate: &str) -> &'static str {
 }
 
 fn is_runnable(gate: &str) -> bool {
-    matches!(gate, "geometry_ready" | "printable" | "toolpath_safe")
+    matches!(
+        gate,
+        "geometry_ready" | "printable" | "sliced" | "toolpath_safe" | "fits" | "bring_up"
+    )
 }
 
 fn state_badge(state: &str) -> (egui::Color32, &'static str) {

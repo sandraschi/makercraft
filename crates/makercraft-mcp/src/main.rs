@@ -399,6 +399,31 @@ enum BuildAction {
         #[arg(long, default_value = "")]
         profile: String,
     },
+    /// Generate a Markdown Build Book from manifest, gates, plates, and journals (E11)
+    Book {
+        #[arg(default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long, default_value = "prusa-mk4s")]
+        profile: String,
+        #[arg(long, default_value = "BUILD_BOOK.md")]
+        out: String,
+        /// Write BUILD_BOOK.md into the build folder (otherwise print preview)
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Route parts across Home Bench and a City Pack's makerspaces with briefings & USB files (E9)
+    Plan {
+        #[arg(default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long, default_value = "vienna")]
+        city: String,
+        #[arg(long, default_value = "home_den")]
+        gear_tier: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -514,6 +539,8 @@ pub fn tools_list() -> Value {
         {"name": "device_bench_probe", "description": "Probe embedded firmware/flash toolchain (cargo, rustup, elf2uf2-rs, picotool, probe-rs) on PATH. Read only.", "inputSchema": {"type": "object", "properties": {}}},
         {"name": "firmware_build", "description": "Plan (dry-run by default) or execute (confirm=true) Cargo release firmware build inside a project folder. Refuses paths escaping dir. Args: dir, firmware_dir (optional, default firmware), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "firmware_dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["dir"]}},
         {"name": "midi_verify", "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. OrganCraft 30-key pedalboard ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "channel": {"type": "integer"}, "start_note": {"type": "integer"}, "count": {"type": "integer"}, "events": {"type": "array", "items": {"type": "object", "properties": {"channel": {"type": "integer"}, "note": {"type": "integer"}, "velocity": {"type": "integer"}}}}}, "required": ["channel", "start_note", "count", "events"]}},
+        {"name": "build_book", "description": "Generate a Markdown Build Book from a build pack's manifest, live gate report, 3D print plate plan, metrology hints, and bring-up records. Dry-run preview by default; pass confirm=true to write BUILD_BOOK.md inside the build folder. Args: dir (optional), id (optional), profile (optional), out_rel (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "profile": {"type": "string"}, "out_rel": {"type": "string"}, "confirm": {"type": "boolean"}}}},
+        {"name": "build_plan", "description": "Capability & makerspace visit planner on city packs (E9): routes every part of a build across Home Bench, local makerspaces from any loaded city pack, or Supplier/Buy, listing required briefings and USB files. Read only. Args: dir (optional), id (optional), city (optional, e.g. vienna), gear_tier (optional: apartment|home_den|makerspace_commuter|full_lab)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "city": {"type": "string"}, "gear_tier": {"type": "string"}}}},
             mcp_app::tool_spec()
         ]
     })
@@ -911,6 +938,22 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
                 events,
             })
         }
+        "build_book" | "build.book" => run(Command::BuildBook {
+            dir: arg_str(args, "dir"),
+            id: arg_str(args, "id"),
+            profile: arg_str(args, "profile"),
+            out_rel: arg_str(args, "out_rel"),
+            confirm: args
+                .get("confirm")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        }),
+        "build_plan" | "build.plan" => run(Command::BuildPlan {
+            dir: arg_str(args, "dir"),
+            id: arg_str(args, "id"),
+            city: arg_str(args, "city"),
+            gear_tier: arg_str(args, "gear_tier"),
+        }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
             if skill_name.is_empty() {
@@ -1434,6 +1477,41 @@ fn main() {
                     std::process::exit(2);
                 }
             }
+            BuildAction::Book {
+                id,
+                dir,
+                profile,
+                out,
+                confirm,
+            } => {
+                let res = run(Command::BuildBook {
+                    dir,
+                    id,
+                    profile,
+                    out_rel: out,
+                    confirm,
+                });
+                if let Some(err) = res["error"].as_str() {
+                    eprintln!("{err}");
+                    std::process::exit(1);
+                }
+                if let Some(path) = res["written_path"].as_str() {
+                    println!("Wrote {path}");
+                } else if let Some(md) = res["markdown"].as_str() {
+                    println!("{md}");
+                }
+            }
+            BuildAction::Plan {
+                id,
+                dir,
+                city,
+                gear_tier,
+            } => show(&run(Command::BuildPlan {
+                dir,
+                id,
+                city,
+                gear_tier,
+            })),
         },
         Commands::Geometry { action } => match action {
             GeometryAction::Sources { dir } => show(&run(Command::GeometrySources { dir })),
@@ -1612,7 +1690,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 53);
+        assert_eq!(tools.len(), 55);
     }
 
     #[test]
@@ -1663,6 +1741,8 @@ mod tests {
             "device_bench_probe",
             "firmware_build",
             "midi_verify",
+            "build_book",
+            "build_plan",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

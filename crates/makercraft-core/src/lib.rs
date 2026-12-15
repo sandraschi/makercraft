@@ -19,6 +19,7 @@
 #![deny(clippy::todo)]
 
 pub mod bench;
+pub mod build_book;
 pub mod builds;
 pub mod calc;
 pub mod device_bench;
@@ -29,6 +30,7 @@ pub mod i18n;
 pub mod llm_config;
 pub mod metrology;
 pub mod packs;
+pub mod planner;
 pub mod project;
 pub mod skills;
 pub mod skins;
@@ -1129,6 +1131,21 @@ pub enum Command {
         count: u8,
         events: Vec<device_bench::MidiEvent>,
     },
+    /// Generate a Markdown Build Book from a build pack, gates, plates, and journals (E11).
+    BuildBook {
+        dir: String,
+        id: String,
+        profile: String,
+        out_rel: String,
+        confirm: bool,
+    },
+    /// Produce a capability & makerspace visit plan from a build pack and city pack (E9).
+    BuildPlan {
+        dir: String,
+        id: String,
+        city: String,
+        gear_tier: String,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1752,6 +1769,19 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             count,
             events,
         } => device_bench::midi_verify_json(&dir, &assembly, channel, start_note, count, &events),
+        Command::BuildBook {
+            dir,
+            id,
+            profile,
+            out_rel,
+            confirm,
+        } => build_book::book_json(&dir, &id, &profile, &out_rel, confirm),
+        Command::BuildPlan {
+            dir,
+            id,
+            city,
+            gear_tier,
+        } => planner::plan_json(&dir, &id, &city, &gear_tier),
         Command::SerialExchange {
             port,
             baud,

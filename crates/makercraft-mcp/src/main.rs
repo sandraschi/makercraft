@@ -6,6 +6,7 @@
 //!
 //! Stdio invariant: in `mcp` mode `stdout` is 100% pure line-delimited
 //! JSON-RPC (`MCP 2026-07-28`). Every diagnostic goes to `stderr`.
+#![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]
@@ -648,6 +649,10 @@ pub fn tools_list() -> Value {
         {"name": "job_queue_add", "description": "Add a fabrication job to the SQLite job queue (journal/jobs.sqlite). Args: title, machine (optional), file_path (optional), dir (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "machine": {"type": "string"}, "title": {"type": "string"}, "file_path": {"type": "string"}}, "required": ["title"]}},
         {"name": "job_queue_list", "description": "List fabrication jobs from the SQLite job queue (journal/jobs.sqlite). Read only. Args: dir (optional), state (optional: queued|running|paused|done|failed|cancelled)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "state": {"type": "string"}}}},
         {"name": "job_queue_update", "description": "Update a fabrication job's state and outcome note in SQLite. Transitioning to paused or cancelled requires confirm=true. Args: job_id, state, note (optional), dir (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "job_id": {"type": "integer"}, "state": {"type": "string"}, "note": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["job_id", "state"]}},
+        {"name": "bench_measure_waveform", "description": "Measure Vmin, Vmax, Vpp, Vmean, Vrms, frequency (Hz), duty cycle (%), and 10-90% rise time (ns) on an analog waveform capture. Read only. Args: samples (array of numbers), sample_rate_hz", "inputSchema": {"type": "object", "properties": {"samples": {"type": "array", "items": {"type": "number"}}, "sample_rate_hz": {"type": "number"}}, "required": ["samples", "sample_rate_hz"]}},
+        {"name": "bench_decode_uart", "description": "Decode 8N1 idle-high UART bytes and ASCII text from digital logic samples (0/1). Read only. Args: samples (array of 0/1), sample_rate_hz, baud", "inputSchema": {"type": "object", "properties": {"samples": {"type": "array", "items": {"type": "integer"}}, "sample_rate_hz": {"type": "number"}, "baud": {"type": "integer"}}, "required": ["samples", "sample_rate_hz", "baud"]}},
+        {"name": "bench_decode_spi", "description": "Decode SPI Mode 0 (CPOL=0, CPHA=0, MSB-first) bytes from SCK, MOSI, and optional active-low CS logic captures. Read only. Args: sck, mosi, cs (optional)", "inputSchema": {"type": "object", "properties": {"sck": {"type": "array", "items": {"type": "integer"}}, "mosi": {"type": "array", "items": {"type": "integer"}}, "cs": {"type": "array", "items": {"type": "integer"}}}, "required": ["sck", "mosi"]}},
+        {"name": "bench_export_vcd", "description": "Export multi-channel digital logic captures to IEEE 1364 VCD (Value Change Dump) for PulseView / GTKWave. Read only. Args: channels (object mapping channel_name -> [0/1]), sample_rate_hz", "inputSchema": {"type": "object", "properties": {"channels": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "integer"}}}, "sample_rate_hz": {"type": "number"}}, "required": ["channels", "sample_rate_hz"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -1134,6 +1139,71 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
                 .and_then(|v| v.as_bool())
                 .unwrap_or(false),
         }),
+        "bench_measure_waveform" | "bench.measure_waveform" => {
+            let samples: Vec<f64> = args
+                .get("samples")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let sample_rate_hz = args
+                .get("sample_rate_hz")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(100_000.0);
+            run(Command::BenchMeasureWaveform {
+                samples,
+                sample_rate_hz,
+            })
+        }
+        "bench_decode_uart" | "bench.decode_uart" => {
+            let samples: Vec<u8> = args
+                .get("samples")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let sample_rate_hz = args
+                .get("sample_rate_hz")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(1_000_000.0);
+            let baud = args
+                .get("baud")
+                .and_then(|v| v.as_u64())
+                .and_then(|n| u32::try_from(n).ok())
+                .unwrap_or(115_200);
+            run(Command::BenchDecodeUart {
+                samples,
+                sample_rate_hz,
+                baud,
+            })
+        }
+        "bench_decode_spi" | "bench.decode_spi" => {
+            let sck: Vec<u8> = args
+                .get("sck")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let mosi: Vec<u8> = args
+                .get("mosi")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let cs: Option<Vec<u8>> = args
+                .get("cs")
+                .and_then(|v| serde_json::from_value(v.clone()).ok());
+            run(Command::BenchDecodeSpi { sck, mosi, cs })
+        }
+        "bench_export_vcd" | "bench.export_vcd" => {
+            let mut channels = Vec::new();
+            if let Some(obj) = args.get("channels").and_then(|v| v.as_object()) {
+                for (name, val) in obj {
+                    let bits: Vec<u8> = serde_json::from_value(val.clone()).unwrap_or_default();
+                    channels.push((name.clone(), bits));
+                }
+            }
+            let sample_rate_hz = args
+                .get("sample_rate_hz")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(1_000_000.0);
+            run(Command::BenchExportVcd {
+                channels,
+                sample_rate_hz,
+            })
+        }
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
             if skill_name.is_empty() {
@@ -1933,7 +2003,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 67);
+        assert_eq!(tools.len(), 71);
     }
 
     #[test]
@@ -1998,6 +2068,10 @@ mod tests {
             "job_queue_add",
             "job_queue_list",
             "job_queue_update",
+            "bench_measure_waveform",
+            "bench_decode_uart",
+            "bench_decode_spi",
+            "bench_export_vcd",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

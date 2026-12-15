@@ -12,6 +12,7 @@
 //! L1: transports (CLI/MCP/GUI) are forbidden from touching parsing or HAL
 //! directly. Everything routes through [`dispatch`] with typed [`Command`]
 //! params, so the MCP server is a thin frame around one function.
+#![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]
@@ -19,6 +20,7 @@
 #![deny(clippy::todo)]
 
 pub mod bench;
+pub mod bench_dsp;
 pub mod build_book;
 pub mod builds;
 pub mod calc;
@@ -1219,6 +1221,28 @@ pub enum Command {
         note: String,
         confirm: bool,
     },
+    /// Measure Vmin, Vmax, Vpp, Vmean, Vrms, frequency, duty cycle, and rise time on an analog waveform (E7).
+    BenchMeasureWaveform {
+        samples: Vec<f64>,
+        sample_rate_hz: f64,
+    },
+    /// Decode 8N1 idle-high UART bytes from digital logic samples (E7).
+    BenchDecodeUart {
+        samples: Vec<u8>,
+        sample_rate_hz: f64,
+        baud: u32,
+    },
+    /// Decode SPI Mode 0 MSB-first bytes from SCK/MOSI/(optional CS) logic samples (E7).
+    BenchDecodeSpi {
+        sck: Vec<u8>,
+        mosi: Vec<u8>,
+        cs: Option<Vec<u8>>,
+    },
+    /// Export multi-channel digital logic captures to IEEE 1364 VCD (E7).
+    BenchExportVcd {
+        channels: Vec<(String, Vec<u8>)>,
+        sample_rate_hz: f64,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1904,6 +1928,22 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             note,
             confirm,
         } => job_queue::update_json(&dir, job_id, &state, &note, confirm),
+        Command::BenchMeasureWaveform {
+            samples,
+            sample_rate_hz,
+        } => bench_dsp::measure_waveform_json(&samples, sample_rate_hz),
+        Command::BenchDecodeUart {
+            samples,
+            sample_rate_hz,
+            baud,
+        } => bench_dsp::decode_uart_json(&samples, sample_rate_hz, baud),
+        Command::BenchDecodeSpi { sck, mosi, cs } => {
+            bench_dsp::decode_spi_json(&sck, &mosi, cs.as_deref())
+        }
+        Command::BenchExportVcd {
+            channels,
+            sample_rate_hz,
+        } => bench_dsp::export_vcd_json(&channels, sample_rate_hz),
         Command::SerialExchange {
             port,
             baud,

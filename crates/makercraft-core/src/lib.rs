@@ -25,9 +25,11 @@ pub mod dxf;
 pub mod gates;
 pub mod geometry_source;
 pub mod i18n;
+pub mod llm_config;
 pub mod packs;
 pub mod project;
 pub mod skills;
+pub mod skins;
 
 /// Embedded repository help manual (`HELP.md`).
 pub const HELP_MD: &str = include_str!("../../../HELP.md");

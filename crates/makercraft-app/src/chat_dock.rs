@@ -1,6 +1,7 @@
 //! Local-first AI Chat Dock (`Ctrl+J`) grounded in MakerCraft's bundled skills
 //! and live bench status. Zero fake fallback text: errors surface directly.
 
+use makercraft_core::llm_config::{CraftAiConfig, ProviderId};
 use makercraft_core::{dispatch, skills::skills_list, Command, ToolpathLintReport};
 use serde_json::json;
 use std::sync::mpsc;
@@ -52,19 +53,37 @@ pub struct ChatDockState {
     pub show_prompt_preview: bool,
     pub show_settings: bool,
     pub busy: bool,
+    pub saved_key_present: bool,
+    pub settings_status: Option<String>,
     rx: Option<mpsc::Receiver<Result<String, String>>>,
     scan_rx: Option<mpsc::Receiver<Result<Vec<String>, String>>>,
+    test_rx: Option<mpsc::Receiver<Result<String, String>>>,
     pub last_user_prompt: Option<String>,
 }
 
 impl Default for ChatDockState {
     fn default() -> Self {
+        let cfg = CraftAiConfig::load();
+        let pid = cfg.effective_provider();
+        let provider = match pid {
+            ProviderId::Ollama => LlmProvider::Ollama,
+            ProviderId::LmStudio => LlmProvider::LmStudio,
+            _ => LlmProvider::OpenAiCompat,
+        };
+        let base_url = cfg.effective_endpoint(pid);
+        let model = cfg.effective_model();
+        let saved_key_present = !cfg.resolve_key(pid).is_empty();
         Self {
             open: false,
             maximized: false,
-            provider: LlmProvider::Ollama,
-            base_url: LlmProvider::Ollama.default_url().to_string(),
-            model: String::new(),
+            provider,
+            base_url: if base_url.is_empty() {
+                provider.default_url().to_string()
+            } else {
+                base_url
+            },
+            model,
+            // Password field always starts empty on launch per CRAFT_LLM_PROVIDER_STANDARD §2.
             api_key: String::new(),
             discovered_models: Vec::new(),
             input: String::new(),
@@ -76,8 +95,11 @@ impl Default for ChatDockState {
             show_prompt_preview: false,
             show_settings: false,
             busy: false,
+            saved_key_present,
+            settings_status: None,
             rx: None,
             scan_rx: None,
+            test_rx: None,
             last_user_prompt: None,
         }
     }
@@ -155,14 +177,15 @@ impl ChatDockState {
                 self.scan_rx = None;
                 match res {
                     Ok(models) => {
-                        if self.model.trim().is_empty() {
-                            if let Some(first) = models.first() {
-                                self.model = first.clone();
-                            }
-                        }
+                        // Never auto-pick models[0] (CRAFT_LLM_PROVIDER_STANDARD §5 rule 2 / BUG-030).
+                        self.settings_status = Some(format!(
+                            "Found {} model(s). Click one below to select it.",
+                            models.len()
+                        ));
                         self.discovered_models = models;
                     }
                     Err(err) => {
+                        self.settings_status = Some(format!("Model scan failed: {err}"));
                         self.messages.push(ChatMessage {
                             role: "error".to_string(),
                             text: format!("Model scan failed: {err}"),
@@ -172,6 +195,110 @@ impl ChatDockState {
                 }
             }
         }
+        if let Some(rx) = &self.test_rx {
+            if let Ok(res) = rx.try_recv() {
+                self.test_rx = None;
+                self.busy = false;
+                match res {
+                    Ok(reply) => {
+                        let short: String = reply.chars().take(120).collect();
+                        self.settings_status = Some(format!("Live test OK: {short}"));
+                    }
+                    Err(err) => {
+                        self.settings_status = Some(format!("Live test FAILED: {err}"));
+                    }
+                }
+            }
+        }
+    }
+
+    fn current_provider_id(&self) -> ProviderId {
+        match self.provider {
+            LlmProvider::Ollama => ProviderId::Ollama,
+            LlmProvider::LmStudio => ProviderId::LmStudio,
+            LlmProvider::OpenAiCompat => ProviderId::OpenAi,
+        }
+    }
+
+    pub fn save_settings(&mut self) {
+        let mut cfg = CraftAiConfig::load();
+        let pid = self.current_provider_id();
+        cfg.provider = pid.id().to_string();
+        cfg.model = self.model.trim().to_string();
+        match pid {
+            ProviderId::Ollama => cfg.ollama_endpoint = self.base_url.trim().to_string(),
+            ProviderId::LmStudio => cfg.lmstudio_endpoint = self.base_url.trim().to_string(),
+            _ => cfg.endpoint_override = self.base_url.trim().to_string(),
+        }
+        cfg.set_key_if_non_empty(pid, &self.api_key);
+        self.api_key.clear();
+        self.saved_key_present = !cfg.resolve_key(pid).is_empty();
+        match cfg.save() {
+            Ok(()) => {
+                self.settings_status = Some("Saved to ~/.craft/ai_config.json".to_string());
+            }
+            Err(e) => {
+                self.settings_status = Some(format!("Save failed: {e}"));
+            }
+        }
+    }
+
+    pub fn reload_settings(&mut self) {
+        let cfg = CraftAiConfig::load();
+        let pid = cfg.effective_provider();
+        self.provider = match pid {
+            ProviderId::Ollama => LlmProvider::Ollama,
+            ProviderId::LmStudio => LlmProvider::LmStudio,
+            _ => LlmProvider::OpenAiCompat,
+        };
+        let url = cfg.effective_endpoint(pid);
+        self.base_url = if url.is_empty() {
+            self.provider.default_url().to_string()
+        } else {
+            url
+        };
+        self.model = cfg.effective_model();
+        self.api_key.clear();
+        self.saved_key_present = !cfg.resolve_key(pid).is_empty();
+        self.settings_status = Some("Reloaded from ~/.craft/ai_config.json".to_string());
+    }
+
+    pub fn test_connection(&mut self) {
+        if self.model.trim().is_empty() {
+            self.settings_status = Some("Pick a model first before testing.".to_string());
+            return;
+        }
+        let cfg = CraftAiConfig::load();
+        let pid = self.current_provider_id();
+        let effective_key = if !self.api_key.trim().is_empty() {
+            self.api_key.trim().to_string()
+        } else {
+            cfg.resolve_key(pid)
+        };
+        if pid.requires_key() && effective_key.is_empty() {
+            self.settings_status =
+                Some("Test failed: API key required for cloud provider.".to_string());
+            return;
+        }
+        let provider = self.provider;
+        let base_url = self.base_url.trim_end_matches('/').to_string();
+        let model = self.model.trim().to_string();
+        let (tx, rx) = mpsc::channel();
+        self.test_rx = Some(rx);
+        self.busy = true;
+        self.settings_status = Some("Testing live completion...".to_string());
+        std::thread::spawn(move || {
+            let history = vec![("user".to_string(), "Reply with OK only.".to_string())];
+            let res = call_llm(
+                provider,
+                &base_url,
+                &model,
+                &effective_key,
+                "Reply with OK only.",
+                &history,
+            );
+            let _ = tx.send(res);
+        });
     }
 
     pub fn scan_local_models(&mut self) {
@@ -224,7 +351,13 @@ impl ChatDockState {
         let provider = self.provider;
         let base_url = self.base_url.trim_end_matches('/').to_string();
         let model = self.model.trim().to_string();
-        let api_key = self.api_key.trim().to_string();
+        let cfg = CraftAiConfig::load();
+        let pid = self.current_provider_id();
+        let api_key = if !self.api_key.trim().is_empty() {
+            self.api_key.trim().to_string()
+        } else {
+            cfg.resolve_key(pid)
+        };
 
         let (tx, rx) = mpsc::channel();
         self.rx = Some(rx);
@@ -317,8 +450,36 @@ impl ChatDockState {
                 if self.provider == LlmProvider::OpenAiCompat {
                     ui.horizontal(|ui| {
                         ui.label("API Key:");
-                        ui.add(egui::TextEdit::singleline(&mut self.api_key).password(true));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.api_key)
+                                .password(true)
+                                .hint_text(if self.saved_key_present {
+                                    "stored (leave blank to keep)"
+                                } else {
+                                    "enter API key"
+                                }),
+                        );
+                        let dot = if self.saved_key_present {
+                            "key: set"
+                        } else {
+                            "key: unset"
+                        };
+                        ui.small(dot);
                     });
+                }
+                ui.horizontal(|ui| {
+                    if ui.button("Save (~/.craft/ai_config.json)").clicked() {
+                        self.save_settings();
+                    }
+                    if ui.button("Reload").clicked() {
+                        self.reload_settings();
+                    }
+                    if ui.button("Test Live").clicked() {
+                        self.test_connection();
+                    }
+                });
+                if let Some(st) = &self.settings_status {
+                    ui.small(st);
                 }
             });
             ui.separator();

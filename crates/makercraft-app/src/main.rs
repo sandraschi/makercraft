@@ -38,7 +38,6 @@ struct Args {
 
 // Precision Lab / Industrial Slate palette.
 const INK_BG: egui::Color32 = egui::Color32::from_rgb(11, 16, 27);
-const CARD_BG: egui::Color32 = egui::Color32::from_rgb(18, 25, 40);
 const GOLD: egui::Color32 = egui::Color32::from_rgb(255, 205, 105);
 const PAPER: egui::Color32 = egui::Color32::from_rgb(242, 246, 252);
 const MIST: egui::Color32 = egui::Color32::from_rgb(186, 206, 232);
@@ -122,7 +121,8 @@ pub struct MakerCraftApp {
     z_filter_max: f64,
     show_telemetry_panel: bool,
     estop: bool,
-    is_dark_theme: bool,
+    skin_id: String,
+    ui_zoom: f32,
     is_authenticated: bool,
     auth_username: String,
     auth_password_input: String,
@@ -186,7 +186,8 @@ impl MakerCraftApp {
             z_filter_max: 25.0,
             show_telemetry_panel: true,
             estop: false,
-            is_dark_theme: true,
+            skin_id: "dark_studio".to_string(),
+            ui_zoom: 1.0,
             is_authenticated: false,
             auth_username: "fabricator".to_string(),
             auth_password_input: String::new(),
@@ -467,44 +468,47 @@ fn highlight_gcode_job(text: &str, dark: bool) -> egui::text::LayoutJob {
 
 impl eframe::App for MakerCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        if self.is_dark_theme {
-            let mut v = egui::Visuals::dark();
-            v.override_text_color = Some(egui::Color32::WHITE);
-            v.panel_fill = INK_BG;
-            v.window_fill = CARD_BG;
-            v.extreme_bg_color = egui::Color32::BLACK;
-            v.selection.bg_fill = GOLD;
-            v.selection.stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            v.hyperlink_color = GOLD;
-            v.window_stroke = egui::Stroke::new(2.0, LINE_BRIGHT);
-            v.widgets.noninteractive.fg_stroke = egui::Stroke::new(2.0, PAPER);
-            v.widgets.inactive.fg_stroke = egui::Stroke::new(2.0, PAPER);
-            v.widgets.inactive.bg_stroke = egui::Stroke::new(2.0, LINE_BRIGHT);
-            v.widgets.hovered.fg_stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            v.widgets.hovered.bg_fill = GOLD;
-            v.widgets.active.fg_stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            v.widgets.active.bg_fill = TEAL;
-            v.widgets.open.fg_stroke = egui::Stroke::new(3.0, GOLD);
-            ui.ctx().set_visuals(v);
+        let active_skin = makercraft_core::skins::skin_by_id(&self.skin_id);
+        let p = &active_skin.palette;
+        let c = |rgb: makercraft_core::skins::Rgb| egui::Color32::from_rgb(rgb.r, rgb.g, rgb.b);
+        let mut v = if active_skin.dark {
+            egui::Visuals::dark()
         } else {
-            let mut v = egui::Visuals::light();
-            v.override_text_color = Some(egui::Color32::BLACK);
-            v.weak_text_color = Some(egui::Color32::BLACK);
-            v.panel_fill = egui::Color32::WHITE;
-            v.window_fill = egui::Color32::WHITE;
-            v.extreme_bg_color = egui::Color32::WHITE;
-            v.faint_bg_color = egui::Color32::WHITE;
-            v.widgets.noninteractive.fg_stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            v.selection.bg_fill = egui::Color32::from_rgb(10, 25, 60);
-            v.selection.stroke = egui::Stroke::new(2.0, egui::Color32::WHITE);
-            v.window_stroke = egui::Stroke::new(2.0, egui::Color32::from_rgb(10, 25, 60));
-            v.widgets.inactive.fg_stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            v.widgets.hovered.bg_fill = GOLD;
-            v.widgets.hovered.fg_stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            v.widgets.active.bg_fill = TEAL;
-            v.widgets.active.fg_stroke = egui::Stroke::new(2.0, egui::Color32::BLACK);
-            ui.ctx().set_visuals(v);
-        }
+            egui::Visuals::light()
+        };
+        v.override_text_color = Some(c(p.text_primary));
+        v.weak_text_color = Some(c(p.text_muted));
+        v.panel_fill = c(p.bg_panel);
+        v.window_fill = c(p.bg_panel);
+        v.extreme_bg_color = c(p.bg_canvas);
+        v.faint_bg_color = c(p.bg_widget);
+        v.selection.bg_fill = c(p.accent);
+        v.selection.stroke = egui::Stroke::new(2.0, c(p.accent_text));
+        v.hyperlink_color = c(p.accent);
+        v.window_stroke = egui::Stroke::new(1.5, c(p.border));
+        v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.5, c(p.text_primary));
+        v.widgets.noninteractive.bg_fill = c(p.bg_panel);
+        v.widgets.inactive.fg_stroke = egui::Stroke::new(1.5, c(p.text_primary));
+        v.widgets.inactive.bg_fill = c(p.bg_widget);
+        v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, c(p.border));
+        v.widgets.hovered.fg_stroke = egui::Stroke::new(1.5, c(p.text_primary));
+        v.widgets.hovered.bg_fill = c(p.bg_widget_hover);
+        v.widgets.hovered.bg_stroke = egui::Stroke::new(1.5, c(p.accent));
+        v.widgets.active.fg_stroke = egui::Stroke::new(2.0, c(p.accent_text));
+        v.widgets.active.bg_fill = c(p.accent);
+        v.widgets.open.fg_stroke = egui::Stroke::new(2.0, c(p.accent));
+        ui.ctx().set_visuals(v);
+        ui.ctx().set_zoom_factor(self.ui_zoom.clamp(0.8, 2.0));
+        ui.ctx().all_styles_mut(|style| {
+            style.spacing.interact_size.y = active_skin.min_button_height;
+            if active_skin.bench_mode {
+                style.spacing.button_padding = egui::vec2(12.0, 8.0);
+                style.spacing.item_spacing = egui::vec2(10.0, 8.0);
+            } else {
+                style.spacing.button_padding = egui::vec2(6.0, 3.0);
+                style.spacing.item_spacing = egui::vec2(8.0, 5.0);
+            }
+        });
 
         self.chat.poll();
         if self.chat.busy {
@@ -599,6 +603,16 @@ impl eframe::App for MakerCraftApp {
             if (i.modifiers.ctrl || i.modifiers.mac_cmd) && i.key_pressed(egui::Key::Num0) {
                 self.preview_zoom = 1.0;
                 self.preview_pan = egui::Vec2::ZERO;
+                self.ui_zoom = 1.0;
+            }
+            // Global Ctrl + mouse wheel UI zoom (E18)
+            if (i.modifiers.ctrl || i.modifiers.mac_cmd) && i.smooth_scroll_delta.y.abs() > 0.0 {
+                let step = if i.smooth_scroll_delta.y > 0.0 {
+                    1.08
+                } else {
+                    1.0 / 1.08
+                };
+                self.ui_zoom = (self.ui_zoom * step).clamp(0.8, 2.0);
             }
             if i.key_pressed(egui::Key::Escape) && !self.show_command_palette {
                 self.estop = true;
@@ -683,14 +697,28 @@ impl eframe::App for MakerCraftApp {
                         ui.close();
                     }
                     ui.separator();
-                    let theme_label = if self.is_dark_theme {
-                        "Switch to Light Theme"
-                    } else {
-                        "Switch to Dark Theme"
-                    };
-                    if ui.button(theme_label).clicked() {
-                        self.is_dark_theme = !self.is_dark_theme;
+                    ui.label(format!("UI Zoom: {:.0}%", self.ui_zoom * 100.0));
+                    if ui.button("UI Zoom In (Ctrl+Wheel Up)").clicked() {
+                        self.ui_zoom = (self.ui_zoom * 1.1).clamp(0.8, 2.0);
                         ui.close();
+                    }
+                    if ui.button("UI Zoom Out (Ctrl+Wheel Down)").clicked() {
+                        self.ui_zoom = (self.ui_zoom / 1.1).clamp(0.8, 2.0);
+                        ui.close();
+                    }
+                    if ui.button("Reset UI Zoom (100%)").clicked() {
+                        self.ui_zoom = 1.0;
+                        ui.close();
+                    }
+                    ui.separator();
+                    ui.label("Skin (WCAG AA checked):");
+                    for s in makercraft_core::skins::builtin_skins() {
+                        let selected = self.skin_id == s.id;
+                        if ui.selectable_label(selected, &s.name).clicked() {
+                            self.skin_id = s.id.clone();
+                            self.ui_zoom = s.ui_scale_default;
+                            ui.close();
+                        }
                     }
                 });
 
@@ -900,9 +928,19 @@ impl eframe::App for MakerCraftApp {
                     if self.estop {
                         ui.colored_label(ROSE, "ESTOP ACTIVE");
                     }
-                    let theme_icon = if self.is_dark_theme { "Light" } else { "Dark" };
-                    if ui.small_button(theme_icon).clicked() {
-                        self.is_dark_theme = !self.is_dark_theme;
+                    let next_skin_label = match self.skin_id.as_str() {
+                        "dark_studio" => "Light",
+                        "light_high_contrast" => "Bench",
+                        _ => "Dark",
+                    };
+                    if ui.small_button(next_skin_label).clicked() {
+                        self.skin_id = match self.skin_id.as_str() {
+                            "dark_studio" => "light_high_contrast".to_string(),
+                            "light_high_contrast" => "workshop_bench".to_string(),
+                            _ => "dark_studio".to_string(),
+                        };
+                        self.ui_zoom =
+                            makercraft_core::skins::skin_by_id(&self.skin_id).ui_scale_default;
                     }
                 });
             });
@@ -1929,7 +1967,8 @@ impl eframe::App for MakerCraftApp {
                 });
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap_width: f32| {
-                        let mut job = highlight_gcode_job(buf.as_str(), self.is_dark_theme);
+                        let is_dark = makercraft_core::skins::skin_by_id(&self.skin_id).dark;
+                        let mut job = highlight_gcode_job(buf.as_str(), is_dark);
                         job.wrap.max_width = wrap_width;
                         ui.fonts_mut(|f| f.layout_job(job))
                     };

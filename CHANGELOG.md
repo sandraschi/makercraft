@@ -1,5 +1,17 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - Pathway P1 E10 slice 1 (Device Bench) & wired `sliced`/`fits`/`bring_up` gates
+
+- **Gates wired end-to-end (`makercraft-core::gates`, `makercraft-app::gates_panel`):**
+  - `sliced` gate checks sliced G-code files (`gcode/<stem>.gcode` / `plates/<stem>.gcode`), parses PrusaSlicer/OrcaSlicer time & filament metadata, and safety-lints against the target printer profile (`inconclusive` if unsliced).
+  - `fits` gate enforces the E8 "one before many" batch guard against `journal/metrology.jsonl` (blocking multi-qty printed parts until a measured first article passes `fits=true`).
+  - `bring_up` gate reads `journal/bring_up.jsonl` for the assembly (`pass`/`fail`/`inconclusive`).
+  - Enabled inline **Run** buttons for `sliced`, `fits`, and `bring_up` in the GUI Build Gates Dashboard.
+- **Device test bench (`makercraft-core::device_bench`, E10 slice 1):**
+  - `probe_device_bench_tools` (`cargo`, `rustup`, `elf2uf2-rs`, `picotool`, `probe-rs`), confirm-gated `build_firmware` (verified dry-run on `organcraft/hardware/pedalboard/firmware` -> `organcraft-pedalboard` / `thumbv6m-none-eabi`), and USB MIDI note-map verifier (`verify_midi_note_events`, `record_midi_bring_up` for 30-key ch 4 pedalboard C2=36..=F4=65).
+  - Commands `device_bench.probe`, `firmware.build`, `midi.verify`; MCP tools `device_bench_probe`, `firmware_build`, `midi_verify` (catalog now **53 tools**); CLI `bench probe|firmware-build`.
+- **Tests:** 4 new (1 gates, 3 device_bench), **171 passing** in the workspace; clippy and fmt clean.
+
 ## 2026-12-15 - Product conformance (E18 + E19) & Pathway P1 (E3 + E8 slice 1)
 
 - **Skins, WCAG AA contrast gate, UI zoom & Bench Mode (`makercraft-core::skins`, E18):**

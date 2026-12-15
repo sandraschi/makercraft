@@ -634,6 +634,9 @@ different files.
   - E19: migrated `makercraft-core::i18n` from retired compile-time enum to pinned `craft-i18n` (`249a41bd9306a1b34330ac94e596a1a8b881378a`) with `@id` TSV catalogs (`en`, `de` with real umlauts, `en-XA`, `ar-XB`) and `docs/i18n.md`.
   - E3 slice 1: `makercraft-core::slicer` (PrusaSlicer/OrcaSlicer probe, 2D shelf plate packer verified on 184 OrganCraft pedalboard parts -> 4 Prusa MK4S plates, G-code metadata parser, confirm-gated `slice_stl`).
   - E8 slice 1: `makercraft-core::metrology` (append-only `journal/metrology.jsonl`, per-printer XY hole-shrink compensation hints, "one before many" batch guard). MCP catalog now 50 tools; workspace at 167 passing tests.
+- 2026-12-15, P1 E10 slice 1 + wired `sliced`/`fits`/`bring_up` gates (AGY):
+  - Wired `GateId::Sliced` (slicer G-code metadata + safety lint), `GateId::Fits` (E8 one-before-many metrology guard), and `GateId::BringUp` (`journal/bring_up.jsonl`) in `makercraft-core::gates` and enabled Run buttons in `gates_panel.rs`.
+  - E10 slice 1: `makercraft-core::device_bench` (`probe_device_bench_tools`, confirm-gated Cargo `build_firmware` verified dry-run on `organcraft/hardware/pedalboard/firmware`, 30-note MIDI ch 4 note-map verifier + `journal/bring_up.jsonl`). MCP catalog now 53 tools; workspace at 171 passing tests.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

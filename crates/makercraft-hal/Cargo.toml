@@ -10,7 +10,9 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
-chrono.workspace = true
 reqwest.workspace = true
 serialport.workspace = true
 rusb.workspace = true
+
+[lints]
+workspace = true

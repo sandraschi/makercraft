@@ -16,3 +16,6 @@ rusqlite.workspace = true
 toml.workspace = true
 sha2.workspace = true
 craft-i18n.workspace = true
+
+[lints]
+workspace = true

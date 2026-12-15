@@ -1,3 +1,5 @@
+#![allow(clippy::expect_used)]
+
 use makercraft_core::{
     capture_instrument, dispatch, pick_profile, Command, MachineProfile, MakerEngine,
     INSTRUMENT_SOURCES,

@@ -4,6 +4,7 @@
 //! GRBL CNC milling routers, and Bus Pirate / Logic Analyzer instrumentation.
 //!
 //! L1 HAL only: mock oracles plus v2 read-only live bridges (see [`live`]).
+#![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]

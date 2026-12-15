@@ -26,3 +26,6 @@ reqwest.workspace = true
 rusqlite.workspace = true
 thiserror.workspace = true
 chrono.workspace = true
+
+[lints]
+workspace = true

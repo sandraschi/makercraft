@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 mod chat_dock;
 mod dashboard;
 mod dxf_calc_tab;

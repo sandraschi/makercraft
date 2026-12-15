@@ -647,6 +647,9 @@ different files.
   - E16 slice 1: `makercraft-core::workflows` (`workflows_list`, `workflow_plan`, CLI `workflows list|plan`) with 4 inspectable workflows and non-bypassable confirm checkpoints.
   - E14 slice 1: `makercraft-core::onboarding` (`onboarding_probe`, CLI `onboarding probe`) probing CAD, slicers, embedded toolchain, sigrok, serial ports, city packs, and redacted LLM config.
   - E4 slice 1: `makercraft-core::gcode_v2` (`gcode_layers`, `gcode_diff`) computing per-layer stats and structural G-code diffs. Fixed Windows 1 MB debug main-thread stack overflow in `makercraft-mcp`. MCP catalog now 63 tools; workspace at 179 passing tests.
+- 2026-12-15, E5 slice 1 2.5D CAM + E6 slice 1 SQLite Job Queue (AGY):
+  - E5 slice 1: `makercraft-core::cam25d` (`cam_drill_dxf`, CLI `cam drill-dxf`) generating nearest-neighbor TSP GRBL 1.1h peck-drilling G-code from DXF circles and immediately running `lint_gcode_with_profile`. Verified live on `organcraft/hardware/pedalboard/drawings/base_layout_30.dxf` (90 holes, 731 lines, `lint_passed: true` on `Portal CNC 1300x2500 (Happylab)`).
+  - E6 slice 1: `makercraft-core::job_queue` (`job_queue_add`, `job_queue_list`, `job_queue_update`, CLI `jobs list`) persisting jobs and outcome notes in SQLite (`journal/jobs.sqlite`) with confirm-gated `paused`/`cancelled`. MCP catalog now 67 tools; workspace at 181 passing tests.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

@@ -1,5 +1,16 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - 2.5D CAM DXF Drilling (E5 slice 1) & SQLite Job Queue (E6 slice 1)
+
+- **2.5D CAM DXF Peck-Drilling (`makercraft-core::cam25d`, E5 slice 1):**
+  - Extracts `CIRCLE` entities from ASCII DXF drawings, orders holes by nearest-neighbor TSP from `(0, 0)`, emits GRBL 1.1h peck-drilling G-code (`G21`, `G90`, `G17`, `M3`, safe Z retracts, `M5`, `M30`), and verifies every generated program through `MakerEngine::lint_gcode_with_profile` before returning or confirm-gated writing.
+  - Verified live on `organcraft/hardware/pedalboard/drawings/base_layout_30.dxf`: 90 holes, 3,590.7 mm TSP rapid travel, 731 GRBL lines, `lint_passed: true` on `Portal CNC 1300x2500 (Happylab)`.
+  - Command `cam.drill_dxf`, MCP tool `cam_drill_dxf`, CLI `cam drill-dxf <file> [--profile happylab_cnc]`.
+- **SQLite Job Queue & Journal (`makercraft-core::job_queue`, E6 slice 1):**
+  - Persists fabrication jobs and outcome notes in SQLite (`journal/jobs.sqlite` or `~/.makercraft/jobs.sqlite`), supporting `queued`, `running`, `paused`, `done`, `failed`, and `cancelled` states with `confirm=true` enforced on `paused` and `cancelled`.
+  - Commands `job_queue.add`, `job_queue.list`, `job_queue.update`; MCP tools `job_queue_add`, `job_queue_list`, `job_queue_update` (catalog now **67 tools**); CLI `jobs list`.
+- **Tests:** 2 new integration tests (`cam_jobs_tests.rs`), **181 passing** in the workspace; clippy and fmt clean.
+
 ## 2026-12-15 - Agentic Workflows (E16), Onboarding Probe (E14) & G-code v2 (E4 slice 1)
 
 - **Agentic Workflows (`makercraft-core::workflows`, E16 slice 1):**

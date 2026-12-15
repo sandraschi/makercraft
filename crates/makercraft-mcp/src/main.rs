@@ -285,8 +285,36 @@ enum Commands {
         #[command(subcommand)]
         action: GeometryAction,
     },
+    /// Slicer CLI probe, 2D plate packing, and confirm-gated slicing (E3)
+    Slicer {
+        #[command(subcommand)]
+        action: SlicerAction,
+    },
+    /// First-article metrology log and hole-shrink compensation hints (E8)
+    Metrology {
+        #[command(subcommand)]
+        action: MetrologyAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum SlicerAction {
+    /// Probe installed PrusaSlicer / OrcaSlicer CLIs
+    Probe,
+    /// Pack all STLs in a project folder onto build plates
+    Pack {
+        dir: String,
+        #[arg(long, default_value = "printer")]
+        profile: String,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum MetrologyAction {
+    /// Show recorded first-article measurements and per-printer compensation hints
+    Report { dir: String },
 }
 
 #[derive(Subcommand, Debug)]
@@ -459,6 +487,11 @@ pub fn tools_list() -> Value {
         {"name": "gate_run", "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (implemented: geometry_ready, printable, toolpath_safe). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable/toolpath_safe)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "assembly": {"type": "string"}, "gate": {"type": "string"}, "profile": {"type": "string"}}, "required": ["assembly", "gate"]}},
         {"name": "geometry_sources", "description": "Discover parametric geometry source scripts (cad/*.py, *.solid, *.scad, *.cadcraft) in a project folder, probe installed CAD/generator CLIs (uv, solidcraft-cli, cadcraft-cli), and report source-newer-than-output staleness. Read only. Args: dir", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}, "required": ["dir"]}},
         {"name": "geometry_regenerate", "description": "Plan (dry-run by default) or execute (confirm=true) geometry regeneration from a parametric source script (Python generator via uv, SolidCraft, or CADCraft). Refuses paths escaping dir. Args: dir, script, params (optional key->value object), out_dir (optional), confirm (optional bool, default false)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "script": {"type": "string"}, "params": {"type": "object", "additionalProperties": {"type": "string"}}, "out_dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["dir", "script"]}},
+        {"name": "slicer_probe", "description": "Probe installed PrusaSlicer and OrcaSlicer CLIs on PATH and standard install locations. Read only.", "inputSchema": {"type": "object", "properties": {}}},
+        {"name": "slicer_pack", "description": "Pack all STL parts in a hardware project folder onto 2D build plates for a target printer profile (allowing 90 deg XY rotation). Read only. Args: dir, profile (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}}, "required": ["dir"]}},
+        {"name": "slicer_slice", "description": "Plan (dry-run by default) or execute (confirm=true) slicing an STL with PrusaSlicer/OrcaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "stl": {"type": "string"}, "out_gcode": {"type": "string"}, "profile": {"type": "string"}, "layer_height_mm": {"type": "number"}, "infill_pct": {"type": "integer"}, "confirm": {"type": "boolean"}}, "required": ["dir", "stl", "out_gcode"]}},
+        {"name": "metrology_record", "description": "Append a measured-vs-nominal first-article metrology record to journal/metrology.jsonl (backs the one-before-many batch rule and hole-shrink hints). Args: dir, assembly, part, kind (hole_diameter|shaft_diameter|outer_dimension|slot_width|fit_check), nominal_mm, measured_mm, tolerance_mm (optional), printer (optional), material (optional), fits (optional bool), note (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "part": {"type": "string"}, "printer": {"type": "string"}, "material": {"type": "string"}, "kind": {"type": "string"}, "nominal_mm": {"type": "number"}, "measured_mm": {"type": "number"}, "tolerance_mm": {"type": "number"}, "fits": {"type": "boolean"}, "note": {"type": "string"}}, "required": ["dir", "assembly", "part", "kind", "nominal_mm", "measured_mm"]}},
+        {"name": "metrology_report", "description": "Read recorded first-article measurements from journal/metrology.jsonl and compute per-printer/material XY hole-shrink compensation hints. Read only. Args: dir", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}, "required": ["dir"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -772,6 +805,55 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
                     .unwrap_or(false),
             })
         }
+        "slicer_probe" | "slicer.probe" => run(Command::SlicerProbe),
+        "slicer_pack" | "slicer.pack" => run(Command::SlicerPack {
+            dir: arg_str(args, "dir"),
+            profile: arg_str(args, "profile"),
+        }),
+        "slicer_slice" | "slicer.slice" => run(Command::SlicerSlice {
+            dir: arg_str(args, "dir"),
+            stl: arg_str(args, "stl"),
+            out_gcode: arg_str(args, "out_gcode"),
+            profile: arg_str(args, "profile"),
+            layer_height_mm: args
+                .get("layer_height_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.2),
+            infill_pct: args
+                .get("infill_pct")
+                .and_then(|v| v.as_u64())
+                .and_then(|n| u8::try_from(n).ok())
+                .unwrap_or(20),
+            confirm: args
+                .get("confirm")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        }),
+        "metrology_record" | "metrology.record" => run(Command::MetrologyRecord {
+            dir: arg_str(args, "dir"),
+            assembly: arg_str(args, "assembly"),
+            part: arg_str(args, "part"),
+            printer: arg_str(args, "printer"),
+            material: arg_str(args, "material"),
+            kind: arg_str(args, "kind"),
+            nominal_mm: args
+                .get("nominal_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0),
+            measured_mm: args
+                .get("measured_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0),
+            tolerance_mm: args
+                .get("tolerance_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.15),
+            fits: args.get("fits").and_then(|v| v.as_bool()),
+            note: arg_str(args, "note"),
+        }),
+        "metrology_report" | "metrology.report" => run(Command::MetrologyReport {
+            dir: arg_str(args, "dir"),
+        }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
             if skill_name.is_empty() {
@@ -1320,6 +1402,13 @@ fn main() {
                 }));
             }
         },
+        Commands::Slicer { action } => match action {
+            SlicerAction::Probe => show(&run(Command::SlicerProbe)),
+            SlicerAction::Pack { dir, profile } => show(&run(Command::SlicerPack { dir, profile })),
+        },
+        Commands::Metrology { action } => match action {
+            MetrologyAction::Report { dir } => show(&run(Command::MetrologyReport { dir })),
+        },
         Commands::Mcp => run_mcp_stdio(),
     }
 }
@@ -1454,7 +1543,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 45);
+        assert_eq!(tools.len(), 50);
     }
 
     #[test]
@@ -1497,6 +1586,11 @@ mod tests {
             "gate_run",
             "geometry_sources",
             "geometry_regenerate",
+            "slicer_probe",
+            "slicer_pack",
+            "slicer_slice",
+            "metrology_record",
+            "metrology_report",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

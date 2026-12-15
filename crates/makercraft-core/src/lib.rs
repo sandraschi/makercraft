@@ -26,10 +26,12 @@ pub mod gates;
 pub mod geometry_source;
 pub mod i18n;
 pub mod llm_config;
+pub mod metrology;
 pub mod packs;
 pub mod project;
 pub mod skills;
 pub mod skins;
+pub mod slicer;
 
 /// Embedded repository help manual (`HELP.md`).
 pub const HELP_MD: &str = include_str!("../../../HELP.md");
@@ -1074,6 +1076,41 @@ pub enum Command {
         out_dir: String,
         confirm: bool,
     },
+    /// Probe installed PrusaSlicer / OrcaSlicer CLIs (E3).
+    SlicerProbe,
+    /// Deterministically pack a project's STL parts onto build plates (E3).
+    SlicerPack {
+        dir: String,
+        profile: String,
+    },
+    /// Plan (dry-run) or execute (confirm=true) STL slicing and lint output G-code (E3).
+    SlicerSlice {
+        dir: String,
+        stl: String,
+        out_gcode: String,
+        profile: String,
+        layer_height_mm: f64,
+        infill_pct: u8,
+        confirm: bool,
+    },
+    /// Record a measured-vs-nominal first-article metrology reading (E8).
+    MetrologyRecord {
+        dir: String,
+        assembly: String,
+        part: String,
+        printer: String,
+        material: String,
+        kind: String,
+        nominal_mm: f64,
+        measured_mm: f64,
+        tolerance_mm: f64,
+        fits: Option<bool>,
+        note: String,
+    },
+    /// Read metrology records and per-printer hole-shrink compensation hints (E8).
+    MetrologyReport {
+        dir: String,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1638,6 +1675,51 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             out_dir,
             confirm,
         } => geometry_source::regenerate_json(&dir, &script, &params, &out_dir, confirm),
+        Command::SlicerProbe => slicer::probe_json(),
+        Command::SlicerPack { dir, profile } => slicer::pack_project_plates(&dir, &profile),
+        Command::SlicerSlice {
+            dir,
+            stl,
+            out_gcode,
+            profile,
+            layer_height_mm,
+            infill_pct,
+            confirm,
+        } => slicer::slice_json(
+            &dir,
+            &stl,
+            &out_gcode,
+            &profile,
+            layer_height_mm,
+            infill_pct,
+            confirm,
+        ),
+        Command::MetrologyRecord {
+            dir,
+            assembly,
+            part,
+            printer,
+            material,
+            kind,
+            nominal_mm,
+            measured_mm,
+            tolerance_mm,
+            fits,
+            note,
+        } => metrology::record_json(
+            &dir,
+            &assembly,
+            &part,
+            &printer,
+            &material,
+            &kind,
+            nominal_mm,
+            measured_mm,
+            tolerance_mm,
+            fits,
+            &note,
+        ),
+        Command::MetrologyReport { dir } => metrology::report_json(&dir),
         Command::SerialExchange {
             port,
             baud,

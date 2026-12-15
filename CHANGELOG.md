@@ -1,5 +1,25 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - Product conformance (E18 + E19) & Pathway P1 (E3 + E8 slice 1)
+
+- **Skins, WCAG AA contrast gate, UI zoom & Bench Mode (`makercraft-core::skins`, E18):**
+  - Data-driven `Skin` definitions (`dark_studio`, `light_high_contrast`, `workshop_bench` with large touch/dirty-hand targets) plus TOML skin loader `parse_skin_toml`.
+  - Automated WCAG 2.1 AA contrast gate (`>= 4.5:1`) tested on every shipped skin (and verified to reject light-grey-on-white).
+  - Global `Ctrl`+mouse-wheel UI zoom (`pixels_per_point` / `set_zoom_factor`, 80%-200%) and `View` menu Skin + UI Zoom controls.
+- **LLM settings persistence (`makercraft-core::llm_config`, `chat_dock.rs`):**
+  - Persists to shared `~/.craft/ai_config.json` per `CRAFT_LLM_PROVIDER_STANDARD` (canonical provider ids + alias resolution, preserves unknown fields from other Craft apps, password fields start empty on launch, key presence indicators).
+  - Fixed fleet BUG-030 (`scan_local_models` never auto-picks `models[0]`) and added live `Test Live` completion button.
+- **i18n migration to `craft-i18n` (`makercraft-core::i18n`, E19):**
+  - Replaced retired compile-time `enum I18nKey` with pinned `craft-i18n` (`storytold/craft-libs` rev `249a41bd9306a1b34330ac94e596a1a8b881378a`).
+  - Embedded `@id` TSV catalogs (`en`, `de` with real German umlauts, plus mandatory `en-XA` and `ar-XB` QA pseudo-locales); picker offers only complete, font-verified locales (`en`, `de`). Added `docs/i18n.md`.
+- **Slicer orchestration (`makercraft-core::slicer`, E3 slice 1):**
+  - `probe_slicers` (PrusaSlicer/OrcaSlicer), deterministic 2D shelf plate packer (`pack_plates` — verified on 184 OrganCraft pedalboard parts -> 4 Prusa MK4S plates, 0 oversized), PrusaSlicer/OrcaSlicer G-code metadata parser, and confirm-gated `slice_stl` feeding output into `lint_gcode_with_profile`.
+  - Commands `slicer.probe`, `slicer.pack`, `slicer.slice`; MCP tools `slicer_probe`, `slicer_pack`, `slicer_slice`; CLI `slicer probe|pack`.
+- **First-article metrology (`makercraft-core::metrology`, E8 slice 1):**
+  - Append-only `journal/metrology.jsonl` measured-vs-nominal log, per-printer/material XY hole-shrink compensation hints, and "one before many" batch guard (`check_batch_readiness`).
+  - Commands `metrology.record`, `metrology.report`; MCP tools `metrology_record`, `metrology_report` (catalog now **50 tools**); CLI `metrology report`.
+- **Tests:** 13 new (3 skins, 2 llm_config, 3 i18n, 4 slicer, 1 metrology), **167 passing** in the workspace; clippy, fmt, and GUI `--smoke` clean.
+
 ## 2026-12-14 - Build gates slice 2 & geometry source adapters (roadmap E1 + E2 slice 1)
 
 - **Gates slice 2 (`makercraft-core::gates`, `makercraft-app::gates_panel`):**

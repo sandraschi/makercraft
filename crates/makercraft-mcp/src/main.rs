@@ -315,8 +315,47 @@ enum Commands {
         #[command(subcommand)]
         action: OnboardingAction,
     },
+    /// 2.5D CAM DXF peck-drilling G-code generator (E5)
+    Cam {
+        #[command(subcommand)]
+        action: CamAction,
+    },
+    /// SQLite fabrication job queue & journal (E6)
+    Jobs {
+        #[command(subcommand)]
+        action: JobsAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum CamAction {
+    /// Generate safety-linted GRBL peck-drilling G-code from DXF circles
+    DrillDxf {
+        file: String,
+        #[arg(long, default_value = "happylab_cnc")]
+        profile: String,
+        #[arg(long, default_value_t = 6.0)]
+        depth_mm: f64,
+        #[arg(long, default_value_t = 2.0)]
+        peck_mm: f64,
+        #[arg(long, default_value = "")]
+        out: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum JobsAction {
+    /// List queued and historical fabrication jobs
+    List {
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long, default_value = "")]
+        state: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -605,6 +644,10 @@ pub fn tools_list() -> Value {
         {"name": "onboarding_probe", "description": "Run a comprehensive read-only first-run environment probe: CAD CLIs (uv, solidcraft-cli, cadcraft-cli), slicers (PrusaSlicer, OrcaSlicer), embedded toolchain (cargo, elf2uf2-rs, picotool, probe-rs), sigrok-cli, serial ports, loaded city packs, and redacted LLM config status.", "inputSchema": {"type": "object", "properties": {}}},
         {"name": "gcode_layers", "description": "Compute per-layer G-code statistics: Z height, segment count, extrusion vs travel mm, filament extruded mm, and estimated duration per layer. Read only. Args: gcode", "inputSchema": {"type": "object", "properties": {"gcode": {"type": "string"}}, "required": ["gcode"]}},
         {"name": "gcode_diff", "description": "Structurally diff two G-code programs: layer count deltas, extrusion/travel/filament/time deltas, and first 20 differing motion lines. Read only. Args: gcode_a, gcode_b", "inputSchema": {"type": "object", "properties": {"gcode_a": {"type": "string"}, "gcode_b": {"type": "string"}}, "required": ["gcode_a", "gcode_b"]}},
+        {"name": "cam_drill_dxf", "description": "2.5D CAM DXF peck-drilling generator (E5): extracts CIRCLE holes, orders by nearest-neighbor TSP, generates GRBL 1.1h peck-drilling G-code, and immediately verifies with gcode_lint. Dry-run by default; pass out_gcode + confirm=true to write. Args: file, profile (optional, default happylab_cnc), depth_mm (optional), peck_mm (optional), safe_z_mm (optional), plunge_feed_mm_min (optional), spindle_rpm (optional), out_gcode (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "profile": {"type": "string"}, "depth_mm": {"type": "number"}, "peck_mm": {"type": "number"}, "safe_z_mm": {"type": "number"}, "plunge_feed_mm_min": {"type": "number"}, "spindle_rpm": {"type": "integer"}, "out_gcode": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["file"]}},
+        {"name": "job_queue_add", "description": "Add a fabrication job to the SQLite job queue (journal/jobs.sqlite). Args: title, machine (optional), file_path (optional), dir (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "machine": {"type": "string"}, "title": {"type": "string"}, "file_path": {"type": "string"}}, "required": ["title"]}},
+        {"name": "job_queue_list", "description": "List fabrication jobs from the SQLite job queue (journal/jobs.sqlite). Read only. Args: dir (optional), state (optional: queued|running|paused|done|failed|cancelled)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "state": {"type": "string"}}}},
+        {"name": "job_queue_update", "description": "Update a fabrication job's state and outcome note in SQLite. Transitioning to paused or cancelled requires confirm=true. Args: job_id, state, note (optional), dir (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "job_id": {"type": "integer"}, "state": {"type": "string"}, "note": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["job_id", "state"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -1046,6 +1089,50 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
         "gcode_diff" | "gcode.diff" => run(Command::GcodeDiff {
             gcode_a: arg_str(args, "gcode_a"),
             gcode_b: arg_str(args, "gcode_b"),
+        }),
+        "cam_drill_dxf" | "cam.drill_dxf" => run(Command::CamDrillDxf {
+            file: arg_str(args, "file"),
+            profile: arg_str(args, "profile"),
+            depth_mm: args.get("depth_mm").and_then(|v| v.as_f64()).unwrap_or(6.0),
+            peck_mm: args.get("peck_mm").and_then(|v| v.as_f64()).unwrap_or(2.0),
+            safe_z_mm: args
+                .get("safe_z_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(10.0),
+            plunge_feed_mm_min: args
+                .get("plunge_feed_mm_min")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(200.0),
+            spindle_rpm: args
+                .get("spindle_rpm")
+                .and_then(|v| v.as_u64())
+                .and_then(|n| u32::try_from(n).ok())
+                .unwrap_or(12000),
+            out_gcode: arg_str(args, "out_gcode"),
+            confirm: args
+                .get("confirm")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        }),
+        "job_queue_add" | "job_queue.add" => run(Command::JobQueueAdd {
+            dir: arg_str(args, "dir"),
+            machine: arg_str(args, "machine"),
+            title: arg_str(args, "title"),
+            file_path: arg_str(args, "file_path"),
+        }),
+        "job_queue_list" | "job_queue.list" => run(Command::JobQueueList {
+            dir: arg_str(args, "dir"),
+            state: arg_str(args, "state"),
+        }),
+        "job_queue_update" | "job_queue.update" => run(Command::JobQueueUpdate {
+            dir: arg_str(args, "dir"),
+            job_id: args.get("job_id").and_then(|v| v.as_i64()).unwrap_or(0),
+            state: arg_str(args, "state"),
+            note: arg_str(args, "note"),
+            confirm: args
+                .get("confirm")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -1646,6 +1733,29 @@ fn run_cli() {
         Commands::Onboarding { action } => match action {
             OnboardingAction::Probe => show(&run(Command::OnboardingProbe)),
         },
+        Commands::Cam { action } => match action {
+            CamAction::DrillDxf {
+                file,
+                profile,
+                depth_mm,
+                peck_mm,
+                out,
+                confirm,
+            } => show(&run(Command::CamDrillDxf {
+                file,
+                profile,
+                depth_mm,
+                peck_mm,
+                safe_z_mm: 10.0,
+                plunge_feed_mm_min: 200.0,
+                spindle_rpm: 12000,
+                out_gcode: out,
+                confirm,
+            })),
+        },
+        Commands::Jobs { action } => match action {
+            JobsAction::List { dir, state } => show(&run(Command::JobQueueList { dir, state })),
+        },
         Commands::Geometry { action } => match action {
             GeometryAction::Sources { dir } => show(&run(Command::GeometrySources { dir })),
             GeometryAction::Regenerate {
@@ -1823,7 +1933,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 63);
+        assert_eq!(tools.len(), 67);
     }
 
     #[test]
@@ -1884,6 +1994,10 @@ mod tests {
             "onboarding_probe",
             "gcode_layers",
             "gcode_diff",
+            "cam_drill_dxf",
+            "job_queue_add",
+            "job_queue_list",
+            "job_queue_update",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

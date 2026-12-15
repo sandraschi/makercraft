@@ -22,12 +22,14 @@ pub mod bench;
 pub mod build_book;
 pub mod builds;
 pub mod calc;
+pub mod cam25d;
 pub mod device_bench;
 pub mod dxf;
 pub mod gates;
 pub mod gcode_v2;
 pub mod geometry_source;
 pub mod i18n;
+pub mod job_queue;
 pub mod kanban;
 pub mod laser;
 pub mod llm_config;
@@ -1185,6 +1187,38 @@ pub enum Command {
         gcode_a: String,
         gcode_b: String,
     },
+    /// Generate GRBL 1.1h peck-drilling G-code from DXF circles and lint against CNC profile (E5).
+    CamDrillDxf {
+        file: String,
+        profile: String,
+        depth_mm: f64,
+        peck_mm: f64,
+        safe_z_mm: f64,
+        plunge_feed_mm_min: f64,
+        spindle_rpm: u32,
+        out_gcode: String,
+        confirm: bool,
+    },
+    /// Enqueue a fabrication job in SQLite (E6).
+    JobQueueAdd {
+        dir: String,
+        machine: String,
+        title: String,
+        file_path: String,
+    },
+    /// List fabrication jobs from the SQLite queue (E6).
+    JobQueueList {
+        dir: String,
+        state: String,
+    },
+    /// Update a fabrication job's state (paused/cancelled require confirm=true) (E6).
+    JobQueueUpdate {
+        dir: String,
+        job_id: i64,
+        state: String,
+        note: String,
+        confirm: bool,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1834,6 +1868,42 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
         Command::OnboardingProbe => onboarding::probe_json(),
         Command::GcodeLayers { gcode } => gcode_v2::layers_json(&gcode),
         Command::GcodeDiff { gcode_a, gcode_b } => gcode_v2::diff_json(&gcode_a, &gcode_b),
+        Command::CamDrillDxf {
+            file,
+            profile,
+            depth_mm,
+            peck_mm,
+            safe_z_mm,
+            plunge_feed_mm_min,
+            spindle_rpm,
+            out_gcode,
+            confirm,
+        } => {
+            let params = cam25d::DrillParams {
+                profile,
+                depth_mm,
+                peck_mm,
+                safe_z_mm,
+                plunge_feed_mm_min,
+                spindle_rpm,
+                ..cam25d::DrillParams::default()
+            };
+            cam25d::drill_dxf_json(&file, &params, &out_gcode, confirm)
+        }
+        Command::JobQueueAdd {
+            dir,
+            machine,
+            title,
+            file_path,
+        } => job_queue::add_json(&dir, &machine, &title, &file_path),
+        Command::JobQueueList { dir, state } => job_queue::list_json(&dir, &state),
+        Command::JobQueueUpdate {
+            dir,
+            job_id,
+            state,
+            note,
+            confirm,
+        } => job_queue::update_json(&dir, job_id, &state, &note, confirm),
         Command::SerialExchange {
             port,
             baud,

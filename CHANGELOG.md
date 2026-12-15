@@ -1,5 +1,17 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - Bench DSP (E7 slice 1) & Storytold Beta Repo Housekeeping
+
+- **Bench in Rust (`makercraft-core::bench_dsp`, E7 slice 1):**
+  - `measure_waveform`: computes `v_min`, `v_max`, `v_pp`, `v_mean`, `v_rms`, interpolated `frequency_hz`, `duty_cycle_pct`, and 10%-90% `rise_time_ns` on analog captures, plus `export_waveform_csv`.
+  - `decode_uart` (8N1 idle-high with framing-error count + ASCII) and `decode_spi` (Mode 0 MSB-first with optional active-low CS, suitable for 74HC165 shift-register chains).
+  - `export_vcd`: IEEE 1364 Value Change Dump exporter for PulseView / GTKWave.
+  - Commands `bench.measure_waveform`, `bench.decode_uart`, `bench.decode_spi`, `bench.export_vcd`; MCP tools `bench_measure_waveform`, `bench_decode_uart`, `bench_decode_spi`, `bench_export_vcd` (catalog now **71 tools**).
+- **Storytold Beta Repo Housekeeping:**
+  - Enforced `#![forbid(unsafe_code)]` across all 4 crate roots and `[lints] workspace = true` across all 4 crate `Cargo.toml` manifests; removed unused `chrono` from `makercraft-hal` (zero Cargo/clippy warnings workspace-wide).
+  - Added `NOTICE`, `ATTRIBUTION.md`, and `rust-toolchain.toml`.
+- **Tests:** 3 new integration tests (`bench_dsp_tests.rs`), **184 passing** in the workspace; zero warnings, fmt clean, GUI `--smoke` OK.
+
 ## 2026-12-15 - 2.5D CAM DXF Drilling (E5 slice 1) & SQLite Job Queue (E6 slice 1)
 
 - **2.5D CAM DXF Peck-Drilling (`makercraft-core::cam25d`, E5 slice 1):**

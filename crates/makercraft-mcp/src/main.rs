@@ -300,8 +300,29 @@ enum Commands {
         #[command(subcommand)]
         action: BenchAction,
     },
+    /// CO2 laser material safety allow/deny list & DXF/SVG preflight job card (E12)
+    Laser {
+        #[command(subcommand)]
+        action: LaserAction,
+    },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum LaserAction {
+    /// Check whether a material is allowed or forbidden in a CO2 laser (refuses PVC, ABS, PC, FR4, PTFE)
+    CheckMaterial { material: String },
+    /// Preflight a DXF/SVG for a makerspace CO2 laser and emit a job card
+    Preflight {
+        file: String,
+        #[arg(long)]
+        material: String,
+        #[arg(long, default_value_t = 3.0)]
+        thickness_mm: f64,
+        #[arg(long, default_value = "happylab_laser")]
+        profile: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -424,6 +445,13 @@ enum BuildAction {
         #[arg(long, default_value = "home_den")]
         gear_tier: String,
     },
+    /// Show gate-locked Kanban board derived from a build pack's assemblies and gate states (E15)
+    Kanban {
+        #[arg(default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -541,6 +569,9 @@ pub fn tools_list() -> Value {
         {"name": "midi_verify", "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. OrganCraft 30-key pedalboard ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "channel": {"type": "integer"}, "start_note": {"type": "integer"}, "count": {"type": "integer"}, "events": {"type": "array", "items": {"type": "object", "properties": {"channel": {"type": "integer"}, "note": {"type": "integer"}, "velocity": {"type": "integer"}}}}}, "required": ["channel", "start_note", "count", "events"]}},
         {"name": "build_book", "description": "Generate a Markdown Build Book from a build pack's manifest, live gate report, 3D print plate plan, metrology hints, and bring-up records. Dry-run preview by default; pass confirm=true to write BUILD_BOOK.md inside the build folder. Args: dir (optional), id (optional), profile (optional), out_rel (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "profile": {"type": "string"}, "out_rel": {"type": "string"}, "confirm": {"type": "boolean"}}}},
         {"name": "build_plan", "description": "Capability & makerspace visit planner on city packs (E9): routes every part of a build across Home Bench, local makerspaces from any loaded city pack, or Supplier/Buy, listing required briefings and USB files. Read only. Args: dir (optional), id (optional), city (optional, e.g. vienna), gear_tier (optional: apartment|home_den|makerspace_commuter|full_lab)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "city": {"type": "string"}, "gear_tier": {"type": "string"}}}},
+        {"name": "build_kanban", "description": "Derive a gate-locked Kanban board (backlog, in_progress, blocked_or_stale, done) from a build pack's assemblies and live gate states. A card cannot sit in done while any gate is stale or failing. Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
+        {"name": "laser_material_check", "description": "Check a material against the CO2 laser safety allow/deny list (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE, foam; returns typical kerf for allowed materials). Read only. Args: material", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}}, "required": ["material"]}},
+        {"name": "laser_preflight", "description": "Run CO2 laser preflight on a DXF or SVG file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)", "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "material": {"type": "string"}, "thickness_mm": {"type": "number"}, "profile": {"type": "string"}}, "required": ["file", "material"]}},
             mcp_app::tool_spec()
         ]
     })
@@ -953,6 +984,22 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             id: arg_str(args, "id"),
             city: arg_str(args, "city"),
             gear_tier: arg_str(args, "gear_tier"),
+        }),
+        "build_kanban" | "build.kanban" => run(Command::BuildKanban {
+            dir: arg_str(args, "dir"),
+            id: arg_str(args, "id"),
+        }),
+        "laser_material_check" | "laser.material_check" => run(Command::LaserMaterialCheck {
+            material: arg_str(args, "material"),
+        }),
+        "laser_preflight" | "laser.preflight" => run(Command::LaserPreflight {
+            file: arg_str(args, "file"),
+            material: arg_str(args, "material"),
+            thickness_mm: args
+                .get("thickness_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(3.0),
+            profile: arg_str(args, "profile"),
         }),
         "makercraft_skill_read" | "makercraft.skill_read" => {
             let skill_name = arg_str(args, "name");
@@ -1512,6 +1559,23 @@ fn main() {
                 city,
                 gear_tier,
             })),
+            BuildAction::Kanban { id, dir } => show(&run(Command::BuildKanban { dir, id })),
+        },
+        Commands::Laser { action } => match action {
+            LaserAction::CheckMaterial { material } => {
+                show(&run(Command::LaserMaterialCheck { material }))
+            }
+            LaserAction::Preflight {
+                file,
+                material,
+                thickness_mm,
+                profile,
+            } => show(&run(Command::LaserPreflight {
+                file,
+                material,
+                thickness_mm,
+                profile,
+            })),
         },
         Commands::Geometry { action } => match action {
             GeometryAction::Sources { dir } => show(&run(Command::GeometrySources { dir })),
@@ -1690,7 +1754,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 55);
+        assert_eq!(tools.len(), 58);
     }
 
     #[test]
@@ -1743,6 +1807,9 @@ mod tests {
             "midi_verify",
             "build_book",
             "build_plan",
+            "build_kanban",
+            "laser_material_check",
+            "laser_preflight",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

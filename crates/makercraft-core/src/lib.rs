@@ -27,6 +27,8 @@ pub mod dxf;
 pub mod gates;
 pub mod geometry_source;
 pub mod i18n;
+pub mod kanban;
+pub mod laser;
 pub mod llm_config;
 pub mod metrology;
 pub mod packs;
@@ -1146,6 +1148,22 @@ pub enum Command {
         city: String,
         gear_tier: String,
     },
+    /// Derive a gate-locked Kanban board from a build pack's assemblies and gate states (E15).
+    BuildKanban {
+        dir: String,
+        id: String,
+    },
+    /// Check a material against the CO2 laser safety allow/deny list (E12).
+    LaserMaterialCheck {
+        material: String,
+    },
+    /// Run CO2 laser preflight on a DXF/SVG file and generate a makerspace job card (E12).
+    LaserPreflight {
+        file: String,
+        material: String,
+        thickness_mm: f64,
+        profile: String,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1782,6 +1800,14 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             city,
             gear_tier,
         } => planner::plan_json(&dir, &id, &city, &gear_tier),
+        Command::BuildKanban { dir, id } => kanban::kanban_json(&dir, &id),
+        Command::LaserMaterialCheck { material } => laser::material_check_json(&material),
+        Command::LaserPreflight {
+            file,
+            material,
+            thickness_mm,
+            profile,
+        } => laser::preflight_json(&file, &material, thickness_mm, &profile),
         Command::SerialExchange {
             port,
             baud,

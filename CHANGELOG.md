@@ -1,5 +1,16 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-15 - Laser Workbench (E12 slice 1) & Build-Driven Kanban (E15 slice 1)
+
+- **Laser Workbench (`makercraft-core::laser`, E12 slice 1):**
+  - Hard CO2 laser safety material allow/deny list (`check_laser_material`): refuses PVC, vinyl, faux leather, ABS, polycarbonate, FR4/fiberglass/epoxy, PTFE/Teflon, and meltable foams; provides typical kerf & notes for allowed stock (birch/poplar plywood, MDF, cast acrylic, cardboard, vegetable-tanned leather, cork, Delrin, anodized aluminum, natural felt); refuses unknown materials until verified.
+  - `preflight_laser_file`: checks material safety first, validates DXF/SVG bed fit against machine profile (`happylab_laser`), catches unconverted SVG `<text>` elements and missing mm units, checks Trotec Ruby/JobControl RGB color-mapping conventions, and emits a one-page Markdown **Laser Job Card** with pre-fire checklist only when safe.
+  - Commands `laser.material_check`, `laser.preflight`; MCP tools `laser_material_check`, `laser_preflight`; CLI `laser check-material <name>` and `laser preflight <file> --material <mat>`.
+- **Build-Driven Kanban (`makercraft-core::kanban`, E15 slice 1):**
+  - `derive_build_kanban` derives gate-locked cards (`backlog`, `in_progress`, `blocked_or_stale`, `done`) directly from a build pack's assemblies and live gate states with concrete `next_action` hints. Enforces §14.4: a card cannot sit in `done` while any gate is `stale` or `fail`.
+  - Command `build.kanban`, MCP tool `build_kanban` (catalog now **58 tools**), CLI `build kanban [id] --dir <dir>`.
+- **Tests:** 3 new integration tests (`laser_kanban_tests.rs`), **176 passing** in the workspace; clippy and fmt clean.
+
 ## 2026-12-15 - Build Book (E11) & City-Pack Capability Planner (E9 slice 1)
 
 - **Build Book generator (`makercraft-core::build_book`, E11):**

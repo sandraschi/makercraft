@@ -640,6 +640,9 @@ different files.
 - 2026-12-15, E11 Build Book + E9 slice 1 Capability Planner (AGY):
   - E11: `makercraft-core::build_book` (`build.book`, `build_book`, CLI `build book`) generating Markdown build books from manifest, live gates, plate plan, metrology, and bring-up records; verified live on `organcraft/hardware/pedalboard` (6 assemblies, 774 pieces).
   - E9 slice 1: `makercraft-core::planner` (`build.plan`, `build_plan`, CLI `build plan`) routing parts across Home Bench and any loaded `city` pack's `spaces/*.toml` with safety briefings and USB files; verified on Vienna (`ASU Holz`, `unresolved_parts: []`) and a second data-only city (`graz`). MCP catalog now 55 tools; workspace at 173 passing tests.
+- 2026-12-15, E12 slice 1 Laser Workbench + E15 slice 1 Build-Driven Kanban (AGY):
+  - E12 slice 1: `makercraft-core::laser` (`laser.material_check`, `laser.preflight`, MCP `laser_material_check` / `laser_preflight`, CLI `laser check-material|preflight`) with hard allow/deny material safety list (refuses PVC, ABS, PC, FR4, PTFE, foam), DXF/SVG bed fit + unconverted `<text>` + Trotec RGB checks, and one-page Markdown job card.
+  - E15 slice 1: `makercraft-core::kanban` (`build.kanban`, MCP `build_kanban`, CLI `build kanban`) deriving gate-locked cards (`backlog`, `in_progress`, `blocked_or_stale`, `done`) with `next_action` hints; stale/failing gates block `done`. MCP catalog now 58 tools; workspace at 176 passing tests.
 - Not done in slice 1: the existing Vienna and pedalboard text is still compiled into the Rust
   source and the bundled skill; the app's `Vienna & Buying` tab does not read the pack yet;
   `build`, `machine` and the other kinds have a manifest but no typed content beyond fact files.

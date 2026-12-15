@@ -7,7 +7,7 @@
 
 > **Owner's Manual (Read on iPhone / Tablet / Desktop)**: [**EPUB 3 e-book**](docs/booklet/makercraft-manual-v0.3.0.epub) (Apple Books, Kindle, Kobo, Calibre) · [**Print-Ready A5 PDF**](docs/booklet/makercraft-manual-v0.3.0.pdf) · [`.designcraft`](docs/booklet/makercraft-manual-v0.3.0.designcraft)
 >
-> **Sub-Guides**: [Workshop & Machines](docs/01_workshop_and_machines.md) · [G-Code Safety & Preview](docs/02_gcode_safety_and_preview.md) · [Bench Instruments & Skills](docs/03_bench_instruments_and_skills.md) · [CLI & 55-Tool MCP](docs/04_cli_and_mcp.md)
+> **Sub-Guides**: [Workshop & Machines](docs/01_workshop_and_machines.md) · [G-Code Safety & Preview](docs/02_gcode_safety_and_preview.md) · [Bench Instruments & Skills](docs/03_bench_instruments_and_skills.md) · [CLI & 58-Tool MCP](docs/04_cli_and_mcp.md)
 
 ## Install
 
@@ -34,7 +34,7 @@ Features:
 - **Bundled Skills & Local-First AI Chat (`Ctrl+J`)**: 8 embedded `SKILL.md` guides (`workflow`, `klipper-printer`, `grbl-cnc`, `oscilloscope`, `logic-analyzer`, `bus-pirate`, `vienna-makerspaces`, `buying-guide`) served over MCP `resources/list`, `makercraft_skill_read`, CLI `skills`, and used as the preprompt for the in-app AI Chat Dock (Ollama / LM Studio / OpenAI-compatible).
 - **Vienna Makerspaces & Buying Guide**: Dedicated **Vienna & Buying** tab covering Metalab, Happylab, and Maker Austria plus practical hardware buying advice.
 - **Craft Menu Bar & 5-Item Help Suite**: Universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `Command Palette...` (`Ctrl+K`), `Keyboard Shortcuts...` (`F1`), `Project Files & Docs...` (with Skills viewer & `HELP.md`), `Licenses & Notices...`, and `About MakerCraft`.
-- **MCP**: `makercraft-mcp mcp` speaks JSON-RPC 2.0 on stdin and stdout (55 tools + `skill://` resources, including data packs, build manifests, build gates, build book, city-pack capability planner, geometry source adapters, slicer orchestration, first-article metrology, and device test bench (`packs_list`, `pack_read`, `build_show`, `build_gates`, `gate_run`, `build_book`, `build_plan`, `geometry_sources`, `geometry_regenerate`, `slicer_probe`, `slicer_pack`, `slicer_slice`, `metrology_record`, `metrology_report`, `device_bench_probe`, `firmware_build`, `midi_verify`; see [docs/PACKS.md](docs/PACKS.md)), OctoPrint/PrusaLink/Marlin printer probes, DMM/Fgen SCPI probes, confirm-gated GRBL jog & streaming, safety-linted printer G-code upload, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, Makerspace USB-stick pack builder, and maker engineering calculators). The window label `14130` is not a listening server.
+- **MCP**: `makercraft-mcp mcp` speaks JSON-RPC 2.0 on stdin and stdout (58 tools + `skill://` resources, including data packs, build manifests, build gates, build book, city-pack capability planner, gate-locked build kanban, CO2 laser workbench, geometry source adapters, slicer orchestration, first-article metrology, and device test bench (`packs_list`, `pack_read`, `build_show`, `build_gates`, `gate_run`, `build_book`, `build_plan`, `build_kanban`, `laser_material_check`, `laser_preflight`, `geometry_sources`, `geometry_regenerate`, `slicer_probe`, `slicer_pack`, `slicer_slice`, `metrology_record`, `metrology_report`, `device_bench_probe`, `firmware_build`, `midi_verify`; see [docs/PACKS.md](docs/PACKS.md)), OctoPrint/PrusaLink/Marlin printer probes, DMM/Fgen SCPI probes, confirm-gated GRBL jog & streaming, safety-linted printer G-code upload, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, Makerspace USB-stick pack builder, and maker engineering calculators). The window label `14130` is not a listening server.
 
 Reference rig (all lint bounds are tested against this):
 `Ender-3 class Klipper/Moonraker 220x220x250 + 3018 class GRBL 1.1h 300x180x45 + Bus Pirate v4 @3.3V`
@@ -47,7 +47,7 @@ Reference rig (all lint bounds are tested against this):
 
 1. [`crates/makercraft-hal`](crates/makercraft-hal/README.md): Hardware abstraction interfaces for Klipper, GRBL, Bus Pirate, SCPI/USBTMC scopes, and sigrok logic analyzers.
 2. [`crates/makercraft-core`](crates/makercraft-core/README.md): Real G-code parser, safety linter, machine profiles, job estimation, and 8 embedded skills (`skills.rs`).
-3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 55 tools + `skill://` resources).
+3. [`crates/makercraft-mcp`](crates/makercraft-mcp/README.md): CLI plus the stdio MCP server (`makercraft-mcp`, 58 tools + `skill://` resources).
 4. [`crates/makercraft-app`](crates/makercraft-app/README.md): Native GUI (`eframe`/`egui`, tabs: Workshop / Preview / Safety / Machines / Instruments / G-code / Vienna & Buying, plus `Ctrl+J` AI Chat Dock) and CLI (`makercraft-cli`).
 
 ---

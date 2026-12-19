@@ -1,5 +1,5 @@
 //! Geometry source adapters (roadmap E2 slice 1): discover parametric CAD scripts
-//! (`cad/*.py`, `*.solid`, `*.scad`, `*.cadcraft`), detect source-newer-than-output
+//! (`cad/*.py`, SolidCraft `*.sc` / `*.solidcraft`, `*.cadcraft`), detect source-newer-than-output
 //! staleness, probe installed CAD/generator CLIs, and regenerate outputs behind an
 //! explicit confirm gate.
 
@@ -35,7 +35,9 @@ impl GeometrySourceKind {
     pub fn from_extension(ext: &str) -> Option<Self> {
         match ext.to_ascii_lowercase().as_str() {
             "py" => Some(Self::GeneratorScript),
-            "solid" | "scad" => Some(Self::SolidCraft),
+            // SolidCraft designs: `.sc` (current), `.solidcraft` (older releases, still opened).
+            // `.scad` is OpenSCAD and `.solid` is no SolidCraft format: not ours to run.
+            "sc" | "solidcraft" => Some(Self::SolidCraft),
             "cadcraft" => Some(Self::CadCraft),
             _ => None,
         }
@@ -110,7 +112,33 @@ impl GeometrySource for GeneratorScriptAdapter {
     }
 }
 
-/// SolidCraft CLI adapter (`solidcraft-cli run <script> --param k=v --out <dir>`).
+/// File extensions `solidcraft-cli run --out` writes; the extension picks the format.
+const SOLIDCRAFT_OUT_EXTS: [&str; 5] = ["stl", "step", "stp", "3mf", "obj"];
+
+/// Output file for `solidcraft-cli run --out`, which takes a file, not a folder.
+/// An `out` already naming a file with a known extension is used as given; otherwise `out`
+/// (default `stl`, the folder the staleness scan reads) is a folder for `<stem>.stl`.
+fn solidcraft_out_file(script_rel: &str, out: Option<&str>) -> String {
+    let out = out
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("stl");
+    let names_file = Path::new(out)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| SOLIDCRAFT_OUT_EXTS.contains(&e.to_ascii_lowercase().as_str()));
+    if names_file {
+        return out.to_string();
+    }
+    let stem = Path::new(script_rel)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("part");
+    format!("{}/{stem}.stl", out.trim_end_matches(['/', '\\']))
+}
+
+/// SolidCraft CLI adapter: `solidcraft-cli run <design.sc> --param k=v --out <dir>/<stem>.stl`.
+/// `--param NAME=EXPR` overrides a design parameter for this run only (the file is untouched).
 pub struct SolidCraftAdapter;
 
 impl GeometrySource for SolidCraftAdapter {
@@ -134,10 +162,8 @@ impl GeometrySource for SolidCraftAdapter {
             args.push("--param".to_string());
             args.push(format!("{k}={v}"));
         }
-        if let Some(out) = out_dir.map(str::trim).filter(|s| !s.is_empty()) {
-            args.push("--out".to_string());
-            args.push(out.to_string());
-        }
+        args.push("--out".to_string());
+        args.push(solidcraft_out_file(script_rel, out_dir));
         PlannedCommand {
             adapter: self.kind(),
             program: self.tool_binary().to_string(),

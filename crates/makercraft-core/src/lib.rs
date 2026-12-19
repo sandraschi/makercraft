@@ -1075,7 +1075,7 @@ pub enum Command {
         gate: String,
         profile: String,
     },
-    /// Discover parametric geometry source scripts (cad/*.py, *.solid, *.scad, *.cadcraft)
+    /// Discover parametric geometry source scripts (cad/*.py, SolidCraft *.sc/*.solidcraft, *.cadcraft)
     /// and check source-newer-than-output staleness.
     GeometrySources {
         dir: String,

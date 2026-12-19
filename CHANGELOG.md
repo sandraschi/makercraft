@@ -1,5 +1,15 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-19 - SolidCraft adapter matches solidcraft-cli
+
+- **Fix (`geometry_source`):** SolidCraft sources are now `.sc` designs (and the older
+  `.solidcraft`), checked against tangency-labs/solidcraft `d3be0141b8`. `.scad` (OpenSCAD) and
+  `.solid` (no SolidCraft format) are no longer sent to `solidcraft-cli`.
+- **Fix:** `solidcraft-cli run --out` takes a file whose extension picks the format, not a
+  folder. The adapter now always passes a file: `<out>/<stem>.stl`, or `out` as given when it
+  already ends in `.stl`/`.step`/`.stp`/`.3mf`/`.obj`; default `stl/<stem>.stl`.
+- **Tests:** adapter plan cases for folder, file and default `--out`; extension mapping test.
+
 ## 2026-12-15 - Bench DSP (E7 slice 1) & Storytold Beta Repo Housekeeping
 
 - **Bench in Rust (`makercraft-core::bench_dsp`, E7 slice 1):**

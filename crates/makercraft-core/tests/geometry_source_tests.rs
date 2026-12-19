@@ -58,12 +58,31 @@ fn adapters_plan_expected_cli_commands_with_params() {
         ]
     );
 
-    let solid = SolidCraftAdapter.plan_command(root, "cad/box.solid", Some("stl"), &params);
+    // solidcraft-cli run --out takes a file (its extension picks the format), not a folder.
+    let solid = SolidCraftAdapter.plan_command(root, "cad/box.sc", Some("stl"), &params);
     assert_eq!(solid.adapter, GeometrySourceKind::SolidCraft);
     assert_eq!(solid.program, "solidcraft-cli");
     assert_eq!(
         solid.args,
-        vec!["run", "cad/box.solid", "--param", "keys=30", "--out", "stl"]
+        vec![
+            "run",
+            "cad/box.sc",
+            "--param",
+            "keys=30",
+            "--out",
+            "stl/box.stl"
+        ]
+    );
+    let to_step =
+        SolidCraftAdapter.plan_command(root, "cad/box.sc", Some("step/box.step"), &params);
+    assert_eq!(
+        to_step.args.last().map(String::as_str),
+        Some("step/box.step")
+    );
+    let default_out = SolidCraftAdapter.plan_command(root, "cad/box.sc", None, &BTreeMap::new());
+    assert_eq!(
+        default_out.args,
+        vec!["run", "cad/box.sc", "--out", "stl/box.stl"]
     );
 
     let cad = CadCraftAdapter.plan_command(root, "cad/plate.cadcraft", Some("dxf"), &params);
@@ -86,7 +105,7 @@ fn adapters_plan_expected_cli_commands_with_params() {
 fn scan_discovers_sources_and_reports_no_outputs_then_fresh_then_stale() -> T {
     let root = scratch("freshness")?;
     write(&root.join("cad/pedalboard.py"), "print('gen')\n")?;
-    write(&root.join("cad/bracket.solid"), "// solidcraft\n")?;
+    write(&root.join("cad/bracket.sc"), "{}\n")?;
 
     let rep1 = scan_geometry_sources(&root)?;
     assert_eq!(rep1.sources.len(), 2);
@@ -138,7 +157,7 @@ fn regenerate_is_dry_run_by_default_and_refuses_path_traversal() -> T {
 #[test]
 fn command_bus_dispatches_geometry_sources_and_regenerate() -> T {
     let root = scratch("bus")?;
-    write(&root.join("cad/hinge.scad"), "cube([10,10,10]);\n")?;
+    write(&root.join("cad/hinge.sc"), "{}\n")?;
     let dir = root.to_string_lossy().to_string();
 
     let listed = dispatch(Command::GeometrySources { dir: dir.clone() });
@@ -147,12 +166,27 @@ fn command_bus_dispatches_geometry_sources_and_regenerate() -> T {
 
     let regen = dispatch(Command::GeometryRegenerate {
         dir,
-        script: "cad/hinge.scad".to_string(),
+        script: "cad/hinge.sc".to_string(),
         params: BTreeMap::from([("width".to_string(), "42".to_string())]),
         out_dir: "stl".to_string(),
         confirm: false,
     });
     assert_eq!(regen["dry_run"], true, "{regen}");
     assert_eq!(regen["planned"]["program"], "solidcraft-cli");
+    assert_eq!(regen["planned"]["args"][5], "stl/hinge.stl", "{regen}");
     cleanup(&root)
+}
+
+#[test]
+fn openscad_and_unknown_extensions_are_not_solidcraft_sources() {
+    assert_eq!(GeometrySourceKind::from_extension("scad"), None);
+    assert_eq!(GeometrySourceKind::from_extension("solid"), None);
+    assert_eq!(
+        GeometrySourceKind::from_extension("SC"),
+        Some(GeometrySourceKind::SolidCraft)
+    );
+    assert_eq!(
+        GeometrySourceKind::from_extension("solidcraft"),
+        Some(GeometrySourceKind::SolidCraft)
+    );
 }

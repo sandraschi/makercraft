@@ -1,15 +1,15 @@
 //! Upgraded First-Time User Welcome Screen ("3-3-1" studio pattern):
-//! - Skin-aware colors (adapts cleanly to Dark Studio, High-Contrast Light, and Workshop Bench)
+//! - Skin-aware colors (takes its palette from the shared craft-biz-ui skin engine)
 //! - Consumes `Esc` cleanly to enter workspace (never triggers E-Stop behind the modal)
 //! - 3 high-signal 1-click starter cards (Open Real Build, Makerspace Laser Day, 3D/CNC Demo)
 //! - Live E14 host tool readiness pills (cached once on open, zero per-frame probing)
 //! - 10-second inline quick-pick footer: Gear Tier, Skin, Language, and startup preference
 
 use crate::workbench_panels::pill_badge;
+use craft_biz_ui::skins::{SkinId, SkinState};
 use egui::{Color32, Pos2, Stroke, Vec2};
 use makercraft_core::bench::GearTier;
 use makercraft_core::i18n::Lang;
-use makercraft_core::skins::{builtin_skins, skin_by_id, Rgb};
 use makercraft_core::{dispatch, Command};
 use serde_json::Value;
 use std::path::PathBuf;
@@ -40,10 +40,6 @@ impl Default for WelcomeState {
     }
 }
 
-fn c32(rgb: Rgb) -> Color32 {
-    Color32::from_rgb(rgb.r, rgb.g, rgb.b)
-}
-
 impl WelcomeState {
     pub fn set_show_on_startup(&mut self, show: bool) {
         self.show_on_startup = show;
@@ -53,8 +49,7 @@ impl WelcomeState {
     pub fn draw(
         &mut self,
         ctx: &egui::Context,
-        skin_id: &mut String,
-        ui_zoom: &mut f32,
+        skin: &mut SkinState,
         locale: &mut Lang,
         gear_tier: &mut GearTier,
     ) -> WelcomeAction {
@@ -71,18 +66,17 @@ impl WelcomeState {
             return WelcomeAction::EnterWorkspace;
         }
 
-        let skin = skin_by_id(skin_id);
-        let p = &skin.palette;
-        let bg_modal = c32(p.bg_panel);
-        let bg_card = c32(p.bg_widget);
-        let border = c32(p.border);
-        let fg_primary = c32(p.text_primary);
-        let fg_muted = c32(p.text_muted);
-        let accent = c32(p.accent);
+        let p = skin.palette();
+        let bg_modal = p.chassis;
+        let bg_card = p.card_fill;
+        let border = p.card_border;
+        let fg_primary = p.text_primary;
+        let fg_muted = p.text_secondary;
+        let accent = p.accent_a;
 
         // Softly dimmed backdrop
         let screen = ctx.content_rect();
-        let backdrop_alpha = if skin.dark { 175 } else { 110 };
+        let backdrop_alpha = if p.is_light { 110 } else { 175 };
         egui::Area::new(egui::Id::unique("welcome_backdrop"))
             .order(egui::Order::Middle)
             .fixed_pos(screen.min)
@@ -108,7 +102,7 @@ impl WelcomeState {
             .show(ctx, |ui| {
                 // 1. Hero Header with Vector Emblem
                 ui.horizontal(|ui| {
-                    draw_emblem(ui, Vec2::new(60.0, 60.0), accent, c32(p.ok), c32(p.warn));
+                    draw_emblem(ui, Vec2::new(60.0, 60.0), accent, p.accent_ok, p.accent_warn);
                     ui.add_space(14.0);
                     ui.vertical(|ui| {
                         ui.horizontal(|ui| {
@@ -152,7 +146,7 @@ impl WelcomeState {
                         "1. Open a Build",
                         "Inspect BOM, batch-audit STLs, run per-assembly build gates, view Kanban, and pack print plates.",
                         "Open Project & Gates",
-                        c32(p.ok),
+                        p.accent_ok,
                         WelcomeAction::OpenProjectBuild,
                     )
                     .or_else_action(action);
@@ -165,7 +159,7 @@ impl WelcomeState {
                         "2. Makerspace Laser Day",
                         "Check material safety (refuses PVC/ABS/FR4), preflight DXF/SVG files, and print a Happylab job card.",
                         "Open Laser Workbench",
-                        c32(p.warn),
+                        p.accent_warn,
                         WelcomeAction::OpenLaserWorkbench,
                     )
                     .or_else_action(action);
@@ -253,17 +247,15 @@ impl WelcomeState {
                     }
                     ui.separator();
                     ui.small("Skin:");
-                    for s in builtin_skins() {
-                        let short = match s.id.as_str() {
-                            "dark_studio" => "Dark",
-                            "light_high_contrast" => "Light",
-                            _ => "Bench",
-                        };
-                        if ui.selectable_label(*skin_id == s.id, short).clicked() {
-                            *skin_id = s.id.clone();
-                            *ui_zoom = s.ui_scale_default;
-                        }
-                    }
+                    egui::ComboBox::from_id_salt("welcome_skin_combo")
+                        .selected_text(skin.skin.label())
+                        .show_ui(ui, |ui| {
+                            for id in SkinId::ALL {
+                                if ui.selectable_label(skin.skin == id, id.label()).clicked() {
+                                    skin.select(id);
+                                }
+                            }
+                        });
                     ui.separator();
                     ui.small("Lang:");
                     for &l in makercraft_core::i18n::offered() {

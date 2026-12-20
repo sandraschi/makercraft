@@ -16,6 +16,8 @@ path = "src/cli.rs"
 [dependencies]
 makercraft-core = { path = "../makercraft-core" }
 makercraft-hal = { path = "../makercraft-hal" }
+# Shared skin engine (skins, backdrops, card decor), the one DevCraft uses. Tag v0.3.8.
+craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", rev = "33fff49ac679554b821d962f32063973923b4d3d", default-features = false }
 eframe.workspace = true
 egui.workspace = true
 clap.workspace = true
@@ -26,6 +28,8 @@ reqwest.workspace = true
 rusqlite.workspace = true
 thiserror.workspace = true
 chrono.workspace = true
+# Native folder dialog for the project selector (same version craft-biz-ui uses).
+rfd = "0.17"
 
 [lints]
 workspace = true

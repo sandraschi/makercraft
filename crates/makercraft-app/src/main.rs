@@ -5,8 +5,10 @@ mod dxf_calc_tab;
 mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
+mod project_picker;
 mod project_tab;
 mod reference_views;
+mod skin_bridge;
 mod telemetry_page;
 mod viewer3d;
 mod welcome;
@@ -142,7 +144,10 @@ pub struct MakerCraftApp {
     z_filter_max: f64,
     show_sidebar: bool,
     estop: bool,
-    skin_id: String,
+    skin: craft_biz_ui::skins::SkinState,
+    show_skin_settings: bool,
+    /// Workshop Bench mode: large touch targets for dirty hands.
+    bench_mode: bool,
     ui_zoom: f32,
     is_authenticated: bool,
     auth_username: String,
@@ -207,7 +212,9 @@ impl MakerCraftApp {
             z_filter_max: 25.0,
             show_sidebar: true,
             estop: false,
-            skin_id: "dark_studio".to_string(),
+            skin: load_skin(),
+            show_skin_settings: false,
+            bench_mode: false,
             ui_zoom: 1.0,
             is_authenticated: false,
             auth_username: "fabricator".to_string(),
@@ -377,6 +384,21 @@ impl MakerCraftApp {
     }
 }
 
+/// The saved skin, or on a first run the default skin with a quieter backdrop: most pages
+/// put plain text straight on the backdrop, so full strength hurts reading.
+fn load_skin() -> craft_biz_ui::skins::SkinState {
+    let mut skin = craft_biz_ui::skins::SkinState::load("makercraft");
+    let saved = std::env::var("LOCALAPPDATA").is_ok_and(|base| {
+        std::path::Path::new(&base)
+            .join("makercraft/skin.json")
+            .is_file()
+    });
+    if !saved {
+        skin.backdrop_intensity = 0.45;
+    }
+    skin
+}
+
 fn big_heading(ui: &mut egui::Ui, text: &str) {
     ui.label(egui::RichText::new(text).size(22.0).strong());
 }
@@ -469,47 +491,13 @@ fn highlight_gcode_job(text: &str, dark: bool) -> egui::text::LayoutJob {
 impl eframe::App for MakerCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         makercraft_core::i18n::set_active(self.locale);
-        let active_skin = makercraft_core::skins::skin_by_id(&self.skin_id);
-        let p = &active_skin.palette;
-        let c = |rgb: makercraft_core::skins::Rgb| egui::Color32::from_rgb(rgb.r, rgb.g, rgb.b);
-        let mut v = if active_skin.dark {
-            egui::Visuals::dark()
-        } else {
-            egui::Visuals::light()
-        };
-        v.override_text_color = Some(c(p.text_primary));
-        v.weak_text_color = Some(c(p.text_muted));
-        v.panel_fill = c(p.bg_panel);
-        v.window_fill = c(p.bg_panel);
-        v.extreme_bg_color = c(p.bg_canvas);
-        v.faint_bg_color = c(p.bg_widget);
-        v.selection.bg_fill = c(p.accent);
-        v.selection.stroke = egui::Stroke::new(2.0, c(p.accent_text));
-        v.hyperlink_color = c(p.accent);
-        v.window_stroke = egui::Stroke::new(1.5, c(p.border));
-        v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.5, c(p.text_primary));
-        v.widgets.noninteractive.bg_fill = c(p.bg_panel);
-        v.widgets.inactive.fg_stroke = egui::Stroke::new(1.5, c(p.text_primary));
-        v.widgets.inactive.bg_fill = c(p.bg_widget);
-        v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, c(p.border));
-        v.widgets.hovered.fg_stroke = egui::Stroke::new(1.5, c(p.text_primary));
-        v.widgets.hovered.bg_fill = c(p.bg_widget_hover);
-        v.widgets.hovered.bg_stroke = egui::Stroke::new(1.5, c(p.accent));
-        v.widgets.active.fg_stroke = egui::Stroke::new(2.0, c(p.accent_text));
-        v.widgets.active.bg_fill = c(p.accent);
-        v.widgets.open.fg_stroke = egui::Stroke::new(2.0, c(p.accent));
-        v.window_corner_radius = egui::CornerRadius::same(8);
-        v.menu_corner_radius = egui::CornerRadius::same(6);
-        v.widgets.noninteractive.corner_radius = egui::CornerRadius::same(6);
-        v.widgets.inactive.corner_radius = egui::CornerRadius::same(6);
-        v.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
-        v.widgets.active.corner_radius = egui::CornerRadius::same(6);
-        v.widgets.open.corner_radius = egui::CornerRadius::same(6);
-        ui.ctx().set_visuals(v);
+        self.skin.apply_to_ctx(ui.ctx());
+        let skin_palette = self.skin.palette();
+        skin_bridge::publish(ui.ctx(), skin_palette);
         ui.ctx().set_zoom_factor(self.ui_zoom.clamp(0.8, 2.0));
         ui.ctx().all_styles_mut(|style| {
-            style.spacing.interact_size.y = active_skin.min_button_height;
-            if active_skin.bench_mode {
+            style.spacing.interact_size.y = if self.bench_mode { 36.0 } else { 24.0 };
+            if self.bench_mode {
                 style.spacing.button_padding = egui::vec2(14.0, 9.0);
                 style.spacing.item_spacing = egui::vec2(10.0, 8.0);
             } else {
@@ -722,13 +710,26 @@ impl eframe::App for MakerCraftApp {
                     }
                     ui.separator();
                     ui.label(tr("ui.skin_heading"));
-                    for s in makercraft_core::skins::builtin_skins() {
-                        let selected = self.skin_id == s.id;
-                        if ui.selectable_label(selected, &s.name).clicked() {
-                            self.skin_id = s.id.clone();
-                            self.ui_zoom = s.ui_scale_default;
+                    for skin in craft_biz_ui::skins::SkinId::ALL {
+                        if ui
+                            .selectable_label(self.skin.skin == skin, skin.label())
+                            .clicked()
+                        {
+                            self.skin.select(skin);
                             ui.close();
                         }
+                    }
+                    if ui.button(tr("ui.skin_settings")).clicked() {
+                        self.show_skin_settings = true;
+                        ui.close();
+                    }
+                    ui.separator();
+                    if ui
+                        .checkbox(&mut self.bench_mode, tr("ui.bench_mode"))
+                        .clicked()
+                    {
+                        self.ui_zoom = if self.bench_mode { 1.15 } else { 1.0 };
+                        ui.close();
                     }
                 });
 
@@ -942,22 +943,9 @@ impl eframe::App for MakerCraftApp {
                         self.chat.open = !self.chat.open;
                     }
                     if self.estop {
-                        ui.colored_label(ROSE, tr("ui.estop_active"));
+                        ui.colored_label(skin_bridge::ink(ui.ctx()).danger,tr("ui.estop_active"));
                     }
-                    let next_skin_label = match self.skin_id.as_str() {
-                        "dark_studio" => "Light",
-                        "light_high_contrast" => "Bench",
-                        _ => "Dark",
-                    };
-                    if ui.small_button(next_skin_label).clicked() {
-                        self.skin_id = match self.skin_id.as_str() {
-                            "dark_studio" => "light_high_contrast".to_string(),
-                            "light_high_contrast" => "workshop_bench".to_string(),
-                            _ => "dark_studio".to_string(),
-                        };
-                        self.ui_zoom =
-                            makercraft_core::skins::skin_by_id(&self.skin_id).ui_scale_default;
-                    }
+                    craft_biz_ui::skins::skin_toolbar_controls(ui, &mut self.skin);
                 });
             });
         });
@@ -1012,7 +1000,7 @@ impl eframe::App for MakerCraftApp {
                     egui::RichText::new("Machine Profile")
                         .size(19.0)
                         .strong()
-                        .color(GOLD),
+                        .color(skin_bridge::ink(ui.ctx()).heading),
                 );
                 ui.horizontal_wrapped(|ui| {
                     for prof in ActiveProfile::ALL {
@@ -1032,7 +1020,7 @@ impl eframe::App for MakerCraftApp {
                         p.bed_x_mm, p.bed_y_mm, p.max_z_mm, p.max_feedrate_mm_min
                     ))
                     .size(14.5)
-                    .color(MIST),
+                    .color(skin_bridge::ink(ui.ctx()).muted),
                 );
                 if p.kind == makercraft_core::ProfileKind::Printer {
                     egui::ComboBox::from_id_salt("filament_material_combo")
@@ -1073,6 +1061,25 @@ impl eframe::App for MakerCraftApp {
 
         // 3. Center tabs (or maximized Chat)
         egui::CentralPanel::default().show(ui, |ui| {
+            // Skin backdrop: painted inside the central panel only, behind the page.
+            let animate = self.skin.animate_backdrop && self.skin.backdrop.animated();
+            let backdrop_time = if animate {
+                ui.ctx().input(|input| input.time) as f32
+            } else {
+                craft_biz_ui::skins::FROZEN_BACKDROP_TIME
+            };
+            craft_biz_ui::skins::paint_backdrop(
+                ui,
+                &skin_palette,
+                self.skin.backdrop,
+                backdrop_time,
+                0.5,
+                self.skin.backdrop_intensity,
+            );
+            if animate {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(120));
+            }
             if self.chat.open && self.chat.maximized {
                 let profile_name = self.profile().name;
                 let estop = self.estop;
@@ -1294,7 +1301,7 @@ impl eframe::App for MakerCraftApp {
                                 r.segment_count, r.travel_distance_mm, r.estimated_minutes
                             ))
                             .size(15.0)
-                            .color(GOLD),
+                            .color(skin_bridge::ink(ui.ctx()).heading),
                         );
                     }
                 });
@@ -1471,7 +1478,7 @@ impl eframe::App for MakerCraftApp {
                                 ))
                                 .size(19.0)
                                 .strong()
-                                .color(OK_GREEN),
+                                .color(skin_bridge::ink(ui.ctx()).ok),
                             );
                         });
                     } else {
@@ -1483,20 +1490,20 @@ impl eframe::App for MakerCraftApp {
                                 ))
                                 .size(19.0)
                                 .strong()
-                                .color(ROSE),
+                                .color(skin_bridge::ink(ui.ctx()).danger),
                             );
                         });
                     }
                     if !r.errors.is_empty() {
-                        ui.label(egui::RichText::new("Errors").size(19.0).strong().color(ROSE));
+                        ui.label(egui::RichText::new("Errors").size(19.0).strong().color(skin_bridge::ink(ui.ctx()).danger));
                         egui::ScrollArea::vertical().max_height(160.0).show(ui, |ui| {
                             for e in &r.errors {
-                                ui.label(egui::RichText::new(format!("! {e}")).size(17.0).color(ROSE));
+                                ui.label(egui::RichText::new(format!("! {e}")).size(17.0).color(skin_bridge::ink(ui.ctx()).danger));
                             }
                         });
                     }
                     if !r.warnings.is_empty() {
-                        ui.label(egui::RichText::new("Warnings").size(19.0).strong().color(GOLD));
+                        ui.label(egui::RichText::new("Warnings").size(19.0).strong().color(skin_bridge::ink(ui.ctx()).warn));
                         egui::ScrollArea::vertical().max_height(160.0).show(ui, |ui| {
                             for w in &r.warnings {
                                 ui.label(egui::RichText::new(format!("- {w}")).size(17.0));
@@ -1646,7 +1653,7 @@ impl eframe::App for MakerCraftApp {
                                 self.estop = false;
                                 self.status_msg = "ESTOP cleared - machines READY".to_string();
                             }
-                            ui.colored_label(ROSE, "ESTOP ACTIVE - all motion cut");
+                            ui.colored_label(skin_bridge::ink(ui.ctx()).danger,"ESTOP ACTIVE - all motion cut");
                         } else if ui.button("Emergency Kill All Spindles").clicked() {
                             self.estop = true;
                             self.status_msg = "EMERGENCY STOP: ALL MOTORS CUT".to_string();
@@ -1899,7 +1906,7 @@ impl eframe::App for MakerCraftApp {
                 });
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap_width: f32| {
-                        let is_dark = makercraft_core::skins::skin_by_id(&self.skin_id).dark;
+                        let is_dark = !self.skin.skin.is_light();
                         let mut job = highlight_gcode_job(buf.as_str(), is_dark);
                         job.wrap.max_width = wrap_width;
                         ui.fonts_mut(|f| f.layout_job(job))
@@ -2071,11 +2078,23 @@ impl eframe::App for MakerCraftApp {
                 });
         }
 
+        // Window: skin, card decoration and backdrop settings (shared craft-biz-ui card)
+        if self.show_skin_settings {
+            let mut open = true;
+            egui::Window::new(tr("ui.skin_settings"))
+                .open(&mut open)
+                .resizable(true)
+                .default_width(520.0)
+                .show(ui.ctx(), |ui| {
+                    craft_biz_ui::skins::skin_settings_card(ui, &mut self.skin);
+                });
+            self.show_skin_settings = open;
+        }
+
         // Modal: Welcome Screen (First-Time User Studio Onboarding)
         match self.welcome.draw(
             ui.ctx(),
-            &mut self.skin_id,
-            &mut self.ui_zoom,
+            &mut self.skin,
             &mut self.locale,
             &mut self.bench_cfg.gear_tier,
         ) {

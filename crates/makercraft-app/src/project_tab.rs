@@ -2,6 +2,7 @@
 //! and Batch STL Auditor UI tab (`BenchTab::Project`).
 
 use crate::gates_panel::GatesPanelState;
+use crate::project_picker::ProjectPicker;
 use crate::workbench_panels::{BuildWorkbenchState, ProjectSubView};
 use eframe::egui;
 use makercraft_core::project::{inspect_project, ProjectReport};
@@ -48,11 +49,15 @@ pub struct ProjectTabState {
     pub pending_stl_preview: Option<String>,
     pub gates_panel: GatesPanelState,
     pub workbench: BuildWorkbenchState,
+    pub picker: ProjectPicker,
 }
 
 impl Default for ProjectTabState {
     fn default() -> Self {
-        let default_dir = if Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard").is_dir() {
+        let picker = ProjectPicker::default();
+        let default_dir = if let Some(recent) = picker.latest_existing() {
+            recent
+        } else if Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard").is_dir() {
             r"d:\Dev\repos\organcraft\hardware\pedalboard".to_string()
         } else {
             String::new()
@@ -68,6 +73,7 @@ impl Default for ProjectTabState {
             pending_stl_preview: None,
             gates_panel: GatesPanelState::default(),
             workbench: BuildWorkbenchState::default(),
+            picker,
         }
     }
 }
@@ -83,6 +89,7 @@ impl ProjectTabState {
             Ok(rep) => {
                 self.error = None;
                 self.report = Some(rep);
+                self.picker.remember(trimmed);
             }
             Err(e) => {
                 self.error = Some(e.to_string());
@@ -100,6 +107,15 @@ impl ProjectTabState {
                 ui.heading("Project Workspace, BOM & Batch STL Auditor");
                 ui.small("Load any multi-discipline hardware folder (cut_list CSV, stl/, drawings/, firmware/) to audit print mass, bed fit, watertightness, and build progress.");
                 ui.add_space(6.0);
+
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Project:");
+                    let current = self.dir_input.clone();
+                    if let Some(dir) = self.picker.ui(ui, &current) {
+                        self.dir_input = dir;
+                        self.scan();
+                    }
+                });
 
                 ui.horizontal_wrapped(|ui| {
                     ui.label("Project folder:");

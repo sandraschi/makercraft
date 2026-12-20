@@ -27,13 +27,7 @@ pub fn styled_card(
     border: egui::Color32,
     add_contents: impl FnOnce(&mut egui::Ui),
 ) {
-    let fill = ui.visuals().faint_bg_color;
-    egui::Frame::new()
-        .fill(fill)
-        .stroke(egui::Stroke::new(1.2, border))
-        .corner_radius(8.0)
-        .inner_margin(egui::Margin::same(10))
-        .show(ui, add_contents);
+    crate::skin_bridge::accent_card(ui, border, add_contents);
 }
 
 // ---------------------------------------------------------------------------

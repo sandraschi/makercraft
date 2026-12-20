@@ -13,7 +13,7 @@ pub fn telemetry_page_ui(ui: &mut egui::Ui, estop: bool) {
                 egui::RichText::new("Active Hardware")
                     .size(19.0)
                     .strong()
-                    .color(GOLD),
+                    .color(crate::skin_bridge::ink(ui.ctx()).heading),
             );
             let printer = MakerEngine::get_printer_status();
             ui.group(|ui| {

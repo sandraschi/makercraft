@@ -1,5 +1,24 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-20 - Shared skin engine and project selector
+
+- **Skins:** the app now uses the shared craft-biz-ui skin engine (the one DevCraft uses,
+  pinned at tag v0.3.8, rev `33fff49a`): eleven skins, card decoration and backdrops, saved
+  per user in `%LOCALAPPDATA%\makercraft\skin.json`. The top bar has the skin cycle button
+  and the daylight toggle; `View` lists every skin and opens `Skin, Cards & Backdrop...`.
+  On a first run the backdrop starts at reduced strength, because most pages put plain text
+  on it.
+- **Bench mode:** the large-target Workshop Bench skin is now a separate switch
+  (`View > Workshop Bench mode`) that works with any skin.
+- **Cards and text:** project, gate and planner cards are skin cards; headings, status and
+  error text in the main window take skin-safe colours instead of fixed dark-theme ones.
+- **Project page:** new project selector (recent folders, build packs with a folder on disk)
+  and a `Browse...` folder dialog. A folder that scans successfully is remembered in
+  `%APPDATA%\makercraft\recent_projects.json` (ten newest) and reopened next start.
+- **Not done:** fixed status colours remain in the dashboard, DXF, gates and reference
+  pages; `makercraft_core::skins` (three skins, contrast gate) stays for packs and MCP but
+  no longer drives the window.
+
 ## 2026-12-20 - Navigation sidebar and Telemetry page
 
 - **Shell:** the page row at the top is replaced by a left navigation sidebar listing every

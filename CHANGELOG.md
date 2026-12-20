@@ -1,5 +1,15 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-20 - Navigation sidebar and Telemetry page
+
+- **Shell:** the page row at the top is replaced by a left navigation sidebar listing every
+  page. The `Sidebar` button in the top bar (also `Window > Navigation Sidebar` and the
+  command palette) switches it off; the pages then show as buttons in the top bar.
+- **Telemetry:** the hardware readings (printer, CNC, Bus Pirate) moved from the fixed left
+  panel to their own `Telemetry` page (`telemetry_page.rs`). The machine profile picker stays
+  in the sidebar.
+- **i18n:** new rows `tab.telemetry` and `ui.sidebar_toggle` in all four catalogs.
+
 ## 2026-12-19 - SolidCraft adapter matches solidcraft-cli
 
 - **Fix (`geometry_source`):** SolidCraft sources are now `.sc` designs (and the older

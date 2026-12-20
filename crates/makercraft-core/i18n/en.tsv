@@ -18,6 +18,8 @@
 @id	tab.gcode	G-code
 @id	tab.instruments	Instruments
 @id	tab.vienna	Vienna & Buying
+@id	tab.telemetry	Telemetry
+@id	ui.sidebar_toggle	Sidebar
 @id	ui.chat_open	Chat (Ctrl+J)
 @id	ui.chat_on	Chat On
 @id	ui.estop_active	ESTOP ACTIVE

@@ -7,6 +7,7 @@ mod gates_panel;
 mod hardware_viz;
 mod project_tab;
 mod reference_views;
+mod telemetry_page;
 mod viewer3d;
 mod welcome;
 mod workbench_panels;
@@ -61,7 +62,25 @@ enum BenchTab {
     Instruments,
     Gcode,
     ViennaBuying,
+    Telemetry,
 }
+
+/// Every page, in navigation order, with its i18n key. The left sidebar lists these;
+/// when the sidebar is switched off the top bar shows the same list as buttons.
+const NAV_PAGES: &[(BenchTab, &str)] = &[
+    (BenchTab::Dashboard, "tab.dashboard"),
+    (BenchTab::Workshop, "tab.workshop"),
+    (BenchTab::Project, "tab.project"),
+    (BenchTab::DxfCalc, "tab.dxf_calc"),
+    (BenchTab::Embedded, "tab.embedded"),
+    (BenchTab::Preview, "tab.preview"),
+    (BenchTab::Safety, "tab.safety"),
+    (BenchTab::Machines, "tab.machines"),
+    (BenchTab::Instruments, "tab.instruments"),
+    (BenchTab::Telemetry, "tab.telemetry"),
+    (BenchTab::Gcode, "tab.gcode"),
+    (BenchTab::ViennaBuying, "tab.vienna"),
+];
 
 #[derive(PartialEq, Eq, Clone, Copy)]
 enum ActiveProfile {
@@ -121,7 +140,7 @@ pub struct MakerCraftApp {
     show_rapids: bool,
     z_filter_enabled: bool,
     z_filter_max: f64,
-    show_telemetry_panel: bool,
+    show_sidebar: bool,
     estop: bool,
     skin_id: String,
     ui_zoom: f32,
@@ -186,7 +205,7 @@ impl MakerCraftApp {
             show_rapids: true,
             z_filter_enabled: false,
             z_filter_max: 25.0,
-            show_telemetry_panel: true,
+            show_sidebar: true,
             estop: false,
             skin_id: "dark_studio".to_string(),
             ui_zoom: 1.0,
@@ -266,6 +285,8 @@ impl MakerCraftApp {
             "preview" => self.active_tab = BenchTab::Preview,
             "machines" => self.active_tab = BenchTab::Machines,
             "instruments" => self.active_tab = BenchTab::Instruments,
+            "telemetry" => self.active_tab = BenchTab::Telemetry,
+            "sidebar" => self.show_sidebar = !self.show_sidebar,
             "vienna" => self.active_tab = BenchTab::ViennaBuying,
             "chat" => self.chat.open = !self.chat.open,
             "probe_printer" => {
@@ -362,29 +383,6 @@ fn big_heading(ui: &mut egui::Ui, text: &str) {
 
 fn body_text(ui: &mut egui::Ui, text: &str) {
     ui.label(egui::RichText::new(text).size(15.0));
-}
-
-fn draw_mini_sparkline(ui: &mut egui::Ui, samples: &[f32], color: egui::Color32) {
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(250.0, 22.0), egui::Sense::hover());
-    let p = ui.painter_at(rect);
-    p.rect_filled(rect, 3.0, INK_BG);
-    if samples.len() < 2 {
-        return;
-    }
-    let min_v = samples.iter().copied().fold(f32::INFINITY, f32::min);
-    let max_v = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    let span = (max_v - min_v).max(1.0);
-    let pts: Vec<egui::Pos2> = samples
-        .iter()
-        .enumerate()
-        .map(|(i, v)| {
-            let x =
-                rect.left() + 4.0 + (i as f32 / (samples.len() - 1) as f32) * (rect.width() - 8.0);
-            let y = rect.bottom() - 3.0 - ((*v - min_v) / span) * (rect.height() - 6.0);
-            egui::pos2(x, y)
-        })
-        .collect();
-    p.add(egui::Shape::line(pts, egui::Stroke::new(1.5, color)));
 }
 
 fn highlight_gcode_job(text: &str, dark: bool) -> egui::text::LayoutJob {
@@ -827,13 +825,13 @@ impl eframe::App for MakerCraftApp {
 
                 ui.menu_button(tr("menu.window"), |ui| {
                     if ui.button("Reset Panel Layout").clicked() {
-                        self.show_telemetry_panel = true;
+                        self.show_sidebar = true;
                         self.chat.open = false;
                         self.chat.maximized = false;
                         ui.close();
                     }
                     ui.separator();
-                    if ui.checkbox(&mut self.show_telemetry_panel, "Telemetry Sidebar").clicked() {
+                    if ui.checkbox(&mut self.show_sidebar, "Navigation Sidebar").clicked() {
                         ui.close();
                     }
                     if ui.button("AI Bench Chat (Ctrl+J)").clicked() {
@@ -851,6 +849,7 @@ impl eframe::App for MakerCraftApp {
                         (BenchTab::Safety, "Safety Lint"),
                         (BenchTab::Machines, "Machines"),
                         (BenchTab::Instruments, "Instruments"),
+                        (BenchTab::Telemetry, "Telemetry"),
                         (BenchTab::Gcode, "G-code Editor"),
                         (BenchTab::ViennaBuying, "Vienna & Buying"),
                     ] {
@@ -963,40 +962,52 @@ impl eframe::App for MakerCraftApp {
             });
         });
 
-        // 1. Tab bar + status
+        // 1. Top button bar: sidebar switch + status. With the sidebar off, the pages
+        //    move up here as buttons so navigation never disappears.
         egui::Panel::top("bench_tabs").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
-                ui.heading(tr("ui.bench_heading"));
-                ui.separator();
-                for (tab, key) in [
-                    (BenchTab::Dashboard, "tab.dashboard"),
-                    (BenchTab::Workshop, "tab.workshop"),
-                    (BenchTab::Project, "tab.project"),
-                    (BenchTab::DxfCalc, "tab.dxf_calc"),
-                    (BenchTab::Embedded, "tab.embedded"),
-                    (BenchTab::Preview, "tab.preview"),
-                    (BenchTab::Safety, "tab.safety"),
-                    (BenchTab::Machines, "tab.machines"),
-                    (BenchTab::Instruments, "tab.instruments"),
-                    (BenchTab::Gcode, "tab.gcode"),
-                    (BenchTab::ViennaBuying, "tab.vienna"),
-                ] {
-                    if ui
-                        .selectable_label(self.active_tab == tab, tr(key))
-                        .clicked()
-                    {
-                        self.active_tab = tab;
-                    }
+                if ui
+                    .selectable_label(self.show_sidebar, tr("ui.sidebar_toggle"))
+                    .clicked()
+                {
+                    self.show_sidebar = !self.show_sidebar;
                 }
                 ui.separator();
+                ui.heading(tr("ui.bench_heading"));
+                ui.separator();
+                if !self.show_sidebar {
+                    for (tab, key) in NAV_PAGES {
+                        if ui
+                            .selectable_label(self.active_tab == *tab, tr(key))
+                            .clicked()
+                        {
+                            self.active_tab = *tab;
+                        }
+                    }
+                    ui.separator();
+                }
                 ui.label(egui::RichText::new(&self.status_msg).size(15.0));
             });
         });
 
-        // 2. Left: profile + telemetry
-        if self.show_telemetry_panel && !(self.chat.open && self.chat.maximized) {
-            egui::Panel::left("machine_telemetry").show(ui, |ui| {
-                ui.set_width(300.0);
+        // 2. Left sidebar: page navigation + machine profile
+        if self.show_sidebar && !(self.chat.open && self.chat.maximized) {
+            egui::Panel::left("nav_sidebar").show(ui, |ui| {
+                ui.set_width(240.0);
+                ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+                    for (tab, key) in NAV_PAGES {
+                        if ui
+                            .selectable_label(
+                                self.active_tab == *tab,
+                                egui::RichText::new(tr(key)).size(16.0),
+                            )
+                            .clicked()
+                        {
+                            self.active_tab = *tab;
+                        }
+                    }
+                });
+                ui.separator();
                 ui.label(
                     egui::RichText::new("Machine Profile")
                         .size(19.0)
@@ -1044,106 +1055,6 @@ impl eframe::App for MakerCraftApp {
                         ));
                     }
                 }
-                ui.separator();
-                ui.label(
-                    egui::RichText::new("Active Hardware")
-                        .size(19.0)
-                        .strong()
-                        .color(GOLD),
-                );
-                let printer = MakerEngine::get_printer_status();
-                ui.group(|ui| {
-                    ui.label(
-                        egui::RichText::new("3D Printer (Klipper)")
-                            .size(17.0)
-                            .strong(),
-                    );
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "State: {}",
-                            if self.estop { "ESTOP" } else { &printer.state }
-                        ))
-                        .size(16.0),
-                    );
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "Toolhead: ({:.1}, {:.1}, {:.1}) mm",
-                            printer.toolhead_x_mm, printer.toolhead_y_mm, printer.toolhead_z_mm
-                        ))
-                        .size(16.0),
-                    );
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "Extruder: {:.1} C",
-                            printer.extruder_or_spindle_temp
-                        ))
-                        .size(16.0),
-                    );
-                    draw_mini_sparkline(
-                        ui,
-                        &[
-                            205.0,
-                            207.2,
-                            209.5,
-                            210.1,
-                            209.8,
-                            210.0,
-                            printer.extruder_or_spindle_temp as f32,
-                        ],
-                        TEAL,
-                    );
-                });
-
-                let cnc = MakerEngine::get_cnc_status();
-                ui.group(|ui| {
-                    ui.label(egui::RichText::new("CNC Router (GRBL)").size(17.0).strong());
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "State: {}",
-                            if self.estop { "ESTOP" } else { &cnc.state }
-                        ))
-                        .size(16.0),
-                    );
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "Spindle: {:.0} RPM",
-                            cnc.extruder_or_spindle_temp
-                        ))
-                        .size(16.0),
-                    );
-                    draw_mini_sparkline(
-                        ui,
-                        &[
-                            8500.0,
-                            9200.0,
-                            9800.0,
-                            10000.0,
-                            9950.0,
-                            10020.0,
-                            cnc.extruder_or_spindle_temp as f32,
-                        ],
-                        GOLD,
-                    );
-                });
-
-                ui.group(|ui| {
-                    ui.label(
-                        egui::RichText::new("Bus Pirate / Logic")
-                            .size(17.0)
-                            .strong(),
-                    );
-                    for pin in MakerEngine::get_bus_pins() {
-                        ui.label(
-                            egui::RichText::new(format!(
-                                "{}: {:.1}V ({})",
-                                pin.pin_name,
-                                pin.voltage_v,
-                                if pin.is_high { "HIGH" } else { "LOW" }
-                            ))
-                            .size(16.0),
-                        );
-                    }
-                });
             });
         }
 
@@ -1210,6 +1121,7 @@ impl eframe::App for MakerCraftApp {
                     DashboardAction::None => {}
                 }
             }
+            BenchTab::Telemetry => telemetry_page::telemetry_page_ui(ui, self.estop),
             BenchTab::Workshop => {
                 egui::ScrollArea::vertical().id_salt("workshop_scroll").show(ui, |ui| {
                     big_heading(ui, "Maker's Workshop & ESD Workbench");
@@ -2034,6 +1946,8 @@ impl eframe::App for MakerCraftApp {
                         ("preview", "Switch to 2D Preview"),
                         ("machines", "Switch to Machines & Pictorials"),
                         ("instruments", "Switch to Electronics Instruments"),
+                        ("telemetry", "Switch to Hardware Telemetry"),
+                        ("sidebar", "Toggle Navigation Sidebar"),
                         ("vienna", "Switch to Vienna Makerspaces & Buying Guide"),
                         ("chat", "Toggle AI Bench Assistant Chat (Ctrl+J)"),
                         ("probe_printer", "Probe Klipper Printer (Moonraker)"),

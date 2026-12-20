@@ -18,6 +18,8 @@
 @id	tab.gcode	G-Code
 @id	tab.instruments	Messgeräte
 @id	tab.vienna	Wien & Einkauf
+@id	tab.telemetry	Telemetrie
+@id	ui.sidebar_toggle	Seitenleiste
 @id	ui.chat_open	Chat (Strg+J)
 @id	ui.chat_on	Chat aktiv
 @id	ui.estop_active	NOT-AUS AKTIV

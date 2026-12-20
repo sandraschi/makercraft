@@ -91,7 +91,10 @@ impl WelcomeState {
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
-            .fixed_size(Vec2::new(820.0, 560.0))
+            // Fixed width, height follows the content: a fixed height left the
+            // window with spare room once the cards fit their text.
+            .min_width(820.0)
+            .max_width(820.0)
             .frame(
                 egui::Frame::new()
                     .corner_radius(12.0)
@@ -137,14 +140,23 @@ impl WelcomeState {
                 ui.add_space(12.0);
 
                 // 2. Three 1-Click Starter Cards
+                const DESC_BUILD: &str = "Inspect BOM, batch-audit STLs, run per-assembly build gates, view Kanban, and pack print plates.";
+                const DESC_LASER: &str = "Check material safety (refuses PVC/ABS/FR4), preflight DXF/SVG files, and print a Happylab job card.";
+                const DESC_DEMO: &str = "Load a calibration STL + G2 circular arc toolpath onto the 3D Orbit bed and run the zero-collision linter.";
                 ui.columns(3, |cols| {
+                    let desc_height = tallest_desc(
+                        &cols[0],
+                        cols[0].available_width(),
+                        &[DESC_BUILD, DESC_LASER, DESC_DEMO],
+                    );
                     action = starter_card(
                         &mut cols[0],
                         bg_card,
                         fg_primary,
                         fg_muted,
                         "1. Open a Build",
-                        "Inspect BOM, batch-audit STLs, run per-assembly build gates, view Kanban, and pack print plates.",
+                        DESC_BUILD,
+                        desc_height,
                         "Open Project & Gates",
                         p.accent_ok,
                         WelcomeAction::OpenProjectBuild,
@@ -157,7 +169,8 @@ impl WelcomeState {
                         fg_primary,
                         fg_muted,
                         "2. Makerspace Laser Day",
-                        "Check material safety (refuses PVC/ABS/FR4), preflight DXF/SVG files, and print a Happylab job card.",
+                        DESC_LASER,
+                        desc_height,
                         "Open Laser Workbench",
                         p.accent_warn,
                         WelcomeAction::OpenLaserWorkbench,
@@ -170,7 +183,8 @@ impl WelcomeState {
                         fg_primary,
                         fg_muted,
                         "3. Try 3D & CNC Demo",
-                        "Load a calibration STL + G2 circular arc toolpath onto the 3D Orbit bed and run the zero-collision linter.",
+                        DESC_DEMO,
+                        desc_height,
                         "Launch 3D Demo",
                         accent,
                         WelcomeAction::LaunchDemo3d,
@@ -304,6 +318,7 @@ fn starter_card(
     fg_muted: Color32,
     title: &str,
     desc: &str,
+    desc_height: f32,
     cta: &str,
     accent: Color32,
     on_click: WelcomeAction,
@@ -313,9 +328,8 @@ fn starter_card(
         .corner_radius(8.0)
         .fill(bg_card)
         .stroke(Stroke::new(1.2, accent))
-        .inner_margin(egui::Margin::same(14))
+        .inner_margin(egui::Margin::same(CARD_MARGIN))
         .show(ui, |ui| {
-            ui.set_min_height(185.0);
             ui.label(
                 egui::RichText::new(title)
                     .size(15.5)
@@ -323,15 +337,47 @@ fn starter_card(
                     .color(fg_primary),
             );
             ui.add_space(6.0);
-            ui.label(egui::RichText::new(desc).size(12.5).color(fg_muted));
-            ui.add_space(14.0);
-            ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
-                if ui.button(cta).clicked() {
-                    out = on_click;
-                }
-            });
+            // The text block is as tall as the longest of the three texts, so
+            // the cards match and the buttons line up without spare room.
+            let width = ui.available_width();
+            ui.allocate_ui_with_layout(
+                Vec2::new(width, desc_height),
+                egui::Layout::top_down(egui::Align::LEFT),
+                |ui| {
+                    ui.set_min_height(desc_height);
+                    ui.label(egui::RichText::new(desc).size(DESC_SIZE).color(fg_muted));
+                },
+            );
+            ui.add_space(10.0);
+            if ui.button(cta).clicked() {
+                out = on_click;
+            }
         });
     out
+}
+
+/// Text size of a starter card's description.
+const DESC_SIZE: f32 = 12.5;
+/// Inner margin of a starter card, per side.
+const CARD_MARGIN: i8 = 14;
+
+/// Height the tallest of `texts` needs when wrapped to a card in `column_width`.
+fn tallest_desc(ui: &egui::Ui, column_width: f32, texts: &[&str]) -> f32 {
+    let wrap = (column_width - 2.0 * f32::from(CARD_MARGIN)).max(40.0);
+    texts
+        .iter()
+        .map(|text| {
+            ui.painter()
+                .layout(
+                    (*text).to_owned(),
+                    egui::FontId::proportional(DESC_SIZE),
+                    Color32::WHITE,
+                    wrap,
+                )
+                .size()
+                .y
+        })
+        .fold(0.0, f32::max)
 }
 
 /// Vector MakerCraft emblem (gantry square + nozzle crosshair + arc).

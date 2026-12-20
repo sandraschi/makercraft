@@ -1,5 +1,13 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-20 - Welcome cards fit their text
+
+- **Welcome screen:** the three starter cards are now as tall as their text needs, with the
+  button right below it. Before, each card had a fixed minimum height and a button pinned
+  to the bottom, which left an empty band in the middle. The cards still share one height,
+  taken from the longest of the three texts. The window itself has a fixed width and takes
+  its height from the content.
+
 ## 2026-12-20 - Project list with Saschibot, and a New Project page
 
 - **Project list:** the selector on the Project page now shows a per-user list of projects,

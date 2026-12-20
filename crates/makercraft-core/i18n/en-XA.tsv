@@ -27,4 +27,6 @@
 @id	ui.zoom_in	[ÜÎ Zööm Îñ (Ctrl+Whëël Üp) one]
 @id	ui.zoom_out	[ÜÎ Zööm Öüt (Ctrl+Whëël Döwñ) one]
 @id	ui.zoom_reset	[Rësët ÜÎ Zööm (100%) one]
-@id	ui.skin_heading	[Skîñ (WCÄG ÄÄ chëckëd): one]
+@id	ui.skin_heading	[Skîñ: one]
+@id	ui.skin_settings	[Skîñ, Cârds & Bâckdröp... one two]
+@id	ui.bench_mode	[Wörkshöp Bëñch mödë (lârgë târgëts) one two]

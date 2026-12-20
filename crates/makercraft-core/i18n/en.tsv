@@ -27,4 +27,6 @@
 @id	ui.zoom_in	UI Zoom In (Ctrl+Wheel Up)
 @id	ui.zoom_out	UI Zoom Out (Ctrl+Wheel Down)
 @id	ui.zoom_reset	Reset UI Zoom (100%)
-@id	ui.skin_heading	Skin (WCAG AA checked):
+@id	ui.skin_heading	Skin:
+@id	ui.skin_settings	Skin, Cards & Backdrop...
+@id	ui.bench_mode	Workshop Bench mode (large targets)

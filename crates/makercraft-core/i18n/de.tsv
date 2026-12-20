@@ -27,4 +27,6 @@
 @id	ui.zoom_in	Oberfläche vergrößern (Strg+Mausrad)
 @id	ui.zoom_out	Oberfläche verkleinern (Strg+Mausrad)
 @id	ui.zoom_reset	Zoom zurücksetzen (100%)
-@id	ui.skin_heading	Design (WCAG AA geprüft):
+@id	ui.skin_heading	Design:
+@id	ui.skin_settings	Design, Karten & Hintergrund...
+@id	ui.bench_mode	Werkbank-Modus (große Schaltflächen)

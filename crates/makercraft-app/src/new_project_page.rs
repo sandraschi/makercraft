@@ -1,11 +1,15 @@
 //! New Project page (`BenchTab::NewProject`): describe an electronics project (what it is,
-//! processor board, power supply, display, sensors, case) and create its folder as a build
-//! pack. The files are written by `makercraft_core::project_new`.
+//! processor board, power supply and runtime, display, sensors, actuators, microphone and
+//! speaker, for a robot its type, drive base or legs, mast and appendages, size and weight
+//! limits, case) and
+//! create its folder as a build pack. The files are written by `makercraft_core::project_new`.
 
 use crate::skin_bridge;
 use eframe::egui;
+use makercraft_core::builds::Limits;
 use makercraft_core::project_new::{
-    parse_sensors, scaffold_project, slug, Choice, NewProjectSpec, BOARDS, CASES, DISPLAYS, POWER,
+    parse_sensors, scaffold_project, slug, Choice, NewProjectSpec, APPENDAGE_ENDS, AUDIO, BOARDS,
+    CASES, DISPLAYS, DRIVES, MASTS, MAX_LIMBS, POWER, ROBOTS,
 };
 use std::path::{Path, PathBuf};
 
@@ -17,6 +21,21 @@ pub struct NewProjectState {
     power: String,
     display: String,
     sensors: String,
+    actuators: String,
+    audio: String,
+    /// Robot type; "none" hides drive base, legs, mast and appendages.
+    robot: String,
+    drive: String,
+    legs: u32,
+    mast: String,
+    appendages: u32,
+    appendage_end: String,
+    // Limits as typed; empty means not set.
+    max_length: String,
+    max_width: String,
+    max_height: String,
+    max_weight: String,
+    runtime: String,
     notes: String,
     /// Folder the project folder is created in.
     parent: String,
@@ -43,6 +62,19 @@ impl Default for NewProjectState {
             power: "usb".to_string(),
             display: "none".to_string(),
             sensors: String::new(),
+            actuators: String::new(),
+            audio: "none".to_string(),
+            robot: "none".to_string(),
+            drive: "diff2".to_string(),
+            legs: 4,
+            mast: "none".to_string(),
+            appendages: 0,
+            appendage_end: "gripper".to_string(),
+            max_length: String::new(),
+            max_width: String::new(),
+            max_height: String::new(),
+            max_weight: String::new(),
+            runtime: String::new(),
             notes: String::new(),
             parent,
             error: None,
@@ -67,6 +99,26 @@ fn choice_combo(ui: &mut egui::Ui, salt: &str, list: &'static [Choice], id: &mut
         });
 }
 
+/// An optional whole number above zero: empty text is "not set".
+fn whole_number(label: &str, text: &str) -> Result<Option<u32>, String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Ok(None);
+    }
+    match text.parse::<u32>() {
+        Ok(n) if n > 0 => Ok(Some(n)),
+        _ => Err(format!(
+            "{label}: \"{text}\" is not a whole number above zero. Leave it empty for no limit."
+        )),
+    }
+}
+
+fn number_field(ui: &mut egui::Ui, label: &str, unit: &str, text: &mut String) {
+    ui.label(label);
+    ui.add(egui::TextEdit::singleline(text).desired_width(70.0));
+    ui.label(unit);
+}
+
 fn section(ui: &mut egui::Ui, title: &str, hint: &str, body: impl FnOnce(&mut egui::Ui)) {
     let ink = skin_bridge::ink(ui.ctx());
     let border = skin_bridge::palette(ui.ctx()).card_border;
@@ -88,8 +140,23 @@ fn section(ui: &mut egui::Ui, title: &str, hint: &str, body: impl FnOnce(&mut eg
 }
 
 impl NewProjectState {
-    fn spec(&self) -> NewProjectSpec {
-        NewProjectSpec {
+    fn spec(&self) -> Result<NewProjectSpec, String> {
+        let limits = Limits {
+            max_length_mm: whole_number("Max length", &self.max_length)?,
+            max_width_mm: whole_number("Max width", &self.max_width)?,
+            max_height_mm: whole_number("Max height", &self.max_height)?,
+            max_weight_g: whole_number("Max weight", &self.max_weight)?,
+            runtime_h: whole_number("Runtime", &self.runtime)?,
+        };
+        // Mast and appendages only count for a robot.
+        let is_robot = self.robot != "none";
+        let mast = if is_robot {
+            self.mast.clone()
+        } else {
+            String::new()
+        };
+        let appendages = if is_robot { self.appendages } else { 0 };
+        Ok(NewProjectSpec {
             name: self.name.clone(),
             what: self.what.clone(),
             board: self.board.clone(),
@@ -97,8 +164,17 @@ impl NewProjectState {
             power: self.power.clone(),
             display: self.display.clone(),
             sensors: parse_sensors(&self.sensors),
+            actuators: parse_sensors(&self.actuators),
+            audio: self.audio.clone(),
+            robot: self.robot.clone(),
+            drive: self.drive.clone(),
+            legs: self.legs,
+            appendages,
+            appendage_end: self.appendage_end.clone(),
+            mast,
+            limits,
             notes: self.notes.clone(),
-        }
+        })
     }
 
     /// Draws the page. Returns the new project folder in the frame it was created.
@@ -138,9 +214,17 @@ impl NewProjectState {
                     "Microcontroller boards run one program; the Raspberry Pi Zero and 5 run Linux.",
                     |ui| choice_combo(ui, "np_board", BOARDS, &mut self.board),
                 );
-                section(ui, "Power supply", "", |ui| {
-                    choice_combo(ui, "np_power", POWER, &mut self.power);
-                });
+                section(
+                    ui,
+                    "Power supply",
+                    "The runtime is how long one charge should last. Leave it empty for mains or USB power.",
+                    |ui| {
+                        choice_combo(ui, "np_power", POWER, &mut self.power);
+                        ui.horizontal(|ui| {
+                            number_field(ui, "Runtime:", "h", &mut self.runtime);
+                        });
+                    },
+                );
                 section(ui, "Display", "", |ui| {
                     choice_combo(ui, "np_display", DISPLAYS, &mut self.display);
                 });
@@ -155,6 +239,82 @@ impl NewProjectState {
                                 .desired_rows(2)
                                 .hint_text("BME280, PIR motion sensor"),
                         );
+                    },
+                );
+                section(
+                    ui,
+                    "Actuators",
+                    "Things that move or switch: servos, steppers, relays, pumps. One per line or separated by commas.",
+                    |ui| {
+                        ui.add(
+                            egui::TextEdit::multiline(&mut self.actuators)
+                                .desired_width(f32::INFINITY)
+                                .desired_rows(2)
+                                .hint_text("SG90 servo, 5 V relay"),
+                        );
+                    },
+                );
+                section(ui, "Microphone and speaker", "", |ui| {
+                    choice_combo(ui, "np_audio", AUDIO, &mut self.audio);
+                });
+                section(
+                    ui,
+                    "Robot",
+                    "Wheeled, legged or fixed in place, with a mast and appendages if it has them.",
+                    |ui| {
+                        choice_combo(ui, "np_robot", ROBOTS, &mut self.robot);
+                        if self.robot == "none" {
+                            return;
+                        }
+                        if self.robot == "wheeled" {
+                            ui.horizontal(|ui| {
+                                ui.label("Drive base:");
+                                // The first entry is "no drive base", which a wheeled robot cannot have.
+                                choice_combo(ui, "np_drive", &DRIVES[1..], &mut self.drive);
+                            });
+                        }
+                        if self.robot == "legged" {
+                            ui.horizontal(|ui| {
+                                ui.label("Legs:");
+                                ui.add(egui::DragValue::new(&mut self.legs).range(1..=MAX_LIMBS));
+                            });
+                        }
+                        ui.horizontal(|ui| {
+                            ui.label("Mast:");
+                            choice_combo(ui, "np_mast", MASTS, &mut self.mast);
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label("Appendages:");
+                            ui.add(
+                                egui::DragValue::new(&mut self.appendages).range(0..=MAX_LIMBS),
+                            );
+                            if self.appendages > 0 {
+                                ui.label("each ending in:");
+                                choice_combo(
+                                    ui,
+                                    "np_appendage_end",
+                                    APPENDAGE_ENDS,
+                                    &mut self.appendage_end,
+                                );
+                            }
+                        });
+                    },
+                );
+                section(
+                    ui,
+                    "Size and weight",
+                    "Limits the finished thing must stay within. Leave a field empty for no limit. \
+                     They are written down in the project; nothing checks them yet.",
+                    |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            number_field(ui, "Max length:", "mm", &mut self.max_length);
+                            ui.add_space(10.0);
+                            number_field(ui, "Max width:", "mm", &mut self.max_width);
+                            ui.add_space(10.0);
+                            number_field(ui, "Max height:", "mm", &mut self.max_height);
+                            ui.add_space(10.0);
+                            number_field(ui, "Max weight:", "g", &mut self.max_weight);
+                        });
                     },
                 );
                 section(ui, "Case", "", |ui| {
@@ -201,7 +361,10 @@ impl NewProjectState {
                     if self.parent.trim().is_empty() {
                         self.error = Some("Choose a folder for the project.".to_string());
                     } else {
-                        match scaffold_project(Path::new(self.parent.trim()), &self.spec()) {
+                        let made = self
+                            .spec()
+                            .and_then(|spec| scaffold_project(Path::new(self.parent.trim()), &spec));
+                        match made {
                             Ok(dir) => {
                                 let parent = std::mem::take(&mut self.parent);
                                 *self = Self {

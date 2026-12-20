@@ -85,6 +85,33 @@ pub struct BuildSpec {
     pub summary: String,
     /// Assembly ids in build order. Each has a file `assemblies/<id>.toml`.
     pub assemblies: Vec<String>,
+    /// What the finished thing must stay within. Recorded, not checked by a gate yet.
+    pub limits: Limits,
+}
+
+/// Optional `[limits]` table of `build.toml`: the outer size, weight and battery runtime
+/// the finished thing is meant to stay within. Every value is a target set by the author.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Limits {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_length_mm: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_width_mm: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_height_mm: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_weight_g: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runtime_h: Option<u32>,
+}
+
+impl Limits {
+    /// True when no limit is set.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 #[derive(Deserialize)]
@@ -94,6 +121,8 @@ struct RawBuild {
     #[serde(default)]
     summary: Option<String>,
     assemblies: Vec<String>,
+    #[serde(default)]
+    limits: Limits,
 }
 
 /// Parse and validate the text of a `build.toml`.
@@ -121,6 +150,7 @@ pub fn parse_build(text: &str) -> Result<BuildSpec, PackError> {
         status: raw.status,
         summary: raw.summary.unwrap_or_default().trim().to_string(),
         assemblies: raw.assemblies,
+        limits: raw.limits,
     })
 }
 

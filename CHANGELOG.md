@@ -1,5 +1,23 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-20 - New Project page: actuators, audio, robots, limits
+
+- **New entries on the New Project page:** actuators (free list, like sensors), microphone
+  and speaker, a runtime target next to the power supply, and size and weight limits (max
+  length, width, height in mm, max weight in g).
+- **Robot entry:** not a robot, wheeled, legged, or fixed in place. A wheeled robot picks a
+  drive base (2-wheel differential, 4-wheel, mecanum, tracks), a legged one a number of
+  legs. Every robot can have a mast (fixed, or a telescopic stalk) and up to 12 appendages
+  ending in a hook, a gripper, a three-fingered hand or a humanoid hand.
+- **What the scaffold writes for them:** assemblies `actuators`, `audio`, `drive`, `legs`,
+  `base`, `appendages` and `mast` with a starting parts list each, and the limits as a
+  `[limits]` table in `build.toml` and a "Limits" section in the README. Servo counts are a
+  starting figure of three joints per leg or appendage. With a runtime set, the power
+  part's note says how to size the battery from it.
+- **`build.toml` takes an optional `[limits]` table** (`max_length_mm`, `max_width_mm`,
+  `max_height_mm`, `max_weight_g`, `runtime_h`). The values are recorded; no gate checks
+  them yet.
+
 ## 2026-12-20 - Welcome cards fit their text
 
 - **Welcome screen:** the three starter cards are now as tall as their text needs, with the

@@ -1,11 +1,12 @@
 //! New electronics project scaffold: from a short description (what it is, case, power
-//! supply, display, sensors, processor board) to a build pack folder that the Project page,
-//! `build show` and the gates can read.
+//! supply, display, sensors, actuators, audio, processor board, and for a thing that moves
+//! its drive base and mast, plus size, weight and runtime targets) to a build pack folder
+//! that the Project page, `build show` and the gates can read.
 //!
 //! The scaffold writes a starting point, not a design: every part is a line to check and
 //! buy or draw. Nothing is claimed as made; the build status is `design`.
 
-use crate::builds::{Part, Process, ASSEMBLIES_DIR, BUILD_FILE, JOURNAL_DIR};
+use crate::builds::{Limits, Part, Process, ASSEMBLIES_DIR, BUILD_FILE, JOURNAL_DIR};
 use crate::packs::valid_id;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -110,8 +111,62 @@ pub const DISPLAYS: &[Choice] = &[
     choice("leds", "Status LEDs only", "status LEDs with resistors"),
 ];
 
+/// Microphone and speaker. `part` is unused here: the parts depend on the choice.
+pub const AUDIO: &[Choice] = &[
+    choice("none", "No audio", ""),
+    choice("mic", "Microphone", ""),
+    choice("speaker", "Speaker", ""),
+    choice("both", "Microphone and speaker", ""),
+];
+
+/// Drive base of a thing that moves. `part` is unused here.
+pub const DRIVES: &[Choice] = &[
+    choice("none", "No drive base", ""),
+    choice("diff2", "2-wheel differential with caster", ""),
+    choice("wheels4", "4-wheel drive", ""),
+    choice("mecanum", "Mecanum wheels (moves sideways)", ""),
+    choice("tracked", "Tracks", ""),
+];
+
+/// Mast or carrier stalk on top of the base. `part` is unused here.
+pub const MASTS: &[Choice] = &[
+    choice("none", "No mast", ""),
+    choice("fixed", "Fixed mast", ""),
+    choice("telescopic", "Telescopic stalk (extends and retracts)", ""),
+];
+
+/// Whether the project is a robot, and how it stands. `part` is unused here.
+pub const ROBOTS: &[Choice] = &[
+    choice("none", "Not a robot", ""),
+    choice("wheeled", "Robot, wheeled", ""),
+    choice("legged", "Robot, legged", ""),
+    choice("fixed", "Robot, fixed in place", ""),
+];
+
+/// What sits at the end of each appendage. `part` is unused here.
+pub const APPENDAGE_ENDS: &[Choice] = &[
+    choice("hook", "Hook", ""),
+    choice("gripper", "Gripper (two jaws)", ""),
+    choice("three-finger", "Three-fingered hand", ""),
+    choice("humanoid", "Humanoid hand (five fingers)", ""),
+];
+
+/// Most legs or appendages one project may ask for.
+pub const MAX_LIMBS: u32 = 12;
+/// Starting figure for the joints of one leg or one appendage.
+const JOINTS_PER_LIMB: u32 = 3;
+
 fn find(list: &'static [Choice], id: &str) -> Option<Choice> {
     list.iter().copied().find(|c| c.id == id.trim())
+}
+
+/// Like `find`, but an empty id means the list's `none` entry.
+fn find_or_none(list: &'static [Choice], id: &str) -> Option<Choice> {
+    if id.trim().is_empty() {
+        find(list, "none")
+    } else {
+        find(list, id)
+    }
 }
 
 /// What the New Project page collects.
@@ -126,6 +181,24 @@ pub struct NewProjectSpec {
     pub display: String,
     /// One sensor per entry, as the author names it (for example "BME280").
     pub sensors: Vec<String>,
+    /// One actuator per entry, as the author names it (for example "SG90 servo").
+    pub actuators: Vec<String>,
+    /// Id from `AUDIO`; empty means none.
+    pub audio: String,
+    /// Id from `ROBOTS`; empty means not a robot.
+    pub robot: String,
+    /// Id from `DRIVES`. Read only for a wheeled robot, which needs one.
+    pub drive: String,
+    /// Number of legs. Read only for a legged robot, which needs 1 to `MAX_LIMBS`.
+    pub legs: u32,
+    /// Number of appendages (arms), 0 to `MAX_LIMBS`; 0 means none.
+    pub appendages: u32,
+    /// Id from `APPENDAGE_ENDS`. Read only when there are appendages.
+    pub appendage_end: String,
+    /// Id from `MASTS`; empty means none.
+    pub mast: String,
+    /// Size, weight and runtime targets; all optional.
+    pub limits: Limits,
     pub notes: String,
 }
 
@@ -169,6 +242,8 @@ struct BuildFile<'a> {
     status: &'a str,
     summary: &'a str,
     assemblies: Vec<&'a str>,
+    #[serde(skip_serializing_if = "Limits::is_empty")]
+    limits: Limits,
 }
 
 #[derive(Serialize)]
@@ -196,6 +271,227 @@ fn part(name: &str, process: Process, note: &str) -> Part {
     }
 }
 
+fn parts(qty: u32, name: &str, process: Process, note: &str) -> Part {
+    Part {
+        qty,
+        ..part(name, process, note)
+    }
+}
+
+const NOT_DRAWN_PRINT: &str = "Not drawn yet. Export the STL to stl/ and name it as the source.";
+
+fn audio_parts(id: &str) -> Vec<Part> {
+    let mut out = Vec::new();
+    if matches!(id, "mic" | "both") {
+        out.push(part(
+            "I2S microphone module (INMP441 or similar)",
+            Process::Buy,
+            "Needs an I2S input on the board. Boards without one take an analog microphone module or a USB microphone instead.",
+        ));
+    }
+    if matches!(id, "speaker" | "both") {
+        out.push(part(
+            "I2S amplifier module (MAX98357A or similar)",
+            Process::Buy,
+            "Needs an I2S output on the board. Linux boards can use a USB sound adapter instead.",
+        ));
+        out.push(part(
+            "speaker",
+            Process::Buy,
+            "Match impedance and power to the amplifier, and the diameter to the case.",
+        ));
+    }
+    out
+}
+
+fn drive_parts(id: &str) -> Vec<Part> {
+    const MOTOR_NOTE: &str =
+        "Pick voltage and gear ratio from the target weight and speed; note the stall current.";
+    const DRIVER_NOTE: &str =
+        "Rate it above the stall current of the motors. Motors get their own supply rail, not the board's.";
+    let chassis = part(
+        "chassis plate with motor mounts",
+        Process::Print,
+        "Not drawn yet. Print or laser-cut it; set the process to match and name the file as the source.",
+    );
+    match id {
+        "diff2" => vec![
+            parts(2, "gear motor with encoder", Process::Buy, MOTOR_NOTE),
+            parts(2, "wheel", Process::Buy, ""),
+            part("caster wheel", Process::Buy, ""),
+            part("dual motor driver", Process::Buy, DRIVER_NOTE),
+            chassis,
+        ],
+        "wheels4" => vec![
+            parts(4, "gear motor with encoder", Process::Buy, MOTOR_NOTE),
+            parts(4, "wheel", Process::Buy, ""),
+            parts(2, "dual motor driver", Process::Buy, DRIVER_NOTE),
+            chassis,
+        ],
+        "mecanum" => vec![
+            parts(4, "gear motor with encoder", Process::Buy, MOTOR_NOTE),
+            parts(
+                2,
+                "mecanum wheel, left-handed",
+                Process::Buy,
+                "Left and right wheels sit diagonally opposite each other.",
+            ),
+            parts(2, "mecanum wheel, right-handed", Process::Buy, ""),
+            parts(2, "dual motor driver", Process::Buy, DRIVER_NOTE),
+            chassis,
+        ],
+        "tracked" => vec![
+            parts(2, "gear motor with encoder", Process::Buy, MOTOR_NOTE),
+            part(
+                "track set with drive sprockets and idlers",
+                Process::Buy,
+                "",
+            ),
+            part("dual motor driver", Process::Buy, DRIVER_NOTE),
+            chassis,
+        ],
+        _ => Vec::new(),
+    }
+}
+
+fn mast_parts(id: &str) -> Vec<Part> {
+    match id {
+        "fixed" => vec![
+            part(
+                "mast tube or profile",
+                Process::Buy,
+                "Length from the height limit; check that the base does not tip with the load on top.",
+            ),
+            part("mast foot and head bracket", Process::Print, NOT_DRAWN_PRINT),
+        ],
+        "telescopic" => vec![
+            part(
+                "telescopic tube set",
+                Process::Buy,
+                "Check the play at full extension and the retracted length against the height limit.",
+            ),
+            part(
+                "lift drive (leadscrew with motor, or cord winch)",
+                Process::Buy,
+                "Size it for the load on top plus the weight of the moving tubes.",
+            ),
+            parts(
+                2,
+                "end stop switch",
+                Process::Buy,
+                "One at each end of travel, so the drive cannot run into the stop.",
+            ),
+            part("tube guides and head bracket", Process::Print, NOT_DRAWN_PRINT),
+        ],
+        _ => Vec::new(),
+    }
+}
+
+const JOINT_NOTE: &str =
+    "Starting figure of three joints each; change the quantity to the real joint count.";
+
+/// One 16-channel driver per 16 servos.
+fn servo_drivers(servos: u32) -> Part {
+    parts(
+        servos.div_ceil(16).max(1),
+        "16-channel servo driver (PCA9685 or similar)",
+        Process::Buy,
+        "Servos get their own supply rail sized for the sum of their stall currents.",
+    )
+}
+
+fn leg_parts(legs: u32) -> Vec<Part> {
+    let servos = legs * JOINTS_PER_LIMB;
+    vec![
+        parts(servos, "leg joint servo", Process::Buy, JOINT_NOTE),
+        servo_drivers(servos),
+        parts(legs, "leg segment set", Process::Print, NOT_DRAWN_PRINT),
+        part("body frame", Process::Print, NOT_DRAWN_PRINT),
+        part(
+            "IMU (MPU6050 or similar)",
+            Process::Buy,
+            "For balance and to know which way is up.",
+        ),
+    ]
+}
+
+fn fixed_base_parts() -> Vec<Part> {
+    vec![
+        part(
+            "base plate",
+            Process::Print,
+            "Not drawn yet. Print, laser-cut or mill it; set the process to match and name the file as the source.",
+        ),
+        part(
+            "clamp or screws to fix the base",
+            Process::Buy,
+            "The base must not tip or slide with an appendage fully stretched out.",
+        ),
+    ]
+}
+
+fn appendage_parts(count: u32, end: &str) -> Vec<Part> {
+    let joints = count * JOINTS_PER_LIMB;
+    let (finger_servos, end_parts) = match end {
+        "gripper" => (
+            count,
+            vec![
+                parts(count, "two-jaw gripper", Process::Print, NOT_DRAWN_PRINT),
+                parts(count, "gripper servo", Process::Buy, ""),
+            ],
+        ),
+        "three-finger" => (
+            count * 3,
+            vec![
+                parts(count, "three-fingered hand", Process::Print, NOT_DRAWN_PRINT),
+                parts(
+                    count * 3,
+                    "finger servo",
+                    Process::Buy,
+                    "One per finger as a starting figure; one servo with a linkage also closes three fingers.",
+                ),
+            ],
+        ),
+        "humanoid" => (
+            count * 5,
+            vec![
+                parts(count, "five-fingered hand", Process::Print, NOT_DRAWN_PRINT),
+                parts(
+                    count * 5,
+                    "finger actuator (servo with tendon)",
+                    Process::Buy,
+                    "One per finger as a starting figure.",
+                ),
+            ],
+        ),
+        _ => (
+            0,
+            vec![parts(count, "hook", Process::Print, NOT_DRAWN_PRINT)],
+        ),
+    };
+    let mut out = vec![
+        parts(count, "arm segment set", Process::Print, NOT_DRAWN_PRINT),
+        parts(joints, "arm joint servo", Process::Buy, JOINT_NOTE),
+    ];
+    out.extend(end_parts);
+    out.push(servo_drivers(joints + finger_servos));
+    out
+}
+
+/// The limits as README lines; empty when none is set.
+fn limits_text(limits: &Limits) -> String {
+    let rows = [
+        ("Max length", limits.max_length_mm, "mm"),
+        ("Max width", limits.max_width_mm, "mm"),
+        ("Max height", limits.max_height_mm, "mm"),
+        ("Max weight", limits.max_weight_g, "g"),
+        ("Runtime on one charge", limits.runtime_h, "h"),
+    ];
+    rows.iter()
+        .filter_map(|(label, value, unit)| value.map(|v| format!("- {label}: {v} {unit}\n")))
+        .collect()
+}
+
 fn csv_field(text: &str) -> String {
     if text.contains([',', '"', '\n']) {
         format!("\"{}\"", text.replace('"', "\"\""))
@@ -214,6 +510,39 @@ fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
     let case = find(CASES, &spec.case).ok_or("choose a case")?;
     let power = find(POWER, &spec.power).ok_or("choose a power supply")?;
     let display = find(DISPLAYS, &spec.display).ok_or("choose a display")?;
+    let audio = find_or_none(AUDIO, &spec.audio).ok_or("unknown audio choice")?;
+    let robot = find_or_none(ROBOTS, &spec.robot).ok_or("unknown robot type")?;
+    let drive = if robot.id == "wheeled" {
+        find(DRIVES, &spec.drive)
+            .filter(|d| d.id != "none")
+            .ok_or("choose a drive base for the wheeled robot")?
+    } else {
+        find_or_none(DRIVES, "").ok_or("unknown drive base")?
+    };
+    if robot.id == "legged" && !(1..=MAX_LIMBS).contains(&spec.legs) {
+        return Err(format!("a legged robot needs 1 to {MAX_LIMBS} legs"));
+    }
+    if spec.appendages > MAX_LIMBS {
+        return Err(format!("at most {MAX_LIMBS} appendages"));
+    }
+    let appendage_end = if spec.appendages > 0 {
+        Some(
+            find(APPENDAGE_ENDS, &spec.appendage_end)
+                .ok_or("choose what sits at the end of the appendages")?,
+        )
+    } else {
+        None
+    };
+    let mast = find_or_none(MASTS, &spec.mast).ok_or("unknown mast choice")?;
+    let power_note = match spec.limits.runtime_h {
+        Some(hours) => format!(
+            "Target runtime {hours} h: capacity in mAh is the measured average current in mA times {hours}, plus a margin."
+        ),
+        None => {
+            "Size it from the measured current of the finished circuit, not from a guess."
+                .to_string()
+        }
+    };
 
     let mut assemblies = Vec::new();
     assemblies.push((
@@ -234,11 +563,7 @@ fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
         "power",
         "Power",
         format!("{}.", power.label),
-        vec![part(
-            power.part,
-            Process::Buy,
-            "Size it from the measured current of the finished circuit, not from a guess.",
-        )],
+        vec![part(power.part, Process::Buy, &power_note)],
     ));
     if !display.part.is_empty() {
         assemblies.push((
@@ -271,6 +596,81 @@ fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
             parts,
         ));
     }
+    if !spec.actuators.is_empty() {
+        let mut list: Vec<Part> = spec
+            .actuators
+            .iter()
+            .map(|a| {
+                part(
+                    a,
+                    Process::Buy,
+                    "Note supply voltage and stall or coil current. Most need a driver, not a GPIO pin.",
+                )
+            })
+            .collect();
+        list.push(part(
+            "driver for the actuators",
+            Process::Buy,
+            "Choose once the actuators are fixed: servo driver, stepper driver, or relay or MOSFET module.",
+        ));
+        assemblies.push((
+            "actuators",
+            "Actuators",
+            "The actuators named when the project was created, and what drives them.".to_string(),
+            list,
+        ));
+    }
+    if audio.id != "none" {
+        assemblies.push((
+            "audio",
+            "Audio",
+            format!("{}.", audio.label),
+            audio_parts(audio.id),
+        ));
+    }
+    if drive.id != "none" {
+        assemblies.push((
+            "drive",
+            "Drive base",
+            format!("{}.", drive.label),
+            drive_parts(drive.id),
+        ));
+    }
+    if robot.id == "legged" {
+        assemblies.push((
+            "legs",
+            "Legs",
+            format!("{} legs and the body they carry.", spec.legs),
+            leg_parts(spec.legs),
+        ));
+    }
+    if robot.id == "fixed" {
+        assemblies.push((
+            "base",
+            "Base",
+            "The robot stands in one place.".to_string(),
+            fixed_base_parts(),
+        ));
+    }
+    if let Some(end) = appendage_end {
+        assemblies.push((
+            "appendages",
+            "Appendages",
+            format!(
+                "{} appendages, each ending in: {}.",
+                spec.appendages, end.label
+            ),
+            appendage_parts(spec.appendages, end.id),
+        ));
+    }
+    if mast.id != "none" {
+        assemblies.push((
+            "mast",
+            "Mast",
+            format!("{}.", mast.label),
+            mast_parts(mast.id),
+        ));
+    }
     if !case.part.is_empty() {
         let (process, note) = match case.id {
             "printed" => (
@@ -300,6 +700,18 @@ fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
             "Not written yet. Put the firmware project in firmware/ and name it as the source.",
         )],
     ));
+    // A part name may appear in one assembly only (`load_build` reports a repeat), so a
+    // name that comes up again, such as a servo driver or a part the author typed twice,
+    // gets its assembly's title added.
+    let mut seen = std::collections::BTreeSet::new();
+    for (_, title, _, list) in &mut assemblies {
+        for p in list.iter_mut() {
+            if !seen.insert(p.name.clone()) {
+                p.name = format!("{} ({})", p.name, title.to_lowercase());
+                seen.insert(p.name.clone());
+            }
+        }
+    }
     Ok(Plan { assemblies })
 }
 
@@ -355,6 +767,7 @@ pub fn scaffold_project(parent: &Path, spec: &NewProjectSpec) -> Result<PathBuf,
         status: "design",
         summary,
         assemblies: plan.assemblies.iter().map(|a| a.0).collect(),
+        limits: spec.limits,
     };
     write(&root.join(BUILD_FILE), &to_toml(&build)?)?;
 
@@ -392,12 +805,20 @@ pub fn scaffold_project(parent: &Path, spec: &NewProjectSpec) -> Result<PathBuf,
     let notes = spec.notes.trim();
     let readme = format!(
         "# {name}\n\n{summary}\n\nStatus: design. Nothing in this folder has been bought or made yet.\n\n\
-         ## Parts by assembly\n{readme_parts}\n## Notes\n\n{}\n\n## Folders\n\n\
+         ## Limits\n\n{}\n## Parts by assembly\n{readme_parts}\n## Notes\n\n{}\n\n## Folders\n\n\
          - `assemblies/`: one file per assembly, read by MakerCraft (`build show`).\n\
          - `drawings/`: `bom.csv` and 2D drawings (DXF, SVG).\n\
          - `stl/`: printable parts.\n\
          - `firmware/`: the program for the board.\n\
          - `journal/`: measurements and photos once something is made.\n",
+        if spec.limits.is_empty() {
+            "None set.\n".to_string()
+        } else {
+            format!(
+                "Targets set when the project was created. Nothing checks them yet.\n\n{}",
+                limits_text(&spec.limits)
+            )
+        },
         if notes.is_empty() { "None yet." } else { notes }
     );
     write(&root.join("README.md"), &readme)?;
@@ -431,7 +852,145 @@ mod tests {
             display: "oled".to_string(),
             sensors: parse_sensors("BME280, BH1750 light sensor"),
             notes: "Reads \"every 60 s\", posts to MQTT.".to_string(),
+            ..NewProjectSpec::default()
         }
+    }
+
+    #[test]
+    fn scaffold_of_a_robot_adds_actuators_audio_drive_mast_and_limits() -> Result<(), String> {
+        let parent = temp_parent("robot");
+        let spec = NewProjectSpec {
+            name: "Stalk Bot".to_string(),
+            board: "pi-5".to_string(),
+            case: "printed".to_string(),
+            power: "lipo".to_string(),
+            display: "none".to_string(),
+            actuators: parse_sensors("SG90 servo; gripper solenoid"),
+            audio: "both".to_string(),
+            robot: "wheeled".to_string(),
+            drive: "mecanum".to_string(),
+            mast: "telescopic".to_string(),
+            limits: Limits {
+                max_height_mm: Some(1200),
+                max_weight_g: Some(4500),
+                runtime_h: Some(2),
+                ..Limits::default()
+            },
+            ..NewProjectSpec::default()
+        };
+        let root = scaffold_project(&parent, &spec)?;
+
+        let (registry, problems) = load_layers(Some(&root));
+        assert!(problems.is_empty(), "{problems:?}");
+        let pack = registry
+            .get(PackKind::Build, "stalk-bot")
+            .ok_or("build pack not found")?;
+        let build = load_build(pack).map_err(|e| e.to_string())?;
+        assert!(build.problems.is_empty(), "{:?}", build.problems);
+        let ids: Vec<&str> = build.assemblies.iter().map(|a| a.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            [
+                "controller",
+                "power",
+                "actuators",
+                "audio",
+                "drive",
+                "mast",
+                "case",
+                "firmware"
+            ]
+        );
+        assert_eq!(build.spec.limits, spec.limits);
+        // Two named actuators plus their driver; mic, amplifier and speaker.
+        assert_eq!(build.assemblies[2].parts.len(), 3);
+        assert_eq!(build.assemblies[3].parts.len(), 3);
+        let motors = &build.assemblies[4].parts[0];
+        assert_eq!((motors.qty, motors.process), (4, Process::Buy));
+        let power_note = build.assemblies[1].parts[0]
+            .note
+            .clone()
+            .unwrap_or_default();
+        assert!(power_note.contains("2 h"), "{power_note}");
+
+        let readme = std::fs::read_to_string(root.join("README.md")).map_err(|e| e.to_string())?;
+        assert!(readme.contains("- Max height: 1200 mm"));
+        assert!(readme.contains("- Max weight: 4500 g"));
+        assert!(!readme.contains("Max length"));
+        let _ = std::fs::remove_dir_all(&parent);
+        Ok(())
+    }
+
+    #[test]
+    fn scaffold_refuses_an_unknown_drive_base() {
+        let parent = temp_parent("bad-drive");
+        let mut spec = weather_station();
+        spec.robot = "wheeled".to_string();
+        spec.drive = "hover".to_string();
+        assert!(scaffold_project(&parent, &spec).is_err_and(|e| e.contains("drive")));
+        assert!(!parent.exists());
+    }
+
+    #[test]
+    fn scaffold_of_a_legged_robot_with_six_humanoid_arms() -> Result<(), String> {
+        let parent = temp_parent("legged");
+        let spec = NewProjectSpec {
+            name: "Robokali".to_string(),
+            board: "pi-5".to_string(),
+            case: "none".to_string(),
+            power: "lipo".to_string(),
+            display: "none".to_string(),
+            robot: "legged".to_string(),
+            legs: 2,
+            // Ignored: only a wheeled robot has a drive base.
+            drive: "mecanum".to_string(),
+            appendages: 6,
+            appendage_end: "humanoid".to_string(),
+            ..NewProjectSpec::default()
+        };
+        let root = scaffold_project(&parent, &spec)?;
+        let (registry, problems) = load_layers(Some(&root));
+        assert!(problems.is_empty(), "{problems:?}");
+        let pack = registry
+            .get(PackKind::Build, "robokali")
+            .ok_or("build pack not found")?;
+        let build = load_build(pack).map_err(|e| e.to_string())?;
+        assert!(build.problems.is_empty(), "{:?}", build.problems);
+        let ids: Vec<&str> = build.assemblies.iter().map(|a| a.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            ["controller", "power", "legs", "appendages", "firmware"]
+        );
+        let qty = |asm: usize, name: &str| {
+            build.assemblies[asm]
+                .parts
+                .iter()
+                .find(|p| p.name.starts_with(name))
+                .map(|p| p.qty)
+        };
+        assert_eq!(qty(2, "leg joint servo"), Some(6));
+        assert_eq!(qty(3, "arm segment set"), Some(6));
+        assert_eq!(qty(3, "five-fingered hand"), Some(6));
+        assert_eq!(qty(3, "finger actuator"), Some(30));
+        // 18 joint servos + 30 finger actuators = 48 channels = 3 drivers.
+        assert_eq!(qty(3, "16-channel servo driver"), Some(3));
+        let _ = std::fs::remove_dir_all(&parent);
+        Ok(())
+    }
+
+    #[test]
+    fn scaffold_refuses_bad_limb_counts_and_a_missing_appendage_end() {
+        let parent = temp_parent("limbs");
+        let mut spec = weather_station();
+        spec.robot = "legged".to_string();
+        assert!(scaffold_project(&parent, &spec).is_err_and(|e| e.contains("legs")));
+        let mut spec = weather_station();
+        spec.appendages = MAX_LIMBS + 1;
+        assert!(scaffold_project(&parent, &spec).is_err_and(|e| e.contains("appendages")));
+        let mut spec = weather_station();
+        spec.appendages = 2;
+        assert!(scaffold_project(&parent, &spec).is_err_and(|e| e.contains("end of the")));
+        assert!(!parent.exists());
     }
 
     #[test]
@@ -498,6 +1057,7 @@ mod tests {
         assert!(
             !build.contains("display") && !build.contains("sensors") && !build.contains("case")
         );
+        assert!(!build.contains("limits") && !build.contains("drive") && !build.contains("audio"));
 
         let again = scaffold_project(&parent, &spec);
         assert!(again.is_err_and(|e| e.contains("already exists")));

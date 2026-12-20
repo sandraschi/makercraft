@@ -1,6 +1,6 @@
 ---
 name: makercraft-vienna-makerspaces
-description: Complete reference and how-to for Vienna makerspaces (Metalab, Happylab, Maker Austria), equipment, briefings, and etiquette.
+description: Complete reference and how-to for Vienna makerspaces (Metalab, Happylab, Maker Austria) and the TU Wien Robotics Club, equipment, briefings, and etiquette.
 ---
 
 # Vienna Makerspaces Reference & How-To
@@ -19,6 +19,13 @@ description: Complete reference and how-to for Vienna makerspaces (Metalab, Happ
 - **Profile:** Non-profit open workshop (~800 m2) combining wood, metal, ceramics, textiles, 3D printing, laser cutting, and electronics.
 - **How to start:** Register for a safety orientation / workshop tour and machine-specific briefings; day passes and memberships available.
 - **Best for:** Mixed-material builds (wood + metal + electronics enclosures), pottery/ceramics, and collaborative craft projects.
+
+## 4. TU Wien Robotics Club (TUWRC) - not a makerspace
+- **Profile:** Student-led club at Technische Universitaet Wien (TU Wien) for robotics, AI/ML and hardware. Started January 2026; by March 2026 over 250 members, about 60 of them building actively. Reported projects: a humanoid robot, a basil-harvesting greenhouse robot, a pick-and-place drone, robot learning in simulation. Partner institutes named for expertise: CVL, IFT, ACIN. Part of the European Student Robotics Association (with ETH Zuerich and TU Muenchen clubs).
+- **Not a makerspace:** No day passes, no public machine booking. It is a club you join and work in on a project. What it offers members, per its own site: dedicated workspace and lab access at TU Wien, plus seed funding for hardware and prototyping. Which machines that covers is not published; ask before you plan a part around one.
+- **How to start:** Apply as a member via https://www.tuwrc.at/ (contact: team@tuwrc.at). Reported as open to anyone with a robotics link through a technical degree; check the current intake and whether non-TU students are taken.
+- **Best for:** Robot builds that need a team, mentors and university lab equipment rather than an hour on a laser cutter (a Saschibot-class project, actuators, drones).
+- **Sources (checked 2026-12-20):** tuwrc.at; trendingtopics.eu article of 2026-03-11 on the club.
 
 ## Makerspace Prep Checklist (Before You Go)
 1. **Verify files at home:** Run `gcode_lint` / `gcode_check` on G-code, or export clean DXF/SVG (hairline strokes, converted to paths, mm units) for laser cutters.

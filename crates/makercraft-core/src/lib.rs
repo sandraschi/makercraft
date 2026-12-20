@@ -40,6 +40,7 @@ pub mod onboarding;
 pub mod packs;
 pub mod planner;
 pub mod project;
+pub mod project_new;
 pub mod skills;
 pub mod skins;
 pub mod slicer;

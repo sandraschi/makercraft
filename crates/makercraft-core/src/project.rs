@@ -403,8 +403,10 @@ pub fn inspect_project(
         None => (None, Vec::new()),
     };
 
-    // 2. Discover & audit STLs (stl/ or root)
+    // 2. Discover & audit STLs (stl/, fabrication/stl/ or root)
+    let fabrication = root.join("fabrication");
     let mut stl_paths = collect_files_with_ext(&root.join("stl"), &["stl"]);
+    stl_paths.extend(collect_files_with_ext(&fabrication.join("stl"), &["stl"]));
     stl_paths.extend(collect_files_with_ext(root, &["stl"]));
     let mut stl_audits = Vec::with_capacity(stl_paths.len());
     for stl_path in &stl_paths {
@@ -432,6 +434,10 @@ pub fn inspect_project(
 
     // 3. Discover 2D drawings, docs, and firmware
     let mut drawings = collect_files_with_ext(&root.join("drawings"), &["dxf", "svg", "pdf"]);
+    drawings.extend(collect_files_with_ext(
+        &fabrication.join("dxf_svg"),
+        &["dxf", "svg"],
+    ));
     drawings.extend(collect_files_with_ext(root, &["dxf", "svg"]));
     let drawings = drawings
         .into_iter()

@@ -841,7 +841,18 @@ pub fn load_layers(project_dir: Option<&Path>) -> (PackRegistry, Vec<PackProblem
         layers.push(scan.packs);
     }
     if let Some(dir) = project_dir {
-        let scan = scan_dir(dir, PackOrigin::Project);
+        let mut scan = scan_dir(dir, PackOrigin::Project);
+        // The project folder may itself be the pack (the Project page opens
+        // `hardware/pedalboard`, not `hardware`); scan_dir only looks below it.
+        if dir.join(MANIFEST_NAME).is_file() {
+            match load_pack_dir(dir, PackOrigin::Project) {
+                Ok(pack) => scan.packs.push(pack),
+                Err(e) => scan.problems.push(PackProblem {
+                    path: dir.to_string_lossy().replace('\\', "/"),
+                    message: e.to_string(),
+                }),
+            }
+        }
         problems.extend(scan.problems);
         layers.push(scan.packs);
     }

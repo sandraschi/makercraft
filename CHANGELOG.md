@@ -1,5 +1,13 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-20 - New Project page: decoration
+
+- **Decoration entry:** tick boxes for spray paint, outer shell, textile cover, decorative
+  tiles and LED blinkenlights, and a field for others by name. The scaffold writes a
+  `decoration` assembly after the case: primer, paint and clear coat; a printed shell;
+  textile and fasteners; tiles and adhesive; an addressable LED strip with a level shifter.
+  Anything typed by name becomes one part to buy.
+
 ## 2026-12-20 - New Project page: actuators, audio, robots, limits
 
 - **New entries on the New Project page:** actuators (free list, like sensors), microphone

@@ -9,7 +9,7 @@ use eframe::egui;
 use makercraft_core::builds::Limits;
 use makercraft_core::project_new::{
     parse_sensors, scaffold_project, slug, Choice, NewProjectSpec, APPENDAGE_ENDS, AUDIO, BOARDS,
-    CASES, DISPLAYS, DRIVES, MASTS, MAX_LIMBS, POWER, ROBOTS,
+    CASES, DECORATIONS, DISPLAYS, DRIVES, MASTS, MAX_LIMBS, POWER, ROBOTS,
 };
 use std::path::{Path, PathBuf};
 
@@ -30,6 +30,10 @@ pub struct NewProjectState {
     mast: String,
     appendages: u32,
     appendage_end: String,
+    /// One tick per entry of `DECORATIONS`.
+    decorations: Vec<bool>,
+    /// Further decoration as free text.
+    decoration_other: String,
     // Limits as typed; empty means not set.
     max_length: String,
     max_width: String,
@@ -70,6 +74,8 @@ impl Default for NewProjectState {
             mast: "none".to_string(),
             appendages: 0,
             appendage_end: "gripper".to_string(),
+            decorations: vec![false; DECORATIONS.len()],
+            decoration_other: String::new(),
             max_length: String::new(),
             max_width: String::new(),
             max_height: String::new(),
@@ -171,6 +177,13 @@ impl NewProjectState {
             legs: self.legs,
             appendages,
             appendage_end: self.appendage_end.clone(),
+            decorations: DECORATIONS
+                .iter()
+                .zip(&self.decorations)
+                .filter(|(_, on)| **on)
+                .map(|(c, _)| c.id.to_string())
+                .chain(parse_sensors(&self.decoration_other))
+                .collect(),
             mast,
             limits,
             notes: self.notes.clone(),
@@ -320,6 +333,27 @@ impl NewProjectState {
                 section(ui, "Case", "", |ui| {
                     choice_combo(ui, "np_case", CASES, &mut self.case);
                 });
+                section(
+                    ui,
+                    "Decoration",
+                    "How the finished thing is dressed. Tick any that apply; add others by name.",
+                    |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            for (c, on) in DECORATIONS.iter().zip(self.decorations.iter_mut()) {
+                                ui.checkbox(on, c.label);
+                                ui.add_space(8.0);
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label("Other:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.decoration_other)
+                                    .desired_width(420.0)
+                                    .hint_text("vinyl decals, brass nameplate"),
+                            );
+                        });
+                    },
+                );
                 section(ui, "Notes", "Anything else worth keeping in the README.", |ui| {
                     ui.add(
                         egui::TextEdit::multiline(&mut self.notes)

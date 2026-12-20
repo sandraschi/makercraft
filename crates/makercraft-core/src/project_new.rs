@@ -153,6 +153,15 @@ pub const APPENDAGE_ENDS: &[Choice] = &[
 
 /// Most legs or appendages one project may ask for.
 pub const MAX_LIMBS: u32 = 12;
+
+/// Ways to decorate the finished thing; several can be chosen. `part` is unused here.
+pub const DECORATIONS: &[Choice] = &[
+    choice("paint", "Spray paint", ""),
+    choice("shell", "Outer shell", ""),
+    choice("textile", "Textile cover", ""),
+    choice("tiles", "Decorative tiles", ""),
+    choice("leds", "LED blinkenlights", ""),
+];
 /// Starting figure for the joints of one leg or one appendage.
 const JOINTS_PER_LIMB: u32 = 3;
 
@@ -197,6 +206,9 @@ pub struct NewProjectSpec {
     pub appendage_end: String,
     /// Id from `MASTS`; empty means none.
     pub mast: String,
+    /// Decoration, one per entry: an id from `DECORATIONS`, or any other text, which
+    /// becomes one part under that name.
+    pub decorations: Vec<String>,
     /// Size, weight and runtime targets; all optional.
     pub limits: Limits,
     pub notes: String,
@@ -389,6 +401,67 @@ fn mast_parts(id: &str) -> Vec<Part> {
 
 const JOINT_NOTE: &str =
     "Starting figure of three joints each; change the quantity to the real joint count.";
+
+/// Parts for one decoration entry: a known id, or free text as a single part.
+fn decoration_parts(entry: &str) -> Vec<Part> {
+    match entry {
+        "paint" => vec![
+            part(
+                "primer",
+                Process::Buy,
+                "Printed PLA and PETG need a plastic primer. Test primer and paint on a scrap of the same material first.",
+            ),
+            part(
+                "spray paint",
+                Process::Buy,
+                "Paint before final assembly and mask screw holes, mating faces and vents.",
+            ),
+            part("clear coat", Process::Buy, ""),
+        ],
+        "shell" => vec![part(
+            "outer shell",
+            Process::Print,
+            "Not drawn yet. Draw it around the finished mechanics, with openings for sensors, speaker, vents and charging. Export the STL to stl/ and name it as the source.",
+        )],
+        "textile" => vec![
+            part(
+                "textile cover",
+                Process::Buy,
+                "Cut to a pattern taken from the finished body. Keep it clear of moving parts, vents and anything that gets hot.",
+            ),
+            part(
+                "fasteners for the textile (hook-and-loop or snaps)",
+                Process::Buy,
+                "Removable, so the electronics stay reachable.",
+            ),
+        ],
+        "tiles" => vec![
+            part(
+                "decorative tiles",
+                Process::Buy,
+                "Tiles are heavy: weigh one and count them against the weight limit.",
+            ),
+            part(
+                "tile adhesive",
+                Process::Buy,
+                "Must stick to the body material; test on a scrap.",
+            ),
+        ],
+        "leds" => vec![
+            part(
+                "addressable LED strip (WS2812B or similar)",
+                Process::Buy,
+                "Up to 60 mA per LED at full white: add the LEDs to the power budget and feed long strips from both ends.",
+            ),
+            part(
+                "level shifter 3.3 V to 5 V for the LED data line",
+                Process::Buy,
+                "Needed with 3.3 V boards; 5 V boards drive the strip directly.",
+            ),
+        ],
+        other => vec![part(other, Process::Buy, "")],
+    }
+}
 
 /// One 16-channel driver per 16 servos.
 fn servo_drivers(servos: u32) -> Part {
@@ -690,6 +763,22 @@ fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
             vec![part(case.part, process, note)],
         ));
     }
+    let decoration: Vec<Part> = spec
+        .decorations
+        .iter()
+        .map(|d| d.trim())
+        .filter(|d| !d.is_empty())
+        .flat_map(decoration_parts)
+        .collect();
+    if !decoration.is_empty() {
+        assemblies.push((
+            "decoration",
+            "Decoration",
+            "How the finished thing is dressed. Do it last, once everything fits and works."
+                .to_string(),
+            decoration,
+        ));
+    }
     assemblies.push((
         "firmware",
         "Firmware",
@@ -974,6 +1063,40 @@ mod tests {
         assert_eq!(qty(3, "finger actuator"), Some(30));
         // 18 joint servos + 30 finger actuators = 48 channels = 3 drivers.
         assert_eq!(qty(3, "16-channel servo driver"), Some(3));
+        let _ = std::fs::remove_dir_all(&parent);
+        Ok(())
+    }
+
+    #[test]
+    fn scaffold_adds_a_decoration_assembly_from_ids_and_free_text() -> Result<(), String> {
+        let parent = temp_parent("decoration");
+        let mut spec = weather_station();
+        spec.decorations = vec![
+            "paint".to_string(),
+            "leds".to_string(),
+            " brass nameplate ".to_string(),
+            String::new(),
+        ];
+        let root = scaffold_project(&parent, &spec)?;
+        let (registry, problems) = load_layers(Some(&root));
+        assert!(problems.is_empty(), "{problems:?}");
+        let pack = registry
+            .get(PackKind::Build, "balcony-weather-station")
+            .ok_or("build pack not found")?;
+        let build = load_build(pack).map_err(|e| e.to_string())?;
+        assert!(build.problems.is_empty(), "{:?}", build.problems);
+        let decoration = build
+            .assemblies
+            .iter()
+            .find(|a| a.id == "decoration")
+            .ok_or("no decoration assembly")?;
+        let names: Vec<&str> = decoration.parts.iter().map(|p| p.name.as_str()).collect();
+        // Primer, paint, clear coat; strip and level shifter; the free-text part.
+        assert_eq!(names.len(), 6);
+        assert!(names.contains(&"spray paint") && names.contains(&"brass nameplate"));
+        // Decoration comes after the case and before the firmware.
+        let ids: Vec<&str> = build.assemblies.iter().map(|a| a.id.as_str()).collect();
+        assert_eq!(ids[ids.len() - 3..], ["case", "decoration", "firmware"]);
         let _ = std::fs::remove_dir_all(&parent);
         Ok(())
     }

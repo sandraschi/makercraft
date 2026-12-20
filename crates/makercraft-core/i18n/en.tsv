@@ -19,6 +19,7 @@
 @id	tab.instruments	Instruments
 @id	tab.vienna	Vienna & Buying
 @id	tab.telemetry	Telemetry
+@id	tab.new_project	New Project
 @id	ui.sidebar_toggle	Sidebar
 @id	ui.chat_open	Chat (Ctrl+J)
 @id	ui.chat_on	Chat On

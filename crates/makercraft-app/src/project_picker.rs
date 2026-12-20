@@ -1,53 +1,31 @@
-//! Project selector for the Project page: recently scanned folders, build packs that
-//! live in a folder on disk, and a native folder dialog.
+//! Project list for the Project page: the projects this user has, kept in
+//! `projects.json` beside `bench.json`, with a selector and a native folder dialog.
 
 use eframe::egui;
 use makercraft_core::bench::BenchConfig;
-use makercraft_core::packs::{load_layers, PackKind};
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-const MAX_RECENT: usize = 10;
+/// Hardware projects of this fleet, offered on a first run when their folder is on disk.
+const KNOWN_PROJECTS: &[(&str, &str)] = &[
+    ("pedalboard", r"D:\Dev\repos\organcraft\hardware\pedalboard"),
+    ("clicker", r"D:\Dev\repos\organcraft\hardware\clicker"),
+    ("saschibot", r"D:\Dev\repos\robotcraft\assets\saschibot"),
+];
 
-pub struct ProjectPicker {
-    recent: Vec<String>,
-    /// (build id, folder) for every build pack with a folder on disk.
-    builds: Vec<(String, String)>,
-    store: PathBuf,
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Entry {
+    name: String,
+    path: String,
 }
 
-impl Default for ProjectPicker {
-    fn default() -> Self {
-        let store = BenchConfig::default_path().with_file_name("recent_projects.json");
-        let recent = std::fs::read_to_string(&store)
-            .ok()
-            .and_then(|raw| serde_json::from_str::<Vec<String>>(&raw).ok())
-            .unwrap_or_default();
-        let (registry, _problems) = load_layers(None);
-        let builds = registry
-            .by_kind(PackKind::Build)
-            .into_iter()
-            .filter_map(|pack| {
-                let root = pack.root()?;
-                Some((pack.manifest.id.clone(), root.display().to_string()))
-            })
-            .collect();
-        Self {
-            recent,
-            builds,
-            store,
-        }
-    }
-}
-
-/// Put `path` first, drop an older entry for the same folder, keep at most `MAX_RECENT`.
-fn push_recent(list: &mut Vec<String>, path: &str) {
-    let path = path.trim();
-    if path.is_empty() {
-        return;
-    }
-    list.retain(|p| !p.eq_ignore_ascii_case(path));
-    list.insert(0, path.to_string());
-    list.truncate(MAX_RECENT);
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct Store {
+    #[serde(default)]
+    projects: Vec<Entry>,
+    /// Folder of the project opened last.
+    #[serde(default)]
+    last: Option<String>,
 }
 
 /// Last path component, or the whole text when there is none.
@@ -58,59 +36,120 @@ fn folder_name(path: &str) -> String {
     )
 }
 
-impl ProjectPicker {
-    /// The most recent project whose folder still exists.
-    pub fn latest_existing(&self) -> Option<String> {
-        self.recent.iter().find(|p| Path::new(p).is_dir()).cloned()
+fn same_folder(a: &str, b: &str) -> bool {
+    let norm = |s: &str| s.trim().trim_end_matches(['\\', '/']).replace('/', "\\");
+    norm(a).eq_ignore_ascii_case(&norm(b))
+}
+
+impl Store {
+    /// Add the folder if it is not listed yet and make it the last opened one.
+    fn open(&mut self, path: &str) {
+        let path = path.trim();
+        if path.is_empty() {
+            return;
+        }
+        if !self.projects.iter().any(|e| same_folder(&e.path, path)) {
+            self.projects.push(Entry {
+                name: folder_name(path),
+                path: path.to_string(),
+            });
+        }
+        self.last = Some(path.to_string());
     }
 
-    /// Record a folder that scanned successfully and save the list.
-    pub fn remember(&mut self, path: &str) {
-        push_recent(&mut self.recent, path);
-        if let Some(parent) = self.store.parent() {
+    fn forget(&mut self, path: &str) {
+        self.projects.retain(|e| !same_folder(&e.path, path));
+        if self.last.as_deref().is_some_and(|l| same_folder(l, path)) {
+            self.last = None;
+        }
+    }
+}
+
+pub struct ProjectPicker {
+    store: Store,
+    file: PathBuf,
+}
+
+impl Default for ProjectPicker {
+    fn default() -> Self {
+        let file = BenchConfig::default_path().with_file_name("projects.json");
+        let store = std::fs::read_to_string(&file)
+            .ok()
+            .and_then(|raw| serde_json::from_str::<Store>(&raw).ok())
+            .unwrap_or_else(|| Store {
+                projects: KNOWN_PROJECTS
+                    .iter()
+                    .filter(|(_, path)| Path::new(path).is_dir())
+                    .map(|(name, path)| Entry {
+                        name: (*name).to_string(),
+                        path: (*path).to_string(),
+                    })
+                    .collect(),
+                last: None,
+            });
+        Self { store, file }
+    }
+}
+
+impl ProjectPicker {
+    fn save(&self) {
+        if let Some(parent) = self.file.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        if let Ok(body) = serde_json::to_string_pretty(&self.recent) {
-            let _ = std::fs::write(&self.store, body);
+        if let Ok(body) = serde_json::to_string_pretty(&self.store) {
+            let _ = std::fs::write(&self.file, body);
         }
+    }
+
+    /// The project opened last if its folder still exists, else the first one that does.
+    pub fn latest_existing(&self) -> Option<String> {
+        self.store
+            .last
+            .iter()
+            .chain(self.store.projects.iter().map(|e| &e.path))
+            .find(|p| Path::new(p).is_dir())
+            .cloned()
+    }
+
+    /// Record a folder that scanned successfully: listed if new, and the last opened one.
+    pub fn remember(&mut self, path: &str) {
+        self.store.open(path);
+        self.save();
     }
 
     /// Draws the selector. Returns the folder the user picked this frame, if any.
     pub fn ui(&mut self, ui: &mut egui::Ui, current: &str) -> Option<String> {
         let mut picked = None;
-        let selected = if current.trim().is_empty() {
-            "Select a project...".to_string()
-        } else {
-            folder_name(current)
+        let listed = self
+            .store
+            .projects
+            .iter()
+            .find(|e| same_folder(&e.path, current));
+        let selected = match listed {
+            Some(entry) => entry.name.clone(),
+            None if current.trim().is_empty() => "Select a project...".to_string(),
+            None => folder_name(current),
         };
         egui::ComboBox::from_id_salt("project_selector")
             .selected_text(selected)
             .width(260.0)
             .show_ui(ui, |ui| {
-                if self.recent.is_empty() && self.builds.is_empty() {
-                    ui.weak("No projects yet. Use Browse... to open a folder.");
+                if self.store.projects.is_empty() {
+                    ui.weak("No projects yet. Use Browse... or the New Project page.");
                 }
-                if !self.recent.is_empty() {
-                    ui.strong("Recent");
-                    for path in &self.recent {
-                        let here = path.eq_ignore_ascii_case(current.trim());
-                        if ui
-                            .selectable_label(here, folder_name(path))
-                            .on_hover_text(path)
-                            .clicked()
-                        {
-                            picked = Some(path.clone());
-                        }
-                    }
-                }
-                if !self.builds.is_empty() {
-                    ui.separator();
-                    ui.strong("Builds");
-                    for (id, path) in &self.builds {
-                        let here = path.eq_ignore_ascii_case(current.trim());
-                        if ui.selectable_label(here, id).on_hover_text(path).clicked() {
-                            picked = Some(path.clone());
-                        }
+                for entry in &self.store.projects {
+                    let here = same_folder(&entry.path, current);
+                    let label = if Path::new(&entry.path).is_dir() {
+                        entry.name.clone()
+                    } else {
+                        format!("{} (folder missing)", entry.name)
+                    };
+                    if ui
+                        .selectable_label(here, label)
+                        .on_hover_text(&entry.path)
+                        .clicked()
+                    {
+                        picked = Some(entry.path.clone());
                     }
                 }
             });
@@ -123,6 +162,15 @@ impl ProjectPicker {
                 picked = Some(dir.display().to_string());
             }
         }
+        if listed.is_some()
+            && ui
+                .small_button("Remove from list")
+                .on_hover_text("Takes the project off this list. The folder is not touched.")
+                .clicked()
+        {
+            self.store.forget(current);
+            self.save();
+        }
         picked
     }
 }
@@ -132,23 +180,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn push_recent_puts_newest_first_without_duplicates() {
-        let mut list = vec!["C:/a".to_string(), "C:/b".to_string()];
-        push_recent(&mut list, "c:/B");
-        assert_eq!(list, vec!["c:/B".to_string(), "C:/a".to_string()]);
-        push_recent(&mut list, "  ");
-        assert_eq!(list.len(), 2);
+    fn open_lists_a_folder_once_and_marks_it_last() {
+        let mut store = Store::default();
+        store.open(r"C:\hw\pedalboard");
+        store.open("c:/hw/pedalboard/");
+        store.open(r"C:\hw\clicker");
+        store.open("  ");
+        let names: Vec<&str> = store.projects.iter().map(|e| e.name.as_str()).collect();
+        assert_eq!(names, ["pedalboard", "clicker"]);
+        assert_eq!(store.last.as_deref(), Some(r"C:\hw\clicker"));
     }
 
     #[test]
-    fn push_recent_keeps_at_most_ten() {
-        let mut list = Vec::new();
-        for i in 0..15 {
-            push_recent(&mut list, &format!("C:/p{i}"));
-        }
-        assert_eq!(list.len(), MAX_RECENT);
-        assert_eq!(list[0], "C:/p14");
-        assert_eq!(list[MAX_RECENT - 1], "C:/p5");
+    fn forget_removes_the_entry_and_a_matching_last() {
+        let mut store = Store::default();
+        store.open(r"C:\hw\pedalboard");
+        store.open(r"C:\hw\clicker");
+        store.forget(r"c:\hw\CLICKER");
+        assert_eq!(store.projects.len(), 1);
+        assert_eq!(store.last, None);
     }
 
     #[test]

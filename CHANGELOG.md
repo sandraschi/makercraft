@@ -1,5 +1,27 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-20 - Project list with Saschibot, and a New Project page
+
+- **Project list:** the selector on the Project page now shows a per-user list of projects,
+  kept in `%APPDATA%\makercraft\projects.json`. On a first run it is filled with the fleet
+  hardware projects whose folder is on disk: pedalboard, clicker and saschibot
+  (`robotcraft\assets\saschibot`). `Browse...` and a successful scan add a folder,
+  `Remove from list` takes one off (the folder is not touched). This replaces the ten-entry
+  recent list in `recent_projects.json` and the separate "Builds" section.
+- **Saschibot scans:** a project folder that is itself a build pack is now found as a build
+  (before, only packs below the opened folder were), and STL and DXF/SVG files under
+  `fabrication/stl` and `fabrication/dxf_svg` are picked up. Saschibot has no BOM CSV, so
+  its BOM table stays empty; the parts are in its assemblies.
+- **New Project page** (sidebar, Window menu, command palette): name and what it is,
+  processor board (ESP32 variants, Raspberry Pi Pico / Zero 2 W / 5, Arduino Nano, STM32,
+  other), power supply, display, sensors, case, notes. `Create project` writes a build pack
+  folder (`pack.toml`, `build.toml`, one file per assembly, `drawings/bom.csv`, `README.md`,
+  empty `stl/`, `firmware/`, `journal/`), default location
+  `Documents\MakerCraft\projects`, adds it to the list and opens it on the Project page.
+  Every part is a line to check; status is `design`.
+- **Not done:** the form text is English only (only the page name is in the catalogs); the
+  parts per choice are a starting list, not a checked design (no pin or current budget).
+
 ## 2026-12-20 - Shared skin engine and project selector
 
 - **Skins:** the app now uses the shared craft-biz-ui skin engine (the one DevCraft uses,

@@ -5,6 +5,7 @@ mod dxf_calc_tab;
 mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
+mod new_project_page;
 mod project_picker;
 mod project_tab;
 mod reference_views;
@@ -65,6 +66,7 @@ enum BenchTab {
     Gcode,
     ViennaBuying,
     Telemetry,
+    NewProject,
 }
 
 /// Every page, in navigation order, with its i18n key. The left sidebar lists these;
@@ -73,6 +75,7 @@ const NAV_PAGES: &[(BenchTab, &str)] = &[
     (BenchTab::Dashboard, "tab.dashboard"),
     (BenchTab::Workshop, "tab.workshop"),
     (BenchTab::Project, "tab.project"),
+    (BenchTab::NewProject, "tab.new_project"),
     (BenchTab::DxfCalc, "tab.dxf_calc"),
     (BenchTab::Embedded, "tab.embedded"),
     (BenchTab::Preview, "tab.preview"),
@@ -171,6 +174,7 @@ pub struct MakerCraftApp {
     bench_cfg: BenchConfig,
     detected_ports: Vec<String>,
     project_tab: ProjectTabState,
+    new_project: new_project_page::NewProjectState,
     dxf_calc: DxfCalcState,
     embedded_tab: EmbeddedTabState,
     buying_guide: BuyingGuideState,
@@ -238,6 +242,7 @@ impl MakerCraftApp {
             bench_cfg: BenchConfig::load_or_default(&BenchConfig::default_path()),
             detected_ports: Vec::new(),
             project_tab: ProjectTabState::default(),
+            new_project: new_project_page::NewProjectState::default(),
             dxf_calc: DxfCalcState::default(),
             embedded_tab: EmbeddedTabState::default(),
             buying_guide: BuyingGuideState::default(),
@@ -293,6 +298,7 @@ impl MakerCraftApp {
             "machines" => self.active_tab = BenchTab::Machines,
             "instruments" => self.active_tab = BenchTab::Instruments,
             "telemetry" => self.active_tab = BenchTab::Telemetry,
+            "new_project" => self.active_tab = BenchTab::NewProject,
             "sidebar" => self.show_sidebar = !self.show_sidebar,
             "vienna" => self.active_tab = BenchTab::ViennaBuying,
             "chat" => self.chat.open = !self.chat.open,
@@ -844,6 +850,7 @@ impl eframe::App for MakerCraftApp {
                         (BenchTab::Dashboard, "Dashboard & Kanban"),
                         (BenchTab::Workshop, "Workshop"),
                         (BenchTab::Project, "Project & BOM"),
+                        (BenchTab::NewProject, "New Project"),
                         (BenchTab::DxfCalc, "DXF & Calc"),
                         (BenchTab::Embedded, "Bring-Up & Jobs"),
                         (BenchTab::Preview, "2D Preview"),
@@ -1129,6 +1136,14 @@ impl eframe::App for MakerCraftApp {
                 }
             }
             BenchTab::Telemetry => telemetry_page::telemetry_page_ui(ui, self.estop),
+            BenchTab::NewProject => {
+                if let Some(dir) = self.new_project.ui(ui) {
+                    self.project_tab.dir_input = dir.display().to_string();
+                    self.project_tab.scan();
+                    self.active_tab = BenchTab::Project;
+                    self.status_msg = format!("Created project in {}", dir.display());
+                }
+            }
             BenchTab::Workshop => {
                 egui::ScrollArea::vertical().id_salt("workshop_scroll").show(ui, |ui| {
                     big_heading(ui, "Maker's Workshop & ESD Workbench");
@@ -1954,6 +1969,10 @@ impl eframe::App for MakerCraftApp {
                         ("machines", "Switch to Machines & Pictorials"),
                         ("instruments", "Switch to Electronics Instruments"),
                         ("telemetry", "Switch to Hardware Telemetry"),
+                        (
+                            "new_project",
+                            "New Project (board, power, display, sensors, case)",
+                        ),
                         ("sidebar", "Toggle Navigation Sidebar"),
                         ("vienna", "Switch to Vienna Makerspaces & Buying Guide"),
                         ("chat", "Toggle AI Bench Assistant Chat (Ctrl+J)"),

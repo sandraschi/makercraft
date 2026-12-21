@@ -6,6 +6,7 @@ mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
 mod new_project_page;
+mod project_cards;
 mod project_picker;
 mod project_tab;
 mod reference_views;

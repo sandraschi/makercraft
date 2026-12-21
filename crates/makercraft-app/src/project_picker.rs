@@ -111,6 +111,20 @@ impl ProjectPicker {
             .cloned()
     }
 
+    /// The listed projects as (name, folder) pairs.
+    pub fn entries(&self) -> Vec<(String, String)> {
+        self.store
+            .projects
+            .iter()
+            .map(|e| (e.name.clone(), e.path.clone()))
+            .collect()
+    }
+
+    /// True when `a` and `b` name the same folder (case, slashes and a trailing slash ignored).
+    pub fn is_same_folder(a: &str, b: &str) -> bool {
+        same_folder(a, b)
+    }
+
     /// Record a folder that scanned successfully: listed if new, and the last opened one.
     pub fn remember(&mut self, path: &str) {
         self.store.open(path);

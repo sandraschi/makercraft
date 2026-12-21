@@ -2,6 +2,7 @@
 //! and Batch STL Auditor UI tab (`BenchTab::Project`).
 
 use crate::gates_panel::GatesPanelState;
+use crate::project_cards::{self, CardsAction, CatalogProject, DetailsAction};
 use crate::project_picker::ProjectPicker;
 use crate::workbench_panels::{BuildWorkbenchState, ProjectSubView};
 use eframe::egui;
@@ -38,7 +39,20 @@ impl BomStatus {
     }
 }
 
+/// Which part of the Project page is showing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProjectView {
+    /// All projects and ideas as cards.
+    Cards,
+    /// One catalog project in full, by id.
+    Details(String),
+    /// The workspace for the folder in `dir_input` (BOM, STL audit, gates).
+    Workspace,
+}
+
 pub struct ProjectTabState {
+    pub view: ProjectView,
+    pub catalog: Vec<CatalogProject>,
     pub dir_input: String,
     pub printer_profile: String,
     pub material: FilamentMaterial,
@@ -63,6 +77,8 @@ impl Default for ProjectTabState {
             String::new()
         };
         Self {
+            view: ProjectView::Cards,
+            catalog: project_cards::catalog(),
             dir_input: default_dir,
             printer_profile: "printer".to_string(),
             material: FilamentMaterial::Petg,
@@ -79,7 +95,9 @@ impl Default for ProjectTabState {
 }
 
 impl ProjectTabState {
+    /// Scans `dir_input` and shows the workspace for it.
     pub fn scan(&mut self) {
+        self.view = ProjectView::Workspace;
         let trimmed = self.dir_input.trim();
         if trimmed.is_empty() {
             self.error = Some("Enter a hardware project folder path first.".to_string());
@@ -100,10 +118,72 @@ impl ProjectTabState {
         self.workbench.refresh_all(trimmed, &self.printer_profile);
     }
 
+    /// Opens `dir` in the workspace view.
+    fn open_folder(&mut self, dir: String) {
+        self.dir_input = dir;
+        self.scan();
+    }
+
+    /// The cards page and the details view. Returns false when the workspace should draw.
+    fn ui_cards_or_details(&mut self, ui: &mut egui::Ui) -> bool {
+        match self.view.clone() {
+            ProjectView::Workspace => false,
+            ProjectView::Cards => {
+                egui::ScrollArea::vertical()
+                    .id_salt("project_cards_scroll")
+                    .show(ui, |ui| {
+                        ui.heading("Projects");
+                        ui.label(
+                            "Every build and every idea. Details shows the full description and \
+                             its documents; Open loads a project's folder into the workspace.",
+                        );
+                        let extra: Vec<(String, String)> = self
+                            .picker
+                            .entries()
+                            .into_iter()
+                            .filter(|(_, path)| {
+                                !self
+                                    .catalog
+                                    .iter()
+                                    .any(|p| ProjectPicker::is_same_folder(&p.folder, path))
+                            })
+                            .collect();
+                        match project_cards::cards_ui(ui, &self.catalog, &extra) {
+                            CardsAction::ShowDetails(id) => self.view = ProjectView::Details(id),
+                            CardsAction::OpenFolder(dir) => self.open_folder(dir),
+                            CardsAction::None => {}
+                        }
+                    });
+                true
+            }
+            ProjectView::Details(id) => {
+                let Some(project) = self.catalog.iter().find(|p| p.id == id).cloned() else {
+                    self.view = ProjectView::Cards;
+                    return true;
+                };
+                egui::ScrollArea::vertical()
+                    .id_salt("project_details_scroll")
+                    .show(ui, |ui| match project_cards::details_ui(ui, &project) {
+                        DetailsAction::Back => self.view = ProjectView::Cards,
+                        DetailsAction::OpenFolder(dir) => self.open_folder(dir),
+                        DetailsAction::None => {}
+                    });
+                true
+            }
+        }
+    }
+
     pub fn ui(&mut self, ui: &mut egui::Ui) {
+        if self.ui_cards_or_details(ui) {
+            return;
+        }
         egui::ScrollArea::vertical()
             .id_salt("project_tab_scroll")
             .show(ui, |ui| {
+                if ui.button("< All projects").clicked() {
+                    self.view = ProjectView::Cards;
+                }
+                ui.add_space(4.0);
                 ui.heading("Project Workspace, BOM & Batch STL Auditor");
                 ui.small("Load any multi-discipline hardware folder (cut_list CSV, stl/, drawings/, firmware/) to audit print mass, bed fit, watertightness, and build progress.");
                 ui.add_space(6.0);

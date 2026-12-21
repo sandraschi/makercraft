@@ -790,6 +790,26 @@ const BUILTIN: &[EmbeddedFiles] = &[
             include_str!("../../../packs/vienna/machines/happylab-laser-trotec/machine.toml"),
         ),
     ],
+    &[
+        (
+            MANIFEST_NAME,
+            include_str!("../../../packs/vienna/machines/happylab-cutting-plotter/pack.toml"),
+        ),
+        (
+            "machine.toml",
+            include_str!("../../../packs/vienna/machines/happylab-cutting-plotter/machine.toml"),
+        ),
+    ],
+    &[
+        (
+            MANIFEST_NAME,
+            include_str!("../../../packs/vienna/machines/happylab-cnc-mills/pack.toml"),
+        ),
+        (
+            "machine.toml",
+            include_str!("../../../packs/vienna/machines/happylab-cnc-mills/machine.toml"),
+        ),
+    ],
 ];
 
 /// How many packs are compiled in. [`builtin_packs`] returns exactly this many when every

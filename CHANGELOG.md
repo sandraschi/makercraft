@@ -1,5 +1,21 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-21 - Project page: project cards
+
+- **Project cards:** the Project page opens on cards for every build and idea (15, from
+  `crates/makercraft-app/catalog/projects.json`), grouped by area, with status, a Details view
+  (description, folder, documents) and Open for projects that have a folder. The workspace has an
+  "All projects" button back to the cards.
+
+## 2026-12-21 - Interlock lamps subproject started (docs and data only)
+
+- **New page:** `docs/INTERLOCK_LAMPS.md`, the plan for puzzle (interlocking-element) lamps:
+  pipeline, phases 0 to 5, material and machine choice. Nothing implemented; the inverse step
+  (fit a target mesh) is research and may not work.
+- **Vienna pack:** two new machine packs from Happylab's published equipment page (desk review,
+  not confirmed on site): `happylab-cutting-plotter` (Graphtec CE7000-130) and
+  `happylab-cnc-mills` (four mills). Embedded in `packs.rs`.
+
 ## 2026-12-20 - New Project page: decoration
 
 - **Decoration entry:** tick boxes for spray paint, outer shell, textile cover, decorative

@@ -1,0 +1,11 @@
+kind = "machine"
+id = "happylab-cnc-mills"
+title = "Happylab Wien: CNC mills"
+version = "0.1.0"
+language = "en"
+description = "The CNC mills at Happylab Wien. Desk review of the space's published equipment page; nothing here has been confirmed on site."
+requires = ["city:vienna"]
+reviewed = "2026-12-21"
+sources = [
+    "https://happylab.at/en/ausstattung",
+]

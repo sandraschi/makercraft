@@ -1,0 +1,53 @@
+title = "Cutting plotter at Happylab Wien"
+
+[[fact]]
+key = "process"
+value = "knife cutting plotter"
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+
+[[fact]]
+key = "model"
+value = "Graphtec CE7000-130"
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+note = "Read from a summary of the equipment page; confirm the model name on the page or on site."
+
+[[fact]]
+key = "cutting_width_mm"
+value = "up to 1270"
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+
+[[fact]]
+key = "max_speed_mm_s"
+value = "1000"
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+
+[[fact]]
+key = "max_pressure_g_per_cm"
+value = "450"
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+note = "Pressure is the limit for how thick or stiff a sheet it can cut. Test any plastic sheet before planning a run."
+
+[[fact]]
+key = "briefing_required"
+value = "Cutting plotter training (Schneideplotter Einschulung)"
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+
+[[fact]]
+key = "typical_use"
+value = "Adhesive foils, textile transfer foils, wall decals; contours cut without cutting the backing."
+source = "https://happylab.at/en/ausstattung"
+checked = "2026-12-21"
+confidence = "published"
+note = "Blade type is not stated on the page. Ask which blades are available before testing polymer sheet."

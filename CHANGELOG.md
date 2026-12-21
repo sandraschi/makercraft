@@ -1,5 +1,12 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-21 - v0.4.0 release; installer waits for a running app
+
+- **Version 0.4.0:** first release since 0.1.0; notes in `CHANGELOG_LATEST.md`.
+- **Installer:** setup and uninstall now check whether MakerCraft is running and ask the user to
+  close it (Retry or Cancel) instead of failing on a locked program file. Same fix in the fleet
+  template `mcp-central-docs/templates/craft-app/installer/craft-installer.nsi`.
+
 ## 2026-12-21 - Project page: project cards
 
 - **Project cards:** the Project page opens on cards for every build and idea (15, from

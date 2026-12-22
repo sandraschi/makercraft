@@ -31,3 +31,102 @@
 @id	ui.skin_heading	‏[:nikS]‎
 @id	ui.skin_settings	‏[...pordkcaB & sdraC ,nikS]‎
 @id	ui.bench_mode	‏[(stegrat egral) edom hcneB pohskroW]‎
+@id	np.intro	‏[.edam sa dekram si gnihton ,kcehc ot enil a si trap yreve :tniop gnitrats a si tI .EMDAER a dna MOB a ,ylbmessa rep tsil strap a htiw redlof tcejorp a setaerc tfarCrekaM .dliub ot tnaw uoy gniht eht ebircseD]‎
+@id	np.choose	‏[...esoohC]‎
+@id	np.what.title	‏[si ti tahW]‎
+@id	np.what.hint	‏[.seod gniht eht tahw dna eman A]‎
+@id	np.name	‏[:emaN]‎
+@id	np.name.example	‏[noitats rehtaew ynoclaB]‎
+@id	np.what.example	‏[.yalpsid a no meht swohs ,ytidimuh dna erutarepmet sgoL]‎
+@id	np.board.title	‏[draob rossecorP]‎
+@id	np.board.hint	‏[.xuniL nur 5 dna oreZ iP yrrebpsaR eht ;margorp eno nur sdraob rellortnocorciM]‎
+@id	np.power.title	‏[ylppus rewoP]‎
+@id	np.power.hint	‏[.rewop BSU ro sniam rof ytpme ti evaeL .tsal dluohs egrahc eno gnol woh si emitnur ehT]‎
+@id	np.runtime	‏[:emitnuR]‎
+@id	np.display.title	‏[yalpsiD]‎
+@id	np.sensors.title	‏[srosneS]‎
+@id	np.sensors.hint	‏[.enon rof ytpme evaeL .sammoc yb detarapes ro enil rep enO]‎
+@id	np.sensors.example	‏[rosnes noitom RIP ,082EMB]‎
+@id	np.actuators.title	‏[srotautcA]‎
+@id	np.actuators.hint	‏[.sammoc yb detarapes ro enil rep enO .spmup ,syaler ,sreppets ,sovres :hctiws ro evom taht sgnihT]‎
+@id	np.actuators.example	‏[yaler V 5 ,ovres 09GS]‎
+@id	np.audio.title	‏[rekaeps dna enohporciM]‎
+@id	np.robot.title	‏[toboR]‎
+@id	np.robot.hint	‏[.meht sah ti fi segadneppa dna tsam a htiw ,ecalp ni dexif ro deggel ,deleehW]‎
+@id	np.drive	‏[:esab evirD]‎
+@id	np.legs	‏[:sgeL]‎
+@id	np.mast	‏[:tsaM]‎
+@id	np.appendages	‏[:segadneppA]‎
+@id	np.appendage_end	‏[:ni gnidne hcae]‎
+@id	np.limits.title	‏[thgiew dna eziS]‎
+@id	np.limits.hint	‏[.tey meht skcehc gnihton ;tcejorp eht ni nwod nettirw era yehT .timil on rof ytpme dleif a evaeL .nihtiw yats tsum gniht dehsinif eht stimiL]‎
+@id	np.max_length	‏[:htgnel xaM]‎
+@id	np.max_width	‏[:htdiw xaM]‎
+@id	np.max_height	‏[:thgieh xaM]‎
+@id	np.max_weight	‏[:thgiew xaM]‎
+@id	np.case.title	‏[esaC]‎
+@id	np.decoration.title	‏[noitaroceD]‎
+@id	np.decoration.hint	‏[.eman yb srehto dda ;ylppa taht yna kciT .desserd si gniht dehsinif eht woH]‎
+@id	np.decoration.other	‏[:rehtO]‎
+@id	np.decoration.example	‏[etalpeman ssarb ,slaced lyniv]‎
+@id	np.notes.title	‏[setoN]‎
+@id	np.notes.hint	‏[.EMDAER eht ni gnipeek htrow esle gnihtynA]‎
+@id	np.where.title	‏[erehW]‎
+@id	np.where.hint	‏[.eno siht edisni redlof nwo sti steg tcejorp ehT]‎
+@id	np.browse	‏[...esworB]‎
+@id	np.browse.title	‏[stcejorp wen rof redloF]‎
+@id	np.create	‏[tcejorp etaerC]‎
+@id	np.err.no_folder	‏[.tcejorp eht rof redlof a esoohC]‎
+@id	np.err.number	‏[.timil on rof ytpme ti evaeL .orez evoba rebmun elohw a ton si "{text}" :{label}]‎
+@id	np.board.esp32	‏[)htooteulB + iFiW( tiKveD 23PSE]‎
+@id	np.board.esp32-s3	‏[)MAR erom ,BSU( tiKveD 3S-23PSE]‎
+@id	np.board.esp32-c3	‏[)V-CSIR ,llams( 3C-23PSE]‎
+@id	np.board.pico	‏[)0402PR( ociP iP yrrebpsaR]‎
+@id	np.board.pico-w	‏[)iFiW + 0402PR( W ociP iP yrrebpsaR]‎
+@id	np.board.pi-zero-2w	‏[)xuniL( W 2 oreZ iP yrrebpsaR]‎
+@id	np.board.pi-5	‏[)xuniL( 5 iP yrrebpsaR]‎
+@id	np.board.arduino-nano	‏[)P823agemTA( onaN oniudrA]‎
+@id	np.board.stm32	‏[)oelcuN / lliP eulB( draob 23MTS]‎
+@id	np.board.other	‏[)seton eht ni ti eman( draob rehtO]‎
+@id	np.case.printed	‏[esac detnirp D3]‎
+@id	np.case.laser	‏[)cilyrca ro doowylp( esac tuc-resaL]‎
+@id	np.case.bought	‏[erusolcne thguoB]‎
+@id	np.case.none	‏[)draob nepo( esac oN]‎
+@id	np.power.usb	‏[)knab rewop ro elbac( V 5 BSU]‎
+@id	np.power.lipo	‏[draob regrahc htiw llec oPiL]‎
+@id	np.power.battery	‏[redloh yrettab AAA / AA]‎
+@id	np.power.barrel-12v	‏[nwod-pets htiw retpada llaw V 21]‎
+@id	np.power.mains-psu	‏[eludom ylppus rewop sniaM]‎
+@id	np.power.poe	‏[tenrehtE revo rewoP]‎
+@id	np.display.none	‏[yalpsid oN]‎
+@id	np.display.oled	‏[)C2I ,6031DSS( DELO llamS]‎
+@id	np.display.tft	‏[)IPS( TFT ruoloC]‎
+@id	np.display.epaper	‏[yalpsid repap-E]‎
+@id	np.display.lcd1602	‏[2x61 DCL retcarahC]‎
+@id	np.display.hdmi	‏[)sdraob xuniL( rotinom IMDH]‎
+@id	np.display.leds	‏[ylno sDEL sutatS]‎
+@id	np.audio.none	‏[oidua oN]‎
+@id	np.audio.mic	‏[enohporciM]‎
+@id	np.audio.speaker	‏[rekaepS]‎
+@id	np.audio.both	‏[rekaeps dna enohporciM]‎
+@id	np.drive.none	‏[esab evird oN]‎
+@id	np.drive.diff2	‏[retsac htiw laitnereffid leehw-2]‎
+@id	np.drive.wheels4	‏[evird leehw-4]‎
+@id	np.drive.mecanum	‏[)syawedis sevom( sleehw munaceM]‎
+@id	np.drive.tracked	‏[skcarT]‎
+@id	np.mast.none	‏[tsam oN]‎
+@id	np.mast.fixed	‏[tsam dexiF]‎
+@id	np.mast.telescopic	‏[)stcarter dna sdnetxe( klats cipocseleT]‎
+@id	np.robot.none	‏[tobor a toN]‎
+@id	np.robot.wheeled	‏[deleehw ,toboR]‎
+@id	np.robot.legged	‏[deggel ,toboR]‎
+@id	np.robot.fixed	‏[ecalp ni dexif ,toboR]‎
+@id	np.end.hook	‏[kooH]‎
+@id	np.end.gripper	‏[)swaj owt( reppirG]‎
+@id	np.end.three-finger	‏[dnah deregnif-eerhT]‎
+@id	np.end.humanoid	‏[)sregnif evif( dnah dionamuH]‎
+@id	np.deco.paint	‏[tniap yarpS]‎
+@id	np.deco.shell	‏[llehs retuO]‎
+@id	np.deco.textile	‏[revoc elitxeT]‎
+@id	np.deco.tiles	‏[selit evitaroceD]‎
+@id	np.deco.leds	‏[sthgilneknilb DEL]‎

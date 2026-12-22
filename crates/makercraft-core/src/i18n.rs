@@ -240,6 +240,53 @@ mod tests {
         assert!(t(Lang::ArXb, "menu.file").contains("eliF"));
     }
 
+    fn ids_of(raw: &'static str) -> Vec<&'static str> {
+        parse_id_tsv(raw).into_keys().collect()
+    }
+
+    #[test]
+    fn every_catalog_has_the_same_ids() {
+        let en = ids_of(EN_TSV);
+        assert_eq!(en, ids_of(include_str!("../i18n/de.tsv")), "de.tsv");
+        assert_eq!(en, ids_of(EN_XA_TSV), "en-XA.tsv");
+        assert_eq!(en, ids_of(AR_XB_TSV), "ar-XB.tsv");
+    }
+
+    #[test]
+    fn new_project_choices_have_rows_matching_their_labels() {
+        use crate::project_new::{
+            APPENDAGE_ENDS, AUDIO, BOARDS, CASES, DECORATIONS, DISPLAYS, DRIVES, MASTS, POWER,
+            ROBOTS,
+        };
+        let groups = [
+            ("board", BOARDS),
+            ("case", CASES),
+            ("power", POWER),
+            ("display", DISPLAYS),
+            ("audio", AUDIO),
+            ("drive", DRIVES),
+            ("mast", MASTS),
+            ("robot", ROBOTS),
+            ("end", APPENDAGE_ENDS),
+            ("deco", DECORATIONS),
+        ];
+        for (group, list) in groups {
+            for c in list {
+                let key = format!("np.{group}.{}", c.id);
+                assert_eq!(t(Lang::En, &key), c.label, "en row {key}");
+                assert_ne!(t(Lang::De, &key), key, "de row {key}");
+            }
+        }
+        assert_eq!(t(Lang::De, "np.limits.title"), "Größe und Gewicht");
+        assert_eq!(
+            fmt(
+                &t(Lang::De, "np.err.number"),
+                &[("label", "Laufzeit"), ("text", "x")]
+            ),
+            "Laufzeit: \"x\" ist keine ganze Zahl über null. Für keine Grenze leer lassen."
+        );
+    }
+
     #[test]
     fn offered_locales_are_only_complete_font_verified_locales() {
         assert_eq!(offered(), &[Lang::En, Lang::De]);

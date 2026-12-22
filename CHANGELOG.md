@@ -1,5 +1,14 @@
 # CHANGELOG — MakerCraft
 
+## 2026-12-22 - New Project page in the translation catalog
+
+- **Catalog rows:** every label, hint, example and choice on the New Project page is now a row
+  (`np.*`, 99 rows) in the four catalogs, so the page follows the language picker. German is
+  machine translated and unreviewed. The files the page writes and the reasons it gives for
+  refusing a project (for example a missing name) stay English.
+- **Tests:** all four catalogs must hold the same ids; every choice has an English row equal to
+  its label and a German row; the page is drawn headless in German and English.
+
 ## 2026-12-21 - v0.4.0 release; installer waits for a running app
 
 - **Version 0.4.0:** first release since 0.1.0; notes in `CHANGELOG_LATEST.md`.

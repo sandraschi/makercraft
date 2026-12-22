@@ -31,3 +31,102 @@
 @id	ui.skin_heading	Skin:
 @id	ui.skin_settings	Skin, Cards & Backdrop...
 @id	ui.bench_mode	Workshop Bench mode (large targets)
+@id	np.intro	Describe the thing you want to build. MakerCraft creates a project folder with a parts list per assembly, a BOM and a README. It is a starting point: every part is a line to check, nothing is marked as made.
+@id	np.choose	Choose...
+@id	np.what.title	What it is
+@id	np.what.hint	A name and what the thing does.
+@id	np.name	Name:
+@id	np.name.example	Balcony weather station
+@id	np.what.example	Logs temperature and humidity, shows them on a display.
+@id	np.board.title	Processor board
+@id	np.board.hint	Microcontroller boards run one program; the Raspberry Pi Zero and 5 run Linux.
+@id	np.power.title	Power supply
+@id	np.power.hint	The runtime is how long one charge should last. Leave it empty for mains or USB power.
+@id	np.runtime	Runtime:
+@id	np.display.title	Display
+@id	np.sensors.title	Sensors
+@id	np.sensors.hint	One per line or separated by commas. Leave empty for none.
+@id	np.sensors.example	BME280, PIR motion sensor
+@id	np.actuators.title	Actuators
+@id	np.actuators.hint	Things that move or switch: servos, steppers, relays, pumps. One per line or separated by commas.
+@id	np.actuators.example	SG90 servo, 5 V relay
+@id	np.audio.title	Microphone and speaker
+@id	np.robot.title	Robot
+@id	np.robot.hint	Wheeled, legged or fixed in place, with a mast and appendages if it has them.
+@id	np.drive	Drive base:
+@id	np.legs	Legs:
+@id	np.mast	Mast:
+@id	np.appendages	Appendages:
+@id	np.appendage_end	each ending in:
+@id	np.limits.title	Size and weight
+@id	np.limits.hint	Limits the finished thing must stay within. Leave a field empty for no limit. They are written down in the project; nothing checks them yet.
+@id	np.max_length	Max length:
+@id	np.max_width	Max width:
+@id	np.max_height	Max height:
+@id	np.max_weight	Max weight:
+@id	np.case.title	Case
+@id	np.decoration.title	Decoration
+@id	np.decoration.hint	How the finished thing is dressed. Tick any that apply; add others by name.
+@id	np.decoration.other	Other:
+@id	np.decoration.example	vinyl decals, brass nameplate
+@id	np.notes.title	Notes
+@id	np.notes.hint	Anything else worth keeping in the README.
+@id	np.where.title	Where
+@id	np.where.hint	The project gets its own folder inside this one.
+@id	np.browse	Browse...
+@id	np.browse.title	Folder for new projects
+@id	np.create	Create project
+@id	np.err.no_folder	Choose a folder for the project.
+@id	np.err.number	{label}: "{text}" is not a whole number above zero. Leave it empty for no limit.
+@id	np.board.esp32	ESP32 DevKit (WiFi + Bluetooth)
+@id	np.board.esp32-s3	ESP32-S3 DevKit (USB, more RAM)
+@id	np.board.esp32-c3	ESP32-C3 (small, RISC-V)
+@id	np.board.pico	Raspberry Pi Pico (RP2040)
+@id	np.board.pico-w	Raspberry Pi Pico W (RP2040 + WiFi)
+@id	np.board.pi-zero-2w	Raspberry Pi Zero 2 W (Linux)
+@id	np.board.pi-5	Raspberry Pi 5 (Linux)
+@id	np.board.arduino-nano	Arduino Nano (ATmega328P)
+@id	np.board.stm32	STM32 board (Blue Pill / Nucleo)
+@id	np.board.other	Other board (name it in the notes)
+@id	np.case.printed	3D printed case
+@id	np.case.laser	Laser-cut case (plywood or acrylic)
+@id	np.case.bought	Bought enclosure
+@id	np.case.none	No case (open board)
+@id	np.power.usb	USB 5 V (cable or power bank)
+@id	np.power.lipo	LiPo cell with charger board
+@id	np.power.battery	AA / AAA battery holder
+@id	np.power.barrel-12v	12 V wall adapter with step-down
+@id	np.power.mains-psu	Mains power supply module
+@id	np.power.poe	Power over Ethernet
+@id	np.display.none	No display
+@id	np.display.oled	Small OLED (SSD1306, I2C)
+@id	np.display.tft	Colour TFT (SPI)
+@id	np.display.epaper	E-paper display
+@id	np.display.lcd1602	Character LCD 16x2
+@id	np.display.hdmi	HDMI monitor (Linux boards)
+@id	np.display.leds	Status LEDs only
+@id	np.audio.none	No audio
+@id	np.audio.mic	Microphone
+@id	np.audio.speaker	Speaker
+@id	np.audio.both	Microphone and speaker
+@id	np.drive.none	No drive base
+@id	np.drive.diff2	2-wheel differential with caster
+@id	np.drive.wheels4	4-wheel drive
+@id	np.drive.mecanum	Mecanum wheels (moves sideways)
+@id	np.drive.tracked	Tracks
+@id	np.mast.none	No mast
+@id	np.mast.fixed	Fixed mast
+@id	np.mast.telescopic	Telescopic stalk (extends and retracts)
+@id	np.robot.none	Not a robot
+@id	np.robot.wheeled	Robot, wheeled
+@id	np.robot.legged	Robot, legged
+@id	np.robot.fixed	Robot, fixed in place
+@id	np.end.hook	Hook
+@id	np.end.gripper	Gripper (two jaws)
+@id	np.end.three-finger	Three-fingered hand
+@id	np.end.humanoid	Humanoid hand (five fingers)
+@id	np.deco.paint	Spray paint
+@id	np.deco.shell	Outer shell
+@id	np.deco.textile	Textile cover
+@id	np.deco.tiles	Decorative tiles
+@id	np.deco.leds	LED blinkenlights

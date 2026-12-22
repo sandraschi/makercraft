@@ -31,3 +31,102 @@
 @id	ui.skin_heading	Design:
 @id	ui.skin_settings	Design, Karten & Hintergrund...
 @id	ui.bench_mode	Werkbank-Modus (große Schaltflächen)
+@id	np.intro	Beschreibe, was du bauen willst. MakerCraft legt einen Projektordner mit einer Teileliste je Baugruppe, einer Stückliste und einer README an. Das ist ein Ausgangspunkt: Jedes Teil ist eine Zeile zum Prüfen, nichts gilt als gefertigt.
+@id	np.choose	Auswählen...
+@id	np.what.title	Was es ist
+@id	np.what.hint	Ein Name und was das Ding tut.
+@id	np.name	Name:
+@id	np.name.example	Wetterstation für den Balkon
+@id	np.what.example	Zeichnet Temperatur und Luftfeuchtigkeit auf und zeigt sie auf einem Display.
+@id	np.board.title	Prozessorplatine
+@id	np.board.hint	Mikrocontroller-Platinen führen ein Programm aus; auf Raspberry Pi Zero und 5 läuft Linux.
+@id	np.power.title	Stromversorgung
+@id	np.power.hint	Die Laufzeit gibt an, wie lange eine Ladung halten soll. Bei Netz- oder USB-Betrieb leer lassen.
+@id	np.runtime	Laufzeit:
+@id	np.display.title	Display
+@id	np.sensors.title	Sensoren
+@id	np.sensors.hint	Einer pro Zeile oder durch Kommas getrennt. Leer lassen, wenn es keine gibt.
+@id	np.sensors.example	BME280, PIR-Bewegungsmelder
+@id	np.actuators.title	Aktoren
+@id	np.actuators.hint	Was sich bewegt oder schaltet: Servos, Schrittmotoren, Relais, Pumpen. Einer pro Zeile oder durch Kommas getrennt.
+@id	np.actuators.example	SG90-Servo, 5-V-Relais
+@id	np.audio.title	Mikrofon und Lautsprecher
+@id	np.robot.title	Roboter
+@id	np.robot.hint	Auf Rädern, auf Beinen oder fest montiert, mit Mast und Gliedmaßen, falls vorhanden.
+@id	np.drive	Fahrwerk:
+@id	np.legs	Beine:
+@id	np.mast	Mast:
+@id	np.appendages	Gliedmaßen:
+@id	np.appendage_end	jeweils mit:
+@id	np.limits.title	Größe und Gewicht
+@id	np.limits.hint	Grenzen, die das fertige Ding einhalten muss. Ein leeres Feld bedeutet keine Grenze. Sie werden im Projekt festgehalten; geprüft werden sie noch nicht.
+@id	np.max_length	Max. Länge:
+@id	np.max_width	Max. Breite:
+@id	np.max_height	Max. Höhe:
+@id	np.max_weight	Max. Gewicht:
+@id	np.case.title	Gehäuse
+@id	np.decoration.title	Dekoration
+@id	np.decoration.hint	Wie das fertige Ding gestaltet wird. Zutreffendes ankreuzen; weiteres mit Namen ergänzen.
+@id	np.decoration.other	Sonstiges:
+@id	np.decoration.example	Vinylaufkleber, Messingschild
+@id	np.notes.title	Notizen
+@id	np.notes.hint	Alles Weitere, das in die README gehört.
+@id	np.where.title	Wo
+@id	np.where.hint	Das Projekt bekommt einen eigenen Ordner in diesem Ordner.
+@id	np.browse	Durchsuchen...
+@id	np.browse.title	Ordner für neue Projekte
+@id	np.create	Projekt anlegen
+@id	np.err.no_folder	Wähle einen Ordner für das Projekt.
+@id	np.err.number	{label}: "{text}" ist keine ganze Zahl über null. Für keine Grenze leer lassen.
+@id	np.board.esp32	ESP32 DevKit (WLAN + Bluetooth)
+@id	np.board.esp32-s3	ESP32-S3 DevKit (USB, mehr RAM)
+@id	np.board.esp32-c3	ESP32-C3 (klein, RISC-V)
+@id	np.board.pico	Raspberry Pi Pico (RP2040)
+@id	np.board.pico-w	Raspberry Pi Pico W (RP2040 + WLAN)
+@id	np.board.pi-zero-2w	Raspberry Pi Zero 2 W (Linux)
+@id	np.board.pi-5	Raspberry Pi 5 (Linux)
+@id	np.board.arduino-nano	Arduino Nano (ATmega328P)
+@id	np.board.stm32	STM32-Platine (Blue Pill / Nucleo)
+@id	np.board.other	Andere Platine (in den Notizen nennen)
+@id	np.case.printed	3D-gedrucktes Gehäuse
+@id	np.case.laser	Lasergeschnittenes Gehäuse (Sperrholz oder Acryl)
+@id	np.case.bought	Gekauftes Gehäuse
+@id	np.case.none	Kein Gehäuse (offene Platine)
+@id	np.power.usb	USB 5 V (Kabel oder Powerbank)
+@id	np.power.lipo	LiPo-Zelle mit Ladeplatine
+@id	np.power.battery	Batteriehalter AA / AAA
+@id	np.power.barrel-12v	12-V-Steckernetzteil mit Abwärtswandler
+@id	np.power.mains-psu	Netzteilmodul
+@id	np.power.poe	Power over Ethernet
+@id	np.display.none	Kein Display
+@id	np.display.oled	Kleines OLED (SSD1306, I2C)
+@id	np.display.tft	Farb-TFT (SPI)
+@id	np.display.epaper	E-Paper-Display
+@id	np.display.lcd1602	Zeichen-LCD 16x2
+@id	np.display.hdmi	HDMI-Monitor (Linux-Platinen)
+@id	np.display.leds	Nur Status-LEDs
+@id	np.audio.none	Kein Audio
+@id	np.audio.mic	Mikrofon
+@id	np.audio.speaker	Lautsprecher
+@id	np.audio.both	Mikrofon und Lautsprecher
+@id	np.drive.none	Kein Fahrwerk
+@id	np.drive.diff2	2-Rad-Differentialantrieb mit Stützrad
+@id	np.drive.wheels4	Allradantrieb mit 4 Rädern
+@id	np.drive.mecanum	Mecanum-Räder (fährt seitwärts)
+@id	np.drive.tracked	Ketten
+@id	np.mast.none	Kein Mast
+@id	np.mast.fixed	Fester Mast
+@id	np.mast.telescopic	Teleskopstange (fährt aus und ein)
+@id	np.robot.none	Kein Roboter
+@id	np.robot.wheeled	Roboter auf Rädern
+@id	np.robot.legged	Roboter auf Beinen
+@id	np.robot.fixed	Roboter, fest montiert
+@id	np.end.hook	Haken
+@id	np.end.gripper	Greifer (zwei Backen)
+@id	np.end.three-finger	Dreifingerhand
+@id	np.end.humanoid	Humanoide Hand (fünf Finger)
+@id	np.deco.paint	Sprühlack
+@id	np.deco.shell	Außenhülle
+@id	np.deco.textile	Textilbezug
+@id	np.deco.tiles	Zierkacheln
+@id	np.deco.leds	LED-Blinkenlights

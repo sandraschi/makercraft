@@ -1,4 +1,4 @@
-# MakerCraft PRD — Digital Fabrication Bench
+# MakerCraft PRD - Digital Fabrication Bench
 
 ## Problem
 
@@ -9,7 +9,7 @@ local-first bench lints a toolpath *before* it touches stock.
 
 ## What it does
 
-- **Parse:** real G-code — modal `G0/G1`, `G90/G91`, `G20/G21`, `G2/G3` arc
+- **Parse:** real G-code - modal `G0/G1`, `G90/G91`, `G20/G21`, `G2/G3` arc
   notice, `;` + `(...)` comments. Bare coords repeat the modal motion.
 - **Lint with teeth:** envelope gates per profile, rapid-plunge hard error,
   single-pass depth limit (CNC), below-bed error (printer), nozzle-temp
@@ -33,16 +33,16 @@ local-first bench lints a toolpath *before* it touches stock.
 One bench, one binary. USB oscilloscopes and USB analyzers are MakerCraft
 HAL drivers, not a new repo: the Command bus scales by variant, and a second
 repo would duplicate the GUI, CLI, MCP framing, and reference rig for zero
-separation benefit. The `benchcraft` name is retired — if it ever returns,
+separation benefit. The `benchcraft` name is retired - if it ever returns,
 it will be for something that is not a bench instrument (e.g. inventory).
 
-Windows USB prerequisite: every USB instrument needs a WinUSB driver —
+Windows USB prerequisite: every USB instrument needs a WinUSB driver -
 install with Zadig per device (Rigol 1ab1:04ce, Siglent f4ec:*). Without it
 `rusb` cannot open the device and `scope.usb` says so in `"error"`.
 
-## HAL traits (v2.1 — landed 2026-11-06)
+## HAL traits (v2.1 - landed 2026-11-06)
 
-## HAL traits (v2 — landed 2026-11-06)
+## HAL traits (v2 - landed 2026-11-06)
 
 - `printer.live`: Moonraker HTTP (`/server/info` + `/printer/info`, 3 s timeout,
   `MOONRAKER_URL` default `http://127.0.0.1:7125`) with Demo fallback. Toolhead
@@ -51,7 +51,7 @@ install with Zadig per device (Rigol 1ab1:04ce, Siglent f4ec:*). Without it
   Demo fallback. Never sends motion.
 - `bus.probe`: Bus Pirate text-mode `i` identity (`BUS_PIRATE_PORT`), read-only,
   Demo fallback. Binary-mode ADC lands in v3.
-- `scope.idn`: generic SCPI `*IDN?` over TCP — covers oscilloscopes, bench PSUs,
+- `scope.idn`: generic SCPI `*IDN?` over TCP - covers oscilloscopes, bench PSUs,
   DMMs with LAN (`SCOPE_ADDR=ip:5025`), Demo 8-sample sine when unreachable.
 - `logic.capture`: 4-pin (MOSI/MISO/CLK/CS) pattern sampler, `hz`/`samples`
   clamped, `samples_source: demo` until SUMP firmware lands (v3).

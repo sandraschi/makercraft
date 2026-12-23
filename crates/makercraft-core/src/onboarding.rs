@@ -1,6 +1,6 @@
 //! First-run onboarding & environment tool probe (roadmap E14 slice 1):
 //! Probes CAD/generator CLIs, slicers, embedded firmware tools, sigrok-cli, serial ports,
-//! loaded city packs, and `~/.craft/ai_config.json` (redacted — never echoes keys).
+//! loaded city packs, and `~/.craft/ai_config.json` (redacted - never echoes keys).
 
 use crate::device_bench::probe_device_bench_tools;
 use crate::geometry_source::find_on_path;

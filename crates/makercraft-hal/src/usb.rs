@@ -1,7 +1,7 @@
 //! USB bench instruments (v2.1, read-only).
 //!
 //! - USB oscilloscopes over USBTMC, hand-rolled on `rusb`. (`usbtmc 0.1.0`
-//!   on crates.io is an empty stub — zero deps, one `it_works` test — so per
+//!   on crates.io is an empty stub - zero deps, one `it_works` test - so per
 //!   the Jiffy-Port doctrine the ~40 lines of bulk framing live here.)
 //! - Logic analyzers via the `sigrok-cli` subprocess when present; an honest
 //!   `DOWN` receipt with a labeled Demo pattern when absent.
@@ -36,7 +36,7 @@ const BULK_TIMEOUT: Duration = Duration::from_millis(2000);
 const MAX_READ_LOOPS: usize = 64;
 const READ_CHUNK: usize = 4096;
 
-/// Build a DEV_DEP_MSG_OUT header. Pure — unit-tested.
+/// Build a DEV_DEP_MSG_OUT header. Pure - unit-tested.
 #[must_use]
 pub fn build_out_header(tag: u8, len: u32, eom: bool) -> [u8; HEADER_LEN] {
     let mut h = [0u8; HEADER_LEN];
@@ -150,7 +150,7 @@ struct UsbTmc {
 
 fn find_usbtmc(vid: u16, pid: u16) -> Result<UsbTmc, String> {
     let handle = rusb::open_device_with_vid_pid(vid, pid).ok_or_else(|| {
-        format!("USB {vid:04x}:{pid:04x} not found — cable on? WinUSB driver via Zadig installed?")
+        format!("USB {vid:04x}:{pid:04x} not found - cable on? WinUSB driver via Zadig installed?")
     })?;
     let device = handle.device();
     let cfg = device
@@ -258,7 +258,7 @@ fn demo_usb_scope(vid: u16, pid: u16, error: &str) -> Value {
         "idn": "DEMO,SCOPE-USB,0,v2.1-demo",
         "waveform": Value::Null,
         "error": error,
-        "hint": "USB scope needs WinUSB (Zadig) + cable; common Rigol 1ab1:04ce, Siglent f4ec:ee38 — pass vid/pid as decimals",
+        "hint": "USB scope needs WinUSB (Zadig) + cable; common Rigol 1ab1:04ce, Siglent f4ec:ee38 - pass vid/pid as decimals",
     })
 }
 
@@ -276,7 +276,7 @@ pub fn scope_usb(vid: u16, pid: u16) -> Value {
         return demo_usb_scope(
             vid,
             pid,
-            "claim failed — device busy (vendor app open?) or wrong driver (want WinUSB via Zadig)",
+            "claim failed - device busy (vendor app open?) or wrong driver (want WinUSB via Zadig)",
         );
     }
     let idn = match usbtmc_query(&mut t, "*IDN?") {
@@ -377,7 +377,7 @@ fn run_with_timeout(cli: &str, args: &[String], dur: Duration) -> Result<String,
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("spawn `{cli}`: {e} — install sigrok-cli or set SIGROK_CLI"))?;
+        .map_err(|e| format!("spawn `{cli}`: {e} - install sigrok-cli or set SIGROK_CLI"))?;
     let (tx, rx) = mpsc::channel();
     let mut stdout = child.stdout.take();
     std::thread::spawn(move || {
@@ -467,7 +467,7 @@ fn demo_logic_usb(engine: &str, hz: u32, samples: usize, error: &str, command: &
         "hz": hz,
         "samples": samples,
         "channels": channels,
-        "samples_source": "demo (sigrok engine DOWN — see error)",
+        "samples_source": "demo (sigrok engine DOWN - see error)",
         "error": error,
         "hint": "install sigrok-cli (https://sigrok.org/wiki/Downloads) and pass driver, e.g. saleae-logic8",
     })

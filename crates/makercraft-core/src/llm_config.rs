@@ -287,7 +287,7 @@ impl CraftAiConfig {
         }
     }
 
-    /// Presence-only key map — never returns plaintext secrets.
+    /// Presence-only key map - never returns plaintext secrets.
     #[must_use]
     pub fn keys_present(&self) -> BTreeMap<&'static str, bool> {
         ProviderId::ALL

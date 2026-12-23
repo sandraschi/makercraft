@@ -275,7 +275,7 @@ pub fn cnc_probe(port_opt: Option<String>) -> Value {
         Err(e) => return demo_cnc(&port, &format!("serial open failed: {e}")),
     };
     // DTR open resets most 3018 controllers: drain the boot banner first
-    // (grbl-mcp oracle: ~2 s), then ask. Best-effort — the `?` below is
+    // (grbl-mcp oracle: ~2 s), then ask. Best-effort - the `?` below is
     // the real gate.
     let mut drain = [0u8; 512];
     let _ = stream.read(&mut drain);
@@ -335,7 +335,7 @@ fn parse_grbl_state(raw: &str) -> String {
 }
 
 /// Normalize GRBL state + sub-states (`Hold:0`, `Door:3`) the way the
-/// firmware means them. Pure — cross-checked against the `grbl-mcp` oracle.
+/// firmware means them. Pure - cross-checked against the `grbl-mcp` oracle.
 fn normalize_grbl_state(s: &str) -> String {
     let head = s.split(':').next().unwrap_or("");
     match head {

@@ -96,7 +96,7 @@ pub fn check_laser_material(raw: &str) -> MaterialCheckReport {
             &["mdf", "hdf"],
             "MDF / HDF",
             0.15,
-            "Clean cut with dark edges; high dust/resin load—ensure full exhaust and air assist.",
+            "Clean cut with dark edges; high dust/resin load - ensure full exhaust and air assist.",
         ),
         (
             &["acrylic", "pmma", "plexiglas", "perspex"],
@@ -126,7 +126,7 @@ pub fn check_laser_material(raw: &str) -> MaterialCheckReport {
             &["delrin", "pom", "acetal"],
             "Acetal / Delrin (POM)",
             0.15,
-            "Cuts cleanly for gears/jigs; emits formaldehyde—strong extraction required.",
+            "Cuts cleanly for gears/jigs; emits formaldehyde - strong extraction required.",
         ),
         (
             &["anodized", "eloxiert"],
@@ -258,7 +258,7 @@ pub fn preflight_laser_file(
                     }
                     if d.entity_count > 5000 {
                         warnings.push(format!(
-                            "High entity count ({}) — check for duplicate/overlapping lines before cutting.",
+                            "High entity count ({}) - check for duplicate/overlapping lines before cutting.",
                             d.entity_count
                         ));
                     }
@@ -395,7 +395,7 @@ fn render_job_card(
     );
     let _ = writeln!(
         md,
-        "- **Material:** {} ({thickness_mm:.1} mm) — **ALLOWED**",
+        "- **Material:** {} ({thickness_mm:.1} mm) - **ALLOWED**",
         mat.canonical_name
     );
     if let Some(k) = mat.typical_kerf_mm {

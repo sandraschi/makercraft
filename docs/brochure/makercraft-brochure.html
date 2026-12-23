@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>MakerCraft v0.1.0 — Technical Brochure &amp; Operator Handbook</title>
+  <title>MakerCraft v0.1.0 - Technical Brochure &amp; Operator Handbook</title>
   <meta name="author" content="Sandra Schipal" />
   <style>
     @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
@@ -203,7 +203,7 @@
 <ul>
 <li><strong>Real G-code Parser</strong>: Modal G0/G1, G90/G91 absolute/relative, G20/G21 units, G2/G3 arc notice, <code>;</code> + <code>(...)</code> comments.</li>
 <li><strong>Safety Linter with Teeth</strong>: Envelope gates, rapid-plunge errors, depth limits, feedrate + nozzle-temp gates. <code>passes_safety</code> is real.</li>
-<li><strong>Machine Profiles</strong>: 3018-class CNC (300x180x45, GRBL 1.1h) and Ender-3-class printer (220x220x250, Klipper) — the declared reference rig.</li>
+<li><strong>Machine Profiles</strong>: 3018-class CNC (300x180x45, GRBL 1.1h) and Ender-3-class printer (220x220x250, Klipper) - the declared reference rig.</li>
 <li><strong>2D Toolpath Preview</strong>: Top-down XY, feed vs rapid coloring, wheel zoom + drag pan, bed outline, start/end dots.</li>
 <li><strong>Klipper / Moonraker 3D Printing</strong>: Direct feedrate, temperature, and kinematic monitoring.</li>
 <li><strong>GRBL CNC Router Control</strong>: Toolhead coordinates, spindle speed, sub-zero plunge safety linting.</li>
@@ -233,15 +233,15 @@ cargo test
 ./target/debug/makercraft-cli.exe check sample.gcode   # exit 2 when unsafe (CI gate)
 ./target/debug/makercraft-cli.exe estimate sample.gcode --profile printer
 </pre>
-<h2 class="section-title">Status — does today / next week / non-goals</h2>
+<h2 class="section-title">Status - does today / next week / non-goals</h2>
 <p><strong>Does today:</strong> 4-crate Rust workspace (HAL first); fabrication-bench</p>
 <p>positioning (Klipper/GRBL/bus-probe); 9 test fns.</p>
 <p><strong>Next week:</strong> PRD (HAL traits, sim-first, safety/confirm gates, benchcraft</p>
 <p>boundary); toolpath fixture tests (model → G-code); toolpath-sim recipe.</p>
 <p><strong>Non-goals:</strong> no hardware in CI (<code>sim</code> receipts); heaters/spindles/motion</p>
 <p>behind confirm gates.</p>
-<h2 class="section-title">Lineage — the Storytold craft-app pattern</h2>
-<p>Storytold ArtCraft (storytold/artcraft — &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
+<h2 class="section-title">Lineage - the Storytold craft-app pattern</h2>
+<p>Storytold ArtCraft (storytold/artcraft - &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
 
   <div class="page-break"></div><h2 class="section-title">Product Requirements &amp; Architecture Specification</h2><h2 class="section-title">Problem</h2>
 <p>Hobby fabrication runs three disconnected worlds: Klipper/Moonraker printers,</p>
@@ -250,7 +250,7 @@ cargo test
 <p>local-first bench lints a toolpath *before* it touches stock.</p>
 <h2 class="section-title">What it does</h2>
 <ul>
-<li><strong>Parse:</strong> real G-code — modal <code>G0/G1</code>, <code>G90/G91</code>, <code>G20/G21</code>, <code>G2/G3</code> arc</li>
+<li><strong>Parse:</strong> real G-code - modal <code>G0/G1</code>, <code>G90/G91</code>, <code>G20/G21</code>, <code>G2/G3</code> arc</li>
 </ul>
 <p>notice, <code>;</code> + <code>(...)</code> comments. Bare coords repeat the modal motion.</p>
 <ul>
@@ -273,13 +273,13 @@ cargo test
 <p>One bench, one binary. USB oscilloscopes and USB analyzers are MakerCraft</p>
 <p>HAL drivers, not a new repo: the Command bus scales by variant, and a second</p>
 <p>repo would duplicate the GUI, CLI, MCP framing, and reference rig for zero</p>
-<p>separation benefit. The <code>benchcraft</code> name is retired — if it ever returns,</p>
+<p>separation benefit. The <code>benchcraft</code> name is retired - if it ever returns,</p>
 <p>it will be for something that is not a bench instrument (e.g. inventory).</p>
-<p>Windows USB prerequisite: every USB instrument needs a WinUSB driver —</p>
+<p>Windows USB prerequisite: every USB instrument needs a WinUSB driver -</p>
 <p>install with Zadig per device (Rigol 1ab1:04ce, Siglent f4ec:*). Without it</p>
 <p><code>rusb</code> cannot open the device and <code>scope.usb</code> says so in <code>&quot;error&quot;</code>.</p>
-<h2 class="section-title">HAL traits (v2.1 — landed 2026-11-06)</h2>
-<h2 class="section-title">HAL traits (v2 — landed 2026-11-06)</h2>
+<h2 class="section-title">HAL traits (v2.1 - landed 2026-11-06)</h2>
+<h2 class="section-title">HAL traits (v2 - landed 2026-11-06)</h2>
 <ul>
 <li><code>printer.live</code>: Moonraker HTTP (<code>/server/info</code> + <code>/printer/info</code>, 3 s timeout,</li>
 </ul>
@@ -294,7 +294,7 @@ cargo test
 </ul>
 <p>Demo fallback. Binary-mode ADC lands in v3.</p>
 <ul>
-<li><code>scope.idn</code>: generic SCPI <code>*IDN?</code> over TCP — covers oscilloscopes, bench PSUs,</li>
+<li><code>scope.idn</code>: generic SCPI <code>*IDN?</code> over TCP - covers oscilloscopes, bench PSUs,</li>
 </ul>
 <p>DMMs with LAN (<code>SCOPE_ADDR=ip:5025</code>), Demo 8-sample sine when unreachable.</p>
 <ul>

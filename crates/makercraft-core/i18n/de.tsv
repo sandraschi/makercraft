@@ -149,3 +149,38 @@
 @id	np.err.toml	TOML kann nicht geschrieben werden: {error}
 @id	ui.status_ready	Fertigungswerkbank bereit
 @id	ui.machine_profile	Maschinenprofil
+@id	status.undo	G-code-Änderung rückgängig gemacht
+@id	status.redo	G-code-Änderung wiederholt
+@id	status.executed	{label} ausgeführt
+@id	status.estop_latched	NOT-AUS EINGERASTET
+@id	status.estop_latched_esc	NOT-AUS EINGERASTET (Esc)
+@id	status.estop_cut	NOT-AUS: ALLE MOTOREN ABGESCHALTET
+@id	status.estop_cleared	NOT-AUS aufgehoben - Maschinen BEREIT
+@id	status.lint_pass	BESTANDEN: {segments} Segmente, {travel} mm Weg, ~{minutes} min | {warnings} Warnungen
+@id	status.lint_fail	NICHT BESTANDEN: {errors} Fehler, {warnings} Warnungen - siehe Sicherheitsprüfung
+@id	status.lint_error	Prüffehler: {error}
+@id	status.stl_loaded	STL {name} geladen ({count} Dreiecke)
+@id	status.stl_parse_failed	STL konnte nicht gelesen werden: {error}
+@id	status.stl_drop_failed	Ablegen der STL fehlgeschlagen: {error}
+@id	status.dropped	{path} abgelegt und geladen
+@id	status.drop_failed	Ablegen fehlgeschlagen: {error}
+@id	status.copied	G-code in die Zwischenablage kopiert
+@id	status.g92	G92 X0 Y0 Z0 vorangestellt
+@id	status.material	Material: {name}
+@id	status.loaded_safe_square	Sicheres 3018-CNC-Quadrat geladen
+@id	status.loaded_klipper_frame	Klipper-Kalibrierrahmen geladen
+@id	status.created_project	Projekt angelegt in {path}
+@id	status.selected	{name} ausgewählt
+@id	status.stl3d_loaded	3D-STL geladen: {name}
+@id	status.stl_load_failed	STL konnte nicht geladen werden: {error}
+@id	status.bench_location	Werkbank-Standort: {location} ({tier})
+@id	status.ports	{count} serielle Schnittstelle(n) erkannt
+@id	status.bench_saved	bench.json gespeichert
+@id	status.save_failed	Speichern fehlgeschlagen: {error}
+@id	status.loaded_file	{path} geladen
+@id	status.open_failed	Öffnen fehlgeschlagen: {error}
+@id	status.saved_file	{path} gespeichert
+@id	status.signed_in	Angemeldet als {name}
+@id	status.welcome_project	Projektbereich, Build-Gates und Kanban bereit
+@id	status.welcome_laser	CO2-Laser-Sicherheitswerkbank bereit
+@id	status.welcome_demo	3D-Kalibrier-STL und G2-Bogen-Demo geladen

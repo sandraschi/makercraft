@@ -1,5 +1,14 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-23 - Top bar status messages in the translation catalog
+
+- **Catalog rows:** the 35 messages the top bar status shows (file loaded or saved, STL loaded,
+  lint result, emergency stop, bench settings, sign-in and so on) are rows (`status.*`) and
+  follow the language picker. German is machine translated and unreviewed. A message keeps the
+  language it was written in until the next one replaces it. Names inside a message (material,
+  workshop station, gear tier) and error details from the system stay English.
+- **Test:** every status id used in `main.rs` must have an English and a German row.
+
 ## 2026-12-23 - New Project refusal reasons in the translation catalog
 
 - **Catalog rows:** the reasons a project is refused (missing name, missing choice, folder not

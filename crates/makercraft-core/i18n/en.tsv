@@ -149,3 +149,38 @@
 @id	np.err.toml	cannot write TOML: {error}
 @id	ui.status_ready	Fabrication Bench Ready
 @id	ui.machine_profile	Machine Profile
+@id	status.undo	Undid G-code edit
+@id	status.redo	Redid G-code edit
+@id	status.executed	Executed {label}
+@id	status.estop_latched	EMERGENCY STOP LATCHED
+@id	status.estop_latched_esc	EMERGENCY STOP LATCHED (Esc)
+@id	status.estop_cut	EMERGENCY STOP: ALL MOTORS CUT
+@id	status.estop_cleared	ESTOP cleared - machines READY
+@id	status.lint_pass	PASS: {segments} segs, {travel}mm travel, ~{minutes}min | {warnings} warnings
+@id	status.lint_fail	FAIL: {errors} errors, {warnings} warnings - see Safety tab
+@id	status.lint_error	Lint error: {error}
+@id	status.stl_loaded	Loaded STL {name} ({count} tris)
+@id	status.stl_parse_failed	STL parse failed: {error}
+@id	status.stl_drop_failed	Drop STL failed: {error}
+@id	status.dropped	Dropped & loaded {path}
+@id	status.drop_failed	Drop failed: {error}
+@id	status.copied	Copied G-code to clipboard
+@id	status.g92	Prepended G92 X0 Y0 Z0
+@id	status.material	Material: {name}
+@id	status.loaded_safe_square	Loaded Safe 3018 CNC Square
+@id	status.loaded_klipper_frame	Loaded Klipper Calibration Frame
+@id	status.created_project	Created project in {path}
+@id	status.selected	Selected {name}
+@id	status.stl3d_loaded	Loaded 3D STL: {name}
+@id	status.stl_load_failed	STL load failed: {error}
+@id	status.bench_location	Bench location: {location} ({tier})
+@id	status.ports	Detected {count} serial port(s)
+@id	status.bench_saved	Saved bench.json
+@id	status.save_failed	Save failed: {error}
+@id	status.loaded_file	Loaded {path}
+@id	status.open_failed	Open failed: {error}
+@id	status.saved_file	Saved {path}
+@id	status.signed_in	Signed in as {name}
+@id	status.welcome_project	Project Workspace, Build Gates & Kanban ready
+@id	status.welcome_laser	CO2 Laser Safety Workbench ready
+@id	status.welcome_demo	Loaded 3D Calibration STL + G2 Arc Demo

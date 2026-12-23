@@ -263,12 +263,18 @@ impl MakerCraftApp {
         }
     }
 
+    /// A top bar status message in the active language: catalog row `status.<id>` with its
+    /// `{name}` placeholders filled. It keeps the language it was written in until replaced.
+    fn status_text(id: &str, args: &[(&str, &str)]) -> String {
+        makercraft_core::i18n::fmt(&makercraft_core::i18n::tr(&format!("status.{id}")), args)
+    }
+
     fn undo_gcode(&mut self) {
         if let Some(prev) = self.undo_stack.pop() {
             self.redo_stack.push(self.gcode_buffer.clone());
             self.gcode_buffer = prev;
             self.analyze();
-            self.status_msg = "Undid G-code edit".to_string();
+            self.status_msg = Self::status_text("undo", &[]);
         }
     }
 
@@ -277,7 +283,7 @@ impl MakerCraftApp {
             self.undo_stack.push(self.gcode_buffer.clone());
             self.gcode_buffer = next;
             self.analyze();
-            self.status_msg = "Redid G-code edit".to_string();
+            self.status_msg = Self::status_text("redo", &[]);
         }
     }
 
@@ -285,7 +291,7 @@ impl MakerCraftApp {
         let val = dispatch(cmd);
         self.last_probe_json =
             serde_json::to_string_pretty(&val).unwrap_or_else(|_| val.to_string());
-        self.status_msg = format!("Executed {label}");
+        self.status_msg = Self::status_text("executed", &[("label", label)]);
     }
 
     fn execute_palette_cmd(&mut self, id: &str) {
@@ -349,7 +355,7 @@ impl MakerCraftApp {
             "docs" => self.show_docs = true,
             "estop" => {
                 self.estop = true;
-                self.status_msg = "EMERGENCY STOP LATCHED".to_string();
+                self.status_msg = Self::status_text("estop_latched", &[]);
             }
             _ => {}
         }
@@ -369,24 +375,28 @@ impl MakerCraftApp {
         match MakerEngine::lint_gcode_with_profile(&self.gcode_buffer, &self.profile()) {
             Ok(report) => {
                 self.status_msg = if report.passes_safety {
-                    format!(
-                        "PASS: {} segs, {:.1}mm travel, ~{:.1}min | {} warnings",
-                        report.segment_count,
-                        report.travel_distance_mm,
-                        report.estimated_minutes,
-                        report.warnings.len()
+                    Self::status_text(
+                        "lint_pass",
+                        &[
+                            ("segments", &report.segment_count.to_string()),
+                            ("travel", &format!("{:.1}", report.travel_distance_mm)),
+                            ("minutes", &format!("{:.1}", report.estimated_minutes)),
+                            ("warnings", &report.warnings.len().to_string()),
+                        ],
                     )
                 } else {
-                    format!(
-                        "FAIL: {} errors, {} warnings - see Safety tab",
-                        report.errors.len(),
-                        report.warnings.len()
+                    Self::status_text(
+                        "lint_fail",
+                        &[
+                            ("errors", &report.errors.len().to_string()),
+                            ("warnings", &report.warnings.len().to_string()),
+                        ],
                     )
                 };
                 self.lint_report = Some(report);
             }
             Err(e) => {
-                self.status_msg = format!("Lint error: {e}");
+                self.status_msg = Self::status_text("lint_error", &[("error", &e.to_string())]);
             }
         }
     }
@@ -542,19 +552,29 @@ impl eframe::App for MakerCraftApp {
                                 .unwrap_or("part.stl");
                             match parse_stl(name, &bytes) {
                                 Ok(mesh) => {
-                                    self.status_msg = format!(
-                                        "Loaded STL {} ({} tris)",
-                                        mesh.name,
-                                        mesh.triangles.len()
+                                    self.status_msg = Self::status_text(
+                                        "stl_loaded",
+                                        &[
+                                            ("name", &mesh.name),
+                                            ("count", &mesh.triangles.len().to_string()),
+                                        ],
                                     );
                                     self.stl_mesh = Some(mesh);
                                     self.preview_3d = true;
                                     self.active_tab = BenchTab::Preview;
                                 }
-                                Err(e) => self.status_msg = format!("STL parse failed: {e}"),
+                                Err(e) => {
+                                    self.status_msg = Self::status_text(
+                                        "stl_parse_failed",
+                                        &[("error", &e.to_string())],
+                                    )
+                                }
                             }
                         }
-                        Err(e) => self.status_msg = format!("Drop STL failed: {e}"),
+                        Err(e) => {
+                            self.status_msg =
+                                Self::status_text("stl_drop_failed", &[("error", &e.to_string())])
+                        }
                     }
                 } else {
                     match std::fs::read_to_string(path) {
@@ -562,10 +582,14 @@ impl eframe::App for MakerCraftApp {
                             self.file_path_input = path.to_string_lossy().to_string();
                             self.set_gcode(contents);
                             self.active_tab = BenchTab::Preview;
-                            self.status_msg = format!("Dropped & loaded {}", path.display());
+                            self.status_msg = Self::status_text(
+                                "dropped",
+                                &[("path", &path.display().to_string())],
+                            );
                         }
                         Err(e) => {
-                            self.status_msg = format!("Drop failed: {e}");
+                            self.status_msg =
+                                Self::status_text("drop_failed", &[("error", &e.to_string())]);
                         }
                     }
                 }
@@ -621,7 +645,7 @@ impl eframe::App for MakerCraftApp {
             if i.key_pressed(egui::Key::Escape) && !self.show_command_palette && !self.welcome.open
             {
                 self.estop = true;
-                self.status_msg = "EMERGENCY STOP LATCHED (Esc)".to_string();
+                self.status_msg = Self::status_text("estop_latched_esc", &[]);
             }
         });
 
@@ -671,7 +695,7 @@ impl eframe::App for MakerCraftApp {
                     ui.separator();
                     if ui.button("Copy G-code to Clipboard").clicked() {
                         ui.ctx().copy_text(self.gcode_buffer.clone());
-                        self.status_msg = "Copied G-code to clipboard".to_string();
+                        self.status_msg = Self::status_text("copied", &[]);
                         ui.close();
                     }
                     if ui.button("LLM & Bench Preferences...").clicked() {
@@ -779,7 +803,7 @@ impl eframe::App for MakerCraftApp {
                     if ui.button("Prepend Work Zero (G92 X0 Y0 Z0)").clicked() {
                         let next = format!("G92 X0 Y0 Z0\n{}", self.gcode_buffer);
                         self.set_gcode(next);
-                        self.status_msg = "Prepended G92 X0 Y0 Z0".to_string();
+                        self.status_msg = Self::status_text("g92", &[]);
                         ui.close();
                     }
                     if ui.button("Basic Auth / Operator Sign-In...").clicked() {
@@ -822,12 +846,12 @@ impl eframe::App for MakerCraftApp {
                     ui.separator();
                     if ui.button("Emergency Stop (Esc)").clicked() {
                         self.estop = true;
-                        self.status_msg = "EMERGENCY STOP: ALL MOTORS CUT".to_string();
+                        self.status_msg = Self::status_text("estop_cut", &[]);
                         ui.close();
                     }
                     if ui.button("Reset E-Stop").clicked() {
                         self.estop = false;
-                        self.status_msg = "ESTOP cleared - machines READY".to_string();
+                        self.status_msg = Self::status_text("estop_cleared", &[]);
                         ui.close();
                     }
                 });
@@ -1045,7 +1069,8 @@ impl eframe::App for MakerCraftApp {
                                     .selectable_value(&mut self.filament_material, *m, m.label())
                                     .clicked()
                                 {
-                                    self.status_msg = format!("Material: {}", m.label());
+                                    self.status_msg =
+                                        Self::status_text("material", &[("name", m.label())]);
                                 }
                             }
                         });
@@ -1110,7 +1135,7 @@ impl eframe::App for MakerCraftApp {
                     DashboardAction::LoadSafeCnc => {
                         self.active_profile = ActiveProfile::Cnc3018;
                         self.set_gcode("G90\nG21\nG0 Z25.0 F3000\nG1 X20 Y20 F1200\nG1 Z-1.0 F300\nG1 X80 Y20\nG1 X80 Y80\nG1 X20 Y80\nG1 X20 Y20\nG0 Z25\nM2".to_string());
-                        self.status_msg = "Loaded Safe 3018 CNC Square".to_string();
+                        self.status_msg = Self::status_text("loaded_safe_square", &[]);
                     }
                     DashboardAction::LoadBadPlungeDemo => {
                         self.active_profile = ActiveProfile::Cnc3018;
@@ -1120,7 +1145,7 @@ impl eframe::App for MakerCraftApp {
                     DashboardAction::LoadPrinterCalibration => {
                         self.active_profile = ActiveProfile::Ender3Klipper;
                         self.set_gcode("G90\nG21\nM104 S205\nM140 S60\nG0 Z0.3 F3000\nG1 X20 Y20 F1500\nG1 X120 Y20 E4.0\nG1 X120 Y120 E8.0\nG1 X20 Y120 E12.0\nG1 X20 Y20 E16.0\nG0 Z20\nM104 S0\nM140 S0\nM2".to_string());
-                        self.status_msg = "Loaded Klipper Calibration Frame".to_string();
+                        self.status_msg = Self::status_text("loaded_klipper_frame", &[]);
                     }
                     DashboardAction::SelectCncProfile => {
                         self.active_profile = ActiveProfile::Cnc3018;
@@ -1148,7 +1173,7 @@ impl eframe::App for MakerCraftApp {
                     self.project_tab.dir_input = dir.display().to_string();
                     self.project_tab.scan();
                     self.active_tab = BenchTab::Project;
-                    self.status_msg = format!("Created project in {}", dir.display());
+                    self.status_msg = Self::status_text("created_project", &[("path", &dir.display().to_string())]);
                 }
             }
             BenchTab::Workshop => {
@@ -1163,14 +1188,14 @@ impl eframe::App for MakerCraftApp {
                     match draw_workshop_panorama(ui, avail_w, self.estop, self.selected_station) {
                         WorkshopAction::SelectHardware(kind) => {
                             self.selected_station = Some(kind);
-                            self.status_msg = format!("Selected {}", kind.title());
+                            self.status_msg = Self::status_text("selected", &[("name", kind.title())]);
                         }
                         WorkshopAction::ToggleEstop => {
                             self.estop = !self.estop;
                             self.status_msg = if self.estop {
-                                "EMERGENCY STOP LATCHED".to_string()
+                                Self::status_text("estop_latched", &[])
                             } else {
-                                "ESTOP cleared - machines READY".to_string()
+                                Self::status_text("estop_cleared", &[])
                             };
                         }
                         WorkshopAction::None => {}
@@ -1557,10 +1582,10 @@ impl eframe::App for MakerCraftApp {
                                 self.stl_mesh = Some(mesh);
                                 self.preview_3d = true;
                                 self.active_tab = BenchTab::Preview;
-                                self.status_msg = format!("Loaded 3D STL: {name}");
+                                self.status_msg = Self::status_text("stl3d_loaded", &[("name", name)]);
                             }
                             Err(e) => {
-                                self.status_msg = format!("STL load failed: {e}");
+                                self.status_msg = Self::status_text("stl_load_failed", &[("error", &e.to_string())]);
                             }
                         }
                     }
@@ -1590,10 +1615,12 @@ impl eframe::App for MakerCraftApp {
                                     .clicked()
                                 {
                                     self.bench_cfg.apply_location_preset(preset);
-                                    self.status_msg = format!(
-                                        "Bench location: {} ({})",
-                                        self.bench_cfg.active_location,
-                                        self.bench_cfg.gear_tier.label()
+                                    self.status_msg = Self::status_text(
+                                        "bench_location",
+                                        &[
+                                            ("location", &self.bench_cfg.active_location.to_string()),
+                                            ("tier", self.bench_cfg.gear_tier.label()),
+                                        ],
                                     );
                                 }
                             }
@@ -1622,18 +1649,18 @@ impl eframe::App for MakerCraftApp {
                                     .unwrap_or_default();
                                 self.last_probe_json =
                                     serde_json::to_string_pretty(&v).unwrap_or_default();
-                                self.status_msg = format!(
-                                    "Detected {} serial port(s)",
-                                    self.detected_ports.len()
+                                self.status_msg = Self::status_text(
+                                    "ports",
+                                    &[("count", &self.detected_ports.len().to_string())],
                                 );
                             }
                             if ui.small_button("Save Bench").clicked() {
                                 match self.bench_cfg.save(&BenchConfig::default_path()) {
                                     Ok(()) => {
-                                        self.status_msg = "Saved bench.json".to_string();
+                                        self.status_msg = Self::status_text("bench_saved", &[]);
                                     }
                                     Err(e) => {
-                                        self.status_msg = format!("Save failed: {e}");
+                                        self.status_msg = Self::status_text("save_failed", &[("error", &e.to_string())]);
                                     }
                                 }
                             }
@@ -1673,12 +1700,12 @@ impl eframe::App for MakerCraftApp {
                         if self.estop {
                             if ui.button("Reset ESTOP").clicked() {
                                 self.estop = false;
-                                self.status_msg = "ESTOP cleared - machines READY".to_string();
+                                self.status_msg = Self::status_text("estop_cleared", &[]);
                             }
                             ui.colored_label(skin_bridge::ink(ui.ctx()).danger,"ESTOP ACTIVE - all motion cut");
                         } else if ui.button("Emergency Kill All Spindles").clicked() {
                             self.estop = true;
-                            self.status_msg = "EMERGENCY STOP: ALL MOTORS CUT".to_string();
+                            self.status_msg = Self::status_text("estop_cut", &[]);
                         }
                         if ui.button("Probe Klipper (Moonraker)").clicked() {
                             self.run_command(
@@ -2040,22 +2067,33 @@ impl eframe::App for MakerCraftApp {
                                     Ok(contents) => {
                                         self.set_gcode(contents);
                                         self.active_tab = BenchTab::Preview;
-                                        self.status_msg =
-                                            format!("Loaded {}", self.file_path_input);
+                                        self.status_msg = Self::status_text(
+                                            "loaded_file",
+                                            &[("path", &self.file_path_input)],
+                                        );
                                         self.file_modal_is_open = None;
                                     }
                                     Err(e) => {
-                                        self.status_msg = format!("Open failed: {e}");
+                                        self.status_msg = Self::status_text(
+                                            "open_failed",
+                                            &[("error", &e.to_string())],
+                                        );
                                     }
                                 }
                             } else {
                                 match std::fs::write(&self.file_path_input, &self.gcode_buffer) {
                                     Ok(()) => {
-                                        self.status_msg = format!("Saved {}", self.file_path_input);
+                                        self.status_msg = Self::status_text(
+                                            "saved_file",
+                                            &[("path", &self.file_path_input)],
+                                        );
                                         self.file_modal_is_open = None;
                                     }
                                     Err(e) => {
-                                        self.status_msg = format!("Save failed: {e}");
+                                        self.status_msg = Self::status_text(
+                                            "save_failed",
+                                            &[("error", &e.to_string())],
+                                        );
                                     }
                                 }
                             }
@@ -2094,7 +2132,8 @@ impl eframe::App for MakerCraftApp {
                         if ui.button("Confirm").clicked() && !self.auth_username.is_empty() {
                             self.is_authenticated = true;
                             self.show_auth_modal = false;
-                            self.status_msg = format!("Signed in as {}", self.auth_username);
+                            self.status_msg =
+                                Self::status_text("signed_in", &[("name", &self.auth_username)]);
                             self.auth_password_input.clear();
                         }
                         if ui.button("Cancel").clicked() {
@@ -2129,12 +2168,12 @@ impl eframe::App for MakerCraftApp {
                 if !self.project_tab.dir_input.trim().is_empty() {
                     self.project_tab.scan();
                 }
-                self.status_msg = "Project Workspace, Build Gates & Kanban ready".to_string();
+                self.status_msg = Self::status_text("welcome_project", &[]);
             }
             WelcomeAction::OpenLaserWorkbench => {
                 self.dxf_calc.laser.show_laser_mode = true;
                 self.active_tab = BenchTab::DxfCalc;
-                self.status_msg = "CO2 Laser Safety Workbench ready".to_string();
+                self.status_msg = Self::status_text("welcome_laser", &[]);
             }
             WelcomeAction::LaunchDemo3d => {
                 self.active_profile = ActiveProfile::Cnc3018;
@@ -2142,7 +2181,7 @@ impl eframe::App for MakerCraftApp {
                 self.stl_mesh = Some(sample_calibration_part_stl());
                 self.preview_3d = true;
                 self.active_tab = BenchTab::Preview;
-                self.status_msg = "Loaded 3D Calibration STL + G2 Arc Demo".to_string();
+                self.status_msg = Self::status_text("welcome_demo", &[]);
             }
             WelcomeAction::EnterWorkspace | WelcomeAction::None => {}
         }
@@ -2208,4 +2247,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Box::new(|_cc| Ok(Box::new(app))),
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use makercraft_core::i18n::{t, Lang};
+
+    /// Every status id this file asks for has an English and a German catalog row.
+    #[test]
+    fn every_status_message_has_catalog_rows() {
+        // The call is written split in two here so this test does not find itself.
+        let needle = ["status_text", "("].concat();
+        let mut ids: Vec<&str> = include_str!("main.rs")
+            .split(needle.as_str())
+            .skip(1)
+            .filter_map(|rest| rest.trim_start().strip_prefix('"'))
+            .filter_map(|rest| rest.split('"').next())
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert!(ids.len() >= 30, "found only {} status ids", ids.len());
+        for id in ids {
+            let key = format!("status.{id}");
+            assert_ne!(t(Lang::En, &key), key, "no en row {key}");
+            assert_ne!(t(Lang::De, &key), key, "no de row {key}");
+        }
+        assert_eq!(t(Lang::De, "status.bench_saved"), "bench.json gespeichert");
+    }
 }

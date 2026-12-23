@@ -149,3 +149,38 @@
 @id	np.err.toml	‏[{error} :LMOT etirw tonnac]‎
 @id	ui.status_ready	‏[ydaeR hcneB noitacirbaF]‎
 @id	ui.machine_profile	‏[eliforP enihcaM]‎
+@id	status.undo	‏[tide edoc-G didnU]‎
+@id	status.redo	‏[tide edoc-G dideR]‎
+@id	status.executed	‏[{label} detucexE]‎
+@id	status.estop_latched	‏[DEHCTAL POTS YCNEGREME]‎
+@id	status.estop_latched_esc	‏[)csE( DEHCTAL POTS YCNEGREME]‎
+@id	status.estop_cut	‏[TUC SROTOM LLA :POTS YCNEGREME]‎
+@id	status.estop_cleared	‏[YDAER senihcam - deraelc POTSE]‎
+@id	status.lint_pass	‏[sgninraw {warnings} | nim{minutes}~ ,levart mm{travel} ,sges {segments} :SSAP]‎
+@id	status.lint_fail	‏[bat ytefaS ees - sgninraw {warnings} ,srorre {errors} :LIAF]‎
+@id	status.lint_error	‏[{error} :rorre tniL]‎
+@id	status.stl_loaded	‏[)sirt {count}( {name} LTS dedaoL]‎
+@id	status.stl_parse_failed	‏[{error} :deliaf esrap LTS]‎
+@id	status.stl_drop_failed	‏[{error} :deliaf LTS porD]‎
+@id	status.dropped	‏[{path} dedaol & depporD]‎
+@id	status.drop_failed	‏[{error} :deliaf porD]‎
+@id	status.copied	‏[draobpilc ot edoc-G deipoC]‎
+@id	status.g92	‏[0Z 0Y 0X 29G dedneperP]‎
+@id	status.material	‏[{name} :lairetaM]‎
+@id	status.loaded_safe_square	‏[erauqS CNC 8103 efaS dedaoL]‎
+@id	status.loaded_klipper_frame	‏[emarF noitarbilaC reppilK dedaoL]‎
+@id	status.created_project	‏[{path} ni tcejorp detaerC]‎
+@id	status.selected	‏[{name} detceleS]‎
+@id	status.stl3d_loaded	‏[{name} :LTS D3 dedaoL]‎
+@id	status.stl_load_failed	‏[{error} :deliaf daol LTS]‎
+@id	status.bench_location	‏[){tier}( {location} :noitacol hcneB]‎
+@id	status.ports	‏[)s(trop laires {count} detceteD]‎
+@id	status.bench_saved	‏[nosj.hcneb devaS]‎
+@id	status.save_failed	‏[{error} :deliaf evaS]‎
+@id	status.loaded_file	‏[{path} dedaoL]‎
+@id	status.open_failed	‏[{error} :deliaf nepO]‎
+@id	status.saved_file	‏[{path} devaS]‎
+@id	status.signed_in	‏[{name} sa ni dengiS]‎
+@id	status.welcome_project	‏[ydaer nabnaK & setaG dliuB ,ecapskroW tcejorP]‎
+@id	status.welcome_laser	‏[ydaer hcnebkroW ytefaS resaL 2OC]‎
+@id	status.welcome_demo	‏[omeD crA 2G + LTS noitarbilaC D3 dedaoL]‎

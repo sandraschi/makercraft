@@ -184,3 +184,5 @@
 @id	status.welcome_project	Project Workspace, Build Gates & Kanban ready
 @id	status.welcome_laser	CO2 Laser Safety Workbench ready
 @id	status.welcome_demo	Loaded 3D Calibration STL + G2 Arc Demo
+@id	status.book_written	Wrote {path}
+@id	status.book_write_failed	Write failed: {error}

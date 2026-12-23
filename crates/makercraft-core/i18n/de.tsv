@@ -184,3 +184,5 @@
 @id	status.welcome_project	Projektbereich, Build-Gates und Kanban bereit
 @id	status.welcome_laser	CO2-Laser-Sicherheitswerkbank bereit
 @id	status.welcome_demo	3D-Kalibrier-STL und G2-Bogen-Demo geladen
+@id	status.book_written	{path} geschrieben
+@id	status.book_write_failed	Schreiben fehlgeschlagen: {error}

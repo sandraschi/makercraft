@@ -184,3 +184,5 @@
 @id	status.welcome_project	‏[ydaer nabnaK & setaG dliuB ,ecapskroW tcejorP]‎
 @id	status.welcome_laser	‏[ydaer hcnebkroW ytefaS resaL 2OC]‎
 @id	status.welcome_demo	‏[omeD crA 2G + LTS noitarbilaC D3 dedaoL]‎
+@id	status.book_written	‏[{path} etorW]‎
+@id	status.book_write_failed	‏[{error} :deliaf etirW]‎

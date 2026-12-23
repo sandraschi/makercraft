@@ -10,6 +10,11 @@ use eframe::egui;
 use makercraft_core::{dispatch, Command};
 use serde_json::Value;
 
+/// Status line text from catalog row `status.<id>` in the active language.
+fn status_text(id: &str, args: &[(&str, &str)]) -> String {
+    makercraft_core::i18n::fmt(&makercraft_core::i18n::tr(&format!("status.{id}")), args)
+}
+
 /// Draw a rounded status pill badge with WCAG-legible text.
 pub fn pill_badge(ui: &mut egui::Ui, bg: egui::Color32, fg: egui::Color32, text: &str) {
     egui::Frame::new()
@@ -226,9 +231,9 @@ impl BuildWorkbenchState {
                     confirm: true,
                 });
                 if let Some(p) = res["written_path"].as_str() {
-                    self.status_msg = Some(format!("Wrote {p}"));
+                    self.status_msg = Some(status_text("book_written", &[("path", p)]));
                 } else if let Some(err) = res["error"].as_str() {
-                    self.status_msg = Some(format!("Write failed: {err}"));
+                    self.status_msg = Some(status_text("book_write_failed", &[("error", err)]));
                 }
                 self.book_json = Some(res);
             }

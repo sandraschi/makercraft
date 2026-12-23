@@ -184,3 +184,5 @@
 @id	status.welcome_project	[Pröjëct Wörkspâcë, Büîld Gâtës & Kâñbâñ rëâdy one two]
 @id	status.welcome_laser	[CÖ2 Lâsër Sâfëty Wörkbëñch rëâdy one two]
 @id	status.welcome_demo	[Löâdëd 3D Câlîbrâtîöñ STL + G2 Ärc Dëmö one two]
+@id	status.book_written	[Wrötë {path} one]
+@id	status.book_write_failed	[Wrîtë fâîlëd: {error} one]

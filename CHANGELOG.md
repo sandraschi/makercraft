@@ -1,5 +1,13 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Build workbench status line in the translation catalog
+
+- **Catalog rows:** the two messages under the Plan & Book buttons ("Wrote ..." and
+  "Write failed: ...") are rows (`status.book_written`, `status.book_write_failed`) and follow
+  the language picker. German is machine translated and unreviewed. The error detail inside the
+  second message stays English. The rest of the workbench panels is still English.
+- **Test:** the status row test now also reads `workbench_panels.rs`.
+
 ## 2026-12-23 - Top bar status messages in the translation catalog
 
 - **Catalog rows:** the 35 messages the top bar status shows (file loaded or saved, STL loaded,

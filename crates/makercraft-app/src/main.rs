@@ -2253,25 +2253,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 mod tests {
     use makercraft_core::i18n::{t, Lang};
 
-    /// Every status id this file asks for has an English and a German catalog row.
+    /// Every status id this file and the workbench panels ask for has an English and a German catalog row.
     #[test]
     fn every_status_message_has_catalog_rows() {
         // The call is written split in two here so this test does not find itself.
         let needle = ["status_text", "("].concat();
-        let mut ids: Vec<&str> = include_str!("main.rs")
-            .split(needle.as_str())
-            .skip(1)
+        let sources = [include_str!("main.rs"), include_str!("workbench_panels.rs")];
+        let mut ids: Vec<&str> = sources
+            .iter()
+            .flat_map(|source| source.split(needle.as_str()).skip(1))
             .filter_map(|rest| rest.trim_start().strip_prefix('"'))
             .filter_map(|rest| rest.split('"').next())
             .collect();
         ids.sort_unstable();
         ids.dedup();
         assert!(ids.len() >= 30, "found only {} status ids", ids.len());
+        let ids_seen = ids.clone();
         for id in ids {
             let key = format!("status.{id}");
             assert_ne!(t(Lang::En, &key), key, "no en row {key}");
             assert_ne!(t(Lang::De, &key), key, "no de row {key}");
         }
         assert_eq!(t(Lang::De, "status.bench_saved"), "bench.json gespeichert");
+        assert!(
+            ids_seen.contains(&"book_written"),
+            "workbench panel ids not scanned"
+        );
     }
 }

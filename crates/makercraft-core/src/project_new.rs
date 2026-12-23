@@ -578,35 +578,39 @@ struct Plan {
     assemblies: Vec<(&'static str, &'static str, String, Vec<Part>)>,
 }
 
+/// The reason a project is refused, in the active language: catalog row `np.err.<id>` with
+/// its `{name}` placeholders filled. The files a project gets stay English.
+fn refuse(id: &str, args: &[(&str, &str)]) -> String {
+    crate::i18n::fmt(&crate::i18n::tr(&format!("np.err.{id}")), args)
+}
+
 fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
-    let board = find(BOARDS, &spec.board).ok_or("choose a processor board")?;
-    let case = find(CASES, &spec.case).ok_or("choose a case")?;
-    let power = find(POWER, &spec.power).ok_or("choose a power supply")?;
-    let display = find(DISPLAYS, &spec.display).ok_or("choose a display")?;
-    let audio = find_or_none(AUDIO, &spec.audio).ok_or("unknown audio choice")?;
-    let robot = find_or_none(ROBOTS, &spec.robot).ok_or("unknown robot type")?;
+    let max = MAX_LIMBS.to_string();
+    let board = find(BOARDS, &spec.board).ok_or_else(|| refuse("choose_board", &[]))?;
+    let case = find(CASES, &spec.case).ok_or_else(|| refuse("choose_case", &[]))?;
+    let power = find(POWER, &spec.power).ok_or_else(|| refuse("choose_power", &[]))?;
+    let display = find(DISPLAYS, &spec.display).ok_or_else(|| refuse("choose_display", &[]))?;
+    let audio = find_or_none(AUDIO, &spec.audio).ok_or_else(|| refuse("unknown_audio", &[]))?;
+    let robot = find_or_none(ROBOTS, &spec.robot).ok_or_else(|| refuse("unknown_robot", &[]))?;
     let drive = if robot.id == "wheeled" {
         find(DRIVES, &spec.drive)
             .filter(|d| d.id != "none")
-            .ok_or("choose a drive base for the wheeled robot")?
+            .ok_or_else(|| refuse("choose_drive", &[]))?
     } else {
-        find_or_none(DRIVES, "").ok_or("unknown drive base")?
+        find_or_none(DRIVES, "").ok_or_else(|| refuse("unknown_drive", &[]))?
     };
     if robot.id == "legged" && !(1..=MAX_LIMBS).contains(&spec.legs) {
-        return Err(format!("a legged robot needs 1 to {MAX_LIMBS} legs"));
+        return Err(refuse("legs", &[("max", &max)]));
     }
     if spec.appendages > MAX_LIMBS {
-        return Err(format!("at most {MAX_LIMBS} appendages"));
+        return Err(refuse("appendages", &[("max", &max)]));
     }
     let appendage_end = if spec.appendages > 0 {
-        Some(
-            find(APPENDAGE_ENDS, &spec.appendage_end)
-                .ok_or("choose what sits at the end of the appendages")?,
-        )
+        Some(find(APPENDAGE_ENDS, &spec.appendage_end).ok_or_else(|| refuse("choose_end", &[]))?)
     } else {
         None
     };
-    let mast = find_or_none(MASTS, &spec.mast).ok_or("unknown mast choice")?;
+    let mast = find_or_none(MASTS, &spec.mast).ok_or_else(|| refuse("unknown_mast", &[]))?;
     let power_note = match spec.limits.runtime_h {
         Some(hours) => format!(
             "Target runtime {hours} h: capacity in mAh is the measured average current in mA times {hours}, plus a margin."
@@ -805,11 +809,19 @@ fn plan(spec: &NewProjectSpec) -> Result<Plan, String> {
 }
 
 fn write(path: &Path, text: &str) -> Result<(), String> {
-    std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
+    std::fs::write(path, text).map_err(|e| {
+        refuse(
+            "cannot_write",
+            &[
+                ("path", &path.display().to_string()),
+                ("error", &e.to_string()),
+            ],
+        )
+    })
 }
 
 fn to_toml<T: Serialize>(value: &T) -> Result<String, String> {
-    toml::to_string(value).map_err(|e| format!("cannot write TOML: {e}"))
+    toml::to_string(value).map_err(|e| refuse("toml", &[("error", &e.to_string())]))
 }
 
 /// Create `<parent>/<slug of name>` with a build pack for `spec`. Returns the new folder.
@@ -820,7 +832,7 @@ pub fn scaffold_project(parent: &Path, spec: &NewProjectSpec) -> Result<PathBuf,
     let name = spec.name.trim();
     let id = slug(name);
     if !valid_id(&id) {
-        return Err("give the project a name with at least one letter or digit".to_string());
+        return Err(refuse("name", &[]));
     }
     let plan = plan(spec)?;
     let root = parent.join(&id);
@@ -829,14 +841,18 @@ pub fn scaffold_project(parent: &Path, spec: &NewProjectSpec) -> Result<PathBuf,
             .map(|mut entries| entries.next().is_some())
             .unwrap_or(true)
     {
-        return Err(format!(
-            "{} already exists and is not empty",
-            root.display()
-        ));
+        return Err(refuse("exists", &[("path", &root.display().to_string())]));
     }
     for dir in [ASSEMBLIES_DIR, JOURNAL_DIR, "stl", "drawings", "firmware"] {
-        std::fs::create_dir_all(root.join(dir))
-            .map_err(|e| format!("cannot create {}: {e}", root.join(dir).display()))?;
+        std::fs::create_dir_all(root.join(dir)).map_err(|e| {
+            refuse(
+                "cannot_create",
+                &[
+                    ("path", &root.join(dir).display().to_string()),
+                    ("error", &e.to_string()),
+                ],
+            )
+        })?;
     }
 
     let what = spec.what.trim();

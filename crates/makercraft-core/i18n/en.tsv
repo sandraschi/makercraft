@@ -130,3 +130,20 @@
 @id	np.deco.textile	Textile cover
 @id	np.deco.tiles	Decorative tiles
 @id	np.deco.leds	LED blinkenlights
+@id	np.err.choose_board	choose a processor board
+@id	np.err.choose_case	choose a case
+@id	np.err.choose_power	choose a power supply
+@id	np.err.choose_display	choose a display
+@id	np.err.unknown_audio	unknown audio choice
+@id	np.err.unknown_robot	unknown robot type
+@id	np.err.choose_drive	choose a drive base for the wheeled robot
+@id	np.err.unknown_drive	unknown drive base
+@id	np.err.legs	a legged robot needs 1 to {max} legs
+@id	np.err.appendages	at most {max} appendages
+@id	np.err.choose_end	choose what sits at the end of the appendages
+@id	np.err.unknown_mast	unknown mast choice
+@id	np.err.name	give the project a name with at least one letter or digit
+@id	np.err.exists	{path} already exists and is not empty
+@id	np.err.cannot_write	cannot write {path}: {error}
+@id	np.err.cannot_create	cannot create {path}: {error}
+@id	np.err.toml	cannot write TOML: {error}

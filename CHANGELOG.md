@@ -1,5 +1,11 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-23 - New Project refusal reasons in the translation catalog
+
+- **Catalog rows:** the reasons a project is refused (missing name, missing choice, folder not
+  empty, write failures) are now rows (`np.err.*`, 17 more) and follow the language picker.
+  German is machine translated and unreviewed. The files a project gets stay English.
+
 ## 2026-12-22 - New Project page in the translation catalog
 
 - **Catalog rows:** every label, hint, example and choice on the New Project page is now a row

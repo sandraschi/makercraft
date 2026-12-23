@@ -130,3 +130,20 @@
 @id	np.deco.textile	Textilbezug
 @id	np.deco.tiles	Zierkacheln
 @id	np.deco.leds	LED-Blinkenlights
+@id	np.err.choose_board	Wähle eine Prozessorplatine.
+@id	np.err.choose_case	Wähle ein Gehäuse.
+@id	np.err.choose_power	Wähle eine Stromversorgung.
+@id	np.err.choose_display	Wähle ein Display.
+@id	np.err.unknown_audio	Unbekannte Audio-Auswahl.
+@id	np.err.unknown_robot	Unbekannter Robotertyp.
+@id	np.err.choose_drive	Wähle ein Fahrwerk für den Roboter auf Rädern.
+@id	np.err.unknown_drive	Unbekanntes Fahrwerk.
+@id	np.err.legs	Ein Roboter auf Beinen braucht 1 bis {max} Beine.
+@id	np.err.appendages	Höchstens {max} Gliedmaßen.
+@id	np.err.choose_end	Wähle, was am Ende der Gliedmaßen sitzt.
+@id	np.err.unknown_mast	Unbekannte Mast-Auswahl.
+@id	np.err.name	Gib dem Projekt einen Namen mit mindestens einem Buchstaben oder einer Ziffer.
+@id	np.err.exists	{path} existiert bereits und ist nicht leer.
+@id	np.err.cannot_write	{path} kann nicht geschrieben werden: {error}
+@id	np.err.cannot_create	{path} kann nicht angelegt werden: {error}
+@id	np.err.toml	TOML kann nicht geschrieben werden: {error}

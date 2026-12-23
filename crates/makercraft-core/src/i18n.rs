@@ -279,6 +279,10 @@ mod tests {
         }
         assert_eq!(t(Lang::De, "np.limits.title"), "Größe und Gewicht");
         assert_eq!(
+            fmt(&t(Lang::De, "np.err.legs"), &[("max", "12")]),
+            "Ein Roboter auf Beinen braucht 1 bis 12 Beine."
+        );
+        assert_eq!(
             fmt(
                 &t(Lang::De, "np.err.number"),
                 &[("label", "Laufzeit"), ("text", "x")]

@@ -4,9 +4,9 @@
 //! limits, case) and
 //! create its folder as a build pack. The files are written by `makercraft_core::project_new`.
 //!
-//! Every label on the page is a catalog row (`np.*` in `makercraft-core/i18n/*.tsv`). The
-//! files the page writes, and the reasons `project_new` gives for refusing a project, are
-//! English.
+//! Every label on the page is a catalog row (`np.*` in `makercraft-core/i18n/*.tsv`), and so
+//! are the reasons `project_new` gives for refusing a project (`np.err.*`). The files the
+//! page writes are English.
 
 use crate::skin_bridge;
 use eframe::egui;

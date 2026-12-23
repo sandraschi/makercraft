@@ -130,3 +130,20 @@
 @id	np.deco.textile	‏[revoc elitxeT]‎
 @id	np.deco.tiles	‏[selit evitaroceD]‎
 @id	np.deco.leds	‏[sthgilneknilb DEL]‎
+@id	np.err.choose_board	‏[draob rossecorp a esoohc]‎
+@id	np.err.choose_case	‏[esac a esoohc]‎
+@id	np.err.choose_power	‏[ylppus rewop a esoohc]‎
+@id	np.err.choose_display	‏[yalpsid a esoohc]‎
+@id	np.err.unknown_audio	‏[eciohc oidua nwonknu]‎
+@id	np.err.unknown_robot	‏[epyt tobor nwonknu]‎
+@id	np.err.choose_drive	‏[tobor deleehw eht rof esab evird a esoohc]‎
+@id	np.err.unknown_drive	‏[esab evird nwonknu]‎
+@id	np.err.legs	‏[sgel {max} ot 1 sdeen tobor deggel a]‎
+@id	np.err.appendages	‏[segadneppa {max} tsom ta]‎
+@id	np.err.choose_end	‏[segadneppa eht fo dne eht ta stis tahw esoohc]‎
+@id	np.err.unknown_mast	‏[eciohc tsam nwonknu]‎
+@id	np.err.name	‏[tigid ro rettel eno tsael ta htiw eman a tcejorp eht evig]‎
+@id	np.err.exists	‏[ytpme ton si dna stsixe ydaerla {path}]‎
+@id	np.err.cannot_write	‏[{error} :{path} etirw tonnac]‎
+@id	np.err.cannot_create	‏[{error} :{path} etaerc tonnac]‎
+@id	np.err.toml	‏[{error} :LMOT etirw tonnac]‎

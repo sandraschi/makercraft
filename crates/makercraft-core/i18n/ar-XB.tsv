@@ -147,3 +147,5 @@
 @id	np.err.cannot_write	‏[{error} :{path} etirw tonnac]‎
 @id	np.err.cannot_create	‏[{error} :{path} etaerc tonnac]‎
 @id	np.err.toml	‏[{error} :LMOT etirw tonnac]‎
+@id	ui.status_ready	‏[ydaeR hcneB noitacirbaF]‎
+@id	ui.machine_profile	‏[eliforP enihcaM]‎

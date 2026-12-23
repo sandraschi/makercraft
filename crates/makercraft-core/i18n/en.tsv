@@ -147,3 +147,5 @@
 @id	np.err.cannot_write	cannot write {path}: {error}
 @id	np.err.cannot_create	cannot create {path}: {error}
 @id	np.err.toml	cannot write TOML: {error}
+@id	ui.status_ready	Fabrication Bench Ready
+@id	ui.machine_profile	Machine Profile

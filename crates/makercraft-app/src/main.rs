@@ -197,7 +197,8 @@ impl MakerCraftApp {
                 .to_string();
         let lint_report = MakerEngine::lint_gcode(&gcode_buffer).ok();
         Self {
-            status_msg: "Fabrication Bench Ready".to_string(),
+            // Empty until something reports; the top bar then shows `ui.status_ready`.
+            status_msg: String::new(),
             locale: makercraft_core::i18n::Lang::default(),
             gcode_buffer,
             undo_stack: Vec::new(),
@@ -982,7 +983,12 @@ impl eframe::App for MakerCraftApp {
                     }
                     ui.separator();
                 }
-                ui.label(egui::RichText::new(&self.status_msg).size(15.0));
+                let status = if self.status_msg.is_empty() {
+                    tr("ui.status_ready")
+                } else {
+                    self.status_msg.clone()
+                };
+                ui.label(egui::RichText::new(status).size(15.0));
             });
         });
 
@@ -1005,7 +1011,7 @@ impl eframe::App for MakerCraftApp {
                 });
                 ui.separator();
                 ui.label(
-                    egui::RichText::new("Machine Profile")
+                    egui::RichText::new(tr("ui.machine_profile"))
                         .size(19.0)
                         .strong()
                         .color(skin_bridge::ink(ui.ctx()).heading),

@@ -147,3 +147,5 @@
 @id	np.err.cannot_write	{path} kann nicht geschrieben werden: {error}
 @id	np.err.cannot_create	{path} kann nicht angelegt werden: {error}
 @id	np.err.toml	TOML kann nicht geschrieben werden: {error}
+@id	ui.status_ready	Fertigungswerkbank bereit
+@id	ui.machine_profile	Maschinenprofil

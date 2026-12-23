@@ -147,3 +147,5 @@
 @id	np.err.cannot_write	[câññöt wrîtë {path}: {error} one]
 @id	np.err.cannot_create	[câññöt crëâtë {path}: {error} one]
 @id	np.err.toml	[câññöt wrîtë TÖML: {error} one]
+@id	ui.status_ready	[Fâbrîcâtîöñ Bëñch Rëâdy one]
+@id	ui.machine_profile	[Mâchîñë Pröfîlë one]

@@ -5,6 +5,9 @@
 - **Catalog rows:** the reasons a project is refused (missing name, missing choice, folder not
   empty, write failures) are now rows (`np.err.*`, 17 more) and follow the language picker.
   German is machine translated and unreviewed. The files a project gets stay English.
+- **Shell:** the start status "Fabrication Bench Ready" in the top bar and the "Machine Profile"
+  heading in the sidebar are catalog rows too (`ui.status_ready`, `ui.machine_profile`). Status
+  messages that replace the start status are still English.
 
 ## 2026-12-22 - New Project page in the translation catalog
 

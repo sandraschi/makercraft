@@ -1,4 +1,4 @@
-# MakerCraft — AGENTS.md
+# MakerCraft - AGENTS.md
 
 Pure-Rust ArtCraft repo (`Cargo.toml` at root). Follow
 `mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md` + `rust-artcraft/CONTAINMENT_AND_CRATES.md`.
@@ -27,7 +27,7 @@ Python/FastMCP/Starlette/port-claiming rules are INVALIDATED here.
 - No secrets in repo. Mock until hardware-in-the-loop, labeled as mock.
 
 <!-- FLEET-CONTEXT:BEGIN -->
-## Fleet context — required reading
+## Fleet context - required reading
 Before any task, read `mcp-central-docs/standards/AGENT_READING_ORDER.md`.
 Never author multi-line files with Bash heredocs (use Write).
 Never patch with inline Python (use Edit/Write).

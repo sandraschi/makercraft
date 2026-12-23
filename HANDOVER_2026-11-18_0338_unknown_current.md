@@ -4,7 +4,7 @@ status: current
 tags: [makercraft, bench, instruments, skills, chat, menu-bar]
 ---
 
-# Handover — MakerCraft
+# Handover - MakerCraft
 
 ## What Was Done
 - **Tier 4:** Universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `switch_on_hover`, wired actions/hotkeys, and 5-item Help suite + `HELP.md`.

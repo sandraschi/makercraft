@@ -7,7 +7,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// Enthusiast maker gear level — adapts UI guidance and defaults.
+/// Enthusiast maker gear level - adapts UI guidance and defaults.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum GearTier {
     /// Laptop + soldering iron + DMM + MCU; uses makerspace for mechanical fabrication.

@@ -417,7 +417,7 @@ fn render_buying_matrices(ui: &mut egui::Ui, st: &mut BuyingGuideState) {
 }
 
 fn render_vienna_spaces(ui: &mut egui::Ui) {
-    ui.heading("Vienna Makerspaces — Complete Reference & How-To");
+    ui.heading("Vienna Makerspaces - Complete Reference & How-To");
     ui.label("Verified local workshops in Vienna for laser cutting, CNC milling, 3D printing, and electronics benches.");
     ui.add_space(6.0);
 
@@ -445,7 +445,7 @@ fn render_vienna_spaces(ui: &mut egui::Ui) {
                 ),
             ] {
                 ui.group(|ui| {
-                    ui.strong(format!("{name}  —  {addr}"));
+                    ui.strong(format!("{name}  -  {addr}"));
                     ui.label(format!("Focus: {focus}"));
                     ui.label(format!("How to start: {how_to}"));
                     ui.label(format!("Best for: {best_for}"));
@@ -470,7 +470,7 @@ pub fn render_help_docs_window(
     if !*open {
         return;
     }
-    egui::Window::new("Project Files & Docs — MakerCraft Help Center")
+    egui::Window::new("Project Files & Docs - MakerCraft Help Center")
         .open(open)
         .default_size([760.0, 520.0])
         .resizable(true)
@@ -529,7 +529,7 @@ pub fn render_help_docs_window(
                         ui.label("- CNC Rapid Plunge: Never use G0 downward into stock (e.g. G0 Z-5). Always rapid to safe Z, then plunge with G1 F150..F300. MakerCraft flags rapid plunges as hard errors.");
                         ui.label("- Logic Analyzer Voltage Thresholds: Cheap 24 MHz FX2LP clones expect 2.0V-5.25V and are NOT 1.8V safe without a level shifter.");
                         ui.label("- PTFE Hotend Thermal Limit: Printing >260 C on PTFE-lined hotends (like stock Ender-3) degrades tubing and releases toxic fumes.");
-                        ui.label("- Vienna Makerspaces Laser Rule: NEVER cut PVC, vinyl, or unknown plastics on a laser cutter — it releases corrosive chlorine gas.");
+                        ui.label("- Vienna Makerspaces Laser Rule: NEVER cut PVC, vinyl, or unknown plastics on a laser cutter - it releases corrosive chlorine gas.");
                         ui.label("- Bus Pirate Power: Verify target current < 150 mA and match 3.3V vs 5V before enabling onboard power supplies.");
                     }
                     HelpDocTab::PlannedExtensions => {
@@ -612,7 +612,7 @@ pub fn render_licenses_window(ctx: &egui::Context, open: &mut bool) {
         .open(open)
         .default_size([520.0, 340.0])
         .show(ctx, |ui| {
-            ui.strong("MakerCraft — Dual Licensed: MIT OR Apache-2.0");
+            ui.strong("MakerCraft - Dual Licensed: MIT OR Apache-2.0");
             ui.label("Copyright (c) Antigravity Craft Collective");
             ui.add_space(6.0);
             ui.strong("Safe Rust Compliance");

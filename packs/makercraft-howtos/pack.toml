@@ -1,0 +1,7 @@
+kind = "howto"
+id = "makercraft-howtos"
+title = "MakerCraft how-tos"
+version = "0.1.0"
+language = "en"
+description = "Tasks done with MakerCraft's own tools, from a drawing to files for a machine. Each page was written against the commands and run by an agent; none has been done at a machine yet, and each page says so."
+reviewed = "2026-12-24"

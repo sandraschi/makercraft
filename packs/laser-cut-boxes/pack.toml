@@ -1,0 +1,8 @@
+kind = "cookbook"
+id = "laser-cut-boxes"
+title = "Laser-cut boxes, panels and jigs"
+version = "0.1.0"
+language = "en"
+description = "What a laser-cut box project takes, in what order, and what goes wrong. Written against MakerCraft's laser tools and run by an agent; no box from this cookbook has been cut yet."
+reviewed = "2026-12-24"
+requires = ["howto:makercraft-howtos"]

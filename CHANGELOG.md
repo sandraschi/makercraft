@@ -1,5 +1,13 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Tiered plan covers the extensions roadmap
+
+- **Docs:** `docs/TIERED_PLAN.md` now has buildout tiers 13 to 17, which group the extensions
+  E0 to E20 of the roadmap by pathway, each with done and open items, and a "Next up" order.
+  Tiers 1 to 12 are kept; the two packaging boxes are ticked because release v0.4.0 carries the
+  installer and the `.mcpb` bundle. Status comes from the progress log, the changelog and the
+  modules present; behaviour was not run again.
+
 ## 2026-12-24 - Workbench panels in the translation catalog
 
 - **Catalog rows:** the text of the Kanban board, the plan and build book panel, the laser

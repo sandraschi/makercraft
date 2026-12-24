@@ -2,8 +2,23 @@
 
 **Parent Standard:** [`RUST_ARTCRAFT_STANDARD.md`](../../mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md)  
 **Menu Bar Standard:** [`CRAFT_MENU_BAR_STANDARD.md`](../../mcp-central-docs/standards/rust-artcraft/CRAFT_MENU_BAR_STANDARD.md)  
-**Architecture Model:** 4-Tier ArtCraft Incremental Delivery  
+**Architecture Model:** 4-Tier ArtCraft Incremental Delivery, then buildout tiers 13 to 17  
 **Status:** Active  
+**Last updated:** 2026-12-24
+
+This file is the one place that says what is built and what comes next. Tiers 1 to 12 are the
+foundation and are finished. Tiers 13 to 17 are the buildout: they group the extensions E0 to
+E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pathway each one
+serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
+status.
+
+**Measured on 2026-12-24:** 28,483 lines of Rust under `crates/` (tests included), 211 passing
+workspace tests, 71 MCP tools, release v0.4.0 (2026-12-21).
+
+**How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
+changelog records it and the module exists in the source today. Behaviour was not run again
+for this update. An open box means it is in the extension's scope and no record of it was
+found; a few of those may exist unrecorded.
 
 ---
 
@@ -27,7 +42,7 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 
 ### Tier 2 - Headless Driver & stdio MCP (`makercraft-mcp`)
 - [x] Unified CLI `makercraft-cli` with `--json` output.
-- [x] Stdio server communicating over JSON-RPC 2.0 (17 tools, including `instrument.sources` and `instrument.capture`).
+- [x] Stdio server communicating over JSON-RPC 2.0 (17 tools at the time, including `instrument.sources` and `instrument.capture`; 71 tools on 2026-12-24).
 - [x] Hardware simulation and demo fallback testing without real benches in CI.
 - [x] Headless `--smoke` verification without window initialization.
 
@@ -41,7 +56,7 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `MenuBar` `switch_on_hover`.
 - [x] Mandatory 5-dialog Help suite (`Command Palette...`, `Keyboard Shortcuts...`, `Project Files & Docs...`, `Licenses & Notices...`, `About MakerCraft`) + `HELP.md`.
 - [x] Headless `--smoke` parity validation.
-- [ ] Standalone release binary packaging and NSIS installer (re-cut after Tier 7).
+- [x] Standalone release binary packaging and NSIS installer (re-cut after Tier 7): release v0.4.0 carries `makercraft.exe`, `makercraft-cli.exe`, `makercraft-mcp.exe`, `makercraft-0.4.0-setup.exe` and a portable zip.
 
 ### Tier 5 - Pictorial Hardware & Instrument Studio (`hardware_viz.rs`)
 - [x] Vector technical diagrams rendered via `egui::Painter` for Ender-3 Printer, 3018 CNC, Oscilloscope, Logic Analyzer, Bus Pirate v4, Digital Multimeter, Function Generator, Spectrum Analyzer, and JTAG/SWD Probe.
@@ -75,4 +90,166 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 
 ### Tier 12 - Maker Calculators & Release Packaging
 - [x] Feeds & speeds (`calc_feeds_speeds`), ISO metric/wood screw drill table (`calc_screw_drills`), LED/voltage-divider electronics helper, and Hall-magnet axial field B(z) (`calc_hall_magnet`).
-- [ ] Release NSIS installer + `.mcpb` bundle.
+- [x] Release NSIS installer + `.mcpb` bundle: both are assets of release v0.4.0 (`makercraft-0.4.0-setup.exe`, `makercraft-v0.4.0.mcpb`).
+
+---
+
+## Buildout tiers (extensions E0 to E20)
+
+Scope, line budgets and the full acceptance check of each extension are in the roadmap,
+sections 7 and 14.10. "Accepts when" below is that check in short. Nearly every extension has
+its first slice; what none of the pathways has yet is a run to the end on real hardware.
+
+### Tier 13 - Build spine and pedalboard to first key (pathway P1)
+
+Ends with one pedalboard key built, measured and playing a note.
+
+**E0 Pack system** - Partial. Accepts when: the app is complete with no pack, and adding a folder adds a city or a build with no Rust change.
+- [x] Pack loader, manifest validation, layering (built in, user, project), fact files, `packs_list` / `pack_read`, first Vienna pack as data (slice 1).
+- [x] Build manifests: `build.toml` and `assemblies/*.toml`, `build_show`; the pedalboard manifest loads from organcraft (slice 2).
+- [ ] Vienna and pedalboard text still compiled into the Rust source and the bundled skill moves into packs.
+- [ ] The `Vienna & Buying` tab reads the pack.
+- [ ] Typed content for the `machine`, `material` and `recipe` pack kinds.
+
+**E1 Build gates and project state** - Partial. Accepts when: changing one STL turns `printable` and everything after it stale.
+- [x] Seven gates per assembly, append-only `journal/gates.jsonl` with input hashes, staleness (slice 1).
+- [x] Checks for `geometry_ready`, `printable`, `toolpath_safe`, `sliced`, `fits`, `bring_up`; gate dashboard in the Project tab (slice 2 and the P1 wiring).
+- [ ] A check for the `fabricated` gate.
+
+**E2 Geometry source adapters** - Partial. Accepts when: a parameter change in a SolidCraft script regenerates the STL and re-audits it in one command.
+- [x] `GeometrySource` trait with generator script, SolidCraft and CADCraft adapters, staleness, confirm-gated `geometry_regenerate` (slice 1).
+- [x] SolidCraft adapter matches `solidcraft-cli` (2026-12-19).
+- [x] StencilCraft adapter: `.stencilcraft` to DXF or a plotter file (2026-12-24).
+- [ ] `cadcraft-cli` is found through its installed location, not only on PATH.
+- [ ] Mesh adapters to codecad-mcp, freecad-mcp and qcad-mcp.
+- [ ] Regenerate and re-audit as one command.
+
+**E3 Slicer orchestration** - Partial. Accepts when: the pedalboard yields N plate G-codes with real print hours, all through `gcode_check`.
+- [x] PrusaSlicer and OrcaSlicer probe, plate packer (184 pedalboard parts on 4 plates), G-code metadata parser, confirm-gated `slice_stl` (slice 1).
+- [ ] Machine profile and material mapped to a slicer configuration.
+- [ ] Slicing per plate with the result fed to the linter, recorded for the pedalboard.
+
+**E8 First article and metrology** - Partial. Accepts when: printing 28 spacers is blocked until one measured spacer is recorded as fitting the rod.
+- [x] `journal/metrology.jsonl`, hole-shrink compensation hints, "one before many" guard (slice 1).
+- [ ] Fit coupons requested through E2 parameters.
+- [ ] One real measured part recorded.
+
+**E10 Device test bench** - Partial. Accepts when: "press every pedal" ticks 30 notes on channel 4 and writes the result to the gate.
+- [x] Tool probe, confirm-gated firmware build, 30-note MIDI note-map verifier, `journal/bring_up.jsonl` (slice 1).
+- [ ] Live USB MIDI monitor.
+- [ ] The run on the real pedalboard controller.
+
+### Tier 14 - Model to printed part (pathway P2)
+
+Shares E2 and E3 with Tier 13.
+
+**E6 Job queue and machine sessions** - Partial. Accepts when: a plate goes from queue to "done" with a journal entry, on real hardware.
+- [x] SQLite queue with outcome notes, confirm-gated pause and cancel (slice 1).
+- [ ] Live progress from Moonraker, OctoPrint, PrusaLink and GRBL.
+- [ ] Webcam snapshot where the printer offers one.
+- [ ] One job on a real printer.
+
+**E4 G-code engine v2** - Partial. Accepts when: per-layer time and material match the slicer's own numbers within a stated tolerance.
+- [x] Per-layer statistics and G-code diff (slice 1).
+- [ ] R-form arcs, firmware flavours (Klipper, Marlin, GRBL).
+- [ ] 3MF and STEP bounding data.
+- [ ] The comparison against a slicer's numbers.
+
+### Tier 15 - Makerspace and laser day (pathway P4)
+
+The pathway most other people will use: arrive at the makerspace with a file that works first time.
+
+**E9 Capability planner on city packs** - Partial. Accepts when: the pedalboard produces a per-location plan with the briefings to book first, and a second city loads from data alone.
+- [x] Part routing across the home bench and a city pack's spaces, briefings, USB files; checked on Vienna and a data-only second city (slice 1).
+- [ ] Visit plan.
+- [ ] Cost roll-up over all BOM categories.
+
+**E12 Laser workbench** - Partial. Accepts when: a finger-joint box goes from SolidCraft or DXF to a Happylab-ready file and job card, a PVC job is refused, and the first cut fits.
+- [x] Material allow and deny list, DXF and SVG preflight (bed fit, unconverted text, Trotec colours), one-page job card (slice 1).
+- [x] SVG size read from the `svg` tag, so oversized SVGs are refused (2026-12-24).
+- [ ] PDF import; repair of the usual faults (units, open paths, duplicates, stroke width).
+- [ ] Cut, score and engrave as named operations mapped to each machine.
+- [ ] Kerf and fit tests, nesting on real sheet sizes, time and cost estimate.
+- [ ] Export in the form the space's laser software takes.
+- [ ] Interlock lamps subproject ([INTERLOCK_LAMPS.md](INTERLOCK_LAMPS.md)): plan only, nothing implemented.
+
+**E5 2.5D CAM for DXF and SVG** - Partial. Accepts when: `base_layout_30.dxf` becomes a drilling program for the Happylab portal profile that passes lint.
+- [x] Peck-drilling G-code from DXF circles, run through the linter; the acceptance file passes (slice 1).
+- [ ] Shared 2D kernel (clean-up, offset, ordering, nesting), used by E5 and E12.
+- [ ] Profile, pocket, tabs, lead-in; tool library.
+
+**E11 Build book** - Partial. Accepts when: organcraft's pedalboard README section is generated, not hand-kept.
+- [x] Markdown build book from manifest, gates, plate plan, metrology and bring-up records; preview and writer in the app.
+- [ ] Photos.
+- [ ] The organcraft README section generated from it.
+
+### Tier 16 - Board to bring-up (pathway P3)
+
+With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
+
+**E7 Bench in Rust** - Partial. Accepts when: a recipe file for the pedalboard controller passes or fails the `bring_up` gate.
+- [x] Waveform measurements, UART and SPI decode, VCD and CSV export (slice 1).
+- [ ] I2C decode.
+- [ ] SWD/JTAG through an existing crate.
+- [ ] Hantek over `rusb` if the protocol allows.
+- [ ] Bring-up recipes with pass or fail.
+
+### Tier 17 - Product layer
+
+**E13 Catalog engine** - Planned. Pack kinds `howto`, `cookbook`, `reference`, `workflow`, `skin`; browser, search, link checker.
+- [ ] Not started.
+
+**E14 Onboarding** - Partial.
+- [x] Host tool probe (CAD, slicers, embedded toolchain, sigrok, serial ports, city packs, LLM configuration) and its card on the dashboard (slice 1).
+- [ ] LLM onboarding and the first-build helper.
+
+**E15 Dashboard and build-driven kanban** - Partial.
+- [x] Gate-locked kanban cards with next-action hints, board in the Project tab (slice 1).
+- [x] Welcome page, navigation sidebar, project selector and project cards (2026-12-20 and 2026-12-21).
+- [x] New Project page: board, case, power, display, sensors, actuators, audio, robot type, appendages, limits, decoration (2026-12-20).
+- [ ] Limits entered on the New Project page are recorded but no gate checks them.
+
+**E16 Agentic workflows** - Partial.
+- [x] Four inspectable workflows with confirm checkpoints, `workflows_list` / `workflow_plan` (slice 1).
+- [ ] Running a workflow step by step from the app.
+
+**E17 Advanced chat** - Planned. The chat dock of Tier 6 and its read-only tool calling of Tier 7 exist.
+- [ ] Not started.
+
+**E18 Skins, contrast gate, zoom, bench mode** - Implemented.
+- [x] Skins with an automated WCAG AA contrast test, `Ctrl` + wheel zoom, Workshop Bench large-target mode.
+- [x] Shared skin engine after devcraft (2026-12-20).
+
+**E19 i18n on `craft-i18n`** - Implemented; coverage Partial. Status table: [i18n.md](i18n.md).
+- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 242 rows each.
+- [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, status messages, workbench panels.
+- [ ] Not covered: most other page content (for example the 3D viewer page), text the core returns, files the app writes.
+- [ ] German reviewed by a person; `fr`, `es`, `ja`, `ko`, `zh`.
+
+**E20 README stack and in-app help center** - Planned. `HELP.md` and the five Help dialogs of Tier 4 exist.
+- [ ] Not started.
+
+---
+
+## Carried over: improve before extending
+
+From roadmap section 6. Not checked again for this update except where a number is given.
+
+- [ ] Tool counts in README, PRD and this plan generated from `tools/list`, with a test that fails on drift.
+- [ ] Split `main.rs` (2,287 lines on 2026-12-24) and `lib.rs` (2,033) by workbench and command family. `project_new.rs` (1,218) and `workbench_panels.rs` (739) are also over the 600-line mark.
+- [ ] Read and write roots for the MCP server.
+- [ ] R-form arcs (also listed under E4).
+- [ ] One hardware session with whatever is physically available, written down as a dated record.
+
+Open decisions for Sandra are in roadmap section 10 (slicer choice, reference rig, pedalboard CAD, PRD non-goals, 2D kernel, which laser problem).
+
+---
+
+## Next up
+
+The roadmap's own caution (section 14.11): the repo has breadth; what it lacks is one path walked to the end on real hardware.
+
+1. **Tier 13 on hardware.** Every P1 extension has code. Slice one pedalboard plate, print one key, measure it, flash the controller, press the pedal. This needs the printer and the controller, so it is Sandra's session with the app, not an agent's.
+2. **Tier 15, E12 next slice.** Kerf and fit test, named operations, and the export form for the Happylab laser, ending in the finger-joint box of the acceptance check. Code work an agent can do now.
+3. **Tier 15, E5 shared 2D kernel.** Waits on decision 7 (shared crate with PatternCraft or not).
+4. **Tier 17, E13 catalog engine.** Touches different files, so it can run in parallel with any of the above.

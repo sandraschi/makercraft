@@ -316,7 +316,6 @@
 @id	cat.match_line	Line {line}: {text}
 @id	cat.link_note	An outside page. MakerCraft keeps the link, not a copy.
 @id	cat.workflow_note	A plan to follow step by step. Nothing here runs it.
-@id	cat.skin_note	A palette as data. The app does not apply skin packs yet.
 @id	cat.check_ok	Check passed: {packs} packs, {entries} entries, {errors} errors, {warnings} warnings
 @id	cat.check_bad	Check failed: {packs} packs, {entries} entries, {errors} errors, {warnings} warnings
 @id	cat.web_checked	{n} web links opened, {dead} dead
@@ -369,3 +368,12 @@
 @id	mill.lint_notes	{n} lint notes
 @id	mill.written	Written: {path}
 @id	mill.check_note	Zero the machine at the lower left of the job with Z0 on top of the material. Run it once in the air first.
+@id	cat.copy	Copy
+@id	cat.link_missing	This link leads to a page that is not in the catalog: {target}
+@id	cat.skin_use	Use this skin
+@id	cat.skin_in_use	This skin is in use. Pick a built-in skin in the View menu to go back.
+@id	cat.skin_refused	Not usable, text would be hard to read: {why}
+@id	cat.skin_note	While a pack skin is in use the background is plain. The choice is remembered.
+@id	ui.pack_skins	Skins from packs
+@id	status.skin_applied	Skin in use: {name}
+@id	status.skin_failed	Skin could not be used: {error}

@@ -316,7 +316,6 @@
 @id	cat.match_line	‏[{text} :{line} eniL]‎
 @id	cat.link_note	‏[.ypoc a ton ,knil eht speek tfarCrekaM .egap edistuo nA]‎
 @id	cat.workflow_note	‏[.ti snur ereh gnihtoN .pets yb pets wollof ot nalp A]‎
-@id	cat.skin_note	‏[.tey skcap niks ylppa ton seod ppa ehT .atad sa ettelap A]‎
 @id	cat.check_ok	‏[sgninraw {warnings} ,srorre {errors} ,seirtne {entries} ,skcap {packs} :dessap kcehC]‎
 @id	cat.check_bad	‏[sgninraw {warnings} ,srorre {errors} ,seirtne {entries} ,skcap {packs} :deliaf kcehC]‎
 @id	cat.web_checked	‏[daed {dead} ,denepo sknil bew {n}]‎
@@ -369,3 +368,12 @@
 @id	mill.lint_notes	‏[seton tnil {n}]‎
 @id	mill.written	‏[{path} :nettirW]‎
 @id	mill.check_note	‏[.tsrif ria eht ni ecno ti nuR .lairetam eht fo pot no 0Z htiw boj eht fo tfel rewol eht ta enihcam eht oreZ]‎
+@id	cat.copy	‏[ypoC]‎
+@id	cat.link_missing	‏[{target} :golatac eht ni ton si taht egap a ot sdael knil sihT]‎
+@id	cat.skin_use	‏[niks siht esU]‎
+@id	cat.skin_in_use	‏[.kcab og ot unem weiV eht ni niks ni-tliub a kciP .esu ni si niks sihT]‎
+@id	cat.skin_refused	‏[{why} :daer ot drah eb dluow txet ,elbasu toN]‎
+@id	cat.skin_note	‏[.derebmemer si eciohc ehT .nialp si dnuorgkcab eht esu ni si niks kcap a elihW]‎
+@id	ui.pack_skins	‏[skcap morf snikS]‎
+@id	status.skin_applied	‏[{name} :esu ni nikS]‎
+@id	status.skin_failed	‏[{error} :desu eb ton dluoc nikS]‎

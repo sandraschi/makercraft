@@ -316,7 +316,6 @@
 @id	cat.match_line	Zeile {line}: {text}
 @id	cat.link_note	Eine externe Seite. MakerCraft behält den Link, keine Kopie.
 @id	cat.workflow_note	Ein Plan zum schrittweisen Abarbeiten. Hier wird nichts ausgeführt.
-@id	cat.skin_note	Eine Farbpalette als Daten. Die App wendet Skin-Pakete noch nicht an.
 @id	cat.check_ok	Prüfung bestanden: {packs} Pakete, {entries} Einträge, {errors} Fehler, {warnings} Warnungen
 @id	cat.check_bad	Prüfung nicht bestanden: {packs} Pakete, {entries} Einträge, {errors} Fehler, {warnings} Warnungen
 @id	cat.web_checked	{n} Weblinks geöffnet, {dead} tot
@@ -369,3 +368,12 @@
 @id	mill.lint_notes	{n} Prüfhinweise
 @id	mill.written	Geschrieben: {path}
 @id	mill.check_note	Maschine unten links am Werkstück nullen, Z0 auf der Materialoberseite. Zuerst einmal in der Luft laufen lassen.
+@id	cat.copy	Kopieren
+@id	cat.link_missing	Dieser Link führt zu einer Seite, die nicht im Katalog ist: {target}
+@id	cat.skin_use	Diesen Skin verwenden
+@id	cat.skin_in_use	Dieser Skin wird verwendet. Zurück geht es mit einem eingebauten Skin im Menü Ansicht.
+@id	cat.skin_refused	Nicht verwendbar, Text wäre schwer lesbar: {why}
+@id	cat.skin_note	Mit einem Skin aus einem Paket ist der Hintergrund einfarbig. Die Wahl wird gemerkt.
+@id	ui.pack_skins	Skins aus Paketen
+@id	status.skin_applied	Skin in Verwendung: {name}
+@id	status.skin_failed	Skin konnte nicht verwendet werden: {error}

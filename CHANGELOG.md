@@ -1,5 +1,11 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Self-assembly kits subproject started (docs only)
+
+- **New page:** `docs/KITS.md`, the plan for plywood tab-and-slot kits (clock first), built on
+  the existing laser workbench, with a section on extending to metal (thicker sheet needs
+  fasteners, bend allowance and a new kerf card). Nothing implemented yet.
+
 ## 2026-12-24 - Laser workbench: from drawing to nested sheets and job card
 
 - **Added: `laser_job`.** One pass from a DXF or SVG to sheets for the machine: doubled lines

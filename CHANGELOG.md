@@ -1,5 +1,33 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Laser workbench: from drawing to nested sheets and job card
+
+- **Added: `laser_job`.** One pass from a DXF or SVG to sheets for the machine: doubled lines
+  are removed and loose segments joined; units not stated, live text, open outlines (with where
+  the gap is), a forbidden material and parts larger than the sheet are named; cut, score and
+  engrave are decided from layer name, fill and colour; cut parts are grown by half the kerf;
+  copies are nested on the sheet size with margin, gap and optional rotation, on more sheets
+  when needed; inner cuts run before outer ones; time is estimated with its assumptions printed,
+  and cost only from a price per minute the user gives. Dry-run by default; with confirm it
+  writes one SVG or DXF per sheet and the job card.
+- **Added: kerf and fit test.** `laser_kerf_coupon` draws a 20 mm square and a comb of nine
+  slots in 0.05 mm steps. `laser_kerf_record` keeps what was measured in the project's
+  `journal/laser_kerf.jsonl`; `laser_job` uses the newest measurement for the material,
+  thickness and machine before it falls back to a typical value, and says which it used.
+- **Added: `laser_box`.** Finger-joint box panels, five or six with a lid, at nominal size.
+- **Added: shared 2D kernel `geom2d`.** A flat model in millimetres with adapters over the
+  craft-libs geometry crates (`craft-geom`, `craft-dxf`, `craft-svg`, `craft-pathops`,
+  `craft-nest`, pinned at one rev). DXF import now reads binary files, splines, ellipses, block
+  inserts and `$INSUNITS`, and keeps layer and colour. Decision, pins and caveats are in
+  `docs/DEVELOPMENT.md`.
+- **Not confirmed:** the colours the export writes (red cut, blue score, black engrave, 0.01 mm
+  lines) are general Trotec practice, not checked for any Vienna space. The job card says so.
+  Estimate speeds are assumptions. Nothing was cut on a machine.
+- **CLI:** `makercraft-mcp laser job|box|kerf-coupon|kerf-record|kerf-list`. MCP tools: 76.
+- **Tests:** 272 passing in the workspace (211 before), clippy and fmt clean. The acceptance
+  path is a test: box generated, kerf from a recorded measurement, two copies nested on a
+  600 x 300 mm sheet, written, read back; a PVC job writes nothing.
+
 ## 2026-12-24 - Tiered plan covers the extensions roadmap
 
 - **Docs:** `docs/TIERED_PLAN.md` now has buildout tiers 13 to 17, which group the extensions

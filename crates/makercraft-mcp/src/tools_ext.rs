@@ -1,0 +1,301 @@
+//! Tools of the buildout tiers (laser workbench E12 and later), kept out of `main.rs`.
+//!
+//! `specs` is appended to the tool list and `call` is asked before a name is reported as
+//! unknown.
+
+use makercraft_core::laser_box::BoxParams;
+use makercraft_core::laser_job::LaserJobParams;
+use makercraft_core::laser_kerf::KerfMeasurement;
+use makercraft_core::{dispatch, Command};
+use serde::de::DeserializeOwned;
+use serde_json::{json, Value};
+
+fn text(args: &Value, key: &str) -> String {
+    args.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string()
+}
+
+fn flag(args: &Value, key: &str) -> bool {
+    args.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+/// Read a parameter struct from the tool arguments; fields left out keep their defaults, a
+/// field of the wrong type is an error the caller sees.
+fn params<T: DeserializeOwned>(args: &Value) -> Result<T, Value> {
+    let source = if args.is_object() {
+        args.clone()
+    } else {
+        json!({})
+    };
+    serde_json::from_value(source).map_err(|e| json!({"error": format!("bad arguments: {e}")}))
+}
+
+fn obj(properties: Value, required: &[&str]) -> Value {
+    json!({"type": "object", "properties": properties, "required": required})
+}
+
+/// Tool list entries.
+#[must_use]
+pub fn specs() -> Vec<Value> {
+    let num = json!({"type": "number"});
+    let string = json!({"type": "string"});
+    let boolean = json!({"type": "boolean"});
+    vec![
+        json!({
+            "name": "laser_job",
+            "description": "Plan a laser job from a DXF or SVG: repairs doubled lines and loose segments, names faults (units not stated, live text, open outlines, forbidden material, larger than the sheet), decides cut/score/engrave, compensates kerf (given, measured in the project, or typical), nests copies on sheets, orders inner cuts first, estimates time and cost, and renders a job card. Dry-run by default; pass confirm=true to write the sheet files and the job card. Args: file, material, thickness_mm, machine, sheet_w_mm, sheet_h_mm, margin_mm, gap_mm, copies, rotate, kerf_mm, compensate, project_dir, cut_mm_s, price_per_minute, format (svg|dxf), out_dir, confirm",
+            "inputSchema": obj(json!({
+                "file": string, "material": string, "thickness_mm": num, "machine": string,
+                "sheet_w_mm": num, "sheet_h_mm": num, "margin_mm": num, "gap_mm": num,
+                "copies": {"type": "integer"}, "rotate": boolean, "kerf_mm": num,
+                "compensate": boolean, "project_dir": string, "cut_mm_s": num,
+                "price_per_minute": num, "format": string, "out_dir": string, "confirm": boolean
+            }), &["file", "material"]),
+        }),
+        json!({
+            "name": "laser_box",
+            "description": "Generate the panels of a finger-joint box at nominal size (five panels, six with lid). Dry-run by default; pass confirm=true to write an SVG into out_dir. Args: width_mm, depth_mm, height_mm, thickness_mm, finger_mm, lid, out_dir, confirm",
+            "inputSchema": obj(json!({
+                "width_mm": num, "depth_mm": num, "height_mm": num, "thickness_mm": num,
+                "finger_mm": num, "lid": boolean, "out_dir": string, "confirm": boolean
+            }), &[]),
+        }),
+        json!({
+            "name": "laser_kerf_coupon",
+            "description": "Generate a kerf and fit test coupon for a sheet thickness: a 20 mm square to measure the kerf and a comb of nine slots in 0.05 mm steps to find the press fit. Dry-run by default; pass confirm=true to write an SVG into out_dir. Args: thickness_mm, out_dir, confirm",
+            "inputSchema": obj(json!({"thickness_mm": num, "out_dir": string, "confirm": boolean}), &["thickness_mm"]),
+        }),
+        json!({
+            "name": "laser_kerf_record",
+            "description": "Record a kerf measured on the coupon in the project's journal (journal/laser_kerf.jsonl); laser_job then uses it. Dry-run by default; pass confirm=true to write. Args: project_dir, material, thickness_mm, machine, measured_square_mm (the 20 mm square as measured) or kerf_mm, slot (1 to 9, the comb slot that held), note, confirm",
+            "inputSchema": obj(json!({
+                "project_dir": string, "material": string, "thickness_mm": num, "machine": string,
+                "measured_square_mm": num, "kerf_mm": num, "slot": {"type": "integer"},
+                "note": string, "confirm": boolean
+            }), &["project_dir", "material", "thickness_mm"]),
+        }),
+        json!({
+            "name": "laser_kerf_list",
+            "description": "List the kerf measurements recorded in a project, oldest first. Read only. Args: project_dir",
+            "inputSchema": obj(json!({"project_dir": string}), &["project_dir"]),
+        }),
+    ]
+}
+
+/// Run one of the tools here; `None` when the name is not one of them.
+#[must_use]
+pub fn call(name: &str, args: &Value) -> Option<Value> {
+    let command = match name {
+        "laser_job" | "laser.job" => params::<LaserJobParams>(args).map(|p| Command::LaserJob {
+            params: Box::new(p),
+        }),
+        "laser_box" | "laser.box" => params::<BoxParams>(args).map(|p| Command::LaserBox {
+            params: p,
+            out_dir: text(args, "out_dir"),
+            confirm: flag(args, "confirm"),
+        }),
+        "laser_kerf_coupon" | "laser.kerf_coupon" => Ok(Command::LaserKerfCoupon {
+            thickness_mm: args
+                .get("thickness_mm")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0),
+            out_dir: text(args, "out_dir"),
+            confirm: flag(args, "confirm"),
+        }),
+        "laser_kerf_record" | "laser.kerf_record" => {
+            params::<KerfMeasurement>(args).map(|m| Command::LaserKerfRecord {
+                project_dir: text(args, "project_dir"),
+                measurement: m,
+                confirm: flag(args, "confirm"),
+            })
+        }
+        "laser_kerf_list" | "laser.kerf_list" => Ok(Command::LaserKerfList {
+            project_dir: text(args, "project_dir"),
+        }),
+        _ => return None,
+    };
+    Some(match command {
+        Ok(cmd) => dispatch(cmd),
+        Err(e) => e,
+    })
+}
+
+/// "600x300" as (600, 300); anything else is no sheet.
+fn sheet_size(text: &str) -> (f64, f64) {
+    let mut parts = text.split(['x', 'X']);
+    match (
+        parts.next().and_then(|v| v.trim().parse::<f64>().ok()),
+        parts.next().and_then(|v| v.trim().parse::<f64>().ok()),
+    ) {
+        (Some(w), Some(h)) => (w, h),
+        _ => (0.0, 0.0),
+    }
+}
+
+/// The core command for a `laser` subcommand of the CLI.
+#[must_use]
+pub fn laser_command(action: crate::LaserAction) -> Command {
+    use crate::LaserAction as A;
+    match action {
+        A::CheckMaterial { material } => Command::LaserMaterialCheck { material },
+        A::Preflight {
+            file,
+            material,
+            thickness_mm,
+            profile,
+        } => Command::LaserPreflight {
+            file,
+            material,
+            thickness_mm,
+            profile,
+        },
+        A::Job {
+            file,
+            material,
+            thickness_mm,
+            machine,
+            sheet,
+            margin_mm,
+            gap_mm,
+            copies,
+            no_rotate,
+            kerf_mm,
+            no_compensate,
+            project_dir,
+            cut_mm_s,
+            price_per_minute,
+            format,
+            out_dir,
+            confirm,
+        } => {
+            let (sheet_w_mm, sheet_h_mm) = sheet_size(&sheet);
+            Command::LaserJob {
+                params: Box::new(LaserJobParams {
+                    file,
+                    material,
+                    thickness_mm,
+                    machine,
+                    sheet_w_mm,
+                    sheet_h_mm,
+                    margin_mm,
+                    gap_mm,
+                    copies,
+                    rotate: !no_rotate,
+                    kerf_mm,
+                    compensate: !no_compensate,
+                    project_dir,
+                    cut_mm_s,
+                    price_per_minute,
+                    format,
+                    out_dir,
+                    confirm,
+                }),
+            }
+        }
+        A::Box {
+            width_mm,
+            depth_mm,
+            height_mm,
+            thickness_mm,
+            finger_mm,
+            lid,
+            out_dir,
+            confirm,
+        } => Command::LaserBox {
+            params: BoxParams {
+                width_mm,
+                depth_mm,
+                height_mm,
+                thickness_mm,
+                finger_mm,
+                lid,
+            },
+            out_dir,
+            confirm,
+        },
+        A::KerfCoupon {
+            thickness_mm,
+            out_dir,
+            confirm,
+        } => Command::LaserKerfCoupon {
+            thickness_mm,
+            out_dir,
+            confirm,
+        },
+        A::KerfRecord {
+            project_dir,
+            material,
+            thickness_mm,
+            machine,
+            measured_square_mm,
+            kerf_mm,
+            slot,
+            note,
+            confirm,
+        } => Command::LaserKerfRecord {
+            project_dir,
+            measurement: KerfMeasurement {
+                machine,
+                material,
+                thickness_mm,
+                measured_square_mm,
+                kerf_mm,
+                slot,
+                note,
+            },
+            confirm,
+        },
+        A::KerfList { project_dir } => Command::LaserKerfList { project_dir },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sheet_size_reads_width_and_height() {
+        assert_eq!(sheet_size("600x300"), (600.0, 300.0));
+        assert_eq!(sheet_size("1220 X 610.5"), (1220.0, 610.5));
+        assert_eq!(sheet_size(""), (0.0, 0.0));
+    }
+
+    #[test]
+    fn every_spec_has_a_name_description_and_schema_and_answers_empty_arguments() {
+        for spec in specs() {
+            let name = spec["name"].as_str().unwrap_or("");
+            assert!(!name.is_empty());
+            assert!(
+                spec["description"].as_str().is_some_and(|d| d.len() > 40),
+                "{name}"
+            );
+            assert_eq!(spec["inputSchema"]["type"], "object", "{name}");
+            // No arguments must give a JSON answer, never a panic, and write nothing.
+            let answer = call(name, &json!({}));
+            assert!(answer.is_some_and(|a| a.is_object()), "{name}");
+        }
+        assert!(call("no_such_tool", &json!({})).is_none());
+    }
+
+    #[test]
+    fn a_wrongly_typed_argument_is_reported_not_defaulted() {
+        let answer = call("laser_job", &json!({"file": "a.dxf", "copies": "three"}));
+        assert!(answer.is_some_and(|a| a["error"]
+            .as_str()
+            .is_some_and(|e| e.contains("bad arguments"))));
+    }
+
+    #[test]
+    fn box_tool_takes_its_size_from_the_arguments() {
+        let answer = call("laser_box", &json!({"width_mm": 120.0, "lid": true}));
+        assert!(answer.is_some());
+        if let Some(a) = answer {
+            assert_eq!(a["ok"], true, "{a}");
+            assert_eq!(a["panels"].as_array().map(Vec::len), Some(6));
+            assert_eq!(a["params"]["width_mm"], 120.0);
+            assert!(a["written_path"].is_null());
+        }
+    }
+}

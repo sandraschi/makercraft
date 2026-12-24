@@ -167,15 +167,20 @@ The pathway most other people will use: arrive at the makerspace with a file tha
 **E12 Laser workbench** - Partial. Accepts when: a finger-joint box goes from SolidCraft or DXF to a Happylab-ready file and job card, a PVC job is refused, and the first cut fits.
 - [x] Material allow and deny list, DXF and SVG preflight (bed fit, unconverted text, Trotec colours), one-page job card (slice 1).
 - [x] SVG size read from the `svg` tag, so oversized SVGs are refused (2026-12-24).
-- [ ] PDF import; repair of the usual faults (units, open paths, duplicates, stroke width).
-- [ ] Cut, score and engrave as named operations mapped to each machine.
-- [ ] Kerf and fit tests, nesting on real sheet sizes, time and cost estimate.
-- [ ] Export in the form the space's laser software takes.
+- [x] Repair of the usual faults: doubled lines removed, loose segments joined and closed, units not stated and live text named, open outlines reported with where the gap is, stroke width set on export (`laser_job`, 2026-12-24).
+- [x] Cut, score and engrave as named operations, decided from layer name, fill and colour; the colours a machine wants are data applied on export (2026-12-24).
+- [x] Kerf and fit coupon, kerf journal per project, kerf compensation from the measured value (`laser_kerf_coupon`, `laser_kerf_record`, `laser_kerf_list`, 2026-12-24).
+- [x] True-shape nesting of copies on a sheet size with margin, gap and optional rotation, over more sheets when needed; inner cuts before outer; time estimate with its assumptions, cost only from a price the user gives (2026-12-24).
+- [x] Export of each sheet as SVG or DXF plus the job card; nothing written without confirm (2026-12-24).
+- [x] Finger-joint box generator; the acceptance path (box, measured kerf, nested, written, read back) is a test; a PVC job is refused (2026-12-24).
+- [ ] PDF import.
+- [ ] Export convention confirmed for the Happylab lasers. The file uses the usual Trotec colours and the job card marks them UNCONFIRMED until someone checks on site.
+- [ ] A first cut that fits, on a real machine.
 - [ ] Interlock lamps subproject ([INTERLOCK_LAMPS.md](INTERLOCK_LAMPS.md)): plan only, nothing implemented.
 
 **E5 2.5D CAM for DXF and SVG** - Partial. Accepts when: `base_layout_30.dxf` becomes a drilling program for the Happylab portal profile that passes lint.
 - [x] Peck-drilling G-code from DXF circles, run through the linter; the acceptance file passes (slice 1).
-- [ ] Shared 2D kernel (clean-up, offset, ordering, nesting), used by E5 and E12.
+- [x] Shared 2D kernel `geom2d` (import, clean-up, parts with holes, offset, nesting, export) over the craft-libs geometry crates, used by E12 and E5; decision and pins in [DEVELOPMENT.md](DEVELOPMENT.md) (2026-12-24).
 - [ ] Profile, pocket, tabs, lead-in; tool library.
 
 **E11 Build book** - Partial. Accepts when: organcraft's pedalboard README section is generated, not hand-kept.

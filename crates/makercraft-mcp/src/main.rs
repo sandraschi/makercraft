@@ -21,6 +21,7 @@ use serde_json::{json, Value};
 use std::io::{BufRead, Write as _};
 
 mod mcp_app;
+mod tools_ext;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -391,6 +392,97 @@ enum LaserAction {
         #[arg(long, default_value = "happylab_laser")]
         profile: String,
     },
+    /// Plan a laser job: repair, operations, kerf, nesting, estimate; --confirm writes sheets and job card
+    Job {
+        file: String,
+        #[arg(long)]
+        material: String,
+        #[arg(long, default_value_t = 3.0)]
+        thickness_mm: f64,
+        #[arg(long, default_value = "")]
+        machine: String,
+        /// Sheet size as WIDTHxHEIGHT in mm, for example 600x300; without it the layout is kept
+        #[arg(long, default_value = "")]
+        sheet: String,
+        #[arg(long, default_value_t = 5.0)]
+        margin_mm: f64,
+        #[arg(long, default_value_t = 2.0)]
+        gap_mm: f64,
+        #[arg(long, default_value_t = 1)]
+        copies: usize,
+        /// Keep every part in its drawn orientation (material with grain)
+        #[arg(long)]
+        no_rotate: bool,
+        #[arg(long)]
+        kerf_mm: Option<f64>,
+        /// Cut as drawn, without growing parts by half the kerf
+        #[arg(long)]
+        no_compensate: bool,
+        #[arg(long, default_value = "")]
+        project_dir: String,
+        #[arg(long)]
+        cut_mm_s: Option<f64>,
+        #[arg(long)]
+        price_per_minute: Option<f64>,
+        #[arg(long, default_value = "svg")]
+        format: String,
+        #[arg(long, default_value = "")]
+        out_dir: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Finger-joint box panels; --confirm writes an SVG into --out-dir
+    Box {
+        #[arg(long, default_value_t = 100.0)]
+        width_mm: f64,
+        #[arg(long, default_value_t = 80.0)]
+        depth_mm: f64,
+        #[arg(long, default_value_t = 60.0)]
+        height_mm: f64,
+        #[arg(long, default_value_t = 4.0)]
+        thickness_mm: f64,
+        #[arg(long, default_value_t = 12.0)]
+        finger_mm: f64,
+        #[arg(long)]
+        lid: bool,
+        #[arg(long, default_value = "")]
+        out_dir: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Kerf and fit test coupon; --confirm writes an SVG into --out-dir
+    KerfCoupon {
+        #[arg(long)]
+        thickness_mm: f64,
+        #[arg(long, default_value = "")]
+        out_dir: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Record a measured kerf in the project's journal (--confirm to write)
+    KerfRecord {
+        project_dir: String,
+        #[arg(long)]
+        material: String,
+        #[arg(long)]
+        thickness_mm: f64,
+        #[arg(long, default_value = "")]
+        machine: String,
+        /// The 20 mm coupon square as measured
+        #[arg(long)]
+        measured_square_mm: Option<f64>,
+        #[arg(long)]
+        kerf_mm: Option<f64>,
+        /// Comb slot that held, 1 to 9
+        #[arg(long)]
+        slot: Option<usize>,
+        #[arg(long, default_value = "")]
+        note: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// List the kerf measurements of a project
+    KerfList { project_dir: String },
 }
 
 #[derive(Subcommand, Debug)]
@@ -581,7 +673,7 @@ fn show(value: &Value) {
 /// Pure catalog so tests exercise it without spawning processes.
 #[must_use]
 pub fn tools_list() -> Value {
-    json!({
+    let mut list = json!({
         "tools": [
             {"name": "status", "description": "Bench status + capability catalog + reference rig", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "printer_status", "description": "Klipper printer telemetry (mock until hardware-in-the-loop)", "inputSchema": {"type": "object", "properties": {}}},
@@ -655,7 +747,15 @@ pub fn tools_list() -> Value {
         {"name": "bench_export_vcd", "description": "Export multi-channel digital logic captures to IEEE 1364 VCD (Value Change Dump) for PulseView / GTKWave. Read only. Args: channels (object mapping channel_name -> [0/1]), sample_rate_hz", "inputSchema": {"type": "object", "properties": {"channels": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "integer"}}}, "sample_rate_hz": {"type": "number"}}, "required": ["channels", "sample_rate_hz"]}},
             mcp_app::tool_spec()
         ]
-    })
+    });
+    // Buildout tools go before the app tool, which stays last.
+    if let Some(tools) = list.get_mut("tools").and_then(Value::as_array_mut) {
+        let at = tools.len().saturating_sub(1);
+        for (i, spec) in tools_ext::specs().into_iter().enumerate() {
+            tools.insert(at + i, spec);
+        }
+    }
+    list
 }
 
 fn arg_str(args: &Value, key: &str) -> String {
@@ -1229,7 +1329,8 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
                 json!({"error": format!("unknown skill: {skill_name}")})
             }
         }
-        other => json!({"error": format!("unknown tool: {other}")}),
+        other => tools_ext::call(other, args)
+            .unwrap_or_else(|| json!({"error": format!("unknown tool: {other}")})),
     };
     let text = serde_json::to_string_pretty(&value)
         .unwrap_or_else(|e| format!("{{\"error\":\"encode: {e}\"}}"));
@@ -1819,6 +1920,7 @@ fn run_cli() {
                 thickness_mm,
                 profile,
             })),
+            other => show(&run(tools_ext::laser_command(other))),
         },
         Commands::Workflows { action } => match action {
             WorkflowsAction::List => show(&run(Command::WorkflowsList)),
@@ -2027,7 +2129,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 71);
+        assert_eq!(tools.len(), 76);
     }
 
     #[test]

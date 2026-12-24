@@ -1,0 +1,30 @@
+# Opens every web link of the built-in catalog packs once a week. Kept out of ci.yml so a
+# site that is down never blocks a push. A link counts as dead only when the site says so;
+# a site that gives no answer is listed as a warning.
+name: links
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  links:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: catalog check, web links opened
+        run: cargo run -p makercraft-mcp -- catalog check --online

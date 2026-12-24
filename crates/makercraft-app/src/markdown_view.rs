@@ -212,7 +212,7 @@ pub fn parse(text: &str) -> Vec<Block> {
             Event::HardBreak => b.push("\n", false),
             Event::Rule => b.out.push(Block::Rule),
             Event::TaskListMarker(done) => {
-                b.marker = Some(if done { "☑" } else { "☐" }.to_string());
+                b.marker = Some(if done { "[x]" } else { "[ ]" }.to_string());
             }
             _ => {}
         }
@@ -429,7 +429,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        let want = [("1.", 1), ("2.", 1), ("•", 2), ("☑", 1), ("☐", 1)];
+        let want = [("1.", 1), ("2.", 1), ("•", 2), ("[x]", 1), ("[ ]", 1)];
         assert_eq!(markers, want.map(|(m, d)| (m.to_string(), d)));
         assert!(blocks
             .iter()

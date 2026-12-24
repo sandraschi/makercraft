@@ -45,3 +45,7 @@ jobs:
 
       - name: test
         run: cargo test --workspace
+
+      # Pages, links inside packs, workflows and skins. Web links: see links.yml.
+      - name: catalog check
+        run: cargo run -p makercraft-mcp -- catalog check

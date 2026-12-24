@@ -321,3 +321,51 @@
 @id	cat.check_bad	Prüfung nicht bestanden: {packs} Pakete, {entries} Einträge, {errors} Fehler, {warnings} Warnungen
 @id	cat.web_checked	{n} Weblinks geöffnet, {dead} tot
 @id	cat.web_listed	{n} Weblinks aufgelistet, nicht geöffnet
+@id	tab.mill	Fräsen
+@id	mill.title	Fräsen: von der Zeichnung zum G-Code
+@id	mill.intro	Umrisse werden außen gefräst, Öffnungen innen, geschlossene Pfade auf der Taschenebene ausgeräumt und Löcher in Werkzeuggröße gebohrt.
+@id	mill.job_title	Zeichnung, Maschine und Werkzeug
+@id	mill.file	Zeichnung (DXF oder SVG):
+@id	mill.file_hint	pfad/zur/platte.dxf
+@id	mill.folder	Projektordner:
+@id	mill.folder_hint	pfad/zum/projekt
+@id	mill.machine	Maschine:
+@id	mill.tool	Werkzeug:
+@id	mill.stock	Material:
+@id	mill.library_note	Eigene Werkzeuge und Materialien gehören in cam_tools.toml im Projektordner.
+@id	mill.cut_title	Schnitt
+@id	mill.depth	Tiefe (mm):
+@id	mill.finish	Schlichtaufmaß (mm, 0 = keines):
+@id	mill.safe_z	Sichere Höhe (mm):
+@id	mill.ramp	Schräg ins Material eintauchen
+@id	mill.ramp_angle	Winkel (Grad):
+@id	mill.climb	Gleichlauffräsen
+@id	mill.plunge_note	Ohne Rampe taucht das Werkzeug senkrecht ein. Einen Fräser mit Zentrumschnitt verwenden.
+@id	mill.tabs	Haltestege je Umriss:
+@id	mill.tab_width	Breite (mm):
+@id	mill.tab_height	Höhe (mm):
+@id	mill.pocket_layer	Taschenebene:
+@id	mill.stepover	Bahnabstand (Anteil des Werkzeugdurchmessers):
+@id	mill.cut_note	Zum Durchfräsen die Tiefe auf die Materialstärke setzen. Das Schlichtaufmaß bleibt an jeder Wand stehen und wird in einem Durchgang in voller Tiefe abgenommen.
+@id	mill.feeds_title	Drehzahl und Vorschub
+@id	mill.suggested	Startwerte: {rpm} U/min, Vorschub {feed} mm/min, Eintauchen {plunge} mm/min, {step} mm je Durchgang
+@id	mill.rpm	Spindel (U/min):
+@id	mill.feed	Vorschub (mm/min):
+@id	mill.plunge	Eintauchen (mm/min):
+@id	mill.stepdown	Tiefe je Durchgang (mm):
+@id	mill.feeds_note	0 übernimmt den Startwert. Startwerte sind Faustregeln und auf dieser Maschine nicht getestet.
+@id	mill.program_title	Programm
+@id	mill.out	Schreiben nach:
+@id	mill.out_hint	pfad/zum/programm.nc, oder einen Projektordner angeben
+@id	mill.plan	Programm planen
+@id	mill.write	G-Code-Datei schreiben
+@id	mill.open	In Editor und Vorschau öffnen
+@id	mill.lint_ok	PRÜFUNG BESTANDEN
+@id	mill.lint_bad	PRÜFUNG NICHT BESTANDEN
+@id	mill.summary	{outside} außen, {inside} innen, {pockets} Taschen, {holes} Bohrungen, {tabs} Haltestege
+@id	mill.work	{passes} Durchgänge, {finish} Schlichtdurchgänge, {length} mm Schnitt, etwa {minutes} Minuten, {lines} Zeilen
+@id	mill.used	Spindel {rpm} U/min, Vorschub {feed} mm/min, Eintauchen {plunge} mm/min
+@id	mill.skipped	Ausgelassen
+@id	mill.lint_notes	{n} Prüfhinweise
+@id	mill.written	Geschrieben: {path}
+@id	mill.check_note	Maschine unten links am Werkstück nullen, Z0 auf der Materialoberseite. Zuerst einmal in der Luft laufen lassen.

@@ -321,3 +321,51 @@
 @id	cat.check_bad	Check failed: {packs} packs, {entries} entries, {errors} errors, {warnings} warnings
 @id	cat.web_checked	{n} web links opened, {dead} dead
 @id	cat.web_listed	{n} web links listed, not opened
+@id	tab.mill	Milling
+@id	mill.title	Milling: from drawing to G-code
+@id	mill.intro	Outlines are cut around the outside, openings on the inside, closed paths on the pocket layer are cleared, and holes of tool size are drilled.
+@id	mill.job_title	Drawing, machine and tool
+@id	mill.file	Drawing (DXF or SVG):
+@id	mill.file_hint	path/to/plate.dxf
+@id	mill.folder	Project folder:
+@id	mill.folder_hint	path/to/project
+@id	mill.machine	Machine:
+@id	mill.tool	Tool:
+@id	mill.stock	Material:
+@id	mill.library_note	Own tools and materials go into cam_tools.toml in the project folder.
+@id	mill.cut_title	Cut
+@id	mill.depth	Depth (mm):
+@id	mill.finish	Finishing allowance (mm, 0 = none):
+@id	mill.safe_z	Safe height (mm):
+@id	mill.ramp	Ramp into the material
+@id	mill.ramp_angle	Angle (degrees):
+@id	mill.climb	Climb milling
+@id	mill.plunge_note	Without a ramp the tool plunges straight down. Use a centre-cutting end mill.
+@id	mill.tabs	Holding tabs per outline:
+@id	mill.tab_width	Width (mm):
+@id	mill.tab_height	Height (mm):
+@id	mill.pocket_layer	Pocket layer:
+@id	mill.stepover	Ring spacing (share of tool diameter):
+@id	mill.cut_note	Set the depth to the material thickness to cut through. A finishing allowance is left on every wall and taken off in one pass at full depth.
+@id	mill.feeds_title	Speeds and feeds
+@id	mill.suggested	Starting values: {rpm} rpm, feed {feed} mm/min, plunge {plunge} mm/min, {step} mm per pass
+@id	mill.rpm	Spindle (rpm):
+@id	mill.feed	Feed (mm/min):
+@id	mill.plunge	Plunge (mm/min):
+@id	mill.stepdown	Depth per pass (mm):
+@id	mill.feeds_note	0 takes the starting value. Starting values are rules of thumb, not tested on this machine.
+@id	mill.program_title	Program
+@id	mill.out	Write to:
+@id	mill.out_hint	path/to/program.nc, or give a project folder
+@id	mill.plan	Plan program
+@id	mill.write	Write G-code file
+@id	mill.open	Open in editor and preview
+@id	mill.lint_ok	LINT PASSED
+@id	mill.lint_bad	LINT FAILED
+@id	mill.summary	{outside} outside, {inside} inside, {pockets} pockets, {holes} drilled holes, {tabs} tabs
+@id	mill.work	{passes} passes, {finish} finishing passes, {length} mm of cut, about {minutes} minutes, {lines} lines
+@id	mill.used	Spindle {rpm} rpm, feed {feed} mm/min, plunge {plunge} mm/min
+@id	mill.skipped	Left out
+@id	mill.lint_notes	{n} lint notes
+@id	mill.written	Written: {path}
+@id	mill.check_note	Zero the machine at the lower left of the job with Z0 on top of the material. Run it once in the air first.

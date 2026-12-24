@@ -7,6 +7,7 @@ mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
 mod laser_job_panel;
+mod mill_page;
 mod new_project_page;
 mod project_cards;
 mod project_picker;
@@ -71,6 +72,7 @@ enum BenchTab {
     Telemetry,
     NewProject,
     Catalog,
+    Mill,
 }
 
 /// Every page, in navigation order, with its i18n key. The left sidebar lists these;
@@ -81,6 +83,7 @@ const NAV_PAGES: &[(BenchTab, &str)] = &[
     (BenchTab::Project, "tab.project"),
     (BenchTab::NewProject, "tab.new_project"),
     (BenchTab::DxfCalc, "tab.dxf_calc"),
+    (BenchTab::Mill, "tab.mill"),
     (BenchTab::Embedded, "tab.embedded"),
     (BenchTab::Preview, "tab.preview"),
     (BenchTab::Safety, "tab.safety"),
@@ -181,6 +184,7 @@ pub struct MakerCraftApp {
     project_tab: ProjectTabState,
     new_project: new_project_page::NewProjectState,
     catalog: catalog_page::CatalogPage,
+    mill: mill_page::MillPage,
     dxf_calc: DxfCalcState,
     embedded_tab: EmbeddedTabState,
     buying_guide: BuyingGuideState,
@@ -251,6 +255,7 @@ impl MakerCraftApp {
             project_tab: ProjectTabState::default(),
             new_project: new_project_page::NewProjectState::default(),
             catalog: catalog_page::CatalogPage::default(),
+            mill: mill_page::MillPage::default(),
             dxf_calc: DxfCalcState::default(),
             embedded_tab: EmbeddedTabState::default(),
             buying_guide: BuyingGuideState::default(),
@@ -316,6 +321,7 @@ impl MakerCraftApp {
             "sidebar" => self.show_sidebar = !self.show_sidebar,
             "vienna" => self.active_tab = BenchTab::ViennaBuying,
             "catalog" => self.active_tab = BenchTab::Catalog,
+            "mill" => self.active_tab = BenchTab::Mill,
             "chat" => self.chat.open = !self.chat.open,
             "probe_printer" => {
                 self.run_command("printer_live", Command::PrinterLive { url: String::new() });
@@ -885,6 +891,7 @@ impl eframe::App for MakerCraftApp {
                         (BenchTab::Project, "Project & BOM"),
                         (BenchTab::NewProject, "New Project"),
                         (BenchTab::DxfCalc, "DXF & Calc"),
+                        (BenchTab::Mill, "Milling"),
                         (BenchTab::Embedded, "Bring-Up & Jobs"),
                         (BenchTab::Preview, "2D Preview"),
                         (BenchTab::Safety, "Safety Lint"),
@@ -1177,6 +1184,12 @@ impl eframe::App for MakerCraftApp {
             }
             BenchTab::Telemetry => telemetry_page::telemetry_page_ui(ui, self.estop),
             BenchTab::Catalog => self.catalog.ui(ui),
+            BenchTab::Mill => {
+                if let Some(program) = self.mill.ui(ui, &self.dxf_calc.dxf_path) {
+                    self.set_gcode(program);
+                    self.active_tab = BenchTab::Preview;
+                }
+            }
             BenchTab::NewProject => {
                 if let Some(dir) = self.new_project.ui(ui) {
                     self.project_tab.dir_input = dir.display().to_string();
@@ -2012,6 +2025,8 @@ impl eframe::App for MakerCraftApp {
                         ("machines", "Switch to Machines & Pictorials"),
                         ("instruments", "Switch to Electronics Instruments"),
                         ("telemetry", "Switch to Hardware Telemetry"),
+                        ("mill", "Switch to Milling (drawing to G-code)"),
+                        ("catalog", "Switch to Catalog"),
                         (
                             "new_project",
                             "New Project (board, power, display, sensors, case)",

@@ -36,3 +36,17 @@ chrono = { version = "0.4", features = ["serde"] }
 toml = "0.8"
 sha2 = "0.10"
 craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "249a41bd9306a1b34330ac94e596a1a8b881378a" }
+# 2D kernel (E12 laser, E5 CAM): DXF and SVG import, path offset, nesting. One rev for all
+# five; see docs/DEVELOPMENT.md and CRAFT_SHARED_CRATES.md.
+craft-geom = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+craft-dxf = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+craft-pathops = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+craft-nest = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+
+# craft-libs builds against its own fixed copies of these two (sweep-line and stroke fixes
+# that offsets depend on). Cargo does not inherit a dependency's patches, so they are
+# repeated here at the same rev.
+[patch.crates-io]
+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+kurbo = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }

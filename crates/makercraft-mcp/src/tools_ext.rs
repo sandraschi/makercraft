@@ -3,6 +3,7 @@
 //! `specs` is appended to the tool list and `call` is asked before a name is reported as
 //! unknown.
 
+use makercraft_core::cam_mill::MillParams;
 use makercraft_core::laser_box::BoxParams;
 use makercraft_core::laser_job::LaserJobParams;
 use makercraft_core::laser_kerf::KerfMeasurement;
@@ -81,6 +82,25 @@ pub fn specs() -> Vec<Value> {
             "description": "List the kerf measurements recorded in a project, oldest first. Read only. Args: project_dir",
             "inputSchema": obj(json!({"project_dir": string}), &["project_dir"]),
         }),
+        json!({
+            "name": "cam_mill",
+            "description": "Generate a GRBL milling program from a DXF or SVG: outside profiles around parts with holding tabs and a lead-in from the waste side, inside profiles in openings, pockets (closed paths on a layer named pocket, islands left standing), and holes of tool size drilled; openings are cut before outlines. Feeds, plunge, stepdown and spindle speed come from the tool library for the tool and stock unless given, and are rule-of-thumb starting values. The program is linted against the machine profile. Dry-run by default; pass confirm=true and out to write, which is refused when the lint fails. Args: file, profile, tool, stock, project_dir, depth_mm, stepdown_mm, feed_mm_min, plunge_mm_min, spindle_rpm, safe_z_mm, tabs, tab_width_mm, tab_height_mm, lead_in_mm, stepover, climb, pocket_layer, out, confirm",
+            "inputSchema": obj(json!({
+                "file": string, "profile": string, "tool": string, "stock": string,
+                "project_dir": string, "depth_mm": num, "stepdown_mm": num, "feed_mm_min": num,
+                "plunge_mm_min": num, "spindle_rpm": {"type": "integer"}, "safe_z_mm": num,
+                "tabs": {"type": "integer"}, "tab_width_mm": num, "tab_height_mm": num,
+                "lead_in_mm": num, "stepover": num, "climb": boolean, "pocket_layer": string,
+                "out": string, "confirm": boolean
+            }), &["file"]),
+        }),
+        json!({
+            "name": "cam_tools",
+            "description": "List the CAM tool library (cutters and stock classes; a project's cam_tools.toml adds or replaces entries) and, when tool and stock are given, suggest spindle speed, feed, plunge and stepdown from the chip-load rule of thumb, with the assumptions stated. Read only. Args: project_dir, tool, stock, max_feed_mm_min",
+            "inputSchema": obj(json!({
+                "project_dir": string, "tool": string, "stock": string, "max_feed_mm_min": num
+            }), &[]),
+        }),
     ]
 }
 
@@ -114,12 +134,89 @@ pub fn call(name: &str, args: &Value) -> Option<Value> {
         "laser_kerf_list" | "laser.kerf_list" => Ok(Command::LaserKerfList {
             project_dir: text(args, "project_dir"),
         }),
+        "cam_mill" | "cam.mill" => params::<MillParams>(args).map(|p| Command::CamMill {
+            params: Box::new(p),
+        }),
+        "cam_tools" | "cam.tools" => Ok(Command::CamTools {
+            project_dir: text(args, "project_dir"),
+            tool: text(args, "tool"),
+            stock: text(args, "stock"),
+            max_feed_mm_min: args
+                .get("max_feed_mm_min")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0),
+        }),
         _ => return None,
     };
     Some(match command {
         Ok(cmd) => dispatch(cmd),
         Err(e) => e,
     })
+}
+
+/// The core command for the `cam mill` and `cam tools` subcommands of the CLI; `None` for
+/// the ones `main.rs` handles itself.
+#[must_use]
+pub fn cam_command(action: crate::CamAction) -> Option<Command> {
+    use crate::CamAction as A;
+    match action {
+        A::Mill {
+            file,
+            profile,
+            tool,
+            stock,
+            project_dir,
+            depth_mm,
+            stepdown_mm,
+            feed_mm_min,
+            plunge_mm_min,
+            spindle_rpm,
+            tabs,
+            tab_width_mm,
+            tab_height_mm,
+            lead_in_mm,
+            stepover,
+            climb,
+            pocket_layer,
+            out,
+            confirm,
+        } => Some(Command::CamMill {
+            params: Box::new(MillParams {
+                file,
+                profile,
+                tool,
+                stock,
+                project_dir,
+                depth_mm,
+                stepdown_mm,
+                feed_mm_min,
+                plunge_mm_min,
+                spindle_rpm,
+                tabs,
+                tab_width_mm,
+                tab_height_mm,
+                lead_in_mm,
+                stepover,
+                climb,
+                pocket_layer,
+                out,
+                confirm,
+                ..MillParams::default()
+            }),
+        }),
+        A::Tools {
+            project_dir,
+            tool,
+            stock,
+            max_feed_mm_min,
+        } => Some(Command::CamTools {
+            project_dir,
+            tool,
+            stock,
+            max_feed_mm_min,
+        }),
+        A::DrillDxf { .. } => None,
+    }
 }
 
 /// "600x300" as (600, 300); anything else is no sheet.

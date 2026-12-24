@@ -25,6 +25,9 @@ pub mod build_book;
 pub mod builds;
 pub mod calc;
 pub mod cam25d;
+pub mod cam_mill;
+pub mod cam_path;
+pub mod cam_tools;
 pub mod device_bench;
 pub mod dxf;
 pub mod gates;
@@ -595,13 +598,18 @@ impl MakerEngine {
         for (idx, raw) in gcode.lines().enumerate() {
             let line_no = idx + 1;
             let code = raw.split(';').next().unwrap_or("").trim().to_uppercase();
-            if code.starts_with("M3") || code.starts_with("M4") {
+            // The whole word: M30 (program end) and M40 are not M3 and M4.
+            let m_code = code.strip_prefix('M').and_then(|rest| {
+                let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+                digits.parse::<u32>().ok()
+            });
+            if matches!(m_code, Some(3 | 4)) {
                 spindle_on = true;
                 if !code.contains('S') && profile.kind == ProfileKind::Cnc {
                     warnings.push(format!("line {line_no}: spindle on without S speed"));
                 }
             }
-            if code.starts_with("M5") {
+            if m_code == Some(5) {
                 spindle_on = false;
             }
             if code.starts_with("M104") || code.starts_with("M109") {
@@ -1278,6 +1286,17 @@ pub enum Command {
     LaserKerfList {
         project_dir: String,
     },
+    /// Mill a DXF or SVG: profiles with tabs and lead-in, pockets, drilled holes (E5).
+    CamMill {
+        params: Box<cam_mill::MillParams>,
+    },
+    /// The CAM tool library, with a feed and speed suggestion for a tool and stock (E5).
+    CamTools {
+        project_dir: String,
+        tool: String,
+        stock: String,
+        max_feed_mm_min: f64,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1939,6 +1958,13 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             confirm,
         } => laser_tools::kerf_record_json(&project_dir, &measurement, confirm),
         Command::LaserKerfList { project_dir } => laser_tools::kerf_list_json(&project_dir),
+        Command::CamMill { params } => cam_mill::mill_json(&params),
+        Command::CamTools {
+            project_dir,
+            tool,
+            stock,
+            max_feed_mm_min,
+        } => cam_tools::tools_json(&project_dir, &tool, &stock, max_feed_mm_min),
         Command::WorkflowsList => workflows::list_json(),
         Command::WorkflowPlan { id, dir } => workflows::plan_json(&id, &dir),
         Command::OnboardingProbe => onboarding::probe_json(),

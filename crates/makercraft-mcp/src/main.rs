@@ -347,6 +347,62 @@ enum CamAction {
         #[arg(long)]
         confirm: bool,
     },
+    /// Mill a DXF or SVG: profiles with tabs and lead-in, pockets, holes; linted G-code
+    Mill {
+        file: String,
+        #[arg(long, default_value = "happylab_cnc")]
+        profile: String,
+        /// Tool id from the library (see `cam tools`)
+        #[arg(long, default_value = "em6")]
+        tool: String,
+        /// Stock class or material, for the suggested feeds
+        #[arg(long, default_value = "plywood")]
+        stock: String,
+        #[arg(long, default_value = "")]
+        project_dir: String,
+        #[arg(long, default_value_t = 6.0)]
+        depth_mm: f64,
+        /// 0 takes the suggestion for tool and stock
+        #[arg(long, default_value_t = 0.0)]
+        stepdown_mm: f64,
+        #[arg(long, default_value_t = 0.0)]
+        feed_mm_min: f64,
+        #[arg(long, default_value_t = 0.0)]
+        plunge_mm_min: f64,
+        #[arg(long, default_value_t = 0)]
+        spindle_rpm: u32,
+        /// Holding tabs per outline; 0 cuts parts free
+        #[arg(long, default_value_t = 4)]
+        tabs: usize,
+        #[arg(long, default_value_t = 6.0)]
+        tab_width_mm: f64,
+        #[arg(long, default_value_t = 1.5)]
+        tab_height_mm: f64,
+        /// 0 takes the tool diameter
+        #[arg(long, default_value_t = 0.0)]
+        lead_in_mm: f64,
+        #[arg(long, default_value_t = 0.45)]
+        stepover: f64,
+        #[arg(long)]
+        climb: bool,
+        #[arg(long, default_value = "pocket")]
+        pocket_layer: String,
+        #[arg(long, default_value = "")]
+        out: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// The tool library; with --tool and --stock, suggested feeds and speeds
+    Tools {
+        #[arg(long, default_value = "")]
+        project_dir: String,
+        #[arg(long, default_value = "")]
+        tool: String,
+        #[arg(long, default_value = "")]
+        stock: String,
+        #[arg(long, default_value_t = 0.0)]
+        max_feed_mm_min: f64,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -1948,6 +2004,11 @@ fn run_cli() {
                 out_gcode: out,
                 confirm,
             })),
+            other => {
+                if let Some(cmd) = tools_ext::cam_command(other) {
+                    show(&run(cmd));
+                }
+            }
         },
         Commands::Jobs { action } => match action {
             JobsAction::List { dir, state } => show(&run(Command::JobQueueList { dir, state })),
@@ -2129,7 +2190,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 76);
+        assert_eq!(tools.len(), 78);
     }
 
     #[test]

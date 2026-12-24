@@ -92,6 +92,46 @@ fn laser_preflight_refuses_pvc_and_unconverted_svg_text_and_produces_job_card_fo
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// The size must come from the `<svg>` tag itself: an `<?xml ?>` line, a doctype or a
+/// `stroke-width` attribute in front of it used to hide the real size, and an unread size
+/// counted as fitting the bed.
+#[test]
+fn laser_preflight_refuses_oversized_svg_whatever_comes_before_its_size() {
+    let root = scratch("laser-bed");
+    let cases = [
+        ("bare", "<svg width=\"9000mm\" height=\"9000mm\"></svg>"),
+        (
+            "xml-line",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg width=\"9000mm\" height=\"9000mm\"></svg>",
+        ),
+        (
+            "doctype",
+            "<?xml version=\"1.0\"?>\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"x.dtd\">\n<svg\n width=\"9000mm\"\n height=\"9000mm\"></svg>",
+        ),
+        (
+            "stroke-width",
+            "<svg stroke-width=\"1\" width=\"9000mm\" height=\"9000mm\"></svg>",
+        ),
+        (
+            "single-quotes",
+            "<?xml version='1.0'?><svg width='9000mm' height='9000mm'></svg>",
+        ),
+    ];
+    for (name, svg) in cases {
+        let path = root.join(format!("{name}.svg"));
+        write(&path, svg);
+        let rep = preflight_laser_file(&path, "birch plywood", 4.0, "happylab_laser");
+        assert!(rep.is_ok(), "{name}: {rep:?}");
+        if let Ok(r) = rep {
+            assert_eq!(r.width_mm, Some(9000.0), "{name}");
+            assert!(!r.fits_bed, "{name}");
+            assert!(!r.ok, "{name}");
+            assert!(r.job_card_markdown.is_none(), "{name}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn build_kanban_moves_assembly_from_backlog_to_in_progress_and_flags_stale_as_blocked() {
     let root = scratch("kanban");

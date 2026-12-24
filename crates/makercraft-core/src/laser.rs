@@ -347,14 +347,30 @@ pub fn preflight_laser_file(
     })
 }
 
+/// Physical size from the `<svg>` start tag. Anything before that tag (`<?xml ?>`, doctype,
+/// comments) is skipped.
 fn parse_svg_mm_dims(svg: &str) -> (Option<f64>, Option<f64>, bool) {
+    /// Value of `attr`, which must be a whole attribute name (`width`, not `stroke-width`).
     fn extract_attr(s: &str, attr: &str) -> Option<String> {
-        let needle = format!("{attr}=\"");
-        let start = s.find(&needle)? + needle.len();
-        let end = s[start..].find('"')?;
-        Some(s[start..start + end].trim().to_string())
+        s.match_indices(attr).find_map(|(at, _)| {
+            if !s[..at].ends_with(char::is_whitespace) {
+                return None;
+            }
+            let value = s[at + attr.len()..]
+                .trim_start()
+                .strip_prefix('=')?
+                .trim_start();
+            let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+            let value = &value[1..];
+            Some(value[..value.find(quote)?].trim().to_string())
+        })
     }
-    let header = svg.split('>').next().unwrap_or("");
+    // ASCII lowercasing keeps byte offsets, so the index is valid in `svg` too.
+    let header = svg
+        .to_ascii_lowercase()
+        .find("<svg")
+        .and_then(|at| svg[at..].split('>').next())
+        .unwrap_or("");
     let w_raw = extract_attr(header, "width");
     let h_raw = extract_attr(header, "height");
     let mut has_mm = false;

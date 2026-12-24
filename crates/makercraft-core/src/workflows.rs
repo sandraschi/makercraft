@@ -200,12 +200,37 @@ pub fn builtin_workflows() -> Vec<WorkflowDef> {
     ]
 }
 
+/// The built-in workflows, then the ones `workflow` packs bring (built-in packs, the user's
+/// pack folder, the project in `dir`). A pack cannot replace a built-in workflow: an id that
+/// is already taken is left out. Returns each workflow with where it came from.
+#[must_use]
+pub fn all_workflows(dir: &str) -> Vec<(WorkflowDef, String)> {
+    let mut out: Vec<(WorkflowDef, String)> = builtin_workflows()
+        .into_iter()
+        .map(|w| (w, "builtin".to_string()))
+        .collect();
+    let t = dir.trim();
+    let project = (!t.is_empty()).then(|| std::path::Path::new(t));
+    let (registry, _) = crate::packs::load_layers(project);
+    for pack in registry.by_kind(crate::packs::PackKind::Workflow) {
+        let parsed = crate::packs::read_pack_file(pack, crate::catalog_kinds::WORKFLOW_FILE)
+            .map_err(|e| e.to_string())
+            .and_then(|text| crate::catalog_kinds::parse_workflow(&text));
+        if let Ok(wf) = parsed {
+            if !out.iter().any(|(w, _)| w.id == wf.id) {
+                out.push((wf, format!("pack workflow:{}", pack.manifest.id)));
+            }
+        }
+    }
+    out
+}
+
 /// JSON dispatch helper for `workflows.list`.
 #[must_use]
 pub fn list_json() -> serde_json::Value {
-    let items: Vec<serde_json::Value> = builtin_workflows()
+    let items: Vec<serde_json::Value> = all_workflows("")
         .into_iter()
-        .map(|w| {
+        .map(|(w, source)| {
             let confirm_steps = w.steps.iter().filter(|s| s.requires_confirm).count();
             serde_json::json!({
                 "id": w.id,
@@ -213,6 +238,7 @@ pub fn list_json() -> serde_json::Value {
                 "summary": w.summary,
                 "step_count": w.steps.len(),
                 "confirm_checkpoints": confirm_steps,
+                "source": source,
             })
         })
         .collect();
@@ -223,8 +249,13 @@ pub fn list_json() -> serde_json::Value {
 #[must_use]
 pub fn plan_json(id: &str, dir: &str) -> serde_json::Value {
     let wanted = id.trim();
-    let Some(wf) = builtin_workflows().into_iter().find(|w| w.id == wanted) else {
-        let ids: Vec<String> = builtin_workflows().into_iter().map(|w| w.id).collect();
+    let all = all_workflows(dir);
+    let Some(wf) = all
+        .iter()
+        .find(|(w, _)| w.id == wanted)
+        .map(|(w, _)| w.clone())
+    else {
+        let ids: Vec<String> = all.into_iter().map(|(w, _)| w.id).collect();
         return serde_json::json!({
             "error": format!("unknown workflow: {wanted}"),
             "available": ids,

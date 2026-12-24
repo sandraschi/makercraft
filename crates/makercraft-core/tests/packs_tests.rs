@@ -399,7 +399,7 @@ fn every_fact_file_in_every_builtin_pack_is_sourced_and_dated() -> T {
     let mut fact_files = 0usize;
     for p in builtin_packs() {
         for rel in p.files() {
-            if rel.ends_with(".toml") && rel != "pack.toml" {
+            if makercraft_core::packs::is_fact_file(&p, &rel) {
                 let text = read_pack_file(&p, &rel).map_err(|e| format!("{rel}: {e}"))?;
                 let facts =
                     parse_facts(&text).map_err(|e| format!("{}/{rel}: {e}", p.manifest.id))?;

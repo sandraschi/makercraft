@@ -28,6 +28,10 @@ pub mod cam25d;
 pub mod cam_mill;
 pub mod cam_path;
 pub mod cam_tools;
+pub mod catalog;
+pub mod catalog_builtin;
+pub mod catalog_check;
+pub mod catalog_kinds;
 pub mod device_bench;
 pub mod dxf;
 pub mod gates;
@@ -1297,6 +1301,27 @@ pub enum Command {
         stock: String,
         max_feed_mm_min: f64,
     },
+    /// Browse the catalog: pages, links, workflows and skins of the loaded packs (E13).
+    CatalogList {
+        dir: String,
+        kind: String,
+        pack: String,
+        tag: String,
+        level: String,
+    },
+    /// Search the catalog; every word of the query has to be found (E13).
+    CatalogSearch {
+        dir: String,
+        query: String,
+        kind: String,
+        limit: usize,
+    },
+    /// Check what each pack kind must contain and whether links lead anywhere (E13).
+    /// `online` opens the web links too.
+    CatalogCheck {
+        dir: String,
+        online: bool,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1965,6 +1990,38 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             stock,
             max_feed_mm_min,
         } => cam_tools::tools_json(&project_dir, &tool, &stock, max_feed_mm_min),
+        Command::CatalogList {
+            dir,
+            kind,
+            pack,
+            tag,
+            level,
+        } => catalog::list_json(
+            &dir,
+            &catalog::Filter {
+                kind,
+                pack,
+                tag,
+                level,
+            },
+        ),
+        Command::CatalogSearch {
+            dir,
+            query,
+            kind,
+            limit,
+        } => catalog::search_json(
+            &dir,
+            &query,
+            &catalog::Filter {
+                kind,
+                ..catalog::Filter::default()
+            },
+            limit,
+        ),
+        Command::CatalogCheck { dir, online } => {
+            catalog_check::check_json(&dir, online, chrono::Local::now().date_naive())
+        }
         Command::WorkflowsList => workflows::list_json(),
         Command::WorkflowPlan { id, dir } => workflows::plan_json(&id, &dir),
         Command::OnboardingProbe => onboarding::probe_json(),

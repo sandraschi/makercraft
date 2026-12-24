@@ -365,17 +365,31 @@ pub struct FactSummary {
     pub unreadable_files: usize,
 }
 
-/// Count the facts of a pack by confidence. Every `.toml` file other than the manifest is a
-/// fact file. A build pack is the exception: its folder also holds the build files and other
-/// people's TOML (a firmware crate manifest, say), so there only `facts/*.toml` are fact files.
+/// Whether `rel` is a fact file of `pack`. Every `.toml` file other than the manifest is one,
+/// with two exceptions. A build pack's folder also holds the build files and other people's
+/// TOML (a firmware crate manifest, say), so there only `facts/*.toml` are fact files. And
+/// the typed file of a reference, workflow or skin pack is that pack's content, not facts.
+#[must_use]
+pub fn is_fact_file(pack: &Pack, rel: &str) -> bool {
+    use crate::catalog_kinds::{LINKS_FILE, SKIN_FILE, WORKFLOW_FILE};
+    if !rel.ends_with(".toml") || rel == MANIFEST_NAME {
+        return false;
+    }
+    match pack.manifest.kind {
+        PackKind::Build => rel.starts_with("facts/"),
+        PackKind::Reference => rel != LINKS_FILE,
+        PackKind::Workflow => rel != WORKFLOW_FILE,
+        PackKind::Skin => rel != SKIN_FILE,
+        _ => true,
+    }
+}
+
+/// Count the facts of a pack by confidence, over its fact files ([`is_fact_file`]).
 #[must_use]
 pub fn fact_summary(pack: &Pack) -> FactSummary {
     let mut sum = FactSummary::default();
     for rel in pack.files() {
-        if !rel.ends_with(".toml") || rel == MANIFEST_NAME {
-            continue;
-        }
-        if pack.manifest.kind == PackKind::Build && !rel.starts_with("facts/") {
+        if !is_fact_file(pack, &rel) {
             continue;
         }
         match read_pack_file(pack, &rel).and_then(|text| parse_facts(&text)) {
@@ -754,7 +768,7 @@ pub fn resolve(layers: Vec<Vec<Pack>>) -> PackRegistry {
     }
 }
 
-type EmbeddedFiles = &'static [(&'static str, &'static str)];
+pub(crate) type EmbeddedFiles = &'static [(&'static str, &'static str)];
 
 /// Packs compiled into the binary. The first file of each is its manifest.
 const BUILTIN: &[EmbeddedFiles] = &[
@@ -816,7 +830,7 @@ const BUILTIN: &[EmbeddedFiles] = &[
 /// embedded manifest is valid; a test holds the two equal.
 #[must_use]
 pub fn builtin_pack_count() -> usize {
-    BUILTIN.len()
+    BUILTIN.len() + crate::catalog_builtin::PACKS.len()
 }
 
 /// The packs compiled into the binary.
@@ -824,6 +838,7 @@ pub fn builtin_pack_count() -> usize {
 pub fn builtin_packs() -> Vec<Pack> {
     BUILTIN
         .iter()
+        .chain(crate::catalog_builtin::PACKS.iter())
         .filter_map(|files| {
             let (_, manifest_text) = files.first()?;
             let manifest = parse_manifest(manifest_text).ok()?;

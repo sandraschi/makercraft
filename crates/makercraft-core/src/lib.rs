@@ -1293,7 +1293,7 @@ pub enum Command {
     LaserKerfList {
         project_dir: String,
     },
-    /// Mill a DXF or SVG: profiles with tabs and lead-in, pockets, drilled holes (E5).
+    /// Mill a DXF, SVG or PDF: profiles with tabs and lead-in, pockets, drilled holes (E5).
     CamMill {
         params: Box<cam_mill::MillParams>,
     },

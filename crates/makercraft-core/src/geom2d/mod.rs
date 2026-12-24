@@ -13,6 +13,7 @@ pub mod dxf_in;
 pub mod export;
 pub mod nest;
 pub mod offset;
+pub mod pdf_in;
 pub mod svg_in;
 
 use serde::{Deserialize, Serialize};
@@ -235,8 +236,20 @@ impl Drawing {
     }
 }
 
-/// Read a DXF or SVG file by its extension.
+/// Split `plan.pdf#page=2` into the file and the page, counted from 1. A name without a page
+/// is page 1.
+#[must_use]
+pub fn split_page(path: &std::path::Path) -> (std::path::PathBuf, usize) {
+    let found = path.to_str().and_then(|text| {
+        let (file, page) = text.rsplit_once("#page=")?;
+        Some((std::path::PathBuf::from(file), page.trim().parse().ok()?))
+    });
+    found.unwrap_or_else(|| (path.to_path_buf(), 1))
+}
+
+/// Read a DXF, SVG or PDF file by its extension. `#page=2` after a PDF name picks a page.
 pub fn import_file(path: &std::path::Path) -> Result<Drawing, String> {
+    let (path, page) = split_page(path);
     if !path.is_file() {
         return Err(format!("file not found: {}", path.display()));
     }
@@ -245,7 +258,7 @@ pub fn import_file(path: &std::path::Path) -> Result<Drawing, String> {
         .and_then(|e| e.to_str())
         .unwrap_or("")
         .to_ascii_lowercase();
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
     let name = path
         .file_name()
         .and_then(|n| n.to_str())
@@ -253,8 +266,10 @@ pub fn import_file(path: &std::path::Path) -> Result<Drawing, String> {
     match ext.as_str() {
         "dxf" => dxf_in::parse(&bytes),
         "svg" | "svgz" => svg_in::parse(&bytes, name),
+        // Illustrator files carry a PDF unless saved without one.
+        "pdf" | "ai" => pdf_in::parse(&bytes, page),
         other => Err(format!(
-            "unsupported 2D file format '{other}' (expected .dxf or .svg)"
+            "unsupported 2D file format '{other}' (expected .dxf, .svg or .pdf)"
         )),
     }
 }

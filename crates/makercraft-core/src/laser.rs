@@ -1,6 +1,6 @@
 //! Laser Workbench (roadmap E12 slice 1):
 //! - Hard safety material allow/deny list (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE, epoxy).
-//! - DXF and SVG preflight checks for makerspace CO2 lasers (Trotec Ruby / JobControl conventions:
+//! - DXF, SVG and PDF preflight checks for makerspace CO2 lasers (Trotec Ruby / JobControl conventions:
 //!   unconverted `<text>`, missing physical units, hairline stroke check, bed fit, duplicate paths).
 //! - One-page Markdown makerspace job card with kerf & safety checklist.
 
@@ -184,7 +184,7 @@ pub struct LaserPreflightReport {
     pub job_card_markdown: Option<String>,
 }
 
-/// Run laser preflight on a DXF or SVG file against a material and laser machine profile.
+/// Run laser preflight on a DXF, SVG or PDF file against a material and laser machine profile.
 ///
 /// Refuses forbidden or unknown materials immediately and never emits a job card for them.
 pub fn preflight_laser_file(
@@ -193,6 +193,9 @@ pub fn preflight_laser_file(
     thickness_mm: f64,
     machine_profile: &str,
 ) -> Result<LaserPreflightReport, String> {
+    let (file, page) = crate::geom2d::split_page(path);
+    let file_str = path.to_string_lossy().replace('\\', "/");
+    let path = file.as_path();
     if !path.is_file() {
         return Err(format!("file not found: {}", path.display()));
     }
@@ -207,7 +210,6 @@ pub fn preflight_laser_file(
         .and_then(|e| e.to_str())
         .unwrap_or("")
         .to_ascii_lowercase();
-    let file_str = path.to_string_lossy().replace('\\', "/");
 
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
@@ -233,7 +235,12 @@ pub fn preflight_laser_file(
         ));
     }
 
-    let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let is_pdf = matches!(ext.as_str(), "pdf" | "ai");
+    let text = if is_pdf {
+        String::new()
+    } else {
+        std::fs::read_to_string(path).map_err(|e| e.to_string())?
+    };
     match ext.as_str() {
         "dxf" => {
             let name = path
@@ -307,9 +314,46 @@ pub fn preflight_laser_file(
                 );
             }
         }
+        "pdf" | "ai" => {
+            let read = std::fs::read(path)
+                .map_err(|e| e.to_string())
+                .and_then(|bytes| crate::geom2d::pdf_in::parse(&bytes, page));
+            match read {
+                Err(e) => errors.push(format!("PDF read error: {e}")),
+                Ok(d) => {
+                    if d.text_elements > 0 {
+                        errors.push(format!(
+                            "PDF contains {} piece(s) of live text: convert text to paths so it is cut or engraved.",
+                            d.text_elements
+                        ));
+                    }
+                    match d.bbox() {
+                        None => errors.push(format!("PDF page {page} has no paths to cut.")),
+                        Some(b) => {
+                            let (w, h) = (b.width(), b.height());
+                            width_mm = Some(w);
+                            height_mm = Some(h);
+                            fits_bed = (w <= prof.bed_x_mm && h <= prof.bed_y_mm)
+                                || (h <= prof.bed_x_mm && w <= prof.bed_y_mm);
+                            if !fits_bed {
+                                errors.push(format!(
+                                    "PDF {w:.1}x{h:.1} mm exceeds {} bed ({:.0}x{:.0} mm).",
+                                    prof.name, prof.bed_x_mm, prof.bed_y_mm
+                                ));
+                            }
+                        }
+                    }
+                    warnings.extend(d.notes);
+                    warnings.push(
+                        "Check the size against the real part: a PDF printed with 'fit to page' is scaled."
+                            .to_string(),
+                    );
+                }
+            }
+        }
         other => {
             errors.push(format!(
-                "Unsupported laser file format '{other}' (expected .dxf or .svg)."
+                "Unsupported laser file format '{other}' (expected .dxf, .svg or .pdf)."
             ));
         }
     }

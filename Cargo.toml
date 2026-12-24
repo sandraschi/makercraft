@@ -43,10 +43,17 @@ craft-dxf = { git = "https://github.com/storytold/craft-libs", rev = "408af927a8
 craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
 craft-pathops = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
 craft-nest = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+# PDF pages as paths (laser and CAM import), same rev as the 2D kernel.
+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887", features = ["paths"] }
 
-# craft-libs builds against its own fixed copies of these two (sweep-line and stroke fixes
-# that offsets depend on). Cargo does not inherit a dependency's patches, so they are
+# craft-libs builds against its own fixed copies of these (sweep-line and stroke fixes
+# that offsets depend on, decoder limits in the PDF reader). Cargo does not inherit a dependency's patches, so they are
 # repeated here at the same rev.
 [patch.crates-io]
 linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
 kurbo = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }
+hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "408af927a87f8d3a399ecdff6d8a305883fe3887" }

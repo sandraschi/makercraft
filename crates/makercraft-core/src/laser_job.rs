@@ -8,19 +8,20 @@ use crate::geom2d::clean::{clean, CleanReport, JOIN_TOL_MM};
 use crate::geom2d::export::{self, Styled};
 use crate::geom2d::nest::{nest, NestOptions};
 use crate::geom2d::offset::{group_parts, offset_part, Corner, Part};
-use crate::geom2d::{import_file, BBox, Drawing, Path2, FLATTEN_TOL_MM};
+use crate::geom2d::{import_file, split_page, BBox, Drawing, Path2, FLATTEN_TOL_MM};
 use crate::laser::{check_laser_material, MaterialCheckReport, MaterialSafety};
 use crate::laser_kerf::latest_kerf;
 use crate::laser_ops::{
     classify, estimate, order, EstimateParams, LaserConvention, LaserEstimate, LaserOp, OpPath,
 };
 use serde::{Deserialize, Serialize};
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct LaserJobParams {
-    /// DXF or SVG drawing.
+    /// DXF, SVG or PDF drawing; `plan.pdf#page=2` picks a page.
     pub file: String,
     pub material: String,
     pub thickness_mm: f64,
@@ -589,11 +590,15 @@ fn finish(p: &LaserJobParams, layouts: Vec<Layout>, report: &mut LaserJobReport)
     if let Some(speed) = p.cut_mm_s.filter(|s| *s > 0.0) {
         params.cut_mm_s = speed;
     }
-    let stem = Path::new(&p.file)
+    let (source, page) = split_page(Path::new(&p.file));
+    let mut stem = source
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("job")
         .to_string();
+    if page > 1 {
+        let _ = write!(stem, "_p{page}");
+    }
     let dir = out_dir(p);
     let write = p.confirm && report.ok;
     if write {

@@ -1,4 +1,4 @@
-//! 2.5D milling from a DXF or SVG (E5): outside and inside profiles with tabs and lead-in,
+//! 2.5D milling from a DXF, SVG or PDF (E5): outside and inside profiles with tabs and lead-in,
 //! pockets, and holes of tool size drilled, as one GRBL program that is linted before it is
 //! written. Geometry comes from the shared kernel in [`crate::geom2d`].
 
@@ -234,6 +234,19 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
             .warnings
             .push("The file does not state its units; millimetres were assumed.".to_string());
     }
+    if drawing.text_elements > 0 {
+        report.warnings.push(format!(
+            "{} piece(s) of live text will not be milled. Convert text to paths in the drawing program.",
+            drawing.text_elements
+        ));
+    }
+    if !drawing.skipped.is_empty() {
+        report.warnings.push(format!(
+            "Not turned into paths: {}.",
+            drawing.skipped.join(", ")
+        ));
+    }
+    report.warnings.append(&mut drawing.notes);
     clean(&mut drawing, JOIN_TOL_MM);
     let mut work = collect(&drawing.paths, p, d, &mut report);
     if work.drills.is_empty()

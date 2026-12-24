@@ -21,6 +21,7 @@ craft-dxf.workspace = true
 craft-svg.workspace = true
 craft-pathops.workspace = true
 craft-nest.workspace = true
+craft-pdf.workspace = true
 
 [lints]
 workspace = true

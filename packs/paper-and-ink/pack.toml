@@ -1,0 +1,7 @@
+kind = "skin"
+id = "paper-and-ink"
+title = "Paper and ink"
+version = "0.1.0"
+language = "en"
+description = "A light, high-contrast palette as data. Every text colour passes the contrast check on both backgrounds. The app does not apply skin packs yet; it uses the shared skin engine's own skins."
+reviewed = "2026-12-24"

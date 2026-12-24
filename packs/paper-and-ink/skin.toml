@@ -1,0 +1,13 @@
+name = "Paper and ink"
+light = true
+density = "normal"
+
+[colours]
+background = "#ffffff"
+panel = "#f3f4f6"
+text = "#111827"
+text_muted = "#4b5563"
+accent = "#1056b8"
+ok = "#0e7434"
+warn = "#925400"
+danger = "#ba1c1c"

@@ -1,0 +1,7 @@
+kind = "reference"
+id = "maker-references"
+title = "Maker references"
+version = "0.1.0"
+language = "en"
+description = "Outside documentation worth knowing: firmware, G-code and the open tools MakerCraft works beside. Links only, no copied text. Each link carries what it is good for and the date it was last found alive."
+reviewed = "2026-12-24"

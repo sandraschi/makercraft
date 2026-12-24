@@ -1,0 +1,72 @@
+# Curated outside links. A dead link is marked `dead = true`, not deleted.
+# `checked` is the date the link checker last found the address alive.
+
+[[link]]
+url = "https://github.com/gnea/grbl/wiki"
+title = "Grbl wiki"
+good_for = "Settings, alarm and error codes and the G-code subset of Grbl 1.1 CNC controllers."
+checked = "2026-12-24"
+tags = ["cnc", "gcode", "grbl"]
+
+[[link]]
+url = "https://linuxcnc.org/docs/html/gcode.html"
+title = "LinuxCNC G-code quick reference"
+good_for = "What each G and M word means. LinuxCNC's dialect is larger than Grbl's, so check a word against the Grbl wiki before using it on a Grbl machine."
+checked = "2026-12-24"
+tags = ["cnc", "gcode"]
+
+[[link]]
+url = "https://www.klipper3d.org/"
+title = "Klipper documentation"
+good_for = "Printer firmware configuration, calibration procedures and the G-code and macro reference for Klipper printers."
+checked = "2026-12-24"
+tags = ["printing", "firmware", "klipper"]
+
+[[link]]
+url = "https://moonraker.readthedocs.io/"
+title = "Moonraker documentation"
+good_for = "The web API MakerCraft reads printer state from on Klipper machines."
+checked = "2026-12-24"
+tags = ["printing", "api", "klipper"]
+
+[[link]]
+url = "https://marlinfw.org/meta/gcode/"
+title = "Marlin G-code index"
+good_for = "Every G and M code of Marlin printer firmware, with parameters and examples."
+checked = "2026-12-24"
+tags = ["printing", "gcode", "marlin"]
+
+[[link]]
+url = "https://inkscape.org/"
+title = "Inkscape"
+good_for = "Free 2D vector drawing program; draws and cleans up SVG for laser work. Convert text to paths before export."
+checked = "2026-12-24"
+tags = ["laser", "svg", "drawing"]
+
+[[link]]
+url = "https://www.freecad.org/"
+title = "FreeCAD"
+good_for = "Free parametric 3D CAD; exports STEP and STL for printing and DXF outlines for laser and CNC."
+checked = "2026-12-24"
+tags = ["cad", "printing", "cnc"]
+
+[[link]]
+url = "https://openscad.org/"
+title = "OpenSCAD"
+good_for = "Free CAD where the model is a script, which makes parts easy to regenerate from parameters."
+checked = "2026-12-24"
+tags = ["cad", "printing"]
+
+[[link]]
+url = "https://www.kicad.org/"
+title = "KiCad"
+good_for = "Free schematic and circuit board design suite."
+checked = "2026-12-24"
+tags = ["electronics", "pcb"]
+
+[[link]]
+url = "https://sigrok.org/"
+title = "sigrok"
+good_for = "Free logic analyser and measurement software with protocol decoders, for board bring-up."
+checked = "2026-12-24"
+tags = ["electronics", "measurement"]

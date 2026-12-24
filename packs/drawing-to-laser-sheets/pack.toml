@@ -1,0 +1,8 @@
+kind = "workflow"
+id = "drawing-to-laser-sheets"
+title = "Drawing to laser sheets"
+version = "0.1.0"
+language = "en"
+description = "The laser job as a procedure an agent can follow: look for a kerf record, plan the job, stop on errors, write the files only after a person confirms."
+reviewed = "2026-12-24"
+requires = ["howto:makercraft-howtos"]

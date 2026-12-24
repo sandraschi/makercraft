@@ -1,0 +1,20 @@
+id = "drawing_to_laser_sheets"
+title = "Drawing to Laser Sheets"
+summary = "Look for a kerf record, check the material, plan the nested job, and write sheets and job card after confirmation. Writes files only; never drives a machine."
+
+[[steps]]
+tool = "laser_kerf_list"
+description = "Read the project's kerf records. Without one for this material and thickness, say so: the job will use a typical value."
+
+[[steps]]
+tool = "laser_material_check"
+description = "Check the material against the forbidden list. Stop on a forbidden material."
+
+[[steps]]
+tool = "laser_job"
+description = "Plan the job without confirm. Report findings, sheets, placement and the estimate. Stop on any error finding."
+
+[[steps]]
+tool = "laser_job"
+description = "Write the sheets and the job card with confirm=true, after the person has read the plan."
+requires_confirm = true

@@ -28,12 +28,14 @@ struct Store {
     last: Option<String>,
 }
 
-/// Last path component, or the whole text when there is none.
+/// Last path component, or the whole text when there is none. Splits on both separators on
+/// every system: `std::path` does not split `C:\a\b` on Linux or macOS.
 fn folder_name(path: &str) -> String {
-    Path::new(path.trim()).file_name().map_or_else(
-        || path.trim().to_string(),
-        |n| n.to_string_lossy().into_owned(),
-    )
+    let path = path.trim();
+    path.split(['\\', '/'])
+        .rfind(|part| !part.is_empty())
+        .unwrap_or(path)
+        .to_string()
 }
 
 fn same_folder(a: &str, b: &str) -> bool {

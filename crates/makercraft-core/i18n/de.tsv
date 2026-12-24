@@ -283,3 +283,41 @@
 @id	wb.lj.sheets	{sheets} Bogen, etwa {minutes} Minuten, {used} % der Fläche genutzt
 @id	wb.lj.estimate_note	Die Zeit ist eine Schätzung aus angenommenen Geschwindigkeiten; die echten stehen in der Lasersoftware.
 @id	wb.lj.unconfirmed	Die Dateifarben (Rot schneiden, Blau ritzen, Schwarz gravieren) sind für diesen Ort nicht bestätigt. Vor dem Schneiden prüfen.
+@id	tab.catalog	Katalog
+@id	cat.title	Katalog
+@id	cat.intro	Anleitungen, Kochbücher, externe Verweise, Abläufe und Skins aus den geladenen Paketen. Jede Seite sagt, worauf sie beruht.
+@id	cat.search_hint	Suchwörter
+@id	cat.search	Suchen
+@id	cat.show_all	Alles zeigen
+@id	cat.online	Weblinks öffnen
+@id	cat.online_hint	Die Prüfung fragt dann jede Webadresse einmal ab. Gesendet wird nur die Adresse.
+@id	cat.check	Katalog prüfen
+@id	cat.project_dir	Projektordner:
+@id	cat.project_dir_hint	optional: Pakete dieses Projekts einbeziehen
+@id	cat.count	{n} Einträge
+@id	cat.found	{n} Einträge für "{query}"
+@id	cat.nothing	Nichts gefunden.
+@id	cat.pick	Links einen Eintrag wählen, um ihn zu lesen.
+@id	cat.kind_all	Alle Arten
+@id	cat.kind_howto	Anleitung
+@id	cat.kind_cookbook	Kochbuch
+@id	cat.kind_reference	Verweis
+@id	cat.kind_workflow	Ablauf
+@id	cat.kind_skin	Skin
+@id	cat.kind_skill	Skill
+@id	cat.kind_city	Stadt
+@id	cat.kind_build	Bauprojekt
+@id	cat.level_sources	Aus veröffentlichten Quellen geschrieben
+@id	cat.level_agent_checked	Von einem Agenten an den Werkzeugen geprüft
+@id	cat.level_machine_done	Von einem Menschen an einer echten Maschine gemacht
+@id	cat.level_unstated	Sagt nicht, worauf es beruht
+@id	cat.from_pack	Aus {pack} ({origin}), Datei {file}
+@id	cat.tags	Schlagwörter: {tags}
+@id	cat.match_line	Zeile {line}: {text}
+@id	cat.link_note	Eine externe Seite. MakerCraft behält den Link, keine Kopie.
+@id	cat.workflow_note	Ein Plan zum schrittweisen Abarbeiten. Hier wird nichts ausgeführt.
+@id	cat.skin_note	Eine Farbpalette als Daten. Die App wendet Skin-Pakete noch nicht an.
+@id	cat.check_ok	Prüfung bestanden: {packs} Pakete, {entries} Einträge, {errors} Fehler, {warnings} Warnungen
+@id	cat.check_bad	Prüfung nicht bestanden: {packs} Pakete, {entries} Einträge, {errors} Fehler, {warnings} Warnungen
+@id	cat.web_checked	{n} Weblinks geöffnet, {dead} tot
+@id	cat.web_listed	{n} Weblinks aufgelistet, nicht geöffnet

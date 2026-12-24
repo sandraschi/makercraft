@@ -283,3 +283,41 @@
 @id	wb.lj.sheets	‏[desu aera eht fo % {used} ,setunim {minutes} tuoba ,)s(teehs {sheets}]‎
 @id	wb.lj.estimate_note	‏[.seno laer eht sah erawtfos resal eht ;sdeeps demussa morf etamitse na si emiT]‎
 @id	wb.lj.unconfirmed	‏[.gnittuc erofeb kcehC .ecaps siht rof demrifnoc ton era )evargne kcalb ,erocs eulb ,tuc der( sruoloc eliF]‎
+@id	tab.catalog	‏[golataC]‎
+@id	cat.title	‏[golataC]‎
+@id	cat.intro	‏[.no stser ti tahw syas egap hcaE .skcap dedaol eht morf sniks dna swolfkrow ,secnerefer edistuo ,skoobkooc ,sot-woH]‎
+@id	cat.search_hint	‏[rof kool ot sdrow]‎
+@id	cat.search	‏[hcraeS]‎
+@id	cat.show_all	‏[lla wohS]‎
+@id	cat.online	‏[sknil bew nepO]‎
+@id	cat.online_hint	‏[.tnes si sserdda eht ylnO .ecno sserdda bew hcae sksa neht kcehc ehT]‎
+@id	cat.check	‏[golatac kcehC]‎
+@id	cat.project_dir	‏[:redlof tcejorP]‎
+@id	cat.project_dir_hint	‏[skcap s'tcejorp siht edulcni :lanoitpo]‎
+@id	cat.count	‏[seirtne {n}]‎
+@id	cat.found	‏["{query}" rof seirtne {n}]‎
+@id	cat.nothing	‏[.dnuof gnihtoN]‎
+@id	cat.pick	‏[.ti daer ot tfel eht no yrtne na kciP]‎
+@id	cat.kind_all	‏[sdnik llA]‎
+@id	cat.kind_howto	‏[ot-woH]‎
+@id	cat.kind_cookbook	‏[koobkooC]‎
+@id	cat.kind_reference	‏[ecnerefeR]‎
+@id	cat.kind_workflow	‏[wolfkroW]‎
+@id	cat.kind_skin	‏[nikS]‎
+@id	cat.kind_skill	‏[llikS]‎
+@id	cat.kind_city	‏[ytiC]‎
+@id	cat.kind_build	‏[dliuB]‎
+@id	cat.level_sources	‏[secruos dehsilbup morf nettirW]‎
+@id	cat.level_agent_checked	‏[sloot eht tsniaga tnega na yb dekcehC]‎
+@id	cat.level_machine_done	‏[nosrep a yb enihcam laer a no enoD]‎
+@id	cat.level_unstated	‏[no stser ti tahw yas ton seoD]‎
+@id	cat.from_pack	‏[{file} elif ,){origin}( {pack} morF]‎
+@id	cat.tags	‏[{tags} :sgaT]‎
+@id	cat.match_line	‏[{text} :{line} eniL]‎
+@id	cat.link_note	‏[.ypoc a ton ,knil eht speek tfarCrekaM .egap edistuo nA]‎
+@id	cat.workflow_note	‏[.ti snur ereh gnihtoN .pets yb pets wollof ot nalp A]‎
+@id	cat.skin_note	‏[.tey skcap niks ylppa ton seod ppa ehT .atad sa ettelap A]‎
+@id	cat.check_ok	‏[sgninraw {warnings} ,srorre {errors} ,seirtne {entries} ,skcap {packs} :dessap kcehC]‎
+@id	cat.check_bad	‏[sgninraw {warnings} ,srorre {errors} ,seirtne {entries} ,skcap {packs} :deliaf kcehC]‎
+@id	cat.web_checked	‏[daed {dead} ,denepo sknil bew {n}]‎
+@id	cat.web_listed	‏[denepo ton ,detsil sknil bew {n}]‎

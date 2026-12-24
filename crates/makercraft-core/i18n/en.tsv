@@ -283,3 +283,41 @@
 @id	wb.lj.sheets	{sheets} sheet(s), about {minutes} minutes, {used} % of the area used
 @id	wb.lj.estimate_note	Time is an estimate from assumed speeds; the laser software has the real ones.
 @id	wb.lj.unconfirmed	File colours (red cut, blue score, black engrave) are not confirmed for this space. Check before cutting.
+@id	tab.catalog	Catalog
+@id	cat.title	Catalog
+@id	cat.intro	How-tos, cookbooks, outside references, workflows and skins from the loaded packs. Each page says what it rests on.
+@id	cat.search_hint	words to look for
+@id	cat.search	Search
+@id	cat.show_all	Show all
+@id	cat.online	Open web links
+@id	cat.online_hint	The check then asks each web address once. Only the address is sent.
+@id	cat.check	Check catalog
+@id	cat.project_dir	Project folder:
+@id	cat.project_dir_hint	optional: include this project's packs
+@id	cat.count	{n} entries
+@id	cat.found	{n} entries for "{query}"
+@id	cat.nothing	Nothing found.
+@id	cat.pick	Pick an entry on the left to read it.
+@id	cat.kind_all	All kinds
+@id	cat.kind_howto	How-to
+@id	cat.kind_cookbook	Cookbook
+@id	cat.kind_reference	Reference
+@id	cat.kind_workflow	Workflow
+@id	cat.kind_skin	Skin
+@id	cat.kind_skill	Skill
+@id	cat.kind_city	City
+@id	cat.kind_build	Build
+@id	cat.level_sources	Written from published sources
+@id	cat.level_agent_checked	Checked by an agent against the tools
+@id	cat.level_machine_done	Done on a real machine by a person
+@id	cat.level_unstated	Does not say what it rests on
+@id	cat.from_pack	From {pack} ({origin}), file {file}
+@id	cat.tags	Tags: {tags}
+@id	cat.match_line	Line {line}: {text}
+@id	cat.link_note	An outside page. MakerCraft keeps the link, not a copy.
+@id	cat.workflow_note	A plan to follow step by step. Nothing here runs it.
+@id	cat.skin_note	A palette as data. The app does not apply skin packs yet.
+@id	cat.check_ok	Check passed: {packs} packs, {entries} entries, {errors} errors, {warnings} warnings
+@id	cat.check_bad	Check failed: {packs} packs, {entries} entries, {errors} errors, {warnings} warnings
+@id	cat.web_checked	{n} web links opened, {dead} dead
+@id	cat.web_listed	{n} web links listed, not opened

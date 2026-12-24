@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod catalog_page;
 mod chat_dock;
 mod dashboard;
 mod dxf_calc_tab;
@@ -69,6 +70,7 @@ enum BenchTab {
     ViennaBuying,
     Telemetry,
     NewProject,
+    Catalog,
 }
 
 /// Every page, in navigation order, with its i18n key. The left sidebar lists these;
@@ -87,6 +89,7 @@ const NAV_PAGES: &[(BenchTab, &str)] = &[
     (BenchTab::Telemetry, "tab.telemetry"),
     (BenchTab::Gcode, "tab.gcode"),
     (BenchTab::ViennaBuying, "tab.vienna"),
+    (BenchTab::Catalog, "tab.catalog"),
 ];
 
 #[derive(PartialEq, Eq, Clone, Copy)]
@@ -177,6 +180,7 @@ pub struct MakerCraftApp {
     detected_ports: Vec<String>,
     project_tab: ProjectTabState,
     new_project: new_project_page::NewProjectState,
+    catalog: catalog_page::CatalogPage,
     dxf_calc: DxfCalcState,
     embedded_tab: EmbeddedTabState,
     buying_guide: BuyingGuideState,
@@ -246,6 +250,7 @@ impl MakerCraftApp {
             detected_ports: Vec::new(),
             project_tab: ProjectTabState::default(),
             new_project: new_project_page::NewProjectState::default(),
+            catalog: catalog_page::CatalogPage::default(),
             dxf_calc: DxfCalcState::default(),
             embedded_tab: EmbeddedTabState::default(),
             buying_guide: BuyingGuideState::default(),
@@ -310,6 +315,7 @@ impl MakerCraftApp {
             "new_project" => self.active_tab = BenchTab::NewProject,
             "sidebar" => self.show_sidebar = !self.show_sidebar,
             "vienna" => self.active_tab = BenchTab::ViennaBuying,
+            "catalog" => self.active_tab = BenchTab::Catalog,
             "chat" => self.chat.open = !self.chat.open,
             "probe_printer" => {
                 self.run_command("printer_live", Command::PrinterLive { url: String::new() });
@@ -887,6 +893,7 @@ impl eframe::App for MakerCraftApp {
                         (BenchTab::Telemetry, "Telemetry"),
                         (BenchTab::Gcode, "G-code Editor"),
                         (BenchTab::ViennaBuying, "Vienna & Buying"),
+                        (BenchTab::Catalog, "Catalog"),
                     ] {
                         if ui.button(label).clicked() {
                             self.active_tab = tab;
@@ -1169,6 +1176,7 @@ impl eframe::App for MakerCraftApp {
                 }
             }
             BenchTab::Telemetry => telemetry_page::telemetry_page_ui(ui, self.estop),
+            BenchTab::Catalog => self.catalog.ui(ui),
             BenchTab::NewProject => {
                 if let Some(dir) = self.new_project.ui(ui) {
                     self.project_tab.dir_input = dir.display().to_string();

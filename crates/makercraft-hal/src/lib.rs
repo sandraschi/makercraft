@@ -14,6 +14,7 @@
 pub mod embedded;
 pub mod live;
 pub mod usb;
+pub mod web;
 
 use serde::{Deserialize, Serialize};
 

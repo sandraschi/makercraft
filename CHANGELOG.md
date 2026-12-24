@@ -1,5 +1,30 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Catalog engine: browse, search, checks and a link checker
+
+- **Added: the catalog.** Every `.md` page of every loaded pack, the links of `reference`
+  packs, the procedures of `workflow` packs and the palettes of `skin` packs are entries with
+  title, summary, tags and the level a page claims. `catalog_list` browses, `catalog_search`
+  finds entries containing every word and returns the matching lines.
+- **Added: `catalog_check`.** Per kind: numbered steps and a stated level in a how-to, the
+  seven sections of a cookbook, purpose and check date of each reference link, a valid
+  workflow, text contrast of at least 4.5 in a skin. Links inside a pack and between packs are
+  resolved; web links are opened only with `online`, each address once, and a dead one is
+  reported and kept. CLI `makercraft-mcp catalog check` exits 2 on errors.
+- **Added: Catalog page in the app** with search, kind filter, reader and the check report.
+  38 catalog rows; German is machine translated and unreviewed. Checked by a headless render,
+  not in a window. Pages are shown as plain text, not rendered markdown.
+- **Added: first content.** Three how-tos (laser job, kerf test, milling a plate), a cookbook
+  for laser-cut boxes, ten outside references, the laser job as a workflow, one skin. Every
+  page is at level "checked by an agent against the tools"; none was done at a machine. The
+  ten reference links answered on 2026-12-24.
+- **Changed: workflow packs join `workflows_list`**, each with its source. A pack cannot
+  replace a built-in workflow.
+- **Not done:** the app does not apply skin packs; the link check is not in CI.
+- **Found by the online check:** one source of the Vienna city pack,
+  `https://www.diezeitschrift.at/print/1857`, gave no answer on 2026-12-24. Left as it is.
+- MCP tools: 81.
+
 ## 2026-12-24 - 2.5D milling: profiles, pockets, tabs, lead-in, tool library
 
 - **Added: `cam_mill`.** One GRBL program from a DXF or SVG: outside profiles with holding tabs

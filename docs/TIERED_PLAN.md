@@ -12,8 +12,8 @@ E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pat
 serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
 status.
 
-**Measured on 2026-12-24:** 28,483 lines of Rust under `crates/` (tests included), 211 passing
-workspace tests, 71 MCP tools, release v0.4.0 (2026-12-21).
+**Measured on 2026-12-24:** 40,550 lines of Rust under `crates/` (every `.rs` file, tests included), 307 passing
+workspace tests, 81 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
 changelog records it and the module exists in the source today. Behaviour was not run again
@@ -206,8 +206,17 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 
 ### Tier 17 - Product layer
 
-**E13 Catalog engine** - Planned. Pack kinds `howto`, `cookbook`, `reference`, `workflow`, `skin`; browser, search, link checker.
-- [ ] Not started.
+**E13 Catalog engine** - Partial. Pack kinds `howto`, `cookbook`, `reference`, `workflow`, `skin`; browser, search, link checker.
+- [x] Catalog over all loaded packs: pages, reference links, workflows and skins as entries with title, summary, tags and the level a page claims (`catalog_list`, 2026-12-24).
+- [x] Search: every word has to match, titles and tags weigh more, matching lines returned with line numbers (`catalog_search`, 2026-12-24).
+- [x] Checks per kind (how-to steps and level, cookbook sections, reference purpose and check date, workflow shape, skin contrast of at least 4.5) and a link checker for links inside a pack, between packs and, on request, on the web; dead links are reported and kept (`catalog_check`, exit 2 on errors, 2026-12-24).
+- [x] Workflow packs join the workflow list and cannot replace a built-in workflow (2026-12-24).
+- [x] Catalog page in the app: search, kind filter, reader, check report; 38 catalog rows, German machine translated (2026-12-24, headless render only).
+- [x] First content: 3 how-tos, 1 cookbook (laser-cut boxes), 10 references, 1 workflow, 1 skin. All pages are at level "checked by an agent against the tools"; the 10 reference links answered on 2026-12-24.
+- [ ] The link check in CI.
+- [ ] The app applying a skin pack (today the shared skin engine's own skins are used).
+- [ ] Markdown rendering in the reader (pages are shown as plain text).
+- [ ] The catalog itself: the roadmap's target is about 40 skills, 60 how-tos, 10 cookbooks, 150 references, and it needs a person at a real machine.
 
 **E14 Onboarding** - Partial.
 - [x] Host tool probe (CAD, slicers, embedded toolchain, sigrok, serial ports, city packs, LLM configuration) and its card on the dashboard (slice 1).
@@ -260,6 +269,7 @@ Open decisions for Sandra are in roadmap section 10 (slicer choice, reference ri
 The roadmap's own caution (section 14.11): the repo has breadth; what it lacks is one path walked to the end on real hardware.
 
 1. **Tier 13 on hardware.** Every P1 extension has code. Slice one pedalboard plate, print one key, measure it, flash the controller, press the pedal. This needs the printer and the controller, so it is Sandra's session with the app, not an agent's.
-2. **Tier 15, E12 next slice.** Kerf and fit test, named operations, and the export form for the Happylab laser, ending in the finger-joint box of the acceptance check. Code work an agent can do now.
-3. **Tier 15, E5 shared 2D kernel.** Waits on decision 7 (shared crate with PatternCraft or not).
-4. **Tier 17, E13 catalog engine.** Touches different files, so it can run in parallel with any of the above.
+2. **Review of the 2D kernel adoption.** E12, E5 and the kernel were built on 2026-12-24 on five craft-libs geometry crates adopted in one change; decision 7 was taken by the agent and is recorded in [DEVELOPMENT.md](DEVELOPMENT.md). Sandra has not reviewed it.
+3. **Tier 15 at a machine.** One laser job and one milled plate, to replace the unconfirmed colour convention, the assumed speeds and the rule-of-thumb feeds with measured ones. Needs a person at Happylab.
+4. **Tier 17, catalog content.** The engine is there with a first handful of pages; the cookbooks and how-tos are writing that mostly needs real machine time.
+5. **Open code work an agent can do:** PDF import for the laser job, ramp entry and a finishing pass for milling, a CAM panel in the app, the link check in CI, markdown rendering in the Catalog reader.

@@ -1,4 +1,4 @@
-# CLI Reference & 78-Tool MCP Server
+# CLI Reference & 81-Tool MCP Server
 
 MakerCraft ships a shared L1/L2/L3 Rust workspace (`makercraft-hal`, `makercraft-core`, `makercraft-mcp`, `makercraft-app`) so human operators and AI agents drive the exact same command bus.
 
@@ -75,6 +75,24 @@ makercraft-mcp cam mill path\to\plate.dxf --tool em6 --stock plywood --depth-mm 
   pass yet.
 - Writes files only. MakerCraft never sends a program to a machine from here.
 
+### Catalog
+
+```powershell
+makercraft-mcp catalog list                    # every entry, with counts by pack kind
+makercraft-mcp catalog list --kind howto       # or --pack, --tag, --level
+makercraft-mcp catalog search kerf coupon      # every word has to be found
+makercraft-mcp packs show howto makercraft-howtos kerf-test.md   # read a page
+makercraft-mcp catalog check                   # exit 2 when a finding is an error
+makercraft-mcp catalog check --online          # also opens each web address once
+```
+
+- Entries are the `.md` pages of all loaded packs, the links of `reference` packs, the
+  procedures of `workflow` packs and the palettes of `skin` packs. `--dir` adds a project's packs.
+- Each page shows the level it claims: `sources`, `agent_checked`, `machine_done` or `unstated`.
+- The check covers what each kind must contain and whether links lead anywhere. A dead web
+  link is reported and stays in its file. What the kinds are: [PACKS.md](PACKS.md).
+- MCP: `catalog_list`, `catalog_search`, `catalog_check`.
+
 ### StencilCraft documents (`.stencilcraft`)
 
 ```powershell
@@ -93,7 +111,7 @@ makercraft-mcp geometry regenerate path\to\project cad/label.stencilcraft --out-
 - Circles become polylines in the DXF, so drill from the original DXF, not from this one.
 - Not yet tried on the real plotter. Force and speed are set on its panel.
 
-## MCP `2026-07-28` Stdio Server (78 Tools)
+## MCP `2026-07-28` Stdio Server (81 Tools)
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.

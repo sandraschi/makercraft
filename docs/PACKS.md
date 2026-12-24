@@ -12,7 +12,8 @@ build manifests exist. The app's tabs do not read packs yet; use the CLI or the 
 ```
 <pack-id>/
   pack.toml          the manifest; the folder name must equal the id
-  *.toml             fact files (any .toml other than pack.toml)
+  *.toml             fact files (any .toml other than pack.toml; not links.toml, workflow.toml
+                     or skin.toml in a pack of that kind, see Catalog kinds)
   howto/*.md         pages for people
   <subfolder>/<other-pack-id>/pack.toml     a pack nested inside this one
 ```
@@ -160,6 +161,48 @@ tamper-proof: no command, MCP tool or screen of makercraft writes a pass without
 check, and a hand-written line is judged by the same hash and chain rules, so it shows as stale
 unless it matches the files exactly. A pass means the files were checked as described, nothing
 more: it does not mean a part fits or prints.
+
+## Catalog kinds
+
+Five kinds are what a person reads or an agent follows. The catalog gathers them, with every
+`.md` page of every other pack, into one list (`catalog list`, the Catalog page in the app).
+
+| Kind | Must contain | Checked |
+|---|---|---|
+| `howto` | at least one `.md` page: one task from start to finish | a title, numbered steps, a `Level:` line |
+| `cookbook` | `cookbook.md`: one type of project | the sections What you end up with, Skills, Equipment, Steps, Cost and time, Pitfalls, Starter build; a `Level:` line |
+| `reference` | `links.toml` with `[[link]]` tables: `url`, `title`, `good_for`, `checked`, optional `licence`, `tags`, `dead` | http or https address, a purpose, a check date that is not in the future |
+| `workflow` | `workflow.toml`: `id`, `title`, `summary`, `[[steps]]` with `tool`, `description`, `requires_confirm`, `stop_on_error` | at least one step, plain tool names |
+| `skin` | `skin.toml`: `name`, `light`, `density`, `[colours]` background, panel, text, text_muted, accent, ok, warn, danger as `#rrggbb` | every text colour has contrast of at least 4.5 on both backgrounds |
+
+A page states what it rests on in a line that starts with `Level:` and names one of: written
+from published sources, checked by an agent against the tools, done on a real machine by a
+person. A clause that says what was not done ("not yet done on a real machine") claims
+nothing. A page without the line is listed as unstated.
+
+A page may start with a block between two `---` lines giving `title`, `summary`, `tags`
+(comma separated) and `level`.
+
+Links in a page: a file of the same pack (`other.md`, `other.md#heading`, `#heading`), a file
+of another pack (`pack:howto:makercraft-howtos/kerf-test.md#steps`), or a web address. A link
+cannot leave its pack by path. A dead reference is marked `dead = true` and stays in the file.
+
+A workflow pack joins the list `workflows_list` shows. It cannot replace a built-in workflow:
+an id that is taken is left out. Nothing in a workflow is executed by MakerCraft; it is a plan
+with confirmation points.
+
+Skin packs are validated and listed. The app does not apply them yet; it uses the shared skin
+engine's own skins.
+
+```powershell
+makercraft-mcp catalog list --kind howto
+makercraft-mcp catalog search kerf coupon
+makercraft-mcp catalog check                 # exit 2 when a finding is an error
+makercraft-mcp catalog check --online        # also opens each web address once
+```
+
+`--online` sends nothing but the address itself. A server that refuses or is unreachable is
+reported as no answer, not as dead.
 
 ## Layers
 

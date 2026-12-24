@@ -240,3 +240,46 @@
 @id	wb.studio.workflow_button	‏[)spets {steps}( {title}]‎
 @id	wb.studio.plan_fallback	‏[nalP wolfkroW]‎
 @id	wb.studio.confirm_gate	‏[ETAG MRIFNOC]‎
+@id	wb.lj.folder_title	‏[redlof kroW]‎
+@id	wb.lj.folder	‏[:redlof tcejorP]‎
+@id	wb.lj.folder_hint	‏[tcejorp/ot/htap]‎
+@id	wb.lj.machine	‏[:enihcaM]‎
+@id	wb.lj.folder_note	‏[.redlof resal sti ot nettirw era steehs dna xob ,nopuoc ;lanruoj s'redlof siht ni tpek era stnemerusaem freK]‎
+@id	wb.lj.need_folder	‏[.tnemerusaem a drocer ro selif etirw ot redlof tcejorp a eviG]‎
+@id	wb.lj.kerf_title	‏[tset tif dna freK]‎
+@id	wb.lj.kerf_intro	‏[.tucffo na sdloh taht tols bmoc eht eton dna erauqs mm 02 eht erusaeM .tsrif teehs emas eht morf nopuoc eht tuC]‎
+@id	wb.lj.coupon_write	‏[GVS nopuoc etirW]‎
+@id	wb.lj.square	‏[:)mm( derusaem erauqS]‎
+@id	wb.lj.slot	‏[:)9-1( dleh taht tolS]‎
+@id	wb.lj.kerf_record	‏[frek droceR]‎
+@id	wb.lj.kerf_recorded	‏[dedrocer mm {kerf} freK]‎
+@id	wb.lj.written	‏[{path} :nettirW]‎
+@id	wb.lj.box_title	‏[xob tnioj-regniF]‎
+@id	wb.lj.box_w	‏[:htdiW]‎
+@id	wb.lj.box_d	‏[:htpeD]‎
+@id	wb.lj.box_h	‏[:thgieH]‎
+@id	wb.lj.box_finger	‏[:regniF]‎
+@id	wb.lj.box_lid	‏[dil htiW]‎
+@id	wb.lj.box_write	‏[GVS xob etirW]‎
+@id	wb.lj.box_summary	‏[tuc fo mm {length} ,slenap {panels}]‎
+@id	wb.lj.job_title	‏[teehs ot gniward morf :boj resaL]‎
+@id	wb.lj.job_intro	‏[.tuoyal nward eht speek 0 fo ezis teehs A .drac boj eht setirw dna teehs eht no seipoc stsen ,frek setasnepmoc ,gniward eht sriapeR]‎
+@id	wb.lj.sheet_w	‏[:htdiw teehS]‎
+@id	wb.lj.sheet_h	‏[:thgieh teehS]‎
+@id	wb.lj.copies	‏[:seipoC]‎
+@id	wb.lj.margin	‏[:nigraM]‎
+@id	wb.lj.gap	‏[:paG]‎
+@id	wb.lj.rotate	‏[denrut eb yam straP]‎
+@id	wb.lj.compensate	‏[frek etasnepmoC]‎
+@id	wb.lj.kerf_override	‏[:)lacipyt ro derusaem = 0( freK]‎
+@id	wb.lj.as_dxf	‏[GVS fo daetsni FXD etirW]‎
+@id	wb.lj.plan	‏[boj nalP]‎
+@id	wb.lj.write	‏[drac boj dna steehs etirW]‎
+@id	wb.lj.ready	‏[YDAER]‎
+@id	wb.lj.not_ready	‏[YDAER TON]‎
+@id	wb.lj.size	‏[)s(trap {parts} ,daer sa mm {h} x {w}]‎
+@id	wb.lj.kerf_used	‏[)s(trap {parts} no detasnepmoc ,){source}( mm {kerf} freK]‎
+@id	wb.lj.kerf_none	‏[.nward sa tuc era strap ;lairetam siht rof nwonk frek oN]‎
+@id	wb.lj.sheets	‏[desu aera eht fo % {used} ,setunim {minutes} tuoba ,)s(teehs {sheets}]‎
+@id	wb.lj.estimate_note	‏[.seno laer eht sah erawtfos resal eht ;sdeeps demussa morf etamitse na si emiT]‎
+@id	wb.lj.unconfirmed	‏[.gnittuc erofeb kcehC .ecaps siht rof demrifnoc ton era )evargne kcalb ,erocs eulb ,tuc der( sruoloc eliF]‎

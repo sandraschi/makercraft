@@ -5,6 +5,7 @@ mod dxf_calc_tab;
 mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
+mod laser_job_panel;
 mod new_project_page;
 mod project_cards;
 mod project_picker;

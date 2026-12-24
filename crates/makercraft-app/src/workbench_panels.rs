@@ -316,6 +316,7 @@ pub struct LaserWorkbenchState {
     pub profile: String,
     pub material_report: Option<Value>,
     pub preflight_report: Option<Value>,
+    pub job: crate::laser_job_panel::LaserJobPanel,
 }
 
 impl Default for LaserWorkbenchState {
@@ -328,6 +329,7 @@ impl Default for LaserWorkbenchState {
             profile: "happylab_laser".to_string(),
             material_report: None,
             preflight_report: None,
+            job: crate::laser_job_panel::LaserJobPanel::default(),
         }
     }
 }
@@ -443,6 +445,9 @@ impl LaserWorkbenchState {
                 }
             }
         });
+        let material = self.material_query.clone();
+        self.job
+            .ui(ui, &mut self.file_path, &material, self.thickness_mm);
     }
 }
 

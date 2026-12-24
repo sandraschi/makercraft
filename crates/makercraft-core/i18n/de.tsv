@@ -240,3 +240,46 @@
 @id	wb.studio.workflow_button	{title} ({steps} Schritte)
 @id	wb.studio.plan_fallback	Workflow-Plan
 @id	wb.studio.confirm_gate	BESTÄTIGUNGS-GATE
+@id	wb.lj.folder_title	Arbeitsordner
+@id	wb.lj.folder	Projektordner:
+@id	wb.lj.folder_hint	pfad/zum/projekt
+@id	wb.lj.machine	Maschine:
+@id	wb.lj.folder_note	Schnittfugen-Messungen stehen im Journal dieses Ordners; Testmuster, Kiste und Bögen werden in dessen Ordner laser geschrieben.
+@id	wb.lj.need_folder	Projektordner angeben, um Dateien zu schreiben oder eine Messung zu speichern.
+@id	wb.lj.kerf_title	Schnittfuge und Passung testen
+@id	wb.lj.kerf_intro	Zuerst das Testmuster aus derselben Platte schneiden. Das 20-mm-Quadrat messen und den Schlitz notieren, in dem ein Reststück hält.
+@id	wb.lj.coupon_write	Testmuster-SVG schreiben
+@id	wb.lj.square	Quadrat gemessen (mm):
+@id	wb.lj.slot	Schlitz, der hielt (1-9):
+@id	wb.lj.kerf_record	Schnittfuge speichern
+@id	wb.lj.kerf_recorded	Schnittfuge {kerf} mm gespeichert
+@id	wb.lj.written	Geschrieben: {path}
+@id	wb.lj.box_title	Fingerzinken-Kiste
+@id	wb.lj.box_w	Breite:
+@id	wb.lj.box_d	Tiefe:
+@id	wb.lj.box_h	Höhe:
+@id	wb.lj.box_finger	Zinken:
+@id	wb.lj.box_lid	Mit Deckel
+@id	wb.lj.box_write	Kisten-SVG schreiben
+@id	wb.lj.box_summary	{panels} Platten, {length} mm Schnitt
+@id	wb.lj.job_title	Laserjob: von der Zeichnung zum Bogen
+@id	wb.lj.job_intro	Repariert die Zeichnung, gleicht die Schnittfuge aus, verschachtelt Kopien auf dem Bogen und schreibt die Jobkarte. Bogengröße 0 behält die gezeichnete Anordnung.
+@id	wb.lj.sheet_w	Bogenbreite:
+@id	wb.lj.sheet_h	Bogenhöhe:
+@id	wb.lj.copies	Kopien:
+@id	wb.lj.margin	Rand:
+@id	wb.lj.gap	Abstand:
+@id	wb.lj.rotate	Teile dürfen gedreht werden
+@id	wb.lj.compensate	Schnittfuge ausgleichen
+@id	wb.lj.kerf_override	Schnittfuge (0 = gemessen oder typisch):
+@id	wb.lj.as_dxf	DXF statt SVG schreiben
+@id	wb.lj.plan	Job planen
+@id	wb.lj.write	Bögen und Jobkarte schreiben
+@id	wb.lj.ready	BEREIT
+@id	wb.lj.not_ready	NICHT BEREIT
+@id	wb.lj.size	{w} x {h} mm gelesen, {parts} Teil(e)
+@id	wb.lj.kerf_used	Schnittfuge {kerf} mm ({source}), an {parts} Teil(en) ausgeglichen
+@id	wb.lj.kerf_none	Für dieses Material ist keine Schnittfuge bekannt; Teile werden wie gezeichnet geschnitten.
+@id	wb.lj.sheets	{sheets} Bogen, etwa {minutes} Minuten, {used} % der Fläche genutzt
+@id	wb.lj.estimate_note	Die Zeit ist eine Schätzung aus angenommenen Geschwindigkeiten; die echten stehen in der Lasersoftware.
+@id	wb.lj.unconfirmed	Die Dateifarben (Rot schneiden, Blau ritzen, Schwarz gravieren) sind für diesen Ort nicht bestätigt. Vor dem Schneiden prüfen.

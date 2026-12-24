@@ -240,3 +240,46 @@
 @id	wb.studio.workflow_button	{title} ({steps} steps)
 @id	wb.studio.plan_fallback	Workflow Plan
 @id	wb.studio.confirm_gate	CONFIRM GATE
+@id	wb.lj.folder_title	Work folder
+@id	wb.lj.folder	Project folder:
+@id	wb.lj.folder_hint	path/to/project
+@id	wb.lj.machine	Machine:
+@id	wb.lj.folder_note	Kerf measurements are kept in this folder's journal; coupon, box and sheets are written to its laser folder.
+@id	wb.lj.need_folder	Give a project folder to write files or record a measurement.
+@id	wb.lj.kerf_title	Kerf and fit test
+@id	wb.lj.kerf_intro	Cut the coupon from the same sheet first. Measure the 20 mm square and note the comb slot that holds an offcut.
+@id	wb.lj.coupon_write	Write coupon SVG
+@id	wb.lj.square	Square measured (mm):
+@id	wb.lj.slot	Slot that held (1-9):
+@id	wb.lj.kerf_record	Record kerf
+@id	wb.lj.kerf_recorded	Kerf {kerf} mm recorded
+@id	wb.lj.written	Written: {path}
+@id	wb.lj.box_title	Finger-joint box
+@id	wb.lj.box_w	Width:
+@id	wb.lj.box_d	Depth:
+@id	wb.lj.box_h	Height:
+@id	wb.lj.box_finger	Finger:
+@id	wb.lj.box_lid	With lid
+@id	wb.lj.box_write	Write box SVG
+@id	wb.lj.box_summary	{panels} panels, {length} mm of cut
+@id	wb.lj.job_title	Laser job: from drawing to sheet
+@id	wb.lj.job_intro	Repairs the drawing, compensates kerf, nests copies on the sheet and writes the job card. A sheet size of 0 keeps the drawn layout.
+@id	wb.lj.sheet_w	Sheet width:
+@id	wb.lj.sheet_h	Sheet height:
+@id	wb.lj.copies	Copies:
+@id	wb.lj.margin	Margin:
+@id	wb.lj.gap	Gap:
+@id	wb.lj.rotate	Parts may be turned
+@id	wb.lj.compensate	Compensate kerf
+@id	wb.lj.kerf_override	Kerf (0 = measured or typical):
+@id	wb.lj.as_dxf	Write DXF instead of SVG
+@id	wb.lj.plan	Plan job
+@id	wb.lj.write	Write sheets and job card
+@id	wb.lj.ready	READY
+@id	wb.lj.not_ready	NOT READY
+@id	wb.lj.size	{w} x {h} mm as read, {parts} part(s)
+@id	wb.lj.kerf_used	Kerf {kerf} mm ({source}), compensated on {parts} part(s)
+@id	wb.lj.kerf_none	No kerf known for this material; parts are cut as drawn.
+@id	wb.lj.sheets	{sheets} sheet(s), about {minutes} minutes, {used} % of the area used
+@id	wb.lj.estimate_note	Time is an estimate from assumed speeds; the laser software has the real ones.
+@id	wb.lj.unconfirmed	File colours (red cut, blue score, black engrave) are not confirmed for this space. Check before cutting.

@@ -1,12 +1,12 @@
 ---
 title: Mill a plate from a drawing
-tags: cnc, milling, gcode, tabs, dxf
+tags: cnc, milling, gcode, tabs, dxf, pdf
 ---
 # Mill a plate from a drawing
 
 Level: checked by an agent against the tools; not yet done on a real machine.
 
-Turn a DXF or SVG of a flat part into one GRBL program: holes, openings, pockets, then the
+Turn a DXF, SVG or PDF of a flat part into one GRBL program: holes, openings, pockets, then the
 outline. The program is checked against the machine profile before it is written.
 
 ## Before you start
@@ -27,13 +27,17 @@ outline. The program is checked against the machine profile before it is written
    drawing was moved so the cutter stays on the table, and the linter's result.
 4. Decide on tabs. Four per outline is the default. With `--tabs 0` the part comes loose on the
    last pass and has to be held another way.
-5. Write the program by adding `--out plate.nc --confirm`. It is refused when the linter finds
+5. Decide on the entry and the walls. The cutter ramps in at 3 degrees unless you give
+   `--ramp-angle-deg` or `--plunge`. `--finish-mm 0.3` adds one last pass at full depth that
+   takes 0.3 mm off the walls.
+6. Write the program by adding `--out plate.nc --confirm`. It is refused when the linter finds
    an error for the machine profile.
-6. At the machine: zero X and Y at the lower left of the job and Z on top of the stock, as the
+7. At the machine: zero X and Y at the lower left of the job and Z on top of the stock, as the
    program header says. Run it in the air first.
 
 ## What can go wrong
 
-- Pockets plunge straight down. Use a centre-cutting end mill, or drill a start hole.
+- With `--plunge` the cutter goes straight down. Use a centre-cutting end mill, or drill a
+  start hole.
 - The depth can be more than the cutting length of the tool. The report warns; the shank rubs.
-- There is no finishing pass. The wall is as good as one full-width cut leaves it.
+- Without `--finish-mm` the wall is as good as one full-width cut leaves it.

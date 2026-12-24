@@ -12,7 +12,7 @@ E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pat
 serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
 status.
 
-**Measured on 2026-12-24:** 40,550 lines of Rust under `crates/` (every `.rs` file, tests included), 307 passing
+**Measured on 2026-12-24:** 43,389 lines of Rust under `crates/` (every `.rs` file, tests included), 326 passing
 workspace tests, 81 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
@@ -173,7 +173,7 @@ The pathway most other people will use: arrive at the makerspace with a file tha
 - [x] True-shape nesting of copies on a sheet size with margin, gap and optional rotation, over more sheets when needed; inner cuts before outer; time estimate with its assumptions, cost only from a price the user gives (2026-12-24).
 - [x] Export of each sheet as SVG or DXF plus the job card; nothing written without confirm (2026-12-24).
 - [x] Finger-joint box generator; the acceptance path (box, measured kerf, nested, written, read back) is a test; a PVC job is refused (2026-12-24).
-- [ ] PDF import.
+- [x] PDF import, one page at a time, with size, colours and rotation kept; also for the preflight and milling (2026-12-24, checked on 80 PDFs found under the repos folder and one printed from a browser).
 - [ ] Export convention confirmed for the Happylab lasers. The file uses the usual Trotec colours and the job card marks them UNCONFIRMED until someone checks on site.
 - [ ] A first cut that fits, on a real machine.
 - [ ] Interlock lamps subproject ([INTERLOCK_LAMPS.md](INTERLOCK_LAMPS.md)): plan only, nothing implemented.
@@ -184,9 +184,10 @@ The pathway most other people will use: arrive at the makerspace with a file tha
 - [x] Outside and inside profiles with holding tabs and a lead-in from the waste side, pockets with islands, holes of tool size drilled, openings before outlines, conventional or climb; one linted program, not written when the lint fails (`cam_mill`, 2026-12-24).
 - [x] Tool library with stock classes and a project's own `cam_tools.toml`; feeds and speeds suggested from chip load and labelled as rule-of-thumb starting values (`cam_tools`, 2026-12-24).
 - [x] `base_layout_30.dxf` run through `cam mill` with the 4 mm cutter: 90 holes drilled, outline profiled with 4 tabs, lint passed (2026-12-24, file written to a scratch folder only).
-- [ ] Ramp or helical entry (pockets plunge straight down), finishing pass, rest machining, V-carving.
+- [x] Ramp entry along the path (a helix on small rings), and a finishing pass at full depth that keeps the tabs (2026-12-24).
+- [ ] Rest machining, V-carving.
 - [ ] A program run on a real machine. Feeds and speeds are untested.
-- [ ] CAM panel in the app (CLI and MCP only so far).
+- [x] Milling page in the app: plan, write, open in the editor and preview (2026-12-24, headless render only).
 
 **E11 Build book** - Partial. Accepts when: organcraft's pedalboard README section is generated, not hand-kept.
 - [x] Markdown build book from manifest, gates, plate plan, metrology and bring-up records; preview and writer in the app.
@@ -213,9 +214,9 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Workflow packs join the workflow list and cannot replace a built-in workflow (2026-12-24).
 - [x] Catalog page in the app: search, kind filter, reader, check report; 38 catalog rows, German machine translated (2026-12-24, headless render only).
 - [x] First content: 3 how-tos, 1 cookbook (laser-cut boxes), 10 references, 1 workflow, 1 skin. All pages are at level "checked by an agent against the tools"; the 10 reference links answered on 2026-12-24.
-- [ ] The link check in CI.
-- [ ] The app applying a skin pack (today the shared skin engine's own skins are used).
-- [ ] Markdown rendering in the reader (pages are shown as plain text).
+- [x] The catalog check in CI on every push, and the web links once a week in `links.yml` (2026-12-24; the weekly run has not happened yet).
+- [x] The app applies a skin pack and refuses one that cannot be read (2026-12-24, headless render only).
+- [x] Markdown rendering in the reader: headings, tables, code with a copy button, links inside and between packs (2026-12-24, headless render only).
 - [ ] The catalog itself: the roadmap's target is about 40 skills, 60 how-tos, 10 cookbooks, 150 references, and it needs a person at a real machine.
 
 **E14 Onboarding** - Partial.
@@ -240,7 +241,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Shared skin engine after devcraft (2026-12-20).
 
 **E19 i18n on `craft-i18n`** - Implemented; coverage Partial. Status table: [i18n.md](i18n.md).
-- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 242 rows each.
+- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 379 rows each.
 - [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, status messages, workbench panels.
 - [ ] Not covered: most other page content (for example the 3D viewer page), text the core returns, files the app writes.
 - [ ] German reviewed by a person; `fr`, `es`, `ja`, `ko`, `zh`.
@@ -255,7 +256,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 From roadmap section 6. Not checked again for this update except where a number is given.
 
 - [ ] Tool counts in README, PRD and this plan generated from `tools/list`, with a test that fails on drift.
-- [ ] Split `main.rs` (2,287 lines on 2026-12-24) and `lib.rs` (2,033) by workbench and command family. `project_new.rs` (1,218) and `workbench_panels.rs` (739) are also over the 600-line mark.
+- [ ] Split `main.rs` (2,397 lines on 2026-12-24) and `lib.rs` (2,169) by workbench and command family. `project_new.rs` (1,218) and `workbench_panels.rs` (739) are also over the 600-line mark.
 - [ ] Read and write roots for the MCP server.
 - [ ] R-form arcs (also listed under E4).
 - [ ] One hardware session with whatever is physically available, written down as a dated record.
@@ -269,7 +270,7 @@ Open decisions for Sandra are in roadmap section 10 (slicer choice, reference ri
 The roadmap's own caution (section 14.11): the repo has breadth; what it lacks is one path walked to the end on real hardware.
 
 1. **Tier 13 on hardware.** Every P1 extension has code. Slice one pedalboard plate, print one key, measure it, flash the controller, press the pedal. This needs the printer and the controller, so it is Sandra's session with the app, not an agent's.
-2. **Review of the 2D kernel adoption.** E12, E5 and the kernel were built on 2026-12-24 on five craft-libs geometry crates adopted in one change; decision 7 was taken by the agent and is recorded in [DEVELOPMENT.md](DEVELOPMENT.md). Sandra has not reviewed it.
+2. **Review of the 2D kernel adoption.** E12, E5 and the kernel were built on 2026-12-24 on five craft-libs geometry crates adopted in one change, and `craft-pdf` was added the same day; decision 7 was taken by the agent and is recorded in [DEVELOPMENT.md](DEVELOPMENT.md). Sandra has not reviewed it.
 3. **Tier 15 at a machine.** One laser job and one milled plate, to replace the unconfirmed colour convention, the assumed speeds and the rule-of-thumb feeds with measured ones. Needs a person at Happylab.
 4. **Tier 17, catalog content.** The engine is there with a first handful of pages; the cookbooks and how-tos are writing that mostly needs real machine time.
-5. **Open code work an agent can do:** PDF import for the laser job, ramp entry and a finishing pass for milling, a CAM panel in the app, the link check in CI, markdown rendering in the Catalog reader.
+5. **Open code work an agent can do:** the split of `main.rs` and `lib.rs`, tool counts generated from `tools/list` with a drift test, slicing per plate from a machine profile (E3), a regenerate-and-re-audit command (E2), R-form arcs (E4), I2C decode (E7), a gate that checks the limits entered on the New Project page (E15).

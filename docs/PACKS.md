@@ -191,8 +191,10 @@ A workflow pack joins the list `workflows_list` shows. It cannot replace a built
 an id that is taken is left out. Nothing in a workflow is executed by MakerCraft; it is a plan
 with confirmation points.
 
-Skin packs are validated and listed. The app does not apply them yet; it uses the shared skin
-engine's own skins.
+Skin packs can be worn. Open the skin on the Catalog page and press "Use this skin", or pick it
+in the View menu under the pack skins. The choice is kept in `skin_pack.json` beside the bench
+configuration. A skin whose text cannot be read on its backgrounds is refused and the current
+one stays. Choosing one of the built-in skins takes the pack skin off again.
 
 ```powershell
 makercraft-mcp catalog list --kind howto

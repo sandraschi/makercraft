@@ -6,7 +6,7 @@ tags: laser, nesting, kerf, dxf, svg
 
 Level: checked by an agent against the tools; not yet done on a real machine.
 
-Turn a DXF or SVG into nested sheets and a job card you can take to the laser. MakerCraft
+Turn a DXF, SVG or PDF into nested sheets and a job card you can take to the laser. MakerCraft
 writes files only. It never sends a job to a machine.
 
 ## Before you start

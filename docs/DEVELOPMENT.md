@@ -17,6 +17,7 @@ Source: `https://github.com/storytold/craft-libs`, licence MIT OR Apache-2.0. Al
 | `craft-svg` | same | 2026-12-24 | SVG reading (transforms, `<use>`, CSS, view box, units) and writing |
 | `craft-pathops` | same | 2026-12-24 | Path offset for kerf compensation and tool-radius paths |
 | `craft-nest` | same | 2026-12-24 | True-shape nesting and the skyline box packer |
+| `craft-pdf` | same | 2026-12-24 | PDF pages as paths (feature `paths` only: no renderer, no writer) |
 
 ### The 2D kernel decision (2026-12-24)
 
@@ -45,7 +46,8 @@ Things to know:
 - **Patched dependencies.** craft-libs builds `craft-pathops` against its own fixed copies of
   `linesweeper` 0.5.0 (sweep-line robustness) and `kurbo` 0.13.1 (stroke fix for degenerate
   cubics, which offsets depend on). Cargo does not inherit a dependency's `[patch]`, so the
-  workspace `Cargo.toml` repeats both at the same rev. `cargo tree -i kurbo` must show one
+  workspace `Cargo.toml` repeats both at the same rev, and the `hayro-*` crates `craft-pdf`
+  reads with. `cargo tree -i kurbo` must show one
   kurbo, from craft-libs. These are craft-libs' copies taken as published, not a fork kept here.
 - **Five crates in one step.** The fleet rule is one crate at a time. `craft-geom` and
   `craft-pathops` come together (one depends on the other); `craft-dxf`, `craft-svg` and
@@ -57,6 +59,21 @@ Things to know:
   `geom2d/dxf_in.rs` walks the model and hands each entity to it as a one-entity drawing.
   `craft_svg::paths::import` refuses `<image>`, and editor bookkeeping (`<metadata>`,
   `<sodipodi:namedview>`), so `geom2d/svg_in.rs` strips and counts those first.
+  `craft_pdf::paths::import_page` drops colour, which decides cut or engrave, so
+  `geom2d/pdf_in.rs` implements the interpreter's `Device` trait itself. It merges the two
+  calls of "fill and stroke" into one shape, or the outline would be cut twice.
+
+### Milling: tabs and the finishing pass
+
+The finishing loop is a different path from the roughing loop, so its tabs must be placed at the
+roughing tabs, not spread again from its own start. `cam_finish::prepare_finish` does that. If
+the two sets drift apart the finishing pass cuts through the tabs and the part comes loose. A
+test covers a disc and a square with 3 and 5 tabs.
+
+### Markdown in the Catalog reader
+
+`markdown_view.rs` draws the events of `pulldown-cmark`, which was already in `Cargo.lock`. Only
+`http` and `https` links open the browser; links inside packs stay in the reader.
 
 ## Machine facts are data
 

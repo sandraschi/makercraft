@@ -33,12 +33,17 @@ makercraft-mcp laser box --width-mm 100 --depth-mm 80 --height-mm 60 --thickness
 makercraft-mcp laser job path\to\project\laser\box_100x80x60.svg --material "birch plywood" --thickness-mm 4 --machine "Speedy 400" --sheet 600x300 --copies 2 --project-dir path\to\project --confirm
 ```
 
-- `laser job` reads DXF and SVG, repairs doubled lines and loose segments, and names what a
+- `laser job` reads DXF, SVG and PDF, repairs doubled lines and loose segments, and names what a
   person must check: units not stated, live text, open outlines, a forbidden material, parts
   larger than the sheet.
 - Kerf comes from `--kerf-mm`, else the newest measurement in the project, else a typical value
   for the material; the report says which. `--no-compensate` cuts as drawn.
 - `--no-rotate` keeps every part in its drawn orientation, for material with grain.
+- A PDF is read one page at a time: `plan.pdf` is page 1, `"plan.pdf#page=2"` is page 2. Size,
+  colours, page rotation and page unit are kept. White shapes (the sheet behind the page) and
+  shapes outside the clip are left out, live text and images are named, and a shape the PDF
+  only crops is read whole with a note. A PDF printed with "fit to page" is scaled, so compare
+  the size in the report with the real part. `laser preflight` and `cam mill` read PDF too.
 - `--format dxf` writes DXF instead of SVG. With `--confirm` the sheets and the job card go to
   `--out-dir`, or a `laser` folder next to the drawing.
 - The colours written (red cut, blue score, black engrave) are general Trotec practice and are
@@ -71,8 +76,12 @@ makercraft-mcp cam mill path\to\plate.dxf --tool em6 --stock plywood --depth-mm 
   tested on any machine; the report repeats that.
 - A project can keep its own cutters and stock classes in `cam_tools.toml` (`[[tools]]` and
   `[[stock]]` tables); an entry with a known id replaces the built-in one.
-- Pockets plunge straight down: use a centre-cutting end mill. No ramp entry and no finishing
-  pass yet.
+- The tool ramps into the cut along the path, at 3 degrees unless `--ramp-angle-deg` says
+  otherwise; on a small ring that is a helix. `--plunge` goes straight down instead and needs a
+  centre-cutting end mill.
+- `--finish-mm 0.3` leaves 0.3 mm on the walls and takes it off in one last pass at full depth.
+  At most a quarter of the tool diameter. The holding tabs stay.
+- The Milling page of the app plans and writes the same program.
 - Writes files only. MakerCraft never sends a program to a machine from here.
 
 ### Catalog

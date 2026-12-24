@@ -1,5 +1,27 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - PDF drawings, ramp and finishing pass, Milling page, Catalog reader and skins
+
+- **Added: PDF import** for the laser job, the laser preflight and milling. One page at a time
+  (`plan.pdf#page=2`), in millimetres, with colours, page rotation and page unit applied. White
+  shapes and shapes outside the clip are left out; live text, images, gradients and cropped
+  shapes are named. A shape that is filled and stroked counts once.
+- **Added: ramp entry for milling**, on by default at 3 degrees, a helix on small rings;
+  `--plunge` turns it off. **Changed:** programs that plunged before now ramp.
+- **Added: finishing pass** (`--finish-mm`), one cut at full depth that keeps the holding tabs
+  where the roughing cut left them.
+- **Added: Milling page in the app**: plan, write into the project's `cam` folder, open in the
+  editor and preview. The command palette also opens the Catalog now.
+- **Added: formatted pages in the Catalog reader**, with links inside and between packs.
+- **Added: skin packs are applied**, from the Catalog page or the View menu.
+- **Added: `catalog check` in CI** on every push and a weekly check of the web links.
+- **Fixed: milling did not report** live text and skipped entities of a drawing.
+- **Checked:** 326 tests. A plate printed to PDF from a browser came back as 100.0 x 60.0 mm
+  with cut and score lines apart. The page reader ran over 80 PDFs without a crash.
+- **Not checked:** the new pages were drawn headless, not in a window. Nothing was run on a
+  machine. The German rows (379 in all) are machine translated and unreviewed.
+- MCP tools: 81, unchanged.
+
 ## 2026-12-24 - Catalog engine: browse, search, checks and a link checker
 
 - **Added: the catalog.** Every `.md` page of every loaded pack, the links of `reference`

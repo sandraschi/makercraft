@@ -23,6 +23,7 @@ fn onboarding_probe_never_panics_and_reports_usable_without_llm() {
     let rep = run_onboarding_probe();
     assert!(rep.app_usable_without_llm);
     assert!(rep.tools.len() >= 10);
+    assert!(rep.tools.iter().any(|t| t.name == "stencilcraft-cli"));
     assert!(rep.city_packs.contains(&"vienna".to_string()));
 }
 

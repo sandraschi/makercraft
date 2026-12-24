@@ -1,5 +1,16 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Laser bed check for SVG, StencilCraft documents
+
+- **Fixed: oversized SVGs passed the laser preflight.** The size was read from the text before
+  the first `>`, so an `<?xml ?>` line, a doctype, single quotes or an earlier `stroke-width`
+  hid it, and an unread size counted as fitting the bed. It is now read from the `<svg>` tag.
+- **Added: StencilCraft source adapter.** `geometry sources` and `geometry regenerate` accept
+  `.stencilcraft` files and write a DXF, or a Graphtec CE7000-130 job file when the output names
+  a `.plt` file. Files only, nothing is sent to a machine. Designs wider than 1270 mm and
+  documents with kerf switched on are refused. Not yet tried on the real plotter.
+- **Tool lookup:** `stencilcraft-cli` is also found in `Program Files\StencilCraft`.
+
 ## 2026-12-24 - Build workbench status line in the translation catalog
 
 - **Catalog rows:** the two messages under the Plan & Book buttons ("Wrote ..." and

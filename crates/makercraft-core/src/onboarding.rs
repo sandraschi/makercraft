@@ -3,7 +3,7 @@
 //! loaded city packs, and `~/.craft/ai_config.json` (redacted - never echoes keys).
 
 use crate::device_bench::probe_device_bench_tools;
-use crate::geometry_source::find_on_path;
+use crate::geometry_source::{find_on_path, GeometrySource, StencilCraftAdapter};
 use crate::llm_config::CraftAiConfig;
 use crate::packs::{load_layers, PackKind};
 use crate::slicer::probe_slicers;
@@ -61,6 +61,16 @@ pub fn run_onboarding_probe() -> OnboardingProbeReport {
             install_hint: hint.to_string(),
         });
     }
+
+    let stencil = StencilCraftAdapter.locate();
+    tools.push(ToolProbeEntry {
+        name: StencilCraftAdapter.tool_binary().to_string(),
+        category: "cad".to_string(),
+        available: stencil.is_some(),
+        path: stencil.map(|p| p.to_string_lossy().replace('\\', "/")),
+        install_hint: "Optional: install StencilCraft for knife plotter job files and 2D DXF."
+            .to_string(),
+    });
 
     // 2. Slicers
     for s in probe_slicers() {

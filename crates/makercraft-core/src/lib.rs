@@ -44,6 +44,7 @@ pub mod project_new;
 pub mod skills;
 pub mod skins;
 pub mod slicer;
+pub mod stencilcraft;
 pub mod workflows;
 
 /// Embedded repository help manual (`HELP.md`).
@@ -1076,7 +1077,7 @@ pub enum Command {
         gate: String,
         profile: String,
     },
-    /// Discover parametric geometry source scripts (cad/*.py, SolidCraft *.sc/*.solidcraft, *.cadcraft)
+    /// Discover parametric geometry source scripts (cad/*.py, SolidCraft *.sc/*.solidcraft, *.cadcraft, *.stencilcraft)
     /// and check source-newer-than-output staleness.
     GeometrySources {
         dir: String,

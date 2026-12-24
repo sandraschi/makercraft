@@ -3,7 +3,7 @@
 
 use makercraft_core::geometry_source::{
     regenerate_geometry, scan_geometry_sources, CadCraftAdapter, GeneratorScriptAdapter,
-    GeometrySource, GeometrySourceKind, SolidCraftAdapter, SourceFreshness,
+    GeometrySource, GeometrySourceKind, SolidCraftAdapter, SourceFreshness, StencilCraftAdapter,
 };
 use makercraft_core::{dispatch, Command};
 use std::collections::BTreeMap;
@@ -174,6 +174,147 @@ fn command_bus_dispatches_geometry_sources_and_regenerate() -> T {
     assert_eq!(regen["dry_run"], true, "{regen}");
     assert_eq!(regen["planned"]["program"], "solidcraft-cli");
     assert_eq!(regen["planned"]["args"][5], "stl/hinge.stl", "{regen}");
+    cleanup(&root)
+}
+
+/// Smallest StencilCraft document the kerf check reads.
+fn stencil_doc(doc_kerf: &str, op_kerf: &str) -> String {
+    format!(
+        r#"{{"kerf": {doc_kerf}, "operations": [{{"kind": "cut", "visible": true, "settings": {{"kerf_mm": {op_kerf}}}}}]}}"#
+    )
+}
+
+const NO_KERF: &str = r#"{"apply_to_exports": false, "width_mm": 0.0}"#;
+
+#[test]
+fn stencilcraft_plans_a_dxf_by_default_and_a_width_limited_plotter_file_for_plt() {
+    let root = Path::new("/tmp/project");
+    let none = BTreeMap::new();
+    let src = "cad/label.stencilcraft";
+
+    for (out, want) in [
+        (None, "dxf/label.dxf"),
+        (Some("drawings"), "drawings/label.dxf"),
+        (Some("dxf/other.DXF"), "dxf/other.DXF"),
+    ] {
+        let plan = StencilCraftAdapter.plan_command(root, src, out, &none);
+        assert_eq!(plan.adapter, GeometrySourceKind::StencilCraft);
+        assert_eq!(plan.program, "stencilcraft-cli");
+        assert_eq!(plan.args, vec!["run", "--in", src, "--export", want]);
+    }
+
+    let plt = StencilCraftAdapter.plan_command(root, src, Some("plt/label.plt"), &none);
+    assert_eq!(
+        plt.args,
+        vec![
+            "cut",
+            "--in",
+            src,
+            "--model",
+            "graphtec-ce7000-130",
+            "--media-size",
+            "1270x50000",
+            "--out",
+            "plt/label.plt"
+        ]
+    );
+}
+
+#[test]
+fn stencilcraft_refuses_kerf_parameters_and_other_output_formats() -> T {
+    let root = scratch("stencil_refuse")?;
+    let doc_on = r#"{"apply_to_exports": true, "width_mm": 0.2}"#;
+    write(&root.join("ok.stencilcraft"), &stencil_doc(NO_KERF, "0.0"))?;
+    write(&root.join("doc.stencilcraft"), &stencil_doc(doc_on, "0.0"))?;
+    write(&root.join("op.stencilcraft"), &stencil_doc(NO_KERF, "0.2"))?;
+    write(&root.join("broken.stencilcraft"), "not json")?;
+    let none = BTreeMap::new();
+    let device = BTreeMap::from([("device".to_string(), "usb".to_string())]);
+
+    let ok = regenerate_geometry(&root, "ok.stencilcraft", &none, None, false)?;
+    assert!(ok.dry_run && ok.ok);
+
+    for (src, params, out, want) in [
+        ("doc.stencilcraft", &none, None, "kerf"),
+        ("op.stencilcraft", &none, None, "kerf"),
+        ("broken.stencilcraft", &none, None, "not a readable"),
+        ("ok.stencilcraft", &device, None, "no parameters"),
+        ("ok.stencilcraft", &none, Some("out/a.svg"), ".dxf or .plt"),
+    ] {
+        match regenerate_geometry(&root, src, params, out, false) {
+            Ok(rep) => return Err(format!("{src} {out:?} was accepted: {rep:?}")),
+            Err(e) => assert!(e.contains(want), "{src}: {e}"),
+        }
+    }
+    cleanup(&root)
+}
+
+#[test]
+fn scan_lists_stencilcraft_sources_and_counts_plotter_files_as_outputs() -> T {
+    let root = scratch("stencil_scan")?;
+    write(
+        &root.join("cad/label.stencilcraft"),
+        &stencil_doc(NO_KERF, "0.0"),
+    )?;
+    write(&root.join("plt/label.plt"), "x")?;
+    let rep = scan_geometry_sources(&root)?;
+    assert_eq!(rep.sources.len(), 1);
+    assert_eq!(rep.sources[0].kind, GeometrySourceKind::StencilCraft);
+    assert_eq!(rep.outputs_count, 1);
+    assert!(rep
+        .adapters
+        .iter()
+        .any(|a| a.kind == GeometrySourceKind::StencilCraft && a.binary == "stencilcraft-cli"));
+    cleanup(&root)
+}
+
+/// Runs the real CLI. Skipped, with a note, where StencilCraft is not installed.
+#[test]
+fn stencilcraft_real_cli_writes_files_and_refuses_a_design_wider_than_the_plotter() -> T {
+    let Some(cli) = StencilCraftAdapter.locate() else {
+        eprintln!("skipped: stencilcraft-cli is not installed");
+        return Ok(());
+    };
+    let root = scratch("stencil_real")?;
+    for (name, width) in [("ok", 1200), ("wide", 1300)] {
+        let svg = root.join(format!("{name}.svg"));
+        write(
+            &svg,
+            &format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}mm" height="100mm" viewBox="0 0 {width} 100"><rect x="5" y="5" width="{}" height="80" fill="none" stroke="red"/></svg>"#,
+                width - 10
+            ),
+        )?;
+        let made = std::process::Command::new(&cli)
+            .arg("import-svg")
+            .arg("--in")
+            .arg(&svg)
+            .arg("--out")
+            .arg(root.join(format!("{name}.stencilcraft")))
+            .output()
+            .map_err(|e| e.to_string())?;
+        assert!(made.status.success(), "{made:?}");
+    }
+    let none = BTreeMap::new();
+
+    let dxf = regenerate_geometry(&root, "ok.stencilcraft", &none, None, true)?;
+    assert!(dxf.ok, "{dxf:?}");
+    assert!(root.join("dxf/ok.dxf").is_file());
+
+    let plt = regenerate_geometry(&root, "ok.stencilcraft", &none, Some("plt/ok.plt"), true)?;
+    assert!(plt.ok, "{plt:?}");
+    assert!(root.join("plt/ok.plt").is_file());
+
+    let wide = regenerate_geometry(
+        &root,
+        "wide.stencilcraft",
+        &none,
+        Some("plt/wide.plt"),
+        true,
+    )?;
+    assert!(!wide.ok, "{wide:?}");
+    assert!(wide.stderr.contains("1270"), "{wide:?}");
+    assert!(!root.join("plt/wide.plt").exists());
     cleanup(&root)
 }
 

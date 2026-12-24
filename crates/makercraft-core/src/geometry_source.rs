@@ -1,10 +1,11 @@
 //! Geometry source adapters (roadmap E2 slice 1): discover parametric CAD scripts
-//! (`cad/*.py`, SolidCraft `*.sc` / `*.solidcraft`, `*.cadcraft`), detect source-newer-than-output
+//! (`cad/*.py`, SolidCraft `*.sc` / `*.solidcraft`, `*.cadcraft`, `*.stencilcraft`), detect source-newer-than-output
 //! staleness, probe installed CAD/generator CLIs, and regenerate outputs behind an
 //! explicit confirm gate.
 
 use crate::gates::sha256_file;
 use crate::packs::is_confined;
+pub use crate::stencilcraft::StencilCraftAdapter;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -18,6 +19,7 @@ pub enum GeometrySourceKind {
     GeneratorScript,
     SolidCraft,
     CadCraft,
+    StencilCraft,
 }
 
 impl GeometrySourceKind {
@@ -27,6 +29,7 @@ impl GeometrySourceKind {
             Self::GeneratorScript => "generator_script",
             Self::SolidCraft => "solidcraft",
             Self::CadCraft => "cadcraft",
+            Self::StencilCraft => "stencilcraft",
         }
     }
 
@@ -39,6 +42,7 @@ impl GeometrySourceKind {
             // `.scad` is OpenSCAD and `.solid` is no SolidCraft format: not ours to run.
             "sc" | "solidcraft" => Some(Self::SolidCraft),
             "cadcraft" => Some(Self::CadCraft),
+            "stencilcraft" => Some(Self::StencilCraft),
             _ => None,
         }
     }
@@ -58,8 +62,28 @@ pub trait GeometrySource {
     fn kind(&self) -> GeometrySourceKind;
     fn tool_binary(&self) -> &'static str;
 
+    /// Where the tool is installed, if it is.
+    fn locate(&self) -> Option<PathBuf> {
+        find_on_path(self.tool_binary())
+    }
+
     fn probe_available(&self) -> bool {
-        find_on_path(self.tool_binary()).is_some()
+        self.locate().is_some()
+    }
+
+    /// Reason to refuse this source, output or parameter set, checked before dry runs too.
+    fn check(
+        &self,
+        _source: &Path,
+        _out_dir: Option<&str>,
+        _params: &BTreeMap<String, String>,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Set up what the tool needs right before a confirmed run.
+    fn prepare(&self, _root: &Path, _planned: &PlannedCommand) -> Result<(), String> {
+        Ok(())
     }
 
     fn plan_command(
@@ -215,6 +239,7 @@ fn adapter_for(kind: GeometrySourceKind) -> Box<dyn GeometrySource> {
         GeometrySourceKind::GeneratorScript => Box::new(GeneratorScriptAdapter),
         GeometrySourceKind::SolidCraft => Box::new(SolidCraftAdapter),
         GeometrySourceKind::CadCraft => Box::new(CadCraftAdapter),
+        GeometrySourceKind::StencilCraft => Box::new(StencilCraftAdapter),
     }
 }
 
@@ -317,9 +342,12 @@ fn mtime_secs(path: &Path) -> u64 {
 fn is_output_ext(ext: &str) -> bool {
     matches!(
         ext.to_ascii_lowercase().as_str(),
-        "stl" | "dxf" | "3mf" | "step" | "stp"
+        "stl" | "dxf" | "3mf" | "step" | "stp" | "plt"
     )
 }
+
+/// Folders searched for generated outputs, relative to the project root.
+const OUTPUT_DIRS: [&str; 6] = ["stl", "drawings", "dxf", "mesh", "plt", ""];
 
 fn collect_files(
     root: &Path,
@@ -376,6 +404,7 @@ pub fn scan_geometry_sources(root: &Path) -> Result<GeometrySourcesReport, Strin
         Box::new(GeneratorScriptAdapter),
         Box::new(SolidCraftAdapter),
         Box::new(CadCraftAdapter),
+        Box::new(StencilCraftAdapter),
     ];
     let adapter_statuses: Vec<AdapterStatus> = adapters_list
         .iter()
@@ -389,11 +418,7 @@ pub fn scan_geometry_sources(root: &Path) -> Result<GeometrySourcesReport, Strin
     let source_files = collect_files(root, &["cad", "scripts", ""], &|ext| {
         GeometrySourceKind::from_extension(ext).is_some()
     });
-    let output_files = collect_files(
-        root,
-        &["stl", "drawings", "dxf", "mesh", ""],
-        &is_output_ext,
-    );
+    let output_files = collect_files(root, &OUTPUT_DIRS, &is_output_ext);
 
     let mut sources = Vec::new();
     let mut newest_source: Option<(String, u64)> = None;
@@ -487,15 +512,11 @@ pub fn regenerate_geometry(
     let kind = GeometrySourceKind::from_extension(ext)
         .ok_or_else(|| format!("unsupported geometry source extension: {ext}"))?;
     let adapter = adapter_for(kind);
+    adapter.check(&abs, out_dir, params)?;
     let planned = adapter.plan_command(root, rel, out_dir, params);
 
     if !confirm {
-        let outputs_now = collect_files(
-            root,
-            &["stl", "drawings", "dxf", "mesh", ""],
-            &is_output_ext,
-        )
-        .len();
+        let outputs_now = collect_files(root, &OUTPUT_DIRS, &is_output_ext).len();
         return Ok(RegenerateReport {
             executed: false,
             dry_run: true,
@@ -509,25 +530,21 @@ pub fn regenerate_geometry(
         });
     }
 
-    if !adapter.probe_available() {
-        return Err(format!(
+    let program = adapter.locate().ok_or_else(|| {
+        format!(
             "required tool '{}' is not installed or not on PATH",
             adapter.tool_binary()
-        ));
-    }
+        )
+    })?;
+    adapter.prepare(root, &planned)?;
 
-    let output = ProcessCommand::new(&planned.program)
+    let output = ProcessCommand::new(&program)
         .args(&planned.args)
         .current_dir(root)
         .output()
         .map_err(|e| format!("failed to launch {}: {e}", planned.program))?;
 
-    let outputs_after = collect_files(
-        root,
-        &["stl", "drawings", "dxf", "mesh", ""],
-        &is_output_ext,
-    )
-    .len();
+    let outputs_after = collect_files(root, &OUTPUT_DIRS, &is_output_ext).len();
     let code = output.status.code();
     let ok = output.status.success();
     let stdout = String::from_utf8_lossy(&output.stdout)

@@ -29,11 +29,18 @@ pub mod device_bench;
 pub mod dxf;
 pub mod gates;
 pub mod gcode_v2;
+pub mod geom2d;
 pub mod geometry_source;
 pub mod i18n;
 pub mod job_queue;
 pub mod kanban;
 pub mod laser;
+pub mod laser_box;
+pub mod laser_card;
+pub mod laser_job;
+pub mod laser_kerf;
+pub mod laser_ops;
+pub mod laser_tools;
 pub mod llm_config;
 pub mod metrology;
 pub mod onboarding;
@@ -1245,6 +1252,32 @@ pub enum Command {
         channels: Vec<(String, Vec<u8>)>,
         sample_rate_hz: f64,
     },
+    /// Plan a laser job: repair, operations, kerf, nesting, estimate, export, job card (E12).
+    LaserJob {
+        params: Box<laser_job::LaserJobParams>,
+    },
+    /// Finger-joint box panels for the laser (E12).
+    LaserBox {
+        params: laser_box::BoxParams,
+        out_dir: String,
+        confirm: bool,
+    },
+    /// Kerf and fit test coupon for a sheet thickness (E12).
+    LaserKerfCoupon {
+        thickness_mm: f64,
+        out_dir: String,
+        confirm: bool,
+    },
+    /// Record a measured kerf in the project's journal (E12).
+    LaserKerfRecord {
+        project_dir: String,
+        measurement: laser_kerf::KerfMeasurement,
+        confirm: bool,
+    },
+    /// List the kerf measurements of a project (E12).
+    LaserKerfList {
+        project_dir: String,
+    },
 }
 
 /// Resolve a profile name without panicking. Unknown => CNC default.
@@ -1889,6 +1922,23 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             thickness_mm,
             profile,
         } => laser::preflight_json(&file, &material, thickness_mm, &profile),
+        Command::LaserJob { params } => laser_job::laser_job_json(&params),
+        Command::LaserBox {
+            params,
+            out_dir,
+            confirm,
+        } => laser_tools::box_json(&params, &out_dir, confirm),
+        Command::LaserKerfCoupon {
+            thickness_mm,
+            out_dir,
+            confirm,
+        } => laser_tools::coupon_json(thickness_mm, &out_dir, confirm),
+        Command::LaserKerfRecord {
+            project_dir,
+            measurement,
+            confirm,
+        } => laser_tools::kerf_record_json(&project_dir, &measurement, confirm),
+        Command::LaserKerfList { project_dir } => laser_tools::kerf_list_json(&project_dir),
         Command::WorkflowsList => workflows::list_json(),
         Command::WorkflowPlan { id, dir } => workflows::plan_json(&id, &dir),
         Command::OnboardingProbe => onboarding::probe_json(),

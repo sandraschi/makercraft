@@ -2,10 +2,11 @@
 //! pockets, and holes of tool size drilled, as one GRBL program that is linted before it is
 //! written. Geometry comes from the shared kernel in [`crate::geom2d`].
 
-use crate::cam_path::{emit_drill, emit_loop, emit_pocket, prepare_loop, Cut, Kind, Loop};
+use crate::cam_collect::collect;
+use crate::cam_finish::prepare_finish;
+use crate::cam_path::{emit_drill, emit_loop, emit_pocket, emit_wall, prepare_loop, Cut, Kind};
 use crate::cam_tools::{builtin, load, suggest, ToolLibrary};
 use crate::geom2d::clean::{clean, JOIN_TOL_MM};
-use crate::geom2d::offset::{group_parts, offset_part, Corner, Part};
 use crate::geom2d::{import_file, BBox, Path2, Pt};
 use crate::{pick_profile, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
@@ -42,6 +43,12 @@ pub struct MillParams {
     pub stepover: f64,
     /// Climb milling instead of conventional.
     pub climb: bool,
+    /// Go down along the path at `ramp_angle_deg` instead of plunging straight down.
+    pub ramp: bool,
+    pub ramp_angle_deg: f64,
+    /// Stock left on walls by the roughing passes and taken off in one full-depth pass.
+    /// Zero cuts to size directly.
+    pub finish_mm: f64,
     /// Closed paths on a layer whose name contains this are pockets.
     pub pocket_layer: String,
     /// Output file for the G-code.
@@ -69,6 +76,9 @@ impl Default for MillParams {
             lead_in_mm: 0.0,
             stepover: 0.45,
             climb: false,
+            ramp: true,
+            ramp_angle_deg: 3.0,
+            finish_mm: 0.0,
             pocket_layer: "pocket".to_string(),
             out: String::new(),
             confirm: false,
@@ -92,6 +102,10 @@ pub struct MillReport {
     pub inside_profiles: usize,
     pub outside_profiles: usize,
     pub pockets: usize,
+    /// Full-depth finishing passes along walls.
+    pub finish_passes: usize,
+    /// How the tool enters the stock: `ramp` or `plunge`.
+    pub entry: String,
     pub tabs: usize,
     /// What was left out, and why.
     pub skipped: Vec<String>,
@@ -107,141 +121,6 @@ pub struct MillReport {
     pub gcode_lines: usize,
     pub gcode: String,
     pub written_path: Option<String>,
-}
-
-/// Centre and diameter when a closed path is a circle: every vertex the same distance from
-/// the middle. A flattened circle has its vertices on the true circle, however few they are.
-fn as_circle(path: &Path2) -> Option<(Pt, f64)> {
-    let b = path.bbox()?;
-    if path.points.len() < 6 {
-        return None;
-    }
-    let centre = Pt::new((b.min_x + b.max_x) / 2.0, (b.min_y + b.max_y) / 2.0);
-    let radii: Vec<f64> = path.points.iter().map(|p| p.dist(centre)).collect();
-    let mean = radii.iter().sum::<f64>() / radii.len() as f64;
-    let spread = radii.iter().map(|r| (r - mean).abs()).fold(0.0, f64::max);
-    (mean > 0.0 && spread <= (0.03 * mean).max(0.05)).then_some((centre, 2.0 * mean))
-}
-
-struct Work {
-    drills: Vec<Pt>,
-    inside: Vec<Loop>,
-    outside: Vec<Loop>,
-    pockets: Vec<Vec<Loop>>,
-}
-
-fn solid(path: &Path2) -> Part {
-    Part {
-        outer: path.clone(),
-        holes: Vec::new(),
-    }
-}
-
-/// A closed path that is cut on its inside: drilled when it is a circle of tool size, left
-/// out when the tool does not fit, profiled otherwise.
-fn inside_cut(path: &Path2, d: f64, work: &mut Work, report: &mut MillReport) {
-    if let Some((centre, dia)) = as_circle(path) {
-        if (dia - d).abs() <= 0.05 * d {
-            work.drills.push(centre);
-            return;
-        }
-        if dia < d {
-            report.skipped.push(format!(
-                "hole of {dia:.2} mm at x {:.1}, y {:.1} is smaller than the {d:.2} mm tool",
-                centre.x, centre.y
-            ));
-            return;
-        }
-    }
-    match offset_part(&solid(path), -d / 2.0, Corner::Round, 0.01) {
-        Ok(loops) if !loops.is_empty() => {
-            work.inside.extend(loops.into_iter().map(|p| Loop {
-                path: p,
-                kind: Kind::Inside,
-            }));
-        }
-        _ => {
-            let at = path.points.first().copied().unwrap_or(Pt::new(0.0, 0.0));
-            report.skipped.push(format!(
-                "opening near x {:.1}, y {:.1} is too narrow for the {d:.2} mm tool",
-                at.x, at.y
-            ));
-        }
-    }
-}
-
-fn collect(paths: &[Path2], p: &MillParams, d: f64, report: &mut MillReport) -> Work {
-    let mut work = Work {
-        drills: Vec::new(),
-        inside: Vec::new(),
-        outside: Vec::new(),
-        pockets: Vec::new(),
-    };
-    let key = p.pocket_layer.trim().to_ascii_lowercase();
-    let is_pocket =
-        |path: &Path2| !key.is_empty() && path.layer.to_ascii_lowercase().contains(&key);
-    let (pocket_paths, profile_paths): (Vec<Path2>, Vec<Path2>) =
-        paths.iter().cloned().partition(|path| is_pocket(path));
-
-    let (parts, open) = group_parts(&profile_paths);
-    if !open.is_empty() {
-        report.skipped.push(format!(
-            "{} open path(s): a profile needs a closed outline",
-            open.len()
-        ));
-    }
-    for part in &parts {
-        for hole in &part.holes {
-            inside_cut(hole, d, &mut work, report);
-        }
-        // A lone circle of tool size is a hole to drill, not a disc to cut out.
-        if part.holes.is_empty() {
-            if let Some((centre, dia)) = as_circle(&part.outer) {
-                if (dia - d).abs() <= 0.05 * d {
-                    work.drills.push(centre);
-                    continue;
-                }
-            }
-        }
-        match offset_part(&solid(&part.outer), d / 2.0, Corner::Round, 0.01) {
-            Ok(loops) => work.outside.extend(loops.into_iter().map(|path| Loop {
-                path,
-                kind: Kind::Outside,
-            })),
-            Err(e) => report
-                .skipped
-                .push(format!("an outline could not be offset: {e}")),
-        }
-    }
-
-    let (pockets, _) = group_parts(&pocket_paths);
-    let step = (p.stepover.clamp(0.1, 0.9)) * d;
-    for pocket in &pockets {
-        let mut rings: Vec<Loop> = Vec::new();
-        let mut inset = d / 2.0;
-        while rings.len() < 2000 {
-            match offset_part(pocket, -inset, Corner::Round, 0.01) {
-                Ok(loops) if !loops.is_empty() => {
-                    rings.extend(loops.into_iter().map(|path| Loop {
-                        path,
-                        kind: Kind::Pocket,
-                    }));
-                }
-                _ => break,
-            }
-            inset += step;
-        }
-        if rings.is_empty() {
-            report
-                .skipped
-                .push(format!("a pocket is too narrow for the {d:.2} mm tool"));
-        } else {
-            // Innermost ring first, working outward to the wall.
-            rings.reverse();
-            work.pockets.push(rings);
-        }
-    }
-    work
 }
 
 fn nearest_order<T>(mut items: Vec<T>, start: Pt, at: impl Fn(&T) -> Pt) -> Vec<T> {
@@ -330,6 +209,8 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
         tab_height: p.tab_height_mm.clamp(0.2, p.depth_mm),
         lead: if p.lead_in_mm > 0.0 { p.lead_in_mm } else { d },
         climb: p.climb,
+        ramp: p.ramp,
+        ramp_angle_deg: p.ramp_angle_deg.clamp(0.5, 30.0),
     };
     report.spindle_rpm = if p.spindle_rpm > 0 {
         p.spindle_rpm
@@ -370,8 +251,37 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
     let outlines: Vec<Path2> = work.outside.iter().map(|l| l.path.clone()).collect();
     let mut plans = Vec::new();
     for l in work.inside.iter().chain(work.outside.iter()) {
-        plans.push(prepare_loop(l, &cut, &outlines));
+        let mut plan = prepare_loop(l, &cut, &outlines);
+        if cut.ramp {
+            // A ramp starts on the path itself.
+            plan.lead = plan.path.points.first().copied().unwrap_or(plan.lead);
+        }
+        plans.push(plan);
     }
+    // A finishing pass is one cut at full depth. It starts in the slot the roughing pass
+    // left, so it plunges there and needs no ramp.
+    let allowance = if p.finish_mm.is_finite() {
+        p.finish_mm.clamp(0.0, d / 4.0)
+    } else {
+        0.0
+    };
+    let finish_cut = Cut {
+        stepdown: cut.depth,
+        lead: allowance,
+        ramp: false,
+        ..cut.clone()
+    };
+    let mut finish_inside: Vec<_> = work
+        .inside_finish
+        .iter()
+        .map(|l| prepare_finish(l, &cut, &plans))
+        .collect();
+    let mut finish_outside: Vec<_> = work
+        .outside_finish
+        .iter()
+        .map(|l| prepare_finish(l, &cut, &plans))
+        .collect();
+    report.entry = if cut.ramp { "ramp" } else { "plunge" }.to_string();
     let mut bounds: Option<BBox> = None;
     let mut grow = |pts: &[Pt]| {
         if let Some(b) = BBox::of_points(pts) {
@@ -386,6 +296,7 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
     for ring in work.pockets.iter().flatten() {
         grow(&ring.path.points);
     }
+    // Finish loops lie inside the roughing loops, so they cannot widen the bounds.
     let (dx, dy) = bounds.map_or((0.0, 0.0), |b| ((-b.min_x).max(0.0), (-b.min_y).max(0.0)));
     report.origin_shift_mm = [dx, dy];
     if dx > 0.0 || dy > 0.0 {
@@ -398,6 +309,13 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
         }
         for ring in work.pockets.iter_mut().flatten() {
             ring.path.translate(dx, dy);
+        }
+        for ring in work.walls.iter_mut().flatten() {
+            ring.path.translate(dx, dy);
+        }
+        for plan in finish_inside.iter_mut().chain(finish_outside.iter_mut()) {
+            plan.path.translate(dx, dy);
+            plan.lead = Pt::new(plan.lead.x + dx, plan.lead.y + dy);
         }
         report.warnings.push(format!(
             "The drawing was moved by x {dx:.2}, y {dy:.2} mm so the tool stays on the table; zero the machine with that in mind."
@@ -436,31 +354,62 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
 
     for (i, rings) in work.pockets.iter().enumerate() {
         report.cut_length_mm += emit_pocket(&mut g, rings, i + 1, &cut, &mut head);
+        if let Some(wall) = work.walls.get(i).filter(|w| !w.is_empty()) {
+            report.cut_length_mm += emit_wall(&mut g, wall, i + 1, &cut, &mut head);
+            report.finish_passes += wall.len();
+        }
     }
     report.pockets = work.pockets.len();
 
-    // Openings before outlines, so a part is still held while its holes are cut.
+    // Openings before outlines, so a part is still held while its holes are cut. Within
+    // each group the roughing loops come first, then their finishing passes.
     let inside_count = work.inside.len();
-    let mut ordered = Vec::new();
     let outside = plans.split_off(inside_count);
-    for group in [plans, outside] {
+    let groups = [
+        (plans, false),
+        (std::mem::take(&mut finish_inside), true),
+        (outside, false),
+        (std::mem::take(&mut finish_outside), true),
+    ];
+    let mut number = 0;
+    let mut rough_tabs = 0;
+    for (group, finishing) in groups {
         let sorted = nearest_order(group, head, |plan| plan.lead);
-        if let Some(last) = sorted.last() {
-            head = last.path.points.first().copied().unwrap_or(head);
+        for plan in &sorted {
+            number += 1;
+            if finishing {
+                let _ = writeln!(
+                    g,
+                    "; Finishing pass, {allowance:.2} mm off the wall at full depth"
+                );
+            }
+            let done = emit_loop(
+                &mut g,
+                plan,
+                number,
+                if finishing { &finish_cut } else { &cut },
+            );
+            report.cut_length_mm += done.length_mm;
+            head = plan.path.points.first().copied().unwrap_or(head);
+            if finishing {
+                report.finish_passes += 1;
+                // Tabs of an outline are counted once, on the pass that ends at final size.
+                report.tabs += done.tabs;
+                continue;
+            }
+            if plan.kind == Kind::Outside {
+                report.outside_profiles += 1;
+                rough_tabs += done.tabs;
+            } else {
+                report.inside_profiles += 1;
+            }
+            if let Some(w) = done.warning {
+                report.warnings.push(w);
+            }
         }
-        ordered.extend(sorted);
     }
-    for (i, plan) in ordered.iter().enumerate() {
-        let done = emit_loop(&mut g, plan, i + 1, &cut);
-        report.cut_length_mm += done.length_mm;
-        report.tabs += done.tabs;
-        if let Some(w) = done.warning {
-            report.warnings.push(w);
-        }
-        match plan.kind {
-            Kind::Outside => report.outside_profiles += 1,
-            _ => report.inside_profiles += 1,
-        }
+    if work.outside_finish.is_empty() {
+        report.tabs += rough_tabs;
     }
     if p.tabs == 0 && report.outside_profiles > 0 {
         report.warnings.push(

@@ -1,6 +1,7 @@
 //! G-code for single milling moves (E5): a profile loop with lead-in and holding tabs, a
 //! pocket as rings, a pecked hole. Z0 is the stock top; every depth is negative.
 
+use crate::cam_ramp::ramp_pass;
 use crate::geom2d::{Path2, Pt};
 use std::fmt::Write as _;
 
@@ -36,6 +37,9 @@ pub struct Cut {
     pub tab_height: f64,
     pub lead: f64,
     pub climb: bool,
+    /// Go down along the path at `ramp_angle_deg` instead of plunging straight.
+    pub ramp: bool,
+    pub ramp_angle_deg: f64,
 }
 
 impl Cut {
@@ -55,18 +59,20 @@ pub struct Plan {
     pub kind: Kind,
     /// Plunge point; equal to the start of the path when no lead-in fits.
     pub lead: Pt,
+    /// Where the tabs go, as distances along the path. `None` spreads them evenly.
+    pub tab_centres: Option<Vec<f64>>,
 }
 
 /// With a clockwise spindle, conventional milling runs counter-clockwise around a part and
 /// clockwise inside an opening; climb milling is the reverse.
-fn wants_ccw(kind: Kind, climb: bool) -> bool {
+pub(crate) fn wants_ccw(kind: Kind, climb: bool) -> bool {
     match kind {
         Kind::Outside => !climb,
         Kind::Inside | Kind::Pocket => climb,
     }
 }
 
-fn oriented(path: &Path2, ccw: bool) -> Path2 {
+pub(crate) fn oriented(path: &Path2, ccw: bool) -> Path2 {
     let mut out = path.clone();
     if (out.signed_area() > 0.0) != ccw {
         out.reverse();
@@ -117,6 +123,7 @@ pub fn prepare_loop(l: &Loop, cut: &Cut, outlines: &[Path2]) -> Plan {
         path: turned,
         kind: l.kind,
         lead,
+        tab_centres: None,
     }
 }
 
@@ -129,7 +136,7 @@ pub struct Done {
     pub warning: Option<String>,
 }
 
-fn xy(g: &mut String, code: &str, p: Pt, feed: Option<f64>) {
+pub(crate) fn xy(g: &mut String, code: &str, p: Pt, feed: Option<f64>) {
     match feed {
         Some(f) => {
             let _ = writeln!(g, "{code} X{:.3} Y{:.3} F{f:.0}", p.x, p.y);
@@ -141,13 +148,13 @@ fn xy(g: &mut String, code: &str, p: Pt, feed: Option<f64>) {
 }
 
 /// Feed to `z`: at plunge feed going down, at cutting feed coming up.
-fn to_z(g: &mut String, from: f64, z: f64, cut: &Cut) {
+pub(crate) fn to_z(g: &mut String, from: f64, z: f64, cut: &Cut) {
     let feed = if z < from { cut.plunge } else { cut.feed };
     let _ = writeln!(g, "G1 Z{z:.3} F{feed:.0}");
 }
 
 /// Stretches of the loop, by distance from its start, where a tab is left.
-fn tab_spans(length: f64, cut: &Cut) -> Vec<(f64, f64)> {
+pub(crate) fn tab_spans(length: f64, cut: &Cut) -> Vec<(f64, f64)> {
     // The tool is as wide as its diameter, so the lifted stretch is that much longer.
     let span = cut.tab_width + cut.tool_d;
     let n = cut.tabs.min((length / (2.0 * span)).floor() as usize);
@@ -216,7 +223,11 @@ pub fn emit_loop(g: &mut String, plan: &Plan, number: usize, cut: &Cut) -> Done 
     let length = plan.path.length();
     let tab_top = -(cut.depth - cut.tab_height);
     let spans = if plan.kind == Kind::Outside && cut.tabs > 0 {
-        tab_spans(length, cut)
+        let half = (cut.tab_width + cut.tool_d) / 2.0;
+        plan.tab_centres.as_ref().map_or_else(
+            || tab_spans(length, cut),
+            |centres| centres.iter().map(|c| (c - half, c + half)).collect(),
+        )
     } else {
         Vec::new()
     };
@@ -236,10 +247,26 @@ pub fn emit_loop(g: &mut String, plan: &Plan, number: usize, cut: &Cut) -> Done 
         "; Loop {number}: {label}, {length:.1} mm around, {} tab(s)",
         spans.len()
     );
+    let levels = cut.levels();
+    if cut.ramp {
+        // Ramp in along the loop itself: no plunge, so no lead-in is needed.
+        let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
+        xy(g, "G0", start, None);
+        to_z(g, cut.safe_z, 0.0, cut);
+        let (mut offset, mut z_prev) = (0.0, 0.0);
+        for z in &levels {
+            let tabbed: &[(f64, f64)] = if *z < tab_top - 1e-9 { &spans } else { &[] };
+            let (travelled, _) = ramp_pass(g, &plan.path, offset, z_prev, *z, tabbed, tab_top, cut);
+            done.length_mm += travelled;
+            offset = (offset + travelled).rem_euclid(length.max(1e-9));
+            z_prev = *z;
+        }
+        let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
+        return done;
+    }
     let has_lead = plan.lead.dist(start) > 1e-9;
     let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
     xy(g, "G0", plan.lead, None);
-    let levels = cut.levels();
     let mut z_now = cut.safe_z;
     for (k, z) in levels.iter().enumerate() {
         to_z(g, z_now, *z, cut);
@@ -279,11 +306,13 @@ fn starting_near(path: &Path2, to: Pt) -> Path2 {
 /// A pocket: at each depth, the rings from the middle outward. Returns the length cut.
 pub fn emit_pocket(g: &mut String, rings: &[Loop], number: usize, cut: &Cut, head: &mut Pt) -> f64 {
     let mut length = 0.0;
-    let _ = writeln!(
-        g,
-        "; Pocket {number}: {} ring(s). Plunges straight down: use a centre-cutting end mill.",
-        rings.len()
-    );
+    let entry = if cut.ramp {
+        format!("Ramps in at {:.0} degrees.", cut.ramp_angle_deg)
+    } else {
+        "Plunges straight down: use a centre-cutting end mill.".to_string()
+    };
+    let _ = writeln!(g, "; Pocket {number}: {} ring(s). {entry}", rings.len());
+    let mut z_prev = 0.0;
     for z in cut.levels() {
         let mut down = false;
         for ring in rings {
@@ -297,18 +326,54 @@ pub fn emit_pocket(g: &mut String, rings: &[Loop], number: usize, cut: &Cut, hea
             // A short hop to the next ring stays in cleared stock; anything longer goes up.
             if down && head.dist(start) <= cut.tool_d {
                 xy(g, "G1", start, Some(cut.feed));
+                around(g, &path, z, &[], 0.0, cut);
+                length += path.length();
+                *head = start;
+            } else if cut.ramp {
+                let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
+                xy(g, "G0", start, None);
+                to_z(g, cut.safe_z, z_prev, cut);
+                let (travelled, end) = ramp_pass(g, &path, 0.0, z_prev, z, &[], 0.0, cut);
+                length += travelled;
+                *head = end;
+                down = true;
             } else {
                 let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
                 xy(g, "G0", start, None);
                 to_z(g, cut.safe_z, z, cut);
                 down = true;
+                around(g, &path, z, &[], 0.0, cut);
+                length += path.length();
+                *head = start;
             }
-            around(g, &path, z, &[], 0.0, cut);
-            length += path.length();
-            *head = start;
         }
         let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
+        z_prev = z;
     }
+    length
+}
+
+/// The wall of a pocket at final size, once around at full depth after the rings have
+/// cleared the rest. Returns the length cut.
+pub fn emit_wall(g: &mut String, loops: &[Loop], number: usize, cut: &Cut, head: &mut Pt) -> f64 {
+    let mut length = 0.0;
+    let _ = writeln!(g, "; Pocket {number}: wall finishing pass at full depth");
+    for wall in loops {
+        let path = starting_near(
+            &oriented(&wall.path, wants_ccw(Kind::Pocket, cut.climb)),
+            *head,
+        );
+        let Some(start) = path.points.first().copied() else {
+            continue;
+        };
+        let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
+        xy(g, "G0", start, None);
+        to_z(g, cut.safe_z, -cut.depth, cut);
+        around(g, &path, -cut.depth, &[], 0.0, cut);
+        length += path.length();
+        *head = start;
+    }
+    let _ = writeln!(g, "G0 Z{:.2}", cut.safe_z);
     length
 }
 
@@ -340,6 +405,8 @@ mod tests {
             tab_height: 1.5,
             lead: 6.0,
             climb: false,
+            ramp: false,
+            ramp_angle_deg: 3.0,
         }
     }
 

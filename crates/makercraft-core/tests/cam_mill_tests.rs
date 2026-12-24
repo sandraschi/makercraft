@@ -154,7 +154,8 @@ fn a_pocket_layer_is_cleared_in_rings_and_islands_are_left_standing() {
         (r.pockets, r.outside_profiles, r.inside_profiles),
         (1, 0, 0)
     );
-    assert!(r.gcode.contains("centre-cutting"));
+    assert!(r.gcode.contains("Ramps in at 3 degrees"));
+    assert_eq!(r.entry, "ramp");
     // The tool centre stays 2 mm inside the wall and 2 mm off the island.
     let (min_x, min_y, max_x, max_y) = extent(&r.gcode);
     assert!(
@@ -276,4 +277,265 @@ fn tool_library_command_lists_tools_and_suggests() {
     assert!(answer["suggestion"]["stepdown_mm"]
         .as_f64()
         .is_some_and(|s| s > 0.0));
+}
+
+/// One cutting move below the stock top: how far it went sideways and how far down.
+struct Descent {
+    sideways: f64,
+    down: f64,
+}
+
+/// Every move of the program that takes the tool deeper while it is at or below Z0.
+fn descents(gcode: &str) -> Vec<Descent> {
+    let (mut x, mut y, mut z) = (0.0_f64, 0.0_f64, 10.0_f64);
+    let mut out = Vec::new();
+    for line in gcode
+        .lines()
+        .filter(|l| l.starts_with("G0 ") || l.starts_with("G1 "))
+    {
+        let (mut nx, mut ny, mut nz) = (x, y, z);
+        for word in line.split_whitespace() {
+            let value = |p: char| word.strip_prefix(p).and_then(|v| v.parse::<f64>().ok());
+            if let Some(v) = value('X') {
+                nx = v;
+            }
+            if let Some(v) = value('Y') {
+                ny = v;
+            }
+            if let Some(v) = value('Z') {
+                nz = v;
+            }
+        }
+        if nz < z - 1e-9 && nz < -1e-9 {
+            out.push(Descent {
+                sideways: ((nx - x).powi(2) + (ny - y).powi(2)).sqrt(),
+                down: z.min(0.0) - nz,
+            });
+        }
+        (x, y, z) = (nx, ny, nz);
+    }
+    out
+}
+
+fn plate_with_hole(dir: &Path) -> String {
+    write(
+        dir,
+        "plate.dxf",
+        &dxf(&format!(
+            "{}{}",
+            rect("0", 0.0, 0.0, 120.0, 80.0),
+            circle(40.0, 40.0, 10.0)
+        )),
+    )
+}
+
+#[test]
+fn the_tool_ramps_into_the_stock_and_never_plunges_unless_asked_to() {
+    let dir = scratch("ramp");
+    let file = plate_with_hole(&dir);
+    let ramped = run(&MillParams {
+        file: file.clone(),
+        depth_mm: 6.0,
+        tabs: 0,
+        ..MillParams::default()
+    });
+    assert!(ramped.ok, "{:?}", ramped.lint_errors);
+    assert_eq!(ramped.entry, "ramp");
+    let moves = descents(&ramped.gcode);
+    assert!(!moves.is_empty());
+    // 3 degrees: 1 mm down takes at least 19 mm of path. The 14 mm ring of the hole is
+    // shorter than its ramp, so the tool goes around it more than once on the way down.
+    let limit = 3.0_f64.to_radians().tan() * 1.01;
+    for m in &moves {
+        assert!(
+            // Coordinates are written to 0.001 mm, which shows on very short moves.
+            m.sideways > 0.0 && m.down <= m.sideways * limit + 0.002,
+            "{} mm down over {} mm",
+            m.down,
+            m.sideways
+        );
+    }
+    assert!(ramped.gcode.contains("Z-6.000"));
+
+    let plunged = run(&MillParams {
+        file,
+        depth_mm: 6.0,
+        tabs: 0,
+        ramp: false,
+        ..MillParams::default()
+    });
+    assert!(plunged.ok, "{:?}", plunged.lint_errors);
+    assert_eq!(plunged.entry, "plunge");
+    assert!(descents(&plunged.gcode).iter().all(|m| m.sideways == 0.0));
+    // Ramping cuts the same loops and only adds the way down.
+    assert!(ramped.cut_length_mm > plunged.cut_length_mm - 20.0);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn tabs_are_still_left_when_the_tool_ramps() {
+    let dir = scratch("ramptabs");
+    let r = run(&MillParams {
+        file: plate_with_hole(&dir),
+        depth_mm: 6.0,
+        ..MillParams::default()
+    });
+    assert!(r.ok, "{:?}", r.lint_errors);
+    assert_eq!(r.tabs, 4);
+    // Tabs are 1.5 mm high: the last pass lifts to Z-4.5 four times and comes back down.
+    let lifts = r
+        .gcode
+        .lines()
+        .filter(|l| l.starts_with("G1 Z-4.500"))
+        .count();
+    assert_eq!(lifts, 4, "{}", r.gcode);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_finish_allowance_roughs_off_the_wall_and_ends_with_a_full_depth_pass() {
+    let dir = scratch("finish");
+    let file = plate_with_hole(&dir);
+    let plain = run(&MillParams {
+        file: file.clone(),
+        depth_mm: 6.0,
+        ..MillParams::default()
+    });
+    let r = run(&MillParams {
+        file,
+        depth_mm: 6.0,
+        finish_mm: 0.3,
+        ..MillParams::default()
+    });
+    assert!(r.ok, "{:?}", r.lint_errors);
+    assert_eq!(plain.finish_passes, 0);
+    // One finishing pass for the outline, one for the hole. Tabs are counted once.
+    assert_eq!(
+        (
+            r.finish_passes,
+            r.outside_profiles,
+            r.inside_profiles,
+            r.tabs
+        ),
+        (2, 1, 1, 4)
+    );
+    assert_eq!(r.gcode.matches("; Finishing pass, 0.30 mm").count(), 2);
+    // The roughing loop is 0.3 mm further out, so the job is that much larger all round.
+    assert!((r.origin_shift_mm[0] - 3.3).abs() < 0.01);
+    let (min_x, min_y, max_x, max_y) = extent(&r.gcode);
+    assert!(min_x.abs() < 0.02 && min_y.abs() < 0.02, "{min_x} {min_y}");
+    assert!((max_x - 126.6).abs() < 0.02 && (max_y - 86.6).abs() < 0.02);
+    // The outline finishing pass runs at final size: 3 mm tool radius from the plate edge,
+    // and it comes after the roughing loop of the outline.
+    let finish_at = r.gcode.rfind("; Finishing pass").unwrap_or(0);
+    let rough_at = r.gcode.find("outside profile").unwrap_or(usize::MAX);
+    assert!(rough_at < finish_at);
+    let (fx0, fy0, fx1, fy1) = extent(&r.gcode[finish_at..]);
+    // Its lead-in starts in the roughing slot, at most the allowance further out.
+    assert!(
+        (-0.02..=0.32).contains(&fx0) && (-0.02..=0.32).contains(&fy0),
+        "{fx0} {fy0}"
+    );
+    assert!(r.gcode[finish_at..].contains("X0.300") && r.gcode[finish_at..].contains("X126.300"));
+    assert!((126.28..=126.62).contains(&fx1) && (86.28..=86.62).contains(&fy1));
+    // A finishing pass is a single pass at full depth.
+    assert!(!r.gcode[finish_at..].contains("Z-3.000"));
+    assert!(r.gcode[finish_at..].contains("Z-6.000"));
+    assert!(r.cut_length_mm > plain.cut_length_mm);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Middle of every tab: halfway along the move made right after a lift to `Z-4.500`.
+fn tab_middles(gcode: &str) -> Vec<(f64, f64)> {
+    let word = |line: &str, p: char| {
+        line.split_whitespace()
+            .find_map(|w| w.strip_prefix(p).and_then(|v| v.parse::<f64>().ok()))
+    };
+    let (mut x, mut y, mut up) = (0.0, 0.0, None);
+    let mut out = Vec::new();
+    for line in gcode.lines().filter(|l| l.starts_with('G')) {
+        if let (Some(nx), Some(ny)) = (word(line, 'X'), word(line, 'Y')) {
+            (x, y) = (nx, ny);
+        }
+        if let Some(z) = word(line, 'Z') {
+            if (z + 4.5).abs() < 1e-6 {
+                up = Some((x, y));
+            } else if let Some((ux, uy)) = up.take() {
+                out.push(((ux + x) / 2.0, (uy + y) / 2.0));
+            }
+        }
+    }
+    out
+}
+
+/// A finishing pass with its tabs elsewhere would mill through the tabs of the roughing pass.
+/// On a disc and on a square no side is the longest, so the start point cannot be relied on.
+#[test]
+fn finishing_leaves_its_tabs_where_the_roughing_pass_left_them() {
+    let dir = scratch("tabalign");
+    let shapes = [
+        ("disc.dxf", circle(60.0, 60.0, 50.0)),
+        ("square.dxf", rect("0", 0.0, 0.0, 100.0, 100.0)),
+    ];
+    for (name, shape) in shapes {
+        for (tabs, ramp) in [(3, true), (3, false), (5, true)] {
+            let r = run(&MillParams {
+                file: write(&dir, name, &dxf(&shape)),
+                depth_mm: 6.0,
+                finish_mm: 0.5,
+                tabs,
+                ramp,
+                ..MillParams::default()
+            });
+            assert!(r.ok, "{:?}", r.lint_errors);
+            assert_eq!(r.tabs, tabs, "{name}");
+            let at = r.gcode.find("; Finishing pass").unwrap_or(0);
+            let (rough, finish) = (tab_middles(&r.gcode[..at]), tab_middles(&r.gcode[at..]));
+            assert!(!rough.is_empty(), "{name}");
+            assert_eq!(finish.len(), tabs, "{name} ramp {ramp}");
+            for f in &finish {
+                let off = rough
+                    .iter()
+                    .map(|q| ((f.0 - q.0).powi(2) + (f.1 - q.1).powi(2)).sqrt())
+                    .fold(f64::MAX, f64::min);
+                assert!(off < 1.0, "{name}: a tab is {off:.2} mm off");
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_pocket_with_a_finish_allowance_cuts_its_wall_last() {
+    let dir = scratch("pocketfinish");
+    let file = write(
+        &dir,
+        "pocket.dxf",
+        &dxf(&rect("POCKET", 10.0, 10.0, 60.0, 40.0)),
+    );
+    let r = run(&MillParams {
+        file,
+        tool: "em4".to_string(),
+        depth_mm: 3.0,
+        finish_mm: 0.25,
+        ..MillParams::default()
+    });
+    assert!(r.ok, "{:?}", r.lint_errors);
+    assert_eq!((r.pockets, r.finish_passes), (1, 1));
+    let wall_at = r.gcode.find("wall finishing pass").unwrap_or(0);
+    assert!(wall_at > 0);
+    // The rings stay 0.25 mm off the wall; the wall pass is at final size.
+    let (rx0, ry0, rx1, ry1) = extent(&r.gcode[..wall_at]);
+    assert!(
+        (rx0 - 12.25).abs() < 0.02 && (rx1 - 67.75).abs() < 0.02,
+        "{rx0} {rx1}"
+    );
+    assert!((ry0 - 12.25).abs() < 0.02 && (ry1 - 47.75).abs() < 0.02);
+    let (wx0, wy0, wx1, wy1) = extent(&r.gcode[wall_at..]);
+    assert!(
+        (wx0 - 12.0).abs() < 0.02 && (wx1 - 68.0).abs() < 0.02,
+        "{wx0} {wx1}"
+    );
+    assert!((wy0 - 12.0).abs() < 0.02 && (wy1 - 48.0).abs() < 0.02);
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -427,6 +427,15 @@ enum CamAction {
         stepover: f64,
         #[arg(long)]
         climb: bool,
+        /// Plunge straight down instead of ramping in along the path
+        #[arg(long)]
+        plunge: bool,
+        /// Ramp angle in degrees, 0.5 to 30
+        #[arg(long, default_value_t = 3.0)]
+        ramp_angle_deg: f64,
+        /// Stock left on walls for one full-depth finishing pass; 0 cuts to size directly
+        #[arg(long, default_value_t = 0.0)]
+        finish_mm: f64,
         #[arg(long, default_value = "pocket")]
         pocket_layer: String,
         #[arg(long, default_value = "")]

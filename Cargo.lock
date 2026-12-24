@@ -2498,6 +2498,7 @@ dependencies = [
  "egui",
  "makercraft-core",
  "makercraft-hal",
+ "pulldown-cmark",
  "reqwest",
  "rfd",
  "rusqlite",

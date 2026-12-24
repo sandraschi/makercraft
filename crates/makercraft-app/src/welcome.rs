@@ -66,7 +66,7 @@ impl WelcomeState {
             return WelcomeAction::EnterWorkspace;
         }
 
-        let p = skin.palette();
+        let p = crate::skin_bridge::palette(ctx);
         let bg_modal = p.chassis;
         let bg_card = p.card_fill;
         let border = p.card_border;

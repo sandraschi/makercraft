@@ -5,6 +5,9 @@ use eframe::egui;
 use makercraft_core::{dispatch, Command};
 use serde_json::Value;
 
+use crate::markdown_view::{self, Block};
+use crate::skin_pack::{self, PackSkin, SkinChoice};
+
 /// Page text from catalog row `cat.<id>`.
 fn cat_text(id: &str) -> String {
     makercraft_core::i18n::tr(&format!("cat.{id}"))
@@ -42,6 +45,12 @@ pub struct CatalogPage {
     selected: Option<usize>,
     /// Text of the selected page, or the error from reading it.
     content: Option<Result<String, String>>,
+    /// The page as blocks to draw.
+    blocks: Vec<Block>,
+    /// Heading to bring into view after a link to it was followed.
+    scroll_to: Option<String>,
+    /// The selected skin, or why it cannot be used.
+    skin: Option<Result<PackSkin, String>>,
     report: Option<Value>,
     notice: String,
 }
@@ -80,9 +89,19 @@ impl CatalogPage {
     fn select(&mut self, index: usize) {
         self.selected = Some(index);
         self.content = None;
+        self.blocks.clear();
+        self.scroll_to = None;
+        self.skin = None;
         let Some(entry) = self.entries.get(index) else {
             return;
         };
+        if entry["entry"] == "skin" {
+            self.skin = Some(skin_pack::load(&SkinChoice {
+                pack: entry["pack"].as_str().unwrap_or("").to_string(),
+                file: entry["file"].as_str().unwrap_or("").to_string(),
+                dir: self.dir.clone(),
+            }));
+        }
         if entry["entry"] != "page" {
             return;
         }
@@ -96,9 +115,58 @@ impl CatalogPage {
             Some(text) => Ok(text.to_string()),
             None => Err(answer["error"].as_str().unwrap_or("").to_string()),
         });
+        if let Some(Ok(text)) = &self.content {
+            self.blocks = markdown_view::parse(text);
+        }
     }
 
-    pub fn ui(&mut self, ui: &mut egui::Ui) {
+    /// Follow a link inside a page: a heading of the same page, or another page of the pack.
+    fn follow(&mut self, target: &str) {
+        let (path, anchor) = target.split_once('#').unwrap_or((target, ""));
+        let anchor = (!anchor.is_empty()).then(|| anchor.to_string());
+        if path.is_empty() {
+            self.scroll_to = anchor;
+            return;
+        }
+        let Some(entry) = self.selected.and_then(|i| self.entries.get(i)) else {
+            return;
+        };
+        let (kind, pack) = (entry["kind"].clone(), entry["pack"].clone());
+        let file = beside(entry["file"].as_str().unwrap_or(""), path);
+        let find = |entries: &[Value]| {
+            entries.iter().position(|e| {
+                e["entry"] == "page" && e["kind"] == kind && e["pack"] == pack && e["file"] == *file
+            })
+        };
+        let mut at = find(&self.entries);
+        if at.is_none() {
+            // The filter may hide it: look in the whole catalog before giving up.
+            let whole = dispatch(Command::CatalogList {
+                dir: self.dir.clone(),
+                kind: String::new(),
+                pack: String::new(),
+                tag: String::new(),
+                level: String::new(),
+            });
+            if find(whole["entries"].as_array().map_or(&[], Vec::as_slice)).is_some() {
+                self.query.clear();
+                self.kind.clear();
+                self.set_entries(&whole, "");
+                at = find(&self.entries);
+            }
+        }
+        match at {
+            Some(index) => {
+                self.notice.clear();
+                self.select(index);
+                self.scroll_to = anchor;
+            }
+            None => self.notice = cat_fmt("link_missing", &[("target", target)]),
+        }
+    }
+
+    /// Draw the page. Returns a skin the user wants to use; `active` is the one in use.
+    pub fn ui(&mut self, ui: &mut egui::Ui, active: Option<&SkinChoice>) -> Option<SkinChoice> {
         if self.shown_for.is_none() {
             self.load();
         }
@@ -171,6 +239,8 @@ impl CatalogPage {
             cat_fmt("found", &[("n", &count), ("query", &shown)])
         });
         let mut clicked = None;
+        let mut followed = None;
+        let mut wanted = None;
         ui.columns(2, |cols| {
             egui::ScrollArea::vertical()
                 .id_salt("catalog_list")
@@ -197,7 +267,18 @@ impl CatalogPage {
                 .id_salt("catalog_reader")
                 .show(&mut cols[1], |ui| {
                     match self.selected.and_then(|i| self.entries.get(i)) {
-                        Some(entry) => show_entry(ui, entry, self.content.as_ref()),
+                        Some(entry) => {
+                            show_entry(ui, entry, self.content.as_ref());
+                            followed = markdown_view::show(
+                                ui,
+                                &self.blocks,
+                                &mut self.scroll_to,
+                                &cat_text("copy"),
+                            );
+                            if let Some(skin) = &self.skin {
+                                wanted = show_skin(ui, skin, active);
+                            }
+                        }
                         None => {
                             ui.label(cat_text("pick"));
                         }
@@ -206,6 +287,54 @@ impl CatalogPage {
         });
         if let Some(i) = clicked {
             self.select(i);
+        }
+        if let Some(target) = followed {
+            self.follow(&target);
+        }
+        wanted
+    }
+}
+
+/// `link` as seen from `file`, both paths inside a pack.
+fn beside(file: &str, link: &str) -> String {
+    let mut parts: Vec<&str> = file.split('/').collect();
+    parts.pop();
+    for part in link.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            _ => parts.push(part),
+        }
+    }
+    parts.join("/")
+}
+
+/// Sample of a skin and the button that puts it to use.
+fn show_skin(
+    ui: &mut egui::Ui,
+    skin: &Result<PackSkin, String>,
+    active: Option<&SkinChoice>,
+) -> Option<SkinChoice> {
+    ui.add_space(6.0);
+    match skin {
+        Ok(skin) => {
+            skin_pack::preview(ui, skin);
+            ui.add_space(6.0);
+            if active == Some(&skin.choice) {
+                ui.label(cat_text("skin_in_use"));
+                None
+            } else {
+                ui.button(cat_text("skin_use"))
+                    .clicked()
+                    .then(|| skin.choice.clone())
+            }
+        }
+        Err(why) => {
+            let ink = crate::skin_bridge::ink(ui.ctx());
+            ui.colored_label(ink.danger, cat_fmt("skin_refused", &[("why", why)]));
+            None
         }
     }
 }
@@ -298,9 +427,9 @@ fn show_entry(ui: &mut egui::Ui, entry: &Value, content: Option<&Result<String, 
             ui.small(cat_text("skin_note"));
         }
         _ => match content {
-            Some(Ok(page)) => {
+            // The page itself is drawn below by the markdown view.
+            Some(Ok(_)) => {
                 ui.separator();
-                ui.add(egui::Label::new(page.as_str()).wrap());
             }
             Some(Err(e)) => {
                 ui.colored_label(ink.danger, e);
@@ -438,7 +567,7 @@ mod tests {
                 ..Default::default()
             };
             let mut output = ctx.run_ui(input, |ui| {
-                page.ui(ui);
+                assert!(page.ui(ui, None).is_none());
             });
             output.textures_delta.clear();
             texts.clear();
@@ -473,6 +602,36 @@ mod tests {
             .content
             .as_ref()
             .is_some_and(|c| c.as_ref().is_ok_and(|t| t.contains("## Steps"))));
+        // It is drawn as formatted text: no heading marks, no front matter.
+        let read = page_texts(Lang::En, &mut page);
+        assert!(read.iter().any(|t| t == "Steps"), "{read:?}");
+        assert!(!read.iter().any(|t| t.contains("## ") || t.contains("---")));
+        // Links lead to a heading, to a page the filter hides, or to a clear message.
+        page.follow("#steps");
+        assert_eq!(page.scroll_to.as_deref(), Some("steps"));
+        page.follow("mill-a-plate.md#x");
+        let file = |p: &CatalogPage| {
+            p.selected
+                .and_then(|i| p.entries.get(i))
+                .map(|e| e["file"].clone())
+        };
+        assert_eq!(file(&page), Some(json!("mill-a-plate.md")));
+        page.entries.retain(|e| e["file"] == "mill-a-plate.md");
+        page.selected = Some(0);
+        page.follow("./kerf-test.md");
+        assert_eq!(file(&page), Some(json!("kerf-test.md")));
+        page.follow("no-such-page.md");
+        assert!(page.notice.contains("no-such-page.md"));
+        assert_eq!(beside("a/b.md", "../c/d.md"), "c/d.md");
+        // A skin shows its sample and offers itself.
+        page.kind = "skin".to_string();
+        page.load();
+        page.select(0);
+        let skin = page_texts(Lang::En, &mut page).join("\n");
+        assert!(
+            skin.contains("Use this skin") && skin.contains("text_muted"),
+            "{skin}"
+        );
         // A search replaces the list; the check report is drawn with its findings.
         page.query = "tabs".to_string();
         page.kind.clear();

@@ -7,6 +7,7 @@ mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
 mod laser_job_panel;
+mod markdown_view;
 mod mill_page;
 mod new_project_page;
 mod project_cards;
@@ -14,6 +15,7 @@ mod project_picker;
 mod project_tab;
 mod reference_views;
 mod skin_bridge;
+mod skin_pack;
 mod telemetry_page;
 mod viewer3d;
 mod welcome;
@@ -156,6 +158,11 @@ pub struct MakerCraftApp {
     show_sidebar: bool,
     estop: bool,
     skin: craft_biz_ui::skins::SkinState,
+    /// Skin from a pack, drawn instead of the built-in one.
+    pack_skin: Option<skin_pack::PackSkin>,
+    pack_skins: Vec<(skin_pack::SkinChoice, String)>,
+    /// The built-in skin of the last frame, to notice when another one is picked.
+    builtin_skin: craft_biz_ui::skins::SkinId,
     show_skin_settings: bool,
     /// Workshop Bench mode: large touch targets for dirty hands.
     bench_mode: bool,
@@ -228,6 +235,10 @@ impl MakerCraftApp {
             show_sidebar: true,
             estop: false,
             skin: load_skin(),
+            pack_skin: skin_pack::read_choice(&skin_pack::choice_path())
+                .and_then(|choice| skin_pack::load(&choice).ok()),
+            pack_skins: skin_pack::available(),
+            builtin_skin: craft_biz_ui::skins::SkinState::load("makercraft").skin,
             show_skin_settings: false,
             bench_mode: false,
             ui_zoom: 1.0,
@@ -262,6 +273,30 @@ impl MakerCraftApp {
             dashboard: DashboardState::new(),
             welcome: WelcomeState::default(),
             chat: ChatDockState::default(),
+        }
+    }
+
+    /// Draw with a skin from a pack, or with the built-in one for `None`, and remember it.
+    fn use_pack_skin(&mut self, choice: Option<skin_pack::SkinChoice>) {
+        if choice.is_none() && self.pack_skin.is_none() {
+            return;
+        }
+        let result = match choice {
+            None => {
+                self.pack_skin = None;
+                skin_pack::write_choice(&skin_pack::choice_path(), None)
+            }
+            Some(choice) => skin_pack::load(&choice).and_then(|skin| {
+                self.status_msg = Self::status_text("skin_applied", &[("name", &skin.skin.name)]);
+                if skin.skin.density == "bench" {
+                    self.bench_mode = true;
+                }
+                self.pack_skin = Some(skin);
+                skin_pack::write_choice(&skin_pack::choice_path(), Some(&choice))
+            }),
+        };
+        if let Err(e) = result {
+            self.status_msg = Self::status_text("skin_failed", &[("error", &e)]);
         }
     }
 
@@ -522,15 +557,37 @@ fn highlight_gcode_job(text: &str, dark: bool) -> egui::text::LayoutJob {
 impl eframe::App for MakerCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         makercraft_core::i18n::set_active(self.locale);
-        self.skin.apply_to_ctx(ui.ctx());
-        let skin_palette = self.skin.palette();
+        if self.skin.skin != self.builtin_skin {
+            // A built-in skin was picked somewhere (menu, toolbar, settings, welcome).
+            self.builtin_skin = self.skin.skin;
+            self.use_pack_skin(None);
+        }
+        let skin_palette = match &self.pack_skin {
+            Some(own) => {
+                let palette = own.palette(self.skin.decor);
+                skin_pack::apply(ui.ctx(), &palette);
+                palette
+            }
+            None => {
+                self.skin.apply_to_ctx(ui.ctx());
+                self.skin.palette()
+            }
+        };
         skin_bridge::publish(ui.ctx(), skin_palette);
+        skin_bridge::publish_ink(ui.ctx(), self.pack_skin.as_ref().map(|s| s.ink.clone()));
+        let compact = self
+            .pack_skin
+            .as_ref()
+            .is_some_and(|s| s.skin.density == "compact");
         ui.ctx().set_zoom_factor(self.ui_zoom.clamp(0.8, 2.0));
         ui.ctx().all_styles_mut(|style| {
             style.spacing.interact_size.y = if self.bench_mode { 36.0 } else { 24.0 };
             if self.bench_mode {
                 style.spacing.button_padding = egui::vec2(14.0, 9.0);
                 style.spacing.item_spacing = egui::vec2(10.0, 8.0);
+            } else if compact {
+                style.spacing.button_padding = egui::vec2(6.0, 2.0);
+                style.spacing.item_spacing = egui::vec2(6.0, 4.0);
             } else {
                 style.spacing.button_padding = egui::vec2(8.0, 4.0);
                 style.spacing.item_spacing = egui::vec2(8.0, 6.0);
@@ -757,12 +814,30 @@ impl eframe::App for MakerCraftApp {
                     ui.label(tr("ui.skin_heading"));
                     for skin in craft_biz_ui::skins::SkinId::ALL {
                         if ui
-                            .selectable_label(self.skin.skin == skin, skin.label())
+                            .selectable_label(
+                                self.pack_skin.is_none() && self.skin.skin == skin,
+                                skin.label(),
+                            )
                             .clicked()
                         {
                             self.skin.select(skin);
+                            self.use_pack_skin(None);
                             ui.close();
                         }
+                    }
+                    if !self.pack_skins.is_empty() {
+                        ui.label(tr("ui.pack_skins"));
+                    }
+                    let mut picked = None;
+                    for (choice, name) in &self.pack_skins {
+                        let active = self.pack_skin.as_ref().is_some_and(|s| s.choice == *choice);
+                        if ui.selectable_label(active, name).clicked() {
+                            picked = Some(choice.clone());
+                            ui.close();
+                        }
+                    }
+                    if picked.is_some() {
+                        self.use_pack_skin(picked);
                     }
                     if ui.button(tr("ui.skin_settings")).clicked() {
                         self.show_skin_settings = true;
@@ -1116,7 +1191,13 @@ impl eframe::App for MakerCraftApp {
         // 3. Center tabs (or maximized Chat)
         egui::CentralPanel::default().show(ui, |ui| {
             // Skin backdrop: painted inside the central panel only, behind the page.
-            let animate = self.skin.animate_backdrop && self.skin.backdrop.animated();
+            // A pack skin's contrast is checked against plain grounds, so it gets one.
+            let backdrop = if self.pack_skin.is_some() {
+                craft_biz_ui::skins::BackdropStyle::Solid
+            } else {
+                self.skin.backdrop
+            };
+            let animate = self.skin.animate_backdrop && backdrop.animated();
             let backdrop_time = if animate {
                 ui.ctx().input(|input| input.time) as f32
             } else {
@@ -1125,7 +1206,7 @@ impl eframe::App for MakerCraftApp {
             craft_biz_ui::skins::paint_backdrop(
                 ui,
                 &skin_palette,
-                self.skin.backdrop,
+                backdrop,
                 backdrop_time,
                 0.5,
                 self.skin.backdrop_intensity,
@@ -1183,7 +1264,12 @@ impl eframe::App for MakerCraftApp {
                 }
             }
             BenchTab::Telemetry => telemetry_page::telemetry_page_ui(ui, self.estop),
-            BenchTab::Catalog => self.catalog.ui(ui),
+            BenchTab::Catalog => {
+                let active = self.pack_skin.as_ref().map(|s| s.choice.clone());
+                if let Some(choice) = self.catalog.ui(ui, active.as_ref()) {
+                    self.use_pack_skin(Some(choice));
+                }
+            }
             BenchTab::Mill => {
                 if let Some(program) = self.mill.ui(ui, &self.dxf_calc.dxf_path) {
                     self.set_gcode(program);
@@ -1977,7 +2063,7 @@ impl eframe::App for MakerCraftApp {
                 });
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap_width: f32| {
-                        let is_dark = !self.skin.skin.is_light();
+                        let is_dark = !skin_palette.is_light;
                         let mut job = highlight_gcode_job(buf.as_str(), is_dark);
                         job.wrap.max_width = wrap_width;
                         ui.fonts_mut(|f| f.layout_job(job))

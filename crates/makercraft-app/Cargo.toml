@@ -30,6 +30,8 @@ thiserror.workspace = true
 chrono.workspace = true
 # Native folder dialog for the project selector (same version craft-biz-ui uses).
 rfd = "0.17"
+# Markdown parser for the Catalog reader (already in the lock file through another crate).
+pulldown-cmark = { version = "0.13", default-features = false }
 
 [lints]
 workspace = true

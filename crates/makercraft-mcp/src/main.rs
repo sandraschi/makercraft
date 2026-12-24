@@ -302,7 +302,7 @@ enum Commands {
         #[command(subcommand)]
         action: BenchAction,
     },
-    /// CO2 laser material safety allow/deny list & DXF/SVG preflight job card (E12)
+    /// CO2 laser material safety allow/deny list & DXF/SVG/PDF preflight job card (E12)
     Laser {
         #[command(subcommand)]
         action: LaserAction,
@@ -389,7 +389,7 @@ enum CamAction {
         #[arg(long)]
         confirm: bool,
     },
-    /// Mill a DXF or SVG: profiles with tabs and lead-in, pockets, holes; linted G-code
+    /// Mill a DXF, SVG or PDF: profiles with tabs and lead-in, pockets, holes; linted G-code
     Mill {
         file: String,
         #[arg(long, default_value = "happylab_cnc")]
@@ -489,7 +489,7 @@ enum OnboardingAction {
 enum LaserAction {
     /// Check whether a material is allowed or forbidden in a CO2 laser (refuses PVC, ABS, PC, FR4, PTFE)
     CheckMaterial { material: String },
-    /// Preflight a DXF/SVG for a makerspace CO2 laser and emit a job card
+    /// Preflight a DXF, SVG or PDF for a makerspace CO2 laser and emit a job card
     Preflight {
         file: String,
         #[arg(long)]
@@ -838,7 +838,7 @@ pub fn tools_list() -> Value {
         {"name": "build_plan", "description": "Capability & makerspace visit planner on city packs (E9): routes every part of a build across Home Bench, local makerspaces from any loaded city pack, or Supplier/Buy, listing required briefings and USB files. Read only. Args: dir (optional), id (optional), city (optional, e.g. vienna), gear_tier (optional: apartment|home_den|makerspace_commuter|full_lab)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "city": {"type": "string"}, "gear_tier": {"type": "string"}}}},
         {"name": "build_kanban", "description": "Derive a gate-locked Kanban board (backlog, in_progress, blocked_or_stale, done) from a build pack's assemblies and live gate states. A card cannot sit in done while any gate is stale or failing. Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
         {"name": "laser_material_check", "description": "Check a material against the CO2 laser safety allow/deny list (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE, foam; returns typical kerf for allowed materials). Read only. Args: material", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}}, "required": ["material"]}},
-        {"name": "laser_preflight", "description": "Run CO2 laser preflight on a DXF or SVG file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)", "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "material": {"type": "string"}, "thickness_mm": {"type": "number"}, "profile": {"type": "string"}}, "required": ["file", "material"]}},
+        {"name": "laser_preflight", "description": "Run CO2 laser preflight on a DXF, SVG or PDF file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)", "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "material": {"type": "string"}, "thickness_mm": {"type": "number"}, "profile": {"type": "string"}}, "required": ["file", "material"]}},
         {"name": "workflows_list", "description": "List named, inspectable agentic workflows (geometry_to_checked_plates, fit_test_first_article, prepare_makerspace_day, board_bring_up) with step and confirm-checkpoint counts. Read only.", "inputSchema": {"type": "object", "properties": {}}},
         {"name": "workflow_plan", "description": "Return a dry-run execution plan for one agentic workflow, naming every tool step, stop condition, and non-bypassable confirm checkpoint. Read only. Args: id, dir (optional)", "inputSchema": {"type": "object", "properties": {"id": {"type": "string"}, "dir": {"type": "string"}}, "required": ["id"]}},
         {"name": "onboarding_probe", "description": "Run a comprehensive read-only first-run environment probe: CAD CLIs (uv, solidcraft-cli, cadcraft-cli, stencilcraft-cli), slicers (PrusaSlicer, OrcaSlicer), embedded toolchain (cargo, elf2uf2-rs, picotool, probe-rs), sigrok-cli, serial ports, loaded city packs, and redacted LLM config status.", "inputSchema": {"type": "object", "properties": {}}},

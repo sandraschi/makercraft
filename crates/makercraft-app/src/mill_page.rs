@@ -70,8 +70,14 @@ impl MillPage {
             return Some(typed.to_string());
         }
         let dir = self.params.project_dir.trim().trim_end_matches(['/', '\\']);
-        let stem = Path::new(self.params.file.trim()).file_stem()?.to_str()?;
-        (!dir.is_empty()).then(|| format!("{dir}/cam/{stem}.nc"))
+        let (file, page) = makercraft_core::geom2d::split_page(Path::new(self.params.file.trim()));
+        let stem = file.file_stem()?.to_str()?;
+        let page = if page > 1 {
+            format!("_p{page}")
+        } else {
+            String::new()
+        };
+        (!dir.is_empty()).then(|| format!("{dir}/cam/{stem}{page}.nc"))
     }
 
     /// Read `cam_tools.toml` again when the project folder changed.

@@ -324,7 +324,7 @@
 @id	mill.title	Milling: from drawing to G-code
 @id	mill.intro	Outlines are cut around the outside, openings on the inside, closed paths on the pocket layer are cleared, and holes of tool size are drilled.
 @id	mill.job_title	Drawing, machine and tool
-@id	mill.file	Drawing (DXF or SVG):
+@id	mill.file	Drawing (DXF, SVG or PDF):
 @id	mill.file_hint	path/to/plate.dxf
 @id	mill.folder	Project folder:
 @id	mill.folder_hint	path/to/project

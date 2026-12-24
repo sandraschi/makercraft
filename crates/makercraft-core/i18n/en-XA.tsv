@@ -324,7 +324,7 @@
 @id	mill.title	[Mîllîñg: fröm drâwîñg tö G-cödë one two]
 @id	mill.intro	[Öütlîñës ârë cüt âröüñd thë öütsîdë, öpëñîñgs öñ thë îñsîdë, clösëd pâths öñ thë pöckët lâyër ârë clëârëd, âñd hölës öf tööl sîzë ârë drîllëd. one two three]
 @id	mill.job_title	[Drâwîñg, mâchîñë âñd tööl one]
-@id	mill.file	[Drâwîñg (DXF ör SVG): one]
+@id	mill.file	[Drâwîñg (DXF, SVG ör PDF): one]
 @id	mill.file_hint	[pâth/tö/plâtë.dxf one]
 @id	mill.folder	[Pröjëct földër: one]
 @id	mill.folder_hint	[pâth/tö/pröjëct one]

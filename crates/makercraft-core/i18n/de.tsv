@@ -324,7 +324,7 @@
 @id	mill.title	Fräsen: von der Zeichnung zum G-Code
 @id	mill.intro	Umrisse werden außen gefräst, Öffnungen innen, geschlossene Pfade auf der Taschenebene ausgeräumt und Löcher in Werkzeuggröße gebohrt.
 @id	mill.job_title	Zeichnung, Maschine und Werkzeug
-@id	mill.file	Zeichnung (DXF oder SVG):
+@id	mill.file	Zeichnung (DXF, SVG oder PDF):
 @id	mill.file_hint	pfad/zur/platte.dxf
 @id	mill.folder	Projektordner:
 @id	mill.folder_hint	pfad/zum/projekt

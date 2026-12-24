@@ -186,3 +186,57 @@
 @id	status.welcome_demo	Loaded 3D Calibration STL + G2 Arc Demo
 @id	status.book_written	Wrote {path}
 @id	status.book_write_failed	Write failed: {error}
+@id	wb.tab.overview	Overview, Gates & BOM
+@id	wb.tab.kanban	Kanban Board (E15)
+@id	wb.tab.plan	Makerspace Plan & Book (E9/E11)
+@id	wb.kanban.title	Gate-Locked Build Kanban
+@id	wb.kanban.refresh	Refresh Board
+@id	wb.kanban.rule	Cards move by gate result only
+@id	wb.kanban.empty_hint	Scan a project folder with a build.toml pack to populate the Kanban board.
+@id	wb.kanban.backlog	Backlog
+@id	wb.kanban.in_progress	In Progress
+@id	wb.kanban.blocked_or_stale	Blocked / Stale
+@id	wb.kanban.done	Done (All Gates Pass)
+@id	wb.kanban.empty	Empty
+@id	wb.kanban.card	id: {id}  |  {pieces} pcs  |  gates {pass}/{total}
+@id	wb.plan.title	City-Pack Capability Planner (E9) & Build Book (E11)
+@id	wb.plan.city	City pack:
+@id	wb.plan.gear	Gear tier:
+@id	wb.tier.apartment	Apartment
+@id	wb.tier.home_den	Home Den
+@id	wb.tier.makerspace_commuter	Commuter
+@id	wb.tier.full_lab	Full Lab
+@id	wb.plan.preview	Plan & Preview Book
+@id	wb.plan.write	Write BUILD_BOOK.md (Confirm)
+@id	wb.plan.briefings	Briefings to Book First
+@id	wb.plan.routing	Part Routing ({count} lines)
+@id	wb.plan.col_assembly	Assembly
+@id	wb.plan.col_part	Part
+@id	wb.plan.col_qty	Qty
+@id	wb.plan.col_process	Process
+@id	wb.plan.col_location	Location
+@id	wb.plan.book_preview	Build Book Preview (Markdown)
+@id	wb.laser.title	CO2 Laser Safety & Makerspace Job Card Workbench (E12)
+@id	wb.laser.intro	Hard material allow/deny gate (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE) + DXF/SVG preflight.
+@id	wb.laser.material	Material:
+@id	wb.laser.check	Check Material
+@id	wb.laser.allowed	ALLOWED
+@id	wb.laser.forbidden	FORBIDDEN - DO NOT CUT
+@id	wb.laser.unverified	UNVERIFIED
+@id	wb.laser.kerf	Typical kerf: ~{kerf} mm
+@id	wb.laser.preflight_title	DXF / SVG Laser Preflight & Job Card
+@id	wb.laser.file	File:
+@id	wb.laser.file_hint	path/to/drawing.dxf or box.svg
+@id	wb.laser.thickness	Thickness (mm):
+@id	wb.laser.run	Run Laser Preflight
+@id	wb.laser.pass	PREFLIGHT PASS
+@id	wb.laser.blocked	PREFLIGHT BLOCKED
+@id	wb.studio.title	Host Tool Readiness (E14) & Agentic Workflows (E16)
+@id	wb.studio.probe	Probe Host Tools
+@id	wb.studio.load	Load Workflows
+@id	wb.studio.llm	LLM: {provider} ({model}) | Serial ports: {ports} | App fully usable without LLM
+@id	wb.studio.model_set	model configured
+@id	wb.studio.model_none	no model selected
+@id	wb.studio.workflow_button	{title} ({steps} steps)
+@id	wb.studio.plan_fallback	Workflow Plan
+@id	wb.studio.confirm_gate	CONFIRM GATE

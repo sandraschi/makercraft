@@ -2249,6 +2249,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Held by tests that switch the process-wide active language, so they run one at a time.
+#[cfg(test)]
+pub(crate) static LANG_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[cfg(test)]
 mod tests {
     use makercraft_core::i18n::{t, Lang};

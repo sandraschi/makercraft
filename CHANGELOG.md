@@ -1,5 +1,17 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - Workbench panels in the translation catalog
+
+- **Catalog rows:** the text of the Kanban board, the plan and build book panel, the laser
+  workbench and the host tools and workflows card is 54 rows (`wb.*`) and follows the language
+  picker. German is machine translated and unreviewed.
+- **Still English:** what the core returns and the panels only show: error texts, a card's next
+  action, material names, reasons and notes, the job card, the build book, workflow titles and
+  step descriptions, and the quick material buttons.
+- **Tests:** every `wb.*` id the panels use must have an English and a German row; a headless
+  render of all the panels with results is checked in German and English. Tests that switch
+  the language now take a shared lock so they cannot disturb each other.
+
 ## 2026-12-24 - Laser bed check for SVG, StencilCraft documents
 
 - **Fixed: oversized SVGs passed the laser preflight.** The size was read from the text before

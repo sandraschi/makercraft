@@ -452,6 +452,9 @@ mod tests {
     // One test for both languages: the active language is process-wide.
     #[test]
     fn page_is_drawn_from_the_catalog_in_english_and_german() {
+        let _lang = crate::LANG_TEST_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let de = page_texts(Lang::De);
         let en = page_texts(Lang::En);
         let has = |texts: &[String], want: &str| texts.iter().any(|t| t == want);

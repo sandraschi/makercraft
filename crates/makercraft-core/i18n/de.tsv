@@ -186,3 +186,57 @@
 @id	status.welcome_demo	3D-Kalibrier-STL und G2-Bogen-Demo geladen
 @id	status.book_written	{path} geschrieben
 @id	status.book_write_failed	Schreiben fehlgeschlagen: {error}
+@id	wb.tab.overview	Übersicht, Gates & Stückliste
+@id	wb.tab.kanban	Kanban-Board (E15)
+@id	wb.tab.plan	Makerspace-Plan & Bauheft (E9/E11)
+@id	wb.kanban.title	Bau-Kanban mit Gate-Sperre
+@id	wb.kanban.refresh	Board aktualisieren
+@id	wb.kanban.rule	Karten wandern nur nach Gate-Ergebnis
+@id	wb.kanban.empty_hint	Einen Projektordner mit build.toml-Paket scannen, um das Kanban-Board zu füllen.
+@id	wb.kanban.backlog	Backlog
+@id	wb.kanban.in_progress	In Arbeit
+@id	wb.kanban.blocked_or_stale	Blockiert / Veraltet
+@id	wb.kanban.done	Fertig (alle Gates bestanden)
+@id	wb.kanban.empty	Leer
+@id	wb.kanban.card	id: {id}  |  {pieces} Stk.  |  Gates {pass}/{total}
+@id	wb.plan.title	Stadtpaket-Fähigkeitsplaner (E9) & Bauheft (E11)
+@id	wb.plan.city	Stadtpaket:
+@id	wb.plan.gear	Ausstattungsstufe:
+@id	wb.tier.apartment	Wohnung
+@id	wb.tier.home_den	Hobbyraum
+@id	wb.tier.makerspace_commuter	Pendler
+@id	wb.tier.full_lab	Volles Labor
+@id	wb.plan.preview	Planen & Bauheft-Vorschau
+@id	wb.plan.write	BUILD_BOOK.md schreiben (bestätigen)
+@id	wb.plan.briefings	Zuerst zu buchende Einweisungen
+@id	wb.plan.routing	Teile-Routing ({count} Zeilen)
+@id	wb.plan.col_assembly	Baugruppe
+@id	wb.plan.col_part	Teil
+@id	wb.plan.col_qty	Menge
+@id	wb.plan.col_process	Verfahren
+@id	wb.plan.col_location	Ort
+@id	wb.plan.book_preview	Bauheft-Vorschau (Markdown)
+@id	wb.laser.title	CO2-Laser-Sicherheit & Makerspace-Auftragskarte (E12)
+@id	wb.laser.intro	Hartes Material-Gate (lehnt PVC, Vinyl, ABS, Polycarbonat, FR4, PTFE ab) + DXF/SVG-Vorprüfung.
+@id	wb.laser.material	Material:
+@id	wb.laser.check	Material prüfen
+@id	wb.laser.allowed	ERLAUBT
+@id	wb.laser.forbidden	VERBOTEN - NICHT SCHNEIDEN
+@id	wb.laser.unverified	UNGEPRÜFT
+@id	wb.laser.kerf	Typische Schnittfuge: ~{kerf} mm
+@id	wb.laser.preflight_title	DXF/SVG-Laser-Vorprüfung & Auftragskarte
+@id	wb.laser.file	Datei:
+@id	wb.laser.file_hint	pfad/zu/zeichnung.dxf oder box.svg
+@id	wb.laser.thickness	Dicke (mm):
+@id	wb.laser.run	Laser-Vorprüfung starten
+@id	wb.laser.pass	VORPRÜFUNG BESTANDEN
+@id	wb.laser.blocked	VORPRÜFUNG BLOCKIERT
+@id	wb.studio.title	Host-Werkzeug-Bereitschaft (E14) & agentische Workflows (E16)
+@id	wb.studio.probe	Host-Werkzeuge prüfen
+@id	wb.studio.load	Workflows laden
+@id	wb.studio.llm	LLM: {provider} ({model}) | Serielle Ports: {ports} | App ohne LLM voll nutzbar
+@id	wb.studio.model_set	Modell konfiguriert
+@id	wb.studio.model_none	kein Modell gewählt
+@id	wb.studio.workflow_button	{title} ({steps} Schritte)
+@id	wb.studio.plan_fallback	Workflow-Plan
+@id	wb.studio.confirm_gate	BESTÄTIGUNGS-GATE

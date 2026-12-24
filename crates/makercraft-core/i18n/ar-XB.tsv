@@ -186,3 +186,57 @@
 @id	status.welcome_demo	‏[omeD crA 2G + LTS noitarbilaC D3 dedaoL]‎
 @id	status.book_written	‏[{path} etorW]‎
 @id	status.book_write_failed	‏[{error} :deliaf etirW]‎
+@id	wb.tab.overview	‏[MOB & setaG ,weivrevO]‎
+@id	wb.tab.kanban	‏[)51E( draoB nabnaK]‎
+@id	wb.tab.plan	‏[)11E/9E( kooB & nalP ecapsrekaM]‎
+@id	wb.kanban.title	‏[nabnaK dliuB dekcoL-etaG]‎
+@id	wb.kanban.refresh	‏[draoB hserfeR]‎
+@id	wb.kanban.rule	‏[ylno tluser etag yb evom sdraC]‎
+@id	wb.kanban.empty_hint	‏[.draob nabnaK eht etalupop ot kcap lmot.dliub a htiw redlof tcejorp a nacS]‎
+@id	wb.kanban.backlog	‏[golkcaB]‎
+@id	wb.kanban.in_progress	‏[ssergorP nI]‎
+@id	wb.kanban.blocked_or_stale	‏[elatS / dekcolB]‎
+@id	wb.kanban.done	‏[)ssaP setaG llA( enoD]‎
+@id	wb.kanban.empty	‏[ytpmE]‎
+@id	wb.kanban.card	‏[{total}/{pass} setag  |  scp {pieces}  |  {id} :di]‎
+@id	wb.plan.title	‏[)11E( kooB dliuB & )9E( rennalP ytilibapaC kcaP-ytiC]‎
+@id	wb.plan.city	‏[:kcap ytiC]‎
+@id	wb.plan.gear	‏[:reit raeG]‎
+@id	wb.tier.apartment	‏[tnemtrapA]‎
+@id	wb.tier.home_den	‏[neD emoH]‎
+@id	wb.tier.makerspace_commuter	‏[retummoC]‎
+@id	wb.tier.full_lab	‏[baL lluF]‎
+@id	wb.plan.preview	‏[kooB weiverP & nalP]‎
+@id	wb.plan.write	‏[)mrifnoC( dm.KOOB_DLIUB etirW]‎
+@id	wb.plan.briefings	‏[tsriF kooB ot sgnifeirB]‎
+@id	wb.plan.routing	‏[)senil {count}( gnituoR traP]‎
+@id	wb.plan.col_assembly	‏[ylbmessA]‎
+@id	wb.plan.col_part	‏[traP]‎
+@id	wb.plan.col_qty	‏[ytQ]‎
+@id	wb.plan.col_process	‏[ssecorP]‎
+@id	wb.plan.col_location	‏[noitacoL]‎
+@id	wb.plan.book_preview	‏[)nwodkraM( weiverP kooB dliuB]‎
+@id	wb.laser.title	‏[)21E( hcnebkroW draC boJ ecapsrekaM & ytefaS resaL 2OC]‎
+@id	wb.laser.intro	‏[.thgilferp GVS/FXD + )EFTP ,4RF ,etanobracylop ,SBA ,lyniv ,CVP sesufer( etag yned/wolla lairetam draH]‎
+@id	wb.laser.material	‏[:lairetaM]‎
+@id	wb.laser.check	‏[lairetaM kcehC]‎
+@id	wb.laser.allowed	‏[DEWOLLA]‎
+@id	wb.laser.forbidden	‏[TUC TON OD - NEDDIBROF]‎
+@id	wb.laser.unverified	‏[DEIFIREVNU]‎
+@id	wb.laser.kerf	‏[mm {kerf}~ :frek lacipyT]‎
+@id	wb.laser.preflight_title	‏[draC boJ & thgilferP resaL GVS / FXD]‎
+@id	wb.laser.file	‏[:eliF]‎
+@id	wb.laser.file_hint	‏[gvs.xob ro fxd.gniward/ot/htap]‎
+@id	wb.laser.thickness	‏[:)mm( ssenkcihT]‎
+@id	wb.laser.run	‏[thgilferP resaL nuR]‎
+@id	wb.laser.pass	‏[SSAP THGILFERP]‎
+@id	wb.laser.blocked	‏[DEKCOLB THGILFERP]‎
+@id	wb.studio.title	‏[)61E( swolfkroW citnegA & )41E( ssenidaeR looT tsoH]‎
+@id	wb.studio.probe	‏[slooT tsoH eborP]‎
+@id	wb.studio.load	‏[swolfkroW daoL]‎
+@id	wb.studio.llm	‏[MLL tuohtiw elbasu ylluf ppA | {ports} :strop laireS | ){model}( {provider} :MLL]‎
+@id	wb.studio.model_set	‏[derugifnoc ledom]‎
+@id	wb.studio.model_none	‏[detceles ledom on]‎
+@id	wb.studio.workflow_button	‏[)spets {steps}( {title}]‎
+@id	wb.studio.plan_fallback	‏[nalP wolfkroW]‎
+@id	wb.studio.confirm_gate	‏[ETAG MRIFNOC]‎

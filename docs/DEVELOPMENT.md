@@ -65,3 +65,9 @@ blue score, black engrave, 0.01 mm lines) is general Trotec practice and is not 
 any Vienna space; the Happylab machine pack lists the software path as unknown. The job card
 prints it as UNCONFIRMED. When someone confirms it on site, it becomes a pack fact with source
 and date, and the constructor goes away.
+
+The same holds for cutting values. `cam_tools::builtin` carries chip load and stepdown per
+stock class as rule-of-thumb starting values; `suggest` labels every result as untested, and
+the estimate speeds of the laser job are assumptions. None of them came from a tool maker or
+from a run. A value measured on a real machine belongs in the project's `cam_tools.toml` or in
+a machine pack with source and date, not in the built-in table.

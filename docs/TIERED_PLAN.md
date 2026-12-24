@@ -181,7 +181,12 @@ The pathway most other people will use: arrive at the makerspace with a file tha
 **E5 2.5D CAM for DXF and SVG** - Partial. Accepts when: `base_layout_30.dxf` becomes a drilling program for the Happylab portal profile that passes lint.
 - [x] Peck-drilling G-code from DXF circles, run through the linter; the acceptance file passes (slice 1).
 - [x] Shared 2D kernel `geom2d` (import, clean-up, parts with holes, offset, nesting, export) over the craft-libs geometry crates, used by E12 and E5; decision and pins in [DEVELOPMENT.md](DEVELOPMENT.md) (2026-12-24).
-- [ ] Profile, pocket, tabs, lead-in; tool library.
+- [x] Outside and inside profiles with holding tabs and a lead-in from the waste side, pockets with islands, holes of tool size drilled, openings before outlines, conventional or climb; one linted program, not written when the lint fails (`cam_mill`, 2026-12-24).
+- [x] Tool library with stock classes and a project's own `cam_tools.toml`; feeds and speeds suggested from chip load and labelled as rule-of-thumb starting values (`cam_tools`, 2026-12-24).
+- [x] `base_layout_30.dxf` run through `cam mill` with the 4 mm cutter: 90 holes drilled, outline profiled with 4 tabs, lint passed (2026-12-24, file written to a scratch folder only).
+- [ ] Ramp or helical entry (pockets plunge straight down), finishing pass, rest machining, V-carving.
+- [ ] A program run on a real machine. Feeds and speeds are untested.
+- [ ] CAM panel in the app (CLI and MCP only so far).
 
 **E11 Build book** - Partial. Accepts when: organcraft's pedalboard README section is generated, not hand-kept.
 - [x] Markdown build book from manifest, gates, plate plan, metrology and bring-up records; preview and writer in the app.

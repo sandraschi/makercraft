@@ -1,4 +1,4 @@
-# CLI Reference & 76-Tool MCP Server
+# CLI Reference & 78-Tool MCP Server
 
 MakerCraft ships a shared L1/L2/L3 Rust workspace (`makercraft-hal`, `makercraft-core`, `makercraft-mcp`, `makercraft-app`) so human operators and AI agents drive the exact same command bus.
 
@@ -46,6 +46,35 @@ makercraft-mcp laser job path\to\project\laser\box_100x80x60.svg --material "bir
   unless `--cut-mm-s` is given. Cost appears only with `--price-per-minute`.
 - Writes files only. MakerCraft never sends a job to a laser.
 
+### 2.5D milling
+
+```powershell
+# What cutters and stock classes are known, and starting values for one pair.
+makercraft-mcp cam tools --tool em6 --stock plywood
+
+# Plan a program: prints the report and the G-code, writes nothing.
+makercraft-mcp cam mill path\to\plate.dxf --tool em6 --stock plywood --depth-mm 6
+
+# Write it. Refused when the linter finds an error for the machine profile.
+makercraft-mcp cam mill path\to\plate.dxf --tool em6 --stock plywood --depth-mm 6 --out path\to\plate.nc --confirm
+```
+
+- Closed outlines are profiled on the outside, openings on the inside, and a circle of tool
+  size is drilled. Closed paths on a layer whose name contains `pocket` are cleared as pockets;
+  shapes inside a pocket are left standing. Openings are cut before outlines.
+- Outlines get four holding tabs by default (`--tabs 0` cuts parts free and says so) and a
+  lead-in from the waste side. Conventional milling unless `--climb`.
+- The tool centre runs half a tool outside the part, so the drawing is moved when that would be
+  off the table; the report gives the shift and the program header says where zero is.
+- Feed, plunge, stepdown and spindle speed come from the library for the tool and stock unless
+  given. They are rule-of-thumb starting values from chip load, not from a tool maker and not
+  tested on any machine; the report repeats that.
+- A project can keep its own cutters and stock classes in `cam_tools.toml` (`[[tools]]` and
+  `[[stock]]` tables); an entry with a known id replaces the built-in one.
+- Pockets plunge straight down: use a centre-cutting end mill. No ramp entry and no finishing
+  pass yet.
+- Writes files only. MakerCraft never sends a program to a machine from here.
+
 ### StencilCraft documents (`.stencilcraft`)
 
 ```powershell
@@ -64,7 +93,7 @@ makercraft-mcp geometry regenerate path\to\project cad/label.stencilcraft --out-
 - Circles become polylines in the DXF, so drill from the original DXF, not from this one.
 - Not yet tried on the real plotter. Force and speed are set on its panel.
 
-## MCP `2026-07-28` Stdio Server (76 Tools)
+## MCP `2026-07-28` Stdio Server (78 Tools)
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.

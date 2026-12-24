@@ -1,5 +1,30 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-24 - 2.5D milling: profiles, pockets, tabs, lead-in, tool library
+
+- **Added: `cam_mill`.** One GRBL program from a DXF or SVG: outside profiles with holding tabs
+  and a lead-in from the waste side, inside profiles in openings, pockets cleared in rings with
+  islands left standing, circles of tool size drilled, openings before outlines, conventional
+  or climb. The drawing is moved when the tool centre would leave the table, and the report
+  gives the shift. The program is linted against the machine profile and is not written when
+  the lint fails.
+- **Added: `cam_tools`.** Cutters and stock classes, a project's own `cam_tools.toml` on top,
+  and feed, plunge, stepdown and spindle speed suggested from chip load.
+- **Not tested on a machine.** The suggested values are rule-of-thumb starting values and the
+  report says so each time. Pockets plunge straight down; there is no ramp entry and no
+  finishing pass.
+- **Fixed: the G-code linter took `M30` for a spindle start.** It matched any line starting
+  with `M3`, so every program ending in `M30` got the warning "spindle on without S speed". The
+  M number is now read as a whole.
+- **Checked on a real drawing:** organcraft's `base_layout_30.dxf` with the 4 mm cutter gives
+  90 drilled holes and one outline with 4 tabs, lint passed. The file was written to a scratch
+  folder, not into organcraft.
+- **Added: laser job panel in the app** (in the laser workbench, below the material check):
+  work folder and machine, kerf coupon and recording, box generator, and the job with its
+  findings, kerf source, sheets, estimate and job card. 43 catalog rows; German is machine
+  translated and unreviewed. Checked by a headless render in both languages, not in a window.
+- **CLI:** `makercraft-mcp cam mill` and `cam tools`. MCP tools: 78.
+
 ## 2026-12-24 - Self-assembly kits subproject started (docs only)
 
 - **New page:** `docs/KITS.md`, the plan for plywood tab-and-slot kits (clock first), built on

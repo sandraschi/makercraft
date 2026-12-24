@@ -322,6 +322,11 @@ enum Commands {
         #[command(subcommand)]
         action: CamAction,
     },
+    /// Catalog of how-tos, cookbooks, references, workflows and skins (E13)
+    Catalog {
+        #[command(subcommand)]
+        action: CatalogAction,
+    },
     /// SQLite fabrication job queue & journal (E6)
     Jobs {
         #[command(subcommand)]
@@ -329,6 +334,43 @@ enum Commands {
     },
     /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
     Mcp,
+}
+
+#[derive(Subcommand, Debug)]
+enum CatalogAction {
+    /// List entries, optionally of one pack kind, pack, tag or level
+    List {
+        #[arg(long, default_value = "")]
+        dir: String,
+        /// Pack kind: howto, cookbook, reference, workflow, skin, city ...
+        #[arg(long, default_value = "")]
+        kind: String,
+        #[arg(long, default_value = "")]
+        pack: String,
+        #[arg(long, default_value = "")]
+        tag: String,
+        /// sources, agent_checked, machine_done or unstated
+        #[arg(long, default_value = "")]
+        level: String,
+    },
+    /// Find entries that contain every word
+    Search {
+        #[arg(required = true)]
+        query: Vec<String>,
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long, default_value = "")]
+        kind: String,
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Check pack content and links (exit 2 on errors); --online opens web links
+    Check {
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long)]
+        online: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -1985,6 +2027,14 @@ fn run_cli() {
         Commands::Onboarding { action } => match action {
             OnboardingAction::Probe => show(&run(Command::OnboardingProbe)),
         },
+        Commands::Catalog { action } => {
+            let is_check = matches!(action, CatalogAction::Check { .. });
+            let answer = run(tools_ext::catalog_command(action));
+            show(&answer);
+            if is_check && answer["ok"] != true {
+                std::process::exit(2);
+            }
+        }
         Commands::Cam { action } => match action {
             CamAction::DrillDxf {
                 file,
@@ -2190,7 +2240,7 @@ mod tests {
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 78);
+        assert_eq!(tools.len(), 81);
     }
 
     #[test]

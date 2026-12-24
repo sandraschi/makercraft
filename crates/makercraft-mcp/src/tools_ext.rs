@@ -101,6 +101,25 @@ pub fn specs() -> Vec<Value> {
                 "project_dir": string, "tool": string, "stock": string, "max_feed_mm_min": num
             }), &[]),
         }),
+        json!({
+            "name": "catalog_list",
+            "description": "Browse the catalog: every page (.md) of every loaded pack, the links of reference packs, the procedures of workflow packs and the palettes of skin packs, with title, summary, tags and the level a page claims (sources, agent_checked, machine_done, unstated). Read a page with pack_read. Read only. Args: dir (project folder, optional), kind (pack kind such as howto, cookbook, reference, workflow, skin, city), pack (pack id), tag, level",
+            "inputSchema": obj(json!({
+                "dir": string, "kind": string, "pack": string, "tag": string, "level": string
+            }), &[]),
+        }),
+        json!({
+            "name": "catalog_search",
+            "description": "Search the catalog. Every word of the query has to be found in an entry; a match in the title or tags counts more than one in the text. Returns entries best first with the matching lines and their line numbers. Read only. Args: query, dir, kind, limit (default 20)",
+            "inputSchema": obj(json!({
+                "query": string, "dir": string, "kind": string, "limit": {"type": "integer"}
+            }), &["query"]),
+        }),
+        json!({
+            "name": "catalog_check",
+            "description": "Check the loaded packs: what each kind must contain (numbered steps and a stated level in a how-to, the seven sections of a cookbook, purpose and check date of each reference link, a valid workflow, text contrast of at least 4.5 in a skin) and whether links between pages and packs lead anywhere. Web links are only listed unless online=true, which opens each address once (the address is all that is sent). A dead link is reported, never deleted. Read only. Args: dir, online",
+            "inputSchema": obj(json!({"dir": string, "online": boolean}), &[]),
+        }),
     ]
 }
 
@@ -145,6 +164,23 @@ pub fn call(name: &str, args: &Value) -> Option<Value> {
                 .get("max_feed_mm_min")
                 .and_then(Value::as_f64)
                 .unwrap_or(0.0),
+        }),
+        "catalog_list" | "catalog.list" => Ok(Command::CatalogList {
+            dir: text(args, "dir"),
+            kind: text(args, "kind"),
+            pack: text(args, "pack"),
+            tag: text(args, "tag"),
+            level: text(args, "level"),
+        }),
+        "catalog_search" | "catalog.search" => Ok(Command::CatalogSearch {
+            dir: text(args, "dir"),
+            query: text(args, "query"),
+            kind: text(args, "kind"),
+            limit: args.get("limit").and_then(Value::as_u64).unwrap_or(0) as usize,
+        }),
+        "catalog_check" | "catalog.check" => Ok(Command::CatalogCheck {
+            dir: text(args, "dir"),
+            online: flag(args, "online"),
         }),
         _ => return None,
     };
@@ -216,6 +252,39 @@ pub fn cam_command(action: crate::CamAction) -> Option<Command> {
             max_feed_mm_min,
         }),
         A::DrillDxf { .. } => None,
+    }
+}
+
+/// The core command for a `catalog` subcommand of the CLI.
+#[must_use]
+pub fn catalog_command(action: crate::CatalogAction) -> Command {
+    use crate::CatalogAction as A;
+    match action {
+        A::List {
+            dir,
+            kind,
+            pack,
+            tag,
+            level,
+        } => Command::CatalogList {
+            dir,
+            kind,
+            pack,
+            tag,
+            level,
+        },
+        A::Search {
+            query,
+            dir,
+            kind,
+            limit,
+        } => Command::CatalogSearch {
+            dir,
+            query: query.join(" "),
+            kind,
+            limit,
+        },
+        A::Check { dir, online } => Command::CatalogCheck { dir, online },
     }
 }
 

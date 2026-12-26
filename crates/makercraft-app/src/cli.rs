@@ -43,8 +43,12 @@ fn pick_profile(name: &str) -> MachineProfile {
     }
 }
 
-fn read_or_sample(path: &str) -> String {
-    std::fs::read_to_string(path).unwrap_or_else(|_| "G0 Z25.0\nG1 X10 Y10\nG1 Z-1.5".to_string())
+/// Reads a G-code file, or ends the program: nothing may stand in for a file that is not there.
+fn read_gcode(path: &str) -> String {
+    std::fs::read_to_string(path).unwrap_or_else(|e| {
+        eprintln!("cannot read {path}: {e}");
+        std::process::exit(2);
+    })
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -64,12 +68,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("{}", serde_json::to_string_pretty(&payload)?);
         }
         Commands::Lint { path, profile } => {
-            let content = read_or_sample(&path);
+            let content = read_gcode(&path);
             let report = MakerEngine::lint_gcode_with_profile(&content, &pick_profile(&profile))?;
             println!("{}", serde_json::to_string_pretty(&report)?);
         }
         Commands::Check { path, profile } => {
-            let content = read_or_sample(&path);
+            let content = read_gcode(&path);
             let report = MakerEngine::lint_gcode_with_profile(&content, &pick_profile(&profile))?;
             println!("{}", serde_json::to_string_pretty(&report)?);
             if !report.passes_safety {
@@ -77,7 +81,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         Commands::Estimate { path, profile } => {
-            let content = read_or_sample(&path);
+            let content = read_gcode(&path);
             let report = MakerEngine::lint_gcode_with_profile(&content, &pick_profile(&profile))?;
             let out = serde_json::json!({
                 "profile": pick_profile(&profile).name,

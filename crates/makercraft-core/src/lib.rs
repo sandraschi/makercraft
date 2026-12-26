@@ -62,6 +62,7 @@ pub mod skills;
 pub mod skins;
 pub mod slicer;
 pub mod stencilcraft;
+mod toolpath;
 pub mod workflows;
 
 /// Embedded repository help manual (`HELP.md`).
@@ -259,289 +260,6 @@ pub struct ToolpathLintReport {
     pub segment_count: usize,
 }
 
-/// Parse G-code into motion segments. Handles `;` and `(...)` comments,
-/// G90/G91 absolute/relative, G20/G21 units, modal G0/G1, G2/G3 arcs
-/// (approximated as straight moves with a warning flag via `arc`).
-fn parse_toolpath(gcode: &str) -> Result<(ParsedToolpath, Vec<String>, bool, bool), MakerError> {
-    let mut segments = Vec::new();
-    let mut notes = Vec::new();
-    let mut absolute = true;
-    let mut seen_units = false;
-    let mut inches = false;
-    let mut seen_motion = false;
-    let mut last_motion_rapid = false;
-    let mut pos = (0.0_f64, 0.0_f64, 0.0_f64);
-    let mut feed = 1200.0_f64;
-    let mut min_x = f64::MAX;
-    let mut max_x = f64::MIN;
-    let mut min_y = f64::MAX;
-    let mut max_y = f64::MIN;
-    let mut min_z = f64::MAX;
-    let mut max_z = f64::MIN;
-
-    for (idx, raw) in gcode.lines().enumerate() {
-        let line_no = idx + 1;
-        // Strip ; comments and (...) comments.
-        let mut line = raw.split(';').next().unwrap_or("").to_string();
-        while let Some(s) = line.find('(') {
-            if let Some(e) = line[s..].find(')') {
-                line.replace_range(s..s + e + 1, " ");
-            } else {
-                line.truncate(s);
-                break;
-            }
-        }
-        let line = line.trim().to_uppercase();
-        if line.is_empty() {
-            continue;
-        }
-        let mut code: Option<(char, i32)> = None;
-        let mut params: Vec<(char, f64)> = Vec::new();
-        for tok in line.split_whitespace() {
-            let (head, tail) = tok.split_at(1.min(tok.len()));
-            let h = head
-                .chars()
-                .next()
-                .ok_or_else(|| MakerError::Parse(format!("line {line_no}: empty token")))?;
-            if !h.is_ascii_alphabetic() {
-                return Err(MakerError::Parse(format!(
-                    "line {line_no}: bad token '{tok}'"
-                )));
-            }
-            let v: f64 = tail
-                .parse()
-                .map_err(|_| MakerError::Parse(format!("line {line_no}: bad number '{tok}'")))?;
-            if code.is_none() && (h == 'G' || h == 'M') {
-                code = Some((h, v as i32));
-            } else {
-                params.push((h, v));
-            }
-        }
-        let param = |p: char| params.iter().find(|(k, _)| *k == p).map(|(_, v)| *v);
-        if let Some(('G', n)) = code {
-            match n {
-                90 => absolute = true,
-                91 => absolute = false,
-                20 => {
-                    inches = true;
-                    seen_units = true;
-                }
-                21 => {
-                    inches = false;
-                    seen_units = true;
-                }
-                0 | 1 => {
-                    seen_motion = true;
-                    last_motion_rapid = n == 0;
-                    let unit = if inches { 25.4 } else { 1.0 };
-                    let nx = param('X').map(|v| v * unit);
-                    let ny = param('Y').map(|v| v * unit);
-                    let nz = param('Z').map(|v| v * unit);
-                    if let Some(f) = param('F') {
-                        feed = f * unit;
-                    }
-                    if nx.is_none() && ny.is_none() && nz.is_none() {
-                        continue;
-                    }
-                    let target = (
-                        nx.map(|v| if absolute { v } else { pos.0 + v })
-                            .unwrap_or(pos.0),
-                        ny.map(|v| if absolute { v } else { pos.1 + v })
-                            .unwrap_or(pos.1),
-                        nz.map(|v| if absolute { v } else { pos.2 + v })
-                            .unwrap_or(pos.2),
-                    );
-                    segments.push(ToolpathSegment {
-                        line_no,
-                        rapid: n == 0,
-                        from_x_mm: pos.0,
-                        from_y_mm: pos.1,
-                        from_z_mm: pos.2,
-                        to_x_mm: target.0,
-                        to_y_mm: target.1,
-                        to_z_mm: target.2,
-                        feed_mm_min: feed,
-                    });
-                    let (tx, ty, tz) = target;
-                    min_x = min_x.min(tx);
-                    max_x = max_x.max(tx);
-                    min_y = min_y.min(ty);
-                    max_y = max_y.max(ty);
-                    min_z = min_z.min(tz);
-                    max_z = max_z.max(tz);
-                    pos = target;
-                }
-                2 | 3 => {
-                    // Circular arc (G2 CW, G3 CCW) with I/J center offsets; falls back to linear if I/J omitted.
-                    seen_motion = true;
-                    let unit = if inches { 25.4 } else { 1.0 };
-                    let nx = param('X')
-                        .map(|v| if absolute { v * unit } else { pos.0 + v * unit })
-                        .unwrap_or(pos.0);
-                    let ny = param('Y')
-                        .map(|v| if absolute { v * unit } else { pos.1 + v * unit })
-                        .unwrap_or(pos.1);
-                    let nz = param('Z')
-                        .map(|v| if absolute { v * unit } else { pos.2 + v * unit })
-                        .unwrap_or(pos.2);
-                    if let Some(f) = param('F') {
-                        feed = f * unit;
-                    }
-                    let i_off = param('I').map(|v| v * unit);
-                    let j_off = param('J').map(|v| v * unit);
-                    if i_off.is_some() || j_off.is_some() {
-                        let cx = pos.0 + i_off.unwrap_or(0.0);
-                        let cy = pos.1 + j_off.unwrap_or(0.0);
-                        let r = ((pos.0 - cx).powi(2) + (pos.1 - cy).powi(2)).sqrt();
-                        if r > 1e-6 {
-                            let a0 = (pos.1 - cy).atan2(pos.0 - cx);
-                            let a1 = (ny - cy).atan2(nx - cx);
-                            let mut sweep = if n == 2 {
-                                // Clockwise: negative angle delta
-                                let mut d = a1 - a0;
-                                if d >= 0.0 {
-                                    d -= std::f64::consts::TAU;
-                                }
-                                d
-                            } else {
-                                // Counter-clockwise: positive angle delta
-                                let mut d = a1 - a0;
-                                if d <= 0.0 {
-                                    d += std::f64::consts::TAU;
-                                }
-                                d
-                            };
-                            if (nx - pos.0).abs() < 1e-5 && (ny - pos.1).abs() < 1e-5 {
-                                sweep = if n == 2 {
-                                    -std::f64::consts::TAU
-                                } else {
-                                    std::f64::consts::TAU
-                                };
-                            }
-                            let steps = 24usize;
-                            let mut prev = pos;
-                            for s in 1..=steps {
-                                let t = s as f64 / steps as f64;
-                                let ang = a0 + sweep * t;
-                                let px = if s == steps { nx } else { cx + r * ang.cos() };
-                                let py = if s == steps { ny } else { cy + r * ang.sin() };
-                                let pz = pos.2 + (nz - pos.2) * t;
-                                segments.push(ToolpathSegment {
-                                    line_no,
-                                    rapid: false,
-                                    from_x_mm: prev.0,
-                                    from_y_mm: prev.1,
-                                    from_z_mm: prev.2,
-                                    to_x_mm: px,
-                                    to_y_mm: py,
-                                    to_z_mm: pz,
-                                    feed_mm_min: feed,
-                                });
-                                min_x = min_x.min(px);
-                                max_x = max_x.max(px);
-                                min_y = min_y.min(py);
-                                max_y = max_y.max(py);
-                                min_z = min_z.min(pz);
-                                max_z = max_z.max(pz);
-                                prev = (px, py, pz);
-                            }
-                            pos = (nx, ny, nz);
-                            continue;
-                        }
-                    }
-                    segments.push(ToolpathSegment {
-                        line_no,
-                        rapid: false,
-                        from_x_mm: pos.0,
-                        from_y_mm: pos.1,
-                        from_z_mm: pos.2,
-                        to_x_mm: nx,
-                        to_y_mm: ny,
-                        to_z_mm: nz,
-                        feed_mm_min: feed,
-                    });
-                    min_x = min_x.min(nx);
-                    max_x = max_x.max(nx);
-                    min_y = min_y.min(ny);
-                    max_y = max_y.max(ny);
-                    min_z = min_z.min(nz);
-                    max_z = max_z.max(nz);
-                    notes.push(format!(
-                        "line {line_no}: G{n} arc without I/J approximated as straight move"
-                    ));
-                    pos = (nx, ny, nz);
-                }
-                _ => {}
-            }
-        } else if nx_yz_only(&params) && seen_motion {
-            // Modal motion: bare coordinates repeat the last G0/G1.
-            let unit = if inches { 25.4 } else { 1.0 };
-            let nx = param('X').map(|v| v * unit);
-            let ny = param('Y').map(|v| v * unit);
-            let nz = param('Z').map(|v| v * unit);
-            if let Some(f) = param('F') {
-                feed = f * unit;
-            }
-            let target = (
-                nx.map(|v| if absolute { v } else { pos.0 + v })
-                    .unwrap_or(pos.0),
-                ny.map(|v| if absolute { v } else { pos.1 + v })
-                    .unwrap_or(pos.1),
-                nz.map(|v| if absolute { v } else { pos.2 + v })
-                    .unwrap_or(pos.2),
-            );
-            segments.push(ToolpathSegment {
-                line_no,
-                rapid: last_motion_rapid,
-                from_x_mm: pos.0,
-                from_y_mm: pos.1,
-                from_z_mm: pos.2,
-                to_x_mm: target.0,
-                to_y_mm: target.1,
-                to_z_mm: target.2,
-                feed_mm_min: feed,
-            });
-            min_x = min_x.min(target.0);
-            max_x = max_x.max(target.0);
-            min_y = min_y.min(target.1);
-            max_y = max_y.max(target.1);
-            min_z = min_z.min(target.2);
-            max_z = max_z.max(target.2);
-            pos = target;
-        }
-    }
-
-    if segments.is_empty() {
-        min_x = 0.0;
-        max_x = 0.0;
-        min_y = 0.0;
-        max_y = 0.0;
-        min_z = 0.0;
-        max_z = 0.0;
-    }
-    Ok((
-        ParsedToolpath {
-            segments,
-            min_x_mm: min_x,
-            max_x_mm: max_x,
-            min_y_mm: min_y,
-            max_y_mm: max_y,
-            min_z_mm: min_z,
-            max_z_mm: max_z,
-        },
-        notes,
-        seen_units,
-        inches,
-    ))
-}
-
-fn nx_yz_only(params: &[(char, f64)]) -> bool {
-    !params.is_empty()
-        && params
-            .iter()
-            .all(|(k, _)| matches!(*k, 'X' | 'Y' | 'Z' | 'F'))
-}
-
 pub struct MakerEngine;
 
 impl MakerEngine {
@@ -572,8 +290,13 @@ impl MakerEngine {
         profile: &MachineProfile,
     ) -> Result<ToolpathLintReport, MakerError> {
         let total_lines = gcode.lines().count();
-        let (path, mut warnings, seen_units, inches) = parse_toolpath(gcode)?;
-        let mut errors: Vec<String> = Vec::new();
+        let toolpath::Parsed {
+            path,
+            notes: mut warnings,
+            refusals: mut errors,
+            seen_units,
+            inches,
+        } = toolpath::parse(gcode)?;
 
         if total_lines == 0 || gcode.trim().is_empty() {
             return Ok(ToolpathLintReport {
@@ -604,27 +327,23 @@ impl MakerEngine {
         // Re-scan raw lines for spindle/temperature words the motion parser skips.
         for (idx, raw) in gcode.lines().enumerate() {
             let line_no = idx + 1;
-            let code = raw.split(';').next().unwrap_or("").trim().to_uppercase();
-            // The whole word: M30 (program end) and M40 are not M3 and M4.
-            let m_code = code.strip_prefix('M').and_then(|rest| {
-                let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
-                digits.parse::<u32>().ok()
-            });
-            if matches!(m_code, Some(3 | 4)) {
+            let words = toolpath::line_words(raw, line_no)?;
+            let has_m = |wanted: &[f64]| words.iter().any(|(k, v)| *k == 'M' && wanted.contains(v));
+            if has_m(&[3.0, 4.0]) {
                 spindle_on = true;
-                if !code.contains('S') && profile.kind == ProfileKind::Cnc {
+                if !words.iter().any(|(k, _)| *k == 'S') && profile.kind == ProfileKind::Cnc {
                     warnings.push(format!("line {line_no}: spindle on without S speed"));
                 }
             }
-            if m_code == Some(5) {
+            if has_m(&[5.0]) {
                 spindle_on = false;
             }
-            if code.starts_with("M104") || code.starts_with("M109") {
-                let s = code
-                    .split_whitespace()
-                    .find(|t| t.starts_with('S'))
-                    .and_then(|t| t[1..].parse::<f64>().ok())
-                    .unwrap_or(0.0);
+            if has_m(&[104.0, 109.0]) {
+                // M109 R waits for cooling as well, but heats to the same target.
+                let s = words
+                    .iter()
+                    .filter(|(k, _)| matches!(k, 'S' | 'R'))
+                    .fold(0.0_f64, |hottest, (_, v)| hottest.max(*v));
                 if profile.kind == ProfileKind::Printer && s > profile.max_nozzle_temp_c {
                     errors.push(format!(
                         "line {line_no}: nozzle {s}C exceeds {t}C ceiling",
@@ -727,7 +446,7 @@ impl MakerEngine {
 
     /// Motion segments for the 2D toolpath preview (no profile needed).
     pub fn preview_segments(gcode: &str) -> Result<ParsedToolpath, MakerError> {
-        Ok(parse_toolpath(gcode)?.0)
+        Ok(toolpath::parse(gcode)?.path)
     }
 }
 

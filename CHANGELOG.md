@@ -1,5 +1,22 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-26 - Safety: the G-code check reads every word, and a missing file is an error
+
+- **Fixed: unsafe moves passed the check.** Only the first G or M word on a line was read, so
+  `G90 G0 X900` or `N10 G0 X900` was ignored. Now every word counts: joined words (`G90G0X900`),
+  repeated moves with extra words, moves before the first motion word, and text after a `;`
+  inside brackets. The nozzle limit is checked wherever M104 or M109 stands on the line.
+- **Fixed: a missing file was replaced by a built-in sample.** `check` then passed, and
+  `grbl-stream-gcode --confirm` and `printer-upload-gcode --confirm` would have sent the sample to
+  the machine. All commands that read a file now stop with exit code 2.
+- **Fixed:** `check` ended with exit code 0 for a file it could not parse.
+- **Changed: some programs that passed now fail.** Movement that cannot be followed is an error:
+  G53, G10 and G92 when they move the origin, canned cycles (G81 and others), probing, splines,
+  arcs outside the XY plane, G90.1, an axis given twice, and two moves on one line.
+- **Fixed:** arcs given by radius are checked along the curve, and `G91.1` no longer switches to
+  relative moves.
+- **Checked:** 346 tests. **Not checked:** nothing was run on a machine.
+
 ## 2026-12-24 - PDF drawings, ramp and finishing pass, Milling page, Catalog reader and skins
 
 - **Added: PDF import** for the laser job, the laser preflight and milling. One page at a time

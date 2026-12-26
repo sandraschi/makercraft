@@ -760,9 +760,12 @@ enum SkillAction {
     },
 }
 
-fn read_or_sample(path: &str) -> String {
-    std::fs::read_to_string(path)
-        .unwrap_or_else(|_| "G21\nG90\nG0 Z25\nG1 X10 Y10 F800\nM2".to_string())
+/// Reads a G-code file, or ends the program: nothing may stand in for a file that is not there.
+fn read_gcode(path: &str) -> String {
+    std::fs::read_to_string(path).unwrap_or_else(|e| {
+        eprintln!("cannot read {path}: {e}");
+        std::process::exit(2);
+    })
 }
 
 fn run(cmd: Command) -> Value {
@@ -901,6 +904,7 @@ fn arg_bool(args: &Value, key: &str, fallback: bool) -> bool {
     args.get(key).and_then(|v| v.as_bool()).unwrap_or(fallback)
 }
 
+#[cfg(test)]
 fn content_text(result: &Value) -> String {
     result
         .get("content")
@@ -1601,39 +1605,30 @@ fn run_cli() {
         Commands::BusPins => show(&run(Command::BusPins)),
         Commands::Lint { path, profile } => {
             show(&run(Command::GcodeLint {
-                gcode: read_or_sample(&path),
+                gcode: read_gcode(&path),
                 profile,
             }));
         }
         Commands::Check { path, profile } => {
             let value = run(Command::GcodeCheck {
-                gcode: read_or_sample(&path),
+                gcode: read_gcode(&path),
                 profile,
             });
             show(&value);
-            let unsafe_job = value.get("content").is_none()
-                && value.get("passes_safety").and_then(|v| v.as_bool()) == Some(false);
-            let text = if value.get("content").is_none() {
-                serde_json::to_string(&value).unwrap_or_default()
-            } else {
-                content_text(&value)
-            };
-            let fails = unsafe_job
-                || text.contains("\"passes_safety\":false")
-                || text.contains("\"passes_safety\": false");
-            if fails {
+            // A report that is missing or says anything but true is a failure.
+            if value.get("passes_safety").and_then(|v| v.as_bool()) != Some(true) {
                 std::process::exit(2);
             }
         }
         Commands::Estimate { path, profile } => {
             show(&run(Command::GcodeEstimate {
-                gcode: read_or_sample(&path),
+                gcode: read_gcode(&path),
                 profile,
             }));
         }
         Commands::Preview { path } => {
             show(&run(Command::GcodePreview {
-                gcode: read_or_sample(&path),
+                gcode: read_gcode(&path),
             }));
         }
         Commands::PrinterLive { url } => show(&run(Command::PrinterLive { url })),
@@ -1794,7 +1789,7 @@ fn run_cli() {
                 url,
                 api_key,
                 filename,
-                gcode: read_or_sample(&path),
+                gcode: read_gcode(&path),
                 start_print,
                 confirm,
             }));
@@ -1806,7 +1801,7 @@ fn run_cli() {
         } => {
             show(&run(Command::GrblStreamGcode {
                 port,
-                gcode: read_or_sample(&path),
+                gcode: read_gcode(&path),
                 confirm,
             }));
         }

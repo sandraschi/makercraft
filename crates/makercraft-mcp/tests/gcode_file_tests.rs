@@ -50,3 +50,24 @@ fn check_fails_on_a_file_it_cannot_parse() {
     let _ = std::fs::remove_file(&file);
     assert_eq!(out.status.code(), Some(2), "{}", text(&out));
 }
+
+#[test]
+fn the_streamer_sends_the_lines_that_were_checked() {
+    // The check reads past a `;` inside brackets, so the streamer must do the same.
+    let file = std::env::temp_dir().join(format!("makercraft-stream-{}.nc", std::process::id()));
+    std::fs::write(
+        &file,
+        "G21\nG90\n(raise; clear clamps) G0 Z15\nG0 X20 (a;b)\nM2 ; end\n",
+    )
+    .expect("write");
+    // Without --confirm it only shows the lines.
+    let out = run(&["grbl-stream-gcode", "--path", &file.display().to_string()]);
+    let _ = std::fs::remove_file(&file);
+    let shown: serde_json::Value = serde_json::from_slice(&out.stdout).expect("json");
+    let lines = &shown["preview_first_5"];
+    assert_eq!(
+        *lines,
+        serde_json::json!(["G21", "G90", "G0 Z15", "G0 X20", "M2"]),
+        "{shown}"
+    );
+}

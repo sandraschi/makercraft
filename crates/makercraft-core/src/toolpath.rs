@@ -38,6 +38,15 @@ fn strip_comments(raw: &str) -> String {
     out
 }
 
+/// The program as the check reads it, without comments: what is sent must be what was checked.
+pub(crate) fn without_comments(gcode: &str) -> String {
+    gcode
+        .lines()
+        .map(|raw| strip_comments(raw).trim().to_string())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// Splits a line into letter and number words. Spaces between and inside words are optional.
 pub(crate) fn line_words(raw: &str, line_no: usize) -> Result<Vec<(char, f64)>, MakerError> {
     let line = strip_comments(raw);
@@ -102,7 +111,7 @@ fn radius_to_centre(dx: f64, dy: f64, r: f64, clockwise: bool) -> Option<(f64, f
     Some((0.5 * (dx - dy * h), 0.5 * (dy + dx * h)))
 }
 
-/// Points along an arc in the XY plane, ending exactly at `to`.
+/// Points along an arc in the XY plane, with its outermost points, ending exactly at `to`.
 fn arc_points(from: Point, to: Point, centre: (f64, f64), clockwise: bool) -> Vec<Point> {
     use std::f64::consts::TAU;
     let (cx, cy) = centre;
@@ -116,12 +125,20 @@ fn arc_points(from: Point, to: Point, centre: (f64, f64), clockwise: bool) -> Ve
     } else if !clockwise && sweep <= 0.0 {
         sweep += TAU;
     }
-    (1..=ARC_STEPS)
-        .map(|s| {
-            if s == ARC_STEPS {
-                return to;
-            }
-            let t = s as f64 / ARC_STEPS as f64;
+    let mut parts: Vec<f64> = (1..ARC_STEPS)
+        .map(|s| s as f64 / ARC_STEPS as f64)
+        .collect();
+    // An arc reaches furthest where it crosses an axis direction.
+    parts.extend(
+        (-8..=8)
+            .map(|quarter| (f64::from(quarter) * TAU / 4.0 - a0) / sweep)
+            .filter(|t| *t > 1e-9 && *t < 1.0 - 1e-9),
+    );
+    parts.sort_by(f64::total_cmp);
+    parts.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+    parts
+        .into_iter()
+        .map(|t| {
             let a = a0 + sweep * t;
             (
                 cx + r * a.cos(),
@@ -129,7 +146,22 @@ fn arc_points(from: Point, to: Point, centre: (f64, f64), clockwise: bool) -> Ve
                 from.2 + (to.2 - from.2) * t,
             )
         })
+        .chain(std::iter::once(to))
         .collect()
+}
+
+fn segment(line_no: usize, rapid: bool, from: Point, to: Point, feed: f64) -> ToolpathSegment {
+    ToolpathSegment {
+        line_no,
+        rapid,
+        from_x_mm: from.0,
+        from_y_mm: from.1,
+        from_z_mm: from.2,
+        to_x_mm: to.0,
+        to_y_mm: to.1,
+        to_z_mm: to.2,
+        feed_mm_min: feed,
+    }
 }
 
 fn bounds(segments: &[ToolpathSegment], axis: fn(&ToolpathSegment) -> f64) -> (f64, f64) {
@@ -160,6 +192,11 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
 
     for (idx, raw) in gcode.lines().enumerate() {
         let line_no = idx + 1;
+        if raw.contains('\r') {
+            refusals.push(format!(
+                "line {line_no}: a line break that only some controllers read as one"
+            ));
+        }
         let words = line_words(raw, line_no)?;
         let param = |p: char| words.iter().find(|(k, _)| *k == p).map(|(_, v)| *v);
         let g_codes = codes(&words, 'G');
@@ -170,6 +207,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
         let mut moves: Vec<i64> = Vec::new();
         // The axis words belong to another command, such as homing, and are not a move.
         let mut axes_taken = false;
+        let mut homing = false;
         for &g in &g_codes {
             match g {
                 0 | 10 | 20 | 30 => moves.push(g / 10),
@@ -181,10 +219,21 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                 }
                 900 => modes.absolute = true,
                 910 => modes.absolute = false,
-                // Dwell, homing and bed levelling.
-                40 | 280..=309 => axes_taken = true,
+                280 | 300 => {
+                    axes_taken = true;
+                    homing = true;
+                }
+                40 if has_axes => {
+                    axes_taken = true;
+                    refusals.push(format!("line {line_no}: a pause (G4) with axis words"));
+                }
+                // Storing the home position and bed levelling.
+                281..=299 | 301..=309 => axes_taken = true,
                 901 => refusals.push(format!(
                     "line {line_no}: G90.1 absolute arc centres cannot be checked"
+                )),
+                923 => refusals.push(format!(
+                    "line {line_no}: G92.3 brings back an origin that is not known here"
                 )),
                 530 => refusals.push(format!(
                     "line {line_no}: G53 machine coordinates cannot be checked"
@@ -203,13 +252,24 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                             .any(|(k, now)| {
                                 param(*k).is_some_and(|v| (v * modes.unit - now).abs() > 1e-6)
                             });
-                    if moved {
+                    // Without any word it sets every axis to zero.
+                    if moved || words.len() == 1 {
                         refusals.push(format!(
                             "line {line_no}: G92 moves the origin, later positions cannot be checked"
                         ));
                     }
                 }
-                50..=69 | 330..=339 | 380..=389 | 730..=769 | 810..=899 => {
+                // Among them diameter mode, circular pockets, polar words, scaling, macros, rotation.
+                50..=79
+                | 120
+                | 130
+                | 160
+                | 330..=339
+                | 380..=389
+                | 510
+                | 650..=689
+                | 730..=769
+                | 810..=899 => {
                     axes_taken = true;
                     refusals.push(format!(
                         "line {line_no}: G{} moves the tool in a way that cannot be checked",
@@ -217,7 +277,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                     ));
                 }
                 // Known codes that leave a repeated move on the same line in force.
-                400..=499 | 540..=649 | 800 | 911 | 930..=999 => {}
+                400..=499 | 540..=649 | 690 | 800 | 911 | 930..=999 => {}
                 _ if has_axes => {
                     axes_taken = true;
                     refusals.push(format!(
@@ -226,6 +286,17 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                     ));
                 }
                 _ => {}
+            }
+        }
+        for &m in &m_codes {
+            // Steps per mm, home and tool offsets, live height change, delta geometry, probe offset.
+            let shifts = matches!(m, 920 | 2060 | 2180 | 2900 | 6650 | 6660 | 8510) && has_axes;
+            // Other programs and the current point as the new home.
+            if shifts || matches!(m, 970 | 980 | 4280) {
+                refusals.push(format!(
+                    "line {line_no}: M{} changes later moves in a way that cannot be checked",
+                    m as f64 / 10.0
+                ));
             }
         }
         // M3 to M9 can share a line with a repeated move. Others, such as M203, own their words.
@@ -239,6 +310,31 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
             if !axes_taken && words.iter().filter(|(k, _)| *k == axis).count() > 1 {
                 refusals.push(format!("line {line_no}: {axis} is given twice"));
             }
+        }
+        if homing {
+            // The axis words are a point on the way home. The machine passes it in a rapid.
+            let via = |p: char, now: f64| match param(p) {
+                Some(v) if modes.absolute => v * modes.unit,
+                Some(v) => now + v * modes.unit,
+                None => now,
+            };
+            let to = (via('X', pos.0), via('Y', pos.1), via('Z', pos.2));
+            if has_axes {
+                segments.push(segment(line_no, true, pos, to, modes.feed));
+            }
+            let homes = |p: char| !has_axes || param(p).is_some();
+            if to.2 < -1e-6 && (homes('X') || homes('Y')) {
+                refusals.push(format!(
+                    "line {line_no}: homing X or Y while the tool is below Z0"
+                ));
+            }
+            // Where home lies is not known here. Zero is right for printers, and for a mill it
+            // makes every later rapid below the stock top count as a plunge.
+            pos = (
+                if homes('X') { 0.0 } else { to.0 },
+                if homes('Y') { 0.0 } else { to.1 },
+                if homes('Z') { 0.0 } else { to.2 },
+            );
         }
         if let Some(&motion) = moves.first() {
             modes.motion = motion;
@@ -288,17 +384,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
             }
         }
         for point in points {
-            segments.push(ToolpathSegment {
-                line_no,
-                rapid: modes.motion == 0,
-                from_x_mm: pos.0,
-                from_y_mm: pos.1,
-                from_z_mm: pos.2,
-                to_x_mm: point.0,
-                to_y_mm: point.1,
-                to_z_mm: point.2,
-                feed_mm_min: modes.feed,
-            });
+            segments.push(segment(line_no, modes.motion == 0, pos, point, modes.feed));
             pos = point;
         }
     }

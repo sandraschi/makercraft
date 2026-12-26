@@ -1,5 +1,5 @@
 use clap::{Parser, Subcommand};
-use makercraft_core::{MachineProfile, MakerEngine};
+use makercraft_core::{find_profile, MachineProfile, MakerEngine};
 
 #[derive(Parser)]
 #[command(
@@ -37,10 +37,10 @@ enum Commands {
 }
 
 fn pick_profile(name: &str) -> MachineProfile {
-    match name.to_lowercase().as_str() {
-        "printer" | "ender-3" | "ender3" => MachineProfile::default_printer(),
-        _ => MachineProfile::default_cnc(),
-    }
+    find_profile(name).unwrap_or_else(|e| {
+        eprintln!("{e}");
+        std::process::exit(2);
+    })
 }
 
 /// Reads a G-code file, or ends the program: nothing may stand in for a file that is not there.

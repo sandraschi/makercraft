@@ -91,6 +91,9 @@ pub enum ProfileKind {
     Laser,
 }
 
+/// Hottest print bed the check accepts, above what any of the listed printers is made for.
+const MAX_BED_TEMP_C: f64 = 130.0;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MachineProfile {
     pub name: String,
@@ -328,6 +331,13 @@ impl MakerEngine {
         for (idx, raw) in gcode.lines().enumerate() {
             let line_no = idx + 1;
             let words = toolpath::line_words(raw, line_no)?;
+            if profile.kind == ProfileKind::Printer
+                && raw.split(';').next().is_some_and(|code| code.contains('('))
+            {
+                errors.push(format!(
+                    "line {line_no}: printers do not read brackets as a comment, use ;"
+                ));
+            }
             let has_m = |wanted: &[f64]| words.iter().any(|(k, v)| *k == 'M' && wanted.contains(v));
             if has_m(&[3.0, 4.0]) {
                 spindle_on = true;
@@ -338,18 +348,25 @@ impl MakerEngine {
             if has_m(&[5.0]) {
                 spindle_on = false;
             }
-            if has_m(&[104.0, 109.0]) {
-                // M109 R waits for cooling as well, but heats to the same target.
-                let s = words
-                    .iter()
-                    .filter(|(k, _)| matches!(k, 'S' | 'R'))
-                    .fold(0.0_f64, |hottest, (_, v)| hottest.max(*v));
-                if profile.kind == ProfileKind::Printer && s > profile.max_nozzle_temp_c {
-                    errors.push(format!(
-                        "line {line_no}: nozzle {s}C exceeds {t}C ceiling",
-                        t = profile.max_nozzle_temp_c
-                    ));
-                }
+            // M109 R and M190 R wait for cooling as well, but heat to the same target.
+            let s = words
+                .iter()
+                .filter(|(k, _)| matches!(k, 'S' | 'R'))
+                .fold(0.0_f64, |hottest, (_, v)| hottest.max(*v));
+            if has_m(&[140.0, 190.0]) && profile.kind == ProfileKind::Printer && s > MAX_BED_TEMP_C
+            {
+                errors.push(format!(
+                    "line {line_no}: bed {s}C exceeds {MAX_BED_TEMP_C}C ceiling"
+                ));
+            }
+            if has_m(&[104.0, 109.0])
+                && profile.kind == ProfileKind::Printer
+                && s > profile.max_nozzle_temp_c
+            {
+                errors.push(format!(
+                    "line {line_no}: nozzle {s}C exceeds {t}C ceiling",
+                    t = profile.max_nozzle_temp_c
+                ));
             }
         }
 
@@ -399,6 +416,13 @@ impl MakerEngine {
                     if seg.rapid && seg.to_z_mm < 0.0 && dz < -1e-9 {
                         errors.push(format!(
                             "line {}: rapid (G0) plunge below stock top - use G1 feed move",
+                            seg.line_no
+                        ));
+                    }
+                    let lowest = seg.from_z_mm.min(seg.to_z_mm);
+                    if seg.rapid && lowest < -1e-6 && dx.hypot(dy) > 1e-6 {
+                        errors.push(format!(
+                            "line {}: rapid (G0) sideways below stock top - raise the tool first",
                             seg.line_no
                         ));
                     }
@@ -1049,8 +1073,14 @@ pub enum Command {
 /// Resolve a profile name without panicking. Unknown => CNC default.
 #[must_use]
 pub fn pick_profile(name: &str) -> MachineProfile {
-    let lower = name.to_lowercase();
-    match lower.as_str() {
+    find_profile(name).unwrap_or_else(|_| MachineProfile::default_cnc())
+}
+
+/// The machine of that name. An empty name means the small CNC, an unknown one is an error: a
+/// safety check against the wrong machine is worth nothing.
+pub fn find_profile(name: &str) -> Result<MachineProfile, MakerError> {
+    let lower = name.trim().to_lowercase();
+    Ok(match lower.as_str() {
         "printer" | "ender-3" | "ender3" | "ender_3" => MachineProfile::default_printer(),
         "prusa" | "mk4" | "mk4s" | "prusa_mk4s" | "prusa-mk4s" => MachineProfile::prusa_mk4s(),
         "prusa-xl" | "prusa_xl" | "xl" => MachineProfile::prusa_xl(),
@@ -1060,8 +1090,14 @@ pub fn pick_profile(name: &str) -> MachineProfile {
             MachineProfile::happylab_portal_cnc()
         }
         "laser" | "happylab-laser" | "happylab_laser" => MachineProfile::happylab_laser(),
-        _ => MachineProfile::default_cnc(),
-    }
+        "" | "cnc" | "3018" | "cnc-3018" | "cnc_3018" => MachineProfile::default_cnc(),
+        _ => {
+            return Err(MakerError::Parse(format!(
+                "unknown machine profile '{name}': use cnc, happylab-cnc, laser, printer, \
+                 prusa_mk4s, prusa_xl, bambu_x1c or voron_24"
+            )))
+        }
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1378,14 +1414,16 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             .unwrap_or_else(|e| serde_json::json!({"error": format!("bus.pins encode: {e}")})),
         Command::GcodeLint { gcode, profile } => encode_report(
             "gcode.lint",
-            MakerEngine::lint_gcode_with_profile(&gcode, &pick_profile(&profile)),
+            find_profile(&profile).and_then(|m| MakerEngine::lint_gcode_with_profile(&gcode, &m)),
         ),
         Command::GcodeCheck { gcode, profile } => encode_report(
             "gcode.check",
-            MakerEngine::lint_gcode_with_profile(&gcode, &pick_profile(&profile)),
+            find_profile(&profile).and_then(|m| MakerEngine::lint_gcode_with_profile(&gcode, &m)),
         ),
         Command::GcodeEstimate { gcode, profile } => {
-            match MakerEngine::lint_gcode_with_profile(&gcode, &pick_profile(&profile)) {
+            match find_profile(&profile)
+                .and_then(|m| MakerEngine::lint_gcode_with_profile(&gcode, &m))
+            {
                 Ok(report) => serde_json::json!({
                     "profile": pick_profile(&profile).name,
                     "segment_count": report.segment_count,
@@ -1871,7 +1909,7 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
                 }),
                 Ok(_) => makercraft_hal::embedded::grbl_stream_gcode(
                     non_empty_opt(port),
-                    &gcode,
+                    &toolpath::without_comments(&gcode),
                     confirm,
                 ),
             }

@@ -444,6 +444,8 @@ impl MakerCraftApp {
                 self.lint_report = Some(report);
             }
             Err(e) => {
+                // The last result belongs to another program.
+                self.lint_report = None;
                 self.status_msg = Self::status_text("lint_error", &[("error", &e.to_string())]);
             }
         }
@@ -2366,6 +2368,15 @@ pub(crate) static LANG_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new((
 #[cfg(test)]
 mod tests {
     use makercraft_core::i18n::{t, Lang};
+
+    #[test]
+    fn a_program_that_cannot_be_read_does_not_keep_the_last_result() {
+        let mut app = super::MakerCraftApp::new();
+        assert!(app.lint_report.as_ref().is_some_and(|r| r.passes_safety));
+        app.gcode_buffer = "G0 X900\nM862.3 P \"MK4S\"\n".to_string();
+        app.analyze();
+        assert!(app.lint_report.is_none());
+    }
 
     /// Every status id this file and the workbench panels ask for has an English and a German catalog row.
     #[test]

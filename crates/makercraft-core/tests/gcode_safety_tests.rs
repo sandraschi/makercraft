@@ -151,3 +151,107 @@ fn nozzle_temperature_is_checked_wherever_it_stands_on_the_line() {
         assert!(!report.passes_safety, "{line}");
     }
 }
+
+#[test]
+fn the_point_on_the_way_home_is_checked() {
+    assert!(refused("G90 G28 Z-40"));
+    assert!(refused("G30 Z-40"));
+    assert!(refused("G28 X900 Y900"));
+    assert!(!refused("G28 G91 Z0"));
+    assert!(!refused("G28"));
+}
+
+#[test]
+fn a_rapid_plunge_after_homing_is_seen() {
+    assert!(refused("G1 Z-2 F100\nG28 G91 Z0\nG90\nG0 X50 Y50\nG0 Z-2"));
+    assert!(!refused("G1 Z-2 F100\nG28 G91 Z0\nG90\nG0 X50 Y50\nG0 Z5"));
+}
+
+#[test]
+fn commands_that_shift_scale_or_replace_later_moves_are_refused() {
+    for line in [
+        "G4 P1 X900",
+        "G92",
+        "G68 R90",
+        "G51 P5",
+        "G16",
+        "G7",
+        "M98 P1000",
+        "G65 P1000",
+        "M206 X-200",
+        "M92 X800 Y800",
+        "M428",
+    ] {
+        assert!(refused(line), "{line}");
+    }
+    for line in ["G4 P1", "G92 E0", "G69", "G15", "G50", "M92 E400"] {
+        assert!(!refused(line), "{line}");
+    }
+}
+
+#[test]
+fn the_outermost_points_of_an_arc_are_checked() {
+    // A full circle whose top is at Y=180.5 on a bed of 180 mm, begun away from its extremes.
+    let r = 80.0_f64;
+    let start = 22.5_f64.to_radians();
+    let (dx, dy) = (r * start.cos(), r * start.sin());
+    let line = format!(
+        "G0 X{:.4} Y{:.4}\nG2 I{:.4} J{:.4}",
+        150.0 + dx,
+        100.5 + dy,
+        -dx,
+        -dy
+    );
+    assert!(refused(&line));
+}
+
+#[test]
+fn an_unknown_machine_is_an_error_and_not_the_small_cnc() {
+    for profile in ["prusa_mk5", "crc"] {
+        let answer = makercraft_core::dispatch(makercraft_core::Command::GcodeCheck {
+            gcode: SAFE_START.to_string(),
+            profile: profile.to_string(),
+        });
+        assert!(answer["error"].is_string(), "{answer}");
+        assert!(answer["passes_safety"].is_null(), "{answer}");
+    }
+}
+
+#[test]
+fn a_rapid_through_the_stock_is_refused() {
+    assert!(refused("G1 Z-2 F100\nG0 X200 Y100"));
+    assert!(refused("G1 Z-2 F100\nG0 X200 Y100 Z15"));
+    assert!(refused("G1 Z-2 F100\nG28"));
+    assert!(!refused("G1 Z-2 F100\nG0 Z15\nG0 X200 Y100"));
+    assert!(!refused("G1 Z-2 F100\nG1 X200 Y100"));
+}
+
+#[test]
+fn printer_programs_are_read_the_way_printers_read_them() {
+    let check = |line: &str| {
+        let report = MakerEngine::lint_gcode_with_profile(
+            &format!("{SAFE_START}{line}\n"),
+            &MachineProfile::default_printer(),
+        );
+        report.is_ok_and(|r| r.passes_safety)
+    };
+    // Printer firmware has no bracket comments: the words inside are read.
+    assert!(!check("G1 X20 (X900)"));
+    assert!(check("G1 X20 ; (X900)"));
+    assert!(!check("M140 S400"));
+    assert!(!check("M190 R400"));
+    assert!(check("M140 S60"));
+}
+
+#[test]
+fn a_carriage_return_does_not_hide_a_move_in_a_comment() {
+    // Controllers end the line there, so the move after it runs.
+    assert!(refused("; hello\rG0 X900"));
+    let windows = MakerEngine::lint_gcode("G21\r\nG90\r\nG0 X10 ; hello\r\n").expect("lint");
+    assert!(windows.passes_safety);
+}
+
+#[test]
+fn an_origin_from_an_earlier_program_is_not_brought_back() {
+    assert!(refused("G92.3"));
+}

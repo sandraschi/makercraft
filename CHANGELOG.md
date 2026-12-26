@@ -15,7 +15,14 @@
   arcs outside the XY plane, G90.1, an axis given twice, and two moves on one line.
 - **Fixed:** arcs given by radius are checked along the curve, and `G91.1` no longer switches to
   relative moves.
-- **Checked:** 346 tests. **Not checked:** nothing was run on a machine.
+- **Fixed after an independent review:** the check now also refuses rapids sideways below Z0, a rapid
+  plunge after homing, the point on the way home (`G28 Z-40`), bare `G92`, macros, scaling and
+  rotation, M206 and similar offsets, bed temperatures above 130 C and arcs whose outermost point
+  leaves the bed. An unknown machine profile is an error; it used to mean the 3018 CNC.
+- **Fixed:** `grbl-stream-gcode` cut lines at a `;` inside a bracket comment and could lose a
+  retract that the check had seen. It now sends exactly the checked text.
+- **Fixed:** the app kept showing the last result for a program it could not read.
+- **Checked:** 358 tests. **Not checked:** nothing was run on a machine.
 
 ## 2026-12-24 - PDF drawings, ramp and finishing pass, Milling page, Catalog reader and skins
 

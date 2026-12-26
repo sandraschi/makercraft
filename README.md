@@ -1,5 +1,13 @@
 # MakerCraft
 
+**Check a job before you cut or print it.** Preview G-code and STL files in 3D, lint them against your machine's limits, and lay out laser parts with the kerf included.
+
+**[Download for Windows](https://github.com/sandraschi/makercraft/releases/latest)** (free, open source, no account; the `setup.exe` needs no admin rights)
+
+![MakerCraft 3D viewer: a calibration part and a toolpath on the bed of a 3018 CNC, page list on the left](docs/screenshots/02_toolpath_viewer.png)
+
+*The built-in sample part and toolpath, v0.4.0.*
+
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)
 ![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange?logo=rust)
 ![MCP stdio](https://img.shields.io/badge/MCP-stdio-purple)

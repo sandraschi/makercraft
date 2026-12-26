@@ -24,7 +24,7 @@
 - **Fixed:** `grbl-stream-gcode` cut lines at a `;` inside a bracket comment and could lose a
   retract that the check had seen. It now sends exactly the checked text.
 - **Fixed:** the app kept showing the last result for a program it could not read.
-- **Checked:** 358 tests. **Not checked:** nothing was run on a machine.
+- **Checked:** 362 tests. **Not checked:** nothing was run on a machine.
 
 ## 2026-12-24 - PDF drawings, ramp and finishing pass, Milling page, Catalog reader and skins
 

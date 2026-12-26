@@ -4,6 +4,9 @@
 
 use crate::*;
 
+/// How many tools the MCP server offers. A test in makercraft-mcp holds it to `tools/list`.
+pub const MCP_TOOL_COUNT: usize = 81;
+
 /// Canonical string IDs exposed over MCP `tools/list` and the CLI.
 pub const CMD_STATUS: &str = "status";
 pub const CMD_PRINTER_STATUS: &str = "printer.status";

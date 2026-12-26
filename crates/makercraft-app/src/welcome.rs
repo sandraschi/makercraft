@@ -122,7 +122,7 @@ impl WelcomeState {
                                 ui,
                                 Color32::from_rgb(28, 118, 66),
                                 Color32::WHITE,
-                                "71 MCP Tools",
+                                &format!("{} MCP Tools", makercraft_core::MCP_TOOL_COUNT),
                             );
                         });
                         ui.label(

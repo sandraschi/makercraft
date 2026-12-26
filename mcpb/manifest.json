@@ -3,7 +3,7 @@
   "name": "makercraft",
   "display_name": "MakerCraft",
   "version": "__VERSION__",
-  "description": "MakerCraft MCP server (15 tools).",
+  "description": "MakerCraft MCP server (81 tools).",
   "author": {
     "name": "Sandra Schipal",
     "url": "https://github.com/sandraschi"
@@ -88,6 +88,270 @@
     {
       "name": "logic_usb",
       "description": "USB logic analyzer via sigrok-cli (DOWN receipt when absent). Args: driver, hz, samples"
+    },
+    {
+      "name": "instrument_sources",
+      "description": "The seven bench instruments folded into MakerCraft"
+    },
+    {
+      "name": "instrument_capture",
+      "description": "Write a labelled DEMO capture file. Does not drive hardware. Args: source, dir"
+    },
+    {
+      "name": "printer_octoprint",
+      "description": "Probe OctoPrint HTTP API (read-only, Demo when unreachable). Args: url, api_key"
+    },
+    {
+      "name": "printer_prusalink",
+      "description": "Probe PrusaLink HTTP API (read-only, Demo when unreachable). Args: url, api_key"
+    },
+    {
+      "name": "printer_marlin",
+      "description": "Probe Marlin over serial M105/M115 (read-only, Demo when missing). Args: port"
+    },
+    {
+      "name": "dmm_scpi",
+      "description": "Probe bench DMM via SCPI (*IDN?, MEAS:VOLT:DC?; Demo when unreachable). Args: addr"
+    },
+    {
+      "name": "fgen_scpi",
+      "description": "Probe bench function generator via SCPI (*IDN?, FREQ?, VOLT?; Demo when unreachable). Args: addr"
+    },
+    {
+      "name": "grbl_jog",
+      "description": "Confirm-gated GRBL relative jog ($J=G91) or G92 zero (axis=ZERO). Requires confirm=true to move."
+    },
+    {
+      "name": "list_ports",
+      "description": "List locally attached serial/COM ports without opening them."
+    },
+    {
+      "name": "project_inspect",
+      "description": "Inspect a multi-discipline hardware project folder (BOM CSV, STL batch audit, DXF/SVG drawings, firmware). Args: dir, profile, material"
+    },
+    {
+      "name": "batch_stl_audit",
+      "description": "Audit all STLs in a folder for manifold watertightness, volume, mass, and bed fit. Args: dir, profile, material"
+    },
+    {
+      "name": "dxf_inspect",
+      "description": "Inspect an ASCII DXF 2D drawing for sheet dimensions, hole diameters, and CNC/laser bed fit. Args: path, profile"
+    },
+    {
+      "name": "makerspace_pack",
+      "description": "Build a portable Makerspace USB-Stick Job Pack (STLs, DXFs, BOM, MAKERSPACE_CHECKLIST.md). Args: project_dir, out_dir, printer_profile, cnc_profile, material"
+    },
+    {
+      "name": "calc_feeds_speeds",
+      "description": "CNC feeds & speeds calculator for plywood/hardwood/mdf/acrylic/aluminum. Args: material, tool_dia_mm, flutes, rpm"
+    },
+    {
+      "name": "calc_hall_magnet",
+      "description": "Axial magnetic field B(z) in mT for a cylindrical disc magnet + DRV5023AJ Hall switch verdict. Args: diameter_mm, thickness_mm, br_mt, gap_mm"
+    },
+    {
+      "name": "calc_screw_drills",
+      "description": "ISO metric M2-M8 tap/clearance drill table and wood screw pilot holes."
+    },
+    {
+      "name": "serial_exchange",
+      "description": "Bounded USB-UART serial console exchange (optional send_line + read). Args: port, baud, send_line, read_ms"
+    },
+    {
+      "name": "mcu_probe",
+      "description": "Probe installed MCU flashers (probe-rs, elf2uf2-rs, picotool, esptool) and mounted RPI-RP2 UF2 bootloader drives."
+    },
+    {
+      "name": "mcu_flash_uf2",
+      "description": "Confirm-gated RP2040/RP2350 UF2 flasher (requires INFO_UF2.TXT on target drive and confirm=true). Args: uf2_path, drive, confirm"
+    },
+    {
+      "name": "printer_upload_gcode",
+      "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, start_print, confirm"
+    },
+    {
+      "name": "grbl_stream_gcode",
+      "description": "Safety-linted, confirm-gated line-by-line GRBL G-code streamer (aborts on error:/ALARM:). Args: port, gcode, confirm"
+    },
+    {
+      "name": "makercraft_skill_read",
+      "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)"
+    },
+    {
+      "name": "packs_list",
+      "description": "List the data packs in effect (city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin): built in, then the user's pack folder, then dir if given. Shows review state, overridden packs, packs that failed to load and unmet requirements. Args: dir (optional)"
+    },
+    {
+      "name": "pack_read",
+      "description": "Read one file of one data pack as text. The file path is relative to the pack and cannot leave it. Args: kind, id, file, dir (optional)"
+    },
+    {
+      "name": "build_show",
+      "description": "Show one build pack: status (design, first-article, built), assemblies with their parts (name, qty, process, source file, material), totals per process, and problems such as a missing source file or a status that no journal record backs. With no id the build is chosen when exactly one is loaded; otherwise the ids are listed. Args: dir (folder holding build packs, optional), id (optional)"
+    },
+    {
+      "name": "build_gates",
+      "description": "Gate state of one build, per assembly. Gates, in the order they must pass: geometry_ready, printable, sliced, toolpath_safe, fabricated, fits, bring_up; an assembly has only the gates its parts call for. Each gate is unrun, pass, fail, inconclusive or stale (a file it looked at changed, or an earlier gate was run again). Read only. Args: dir (optional), id (optional)"
+    },
+    {
+      "name": "gate_run",
+      "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (implemented: geometry_ready, printable, toolpath_safe). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable/toolpath_safe)"
+    },
+    {
+      "name": "geometry_sources",
+      "description": "Discover parametric geometry source scripts (cad/*.py, SolidCraft *.sc/*.solidcraft, *.cadcraft, *.stencilcraft) in a project folder, probe installed CAD/generator CLIs (uv, solidcraft-cli, cadcraft-cli, stencilcraft-cli), and report source-newer-than-output staleness. Read only. Args: dir"
+    },
+    {
+      "name": "geometry_regenerate",
+      "description": "Plan (dry-run by default) or execute (confirm=true) geometry regeneration from a parametric source script (Python generator via uv, SolidCraft, CADCraft, or StencilCraft). A .stencilcraft source writes a DXF, or a Graphtec CE7000-130 plotter file when out_dir names a .plt file; files with kerf switched on are refused and nothing is sent to a machine. Refuses paths escaping dir. Args: dir, script, params (optional key->value object), out_dir (optional), confirm (optional bool, default false)"
+    },
+    {
+      "name": "slicer_probe",
+      "description": "Probe installed PrusaSlicer and OrcaSlicer CLIs on PATH and standard install locations. Read only."
+    },
+    {
+      "name": "slicer_pack",
+      "description": "Pack all STL parts in a hardware project folder onto 2D build plates for a target printer profile (allowing 90 deg XY rotation). Read only. Args: dir, profile (optional)"
+    },
+    {
+      "name": "slicer_slice",
+      "description": "Plan (dry-run by default) or execute (confirm=true) slicing an STL with PrusaSlicer/OrcaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)"
+    },
+    {
+      "name": "metrology_record",
+      "description": "Append a measured-vs-nominal first-article metrology record to journal/metrology.jsonl (backs the one-before-many batch rule and hole-shrink hints). Args: dir, assembly, part, kind (hole_diameter|shaft_diameter|outer_dimension|slot_width|fit_check), nominal_mm, measured_mm, tolerance_mm (optional), printer (optional), material (optional), fits (optional bool), note (optional)"
+    },
+    {
+      "name": "metrology_report",
+      "description": "Read recorded first-article measurements from journal/metrology.jsonl and compute per-printer/material XY hole-shrink compensation hints. Read only. Args: dir"
+    },
+    {
+      "name": "device_bench_probe",
+      "description": "Probe embedded firmware/flash toolchain (cargo, rustup, elf2uf2-rs, picotool, probe-rs) on PATH. Read only."
+    },
+    {
+      "name": "firmware_build",
+      "description": "Plan (dry-run by default) or execute (confirm=true) Cargo release firmware build inside a project folder. Refuses paths escaping dir. Args: dir, firmware_dir (optional, default firmware), confirm (optional bool)"
+    },
+    {
+      "name": "midi_verify",
+      "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. OrganCraft 30-key pedalboard ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)"
+    },
+    {
+      "name": "build_book",
+      "description": "Generate a Markdown Build Book from a build pack's manifest, live gate report, 3D print plate plan, metrology hints, and bring-up records. Dry-run preview by default; pass confirm=true to write BUILD_BOOK.md inside the build folder. Args: dir (optional), id (optional), profile (optional), out_rel (optional), confirm (optional bool)"
+    },
+    {
+      "name": "build_plan",
+      "description": "Capability & makerspace visit planner on city packs (E9): routes every part of a build across Home Bench, local makerspaces from any loaded city pack, or Supplier/Buy, listing required briefings and USB files. Read only. Args: dir (optional), id (optional), city (optional, e.g. vienna), gear_tier (optional: apartment|home_den|makerspace_commuter|full_lab)"
+    },
+    {
+      "name": "build_kanban",
+      "description": "Derive a gate-locked Kanban board (backlog, in_progress, blocked_or_stale, done) from a build pack's assemblies and live gate states. A card cannot sit in done while any gate is stale or failing. Read only. Args: dir (optional), id (optional)"
+    },
+    {
+      "name": "laser_material_check",
+      "description": "Check a material against the CO2 laser safety allow/deny list (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE, foam; returns typical kerf for allowed materials). Read only. Args: material"
+    },
+    {
+      "name": "laser_preflight",
+      "description": "Run CO2 laser preflight on a DXF, SVG or PDF file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)"
+    },
+    {
+      "name": "workflows_list",
+      "description": "List named, inspectable agentic workflows (geometry_to_checked_plates, fit_test_first_article, prepare_makerspace_day, board_bring_up) with step and confirm-checkpoint counts. Read only."
+    },
+    {
+      "name": "workflow_plan",
+      "description": "Return a dry-run execution plan for one agentic workflow, naming every tool step, stop condition, and non-bypassable confirm checkpoint. Read only. Args: id, dir (optional)"
+    },
+    {
+      "name": "onboarding_probe",
+      "description": "Run a comprehensive read-only first-run environment probe: CAD CLIs (uv, solidcraft-cli, cadcraft-cli, stencilcraft-cli), slicers (PrusaSlicer, OrcaSlicer), embedded toolchain (cargo, elf2uf2-rs, picotool, probe-rs), sigrok-cli, serial ports, loaded city packs, and redacted LLM config status."
+    },
+    {
+      "name": "gcode_layers",
+      "description": "Compute per-layer G-code statistics: Z height, segment count, extrusion vs travel mm, filament extruded mm, and estimated duration per layer. Read only. Args: gcode"
+    },
+    {
+      "name": "gcode_diff",
+      "description": "Structurally diff two G-code programs: layer count deltas, extrusion/travel/filament/time deltas, and first 20 differing motion lines. Read only. Args: gcode_a, gcode_b"
+    },
+    {
+      "name": "cam_drill_dxf",
+      "description": "2.5D CAM DXF peck-drilling generator (E5): extracts CIRCLE holes, orders by nearest-neighbor TSP, generates GRBL 1.1h peck-drilling G-code, and immediately verifies with gcode_lint. Dry-run by default; pass out_gcode + confirm=true to write. Args: file, profile (optional, default happylab_cnc), depth_mm (optional), peck_mm (optional), safe_z_mm (optional), plunge_feed_mm_min (optional), spindle_rpm (optional), out_gcode (optional), confirm (optional bool)"
+    },
+    {
+      "name": "job_queue_add",
+      "description": "Add a fabrication job to the SQLite job queue (journal/jobs.sqlite). Args: title, machine (optional), file_path (optional), dir (optional)"
+    },
+    {
+      "name": "job_queue_list",
+      "description": "List fabrication jobs from the SQLite job queue (journal/jobs.sqlite). Read only. Args: dir (optional), state (optional: queued|running|paused|done|failed|cancelled)"
+    },
+    {
+      "name": "job_queue_update",
+      "description": "Update a fabrication job's state and outcome note in SQLite. Transitioning to paused or cancelled requires confirm=true. Args: job_id, state, note (optional), dir (optional), confirm (optional bool)"
+    },
+    {
+      "name": "bench_measure_waveform",
+      "description": "Measure Vmin, Vmax, Vpp, Vmean, Vrms, frequency (Hz), duty cycle (%), and 10-90% rise time (ns) on an analog waveform capture. Read only. Args: samples (array of numbers), sample_rate_hz"
+    },
+    {
+      "name": "bench_decode_uart",
+      "description": "Decode 8N1 idle-high UART bytes and ASCII text from digital logic samples (0/1). Read only. Args: samples (array of 0/1), sample_rate_hz, baud"
+    },
+    {
+      "name": "bench_decode_spi",
+      "description": "Decode SPI Mode 0 (CPOL=0, CPHA=0, MSB-first) bytes from SCK, MOSI, and optional active-low CS logic captures. Read only. Args: sck, mosi, cs (optional)"
+    },
+    {
+      "name": "bench_export_vcd",
+      "description": "Export multi-channel digital logic captures to IEEE 1364 VCD (Value Change Dump) for PulseView / GTKWave. Read only. Args: channels (object mapping channel_name -> [0/1]), sample_rate_hz"
+    },
+    {
+      "name": "laser_job",
+      "description": "Plan a laser job from a DXF, SVG or PDF (plan.pdf#page=2 picks a page): repairs doubled lines and loose segments, names faults (units not stated, live text, open outlines, forbidden material, larger than the sheet), decides cut/score/engrave, compensates kerf (given, measured in the project, or typical), nests copies on sheets, orders inner cuts first, estimates time and cost, and renders a job card. Dry-run by default; pass confirm=true to write the sheet files and the job card. Args: file, material, thickness_mm, machine, sheet_w_mm, sheet_h_mm, margin_mm, gap_mm, copies, rotate, kerf_mm, compensate, project_dir, cut_mm_s, price_per_minute, format (svg|dxf), out_dir, confirm"
+    },
+    {
+      "name": "laser_box",
+      "description": "Generate the panels of a finger-joint box at nominal size (five panels, six with lid). Dry-run by default; pass confirm=true to write an SVG into out_dir. Args: width_mm, depth_mm, height_mm, thickness_mm, finger_mm, lid, out_dir, confirm"
+    },
+    {
+      "name": "laser_kerf_coupon",
+      "description": "Generate a kerf and fit test coupon for a sheet thickness: a 20 mm square to measure the kerf and a comb of nine slots in 0.05 mm steps to find the press fit. Dry-run by default; pass confirm=true to write an SVG into out_dir. Args: thickness_mm, out_dir, confirm"
+    },
+    {
+      "name": "laser_kerf_record",
+      "description": "Record a kerf measured on the coupon in the project's journal (journal/laser_kerf.jsonl); laser_job then uses it. Dry-run by default; pass confirm=true to write. Args: project_dir, material, thickness_mm, machine, measured_square_mm (the 20 mm square as measured) or kerf_mm, slot (1 to 9, the comb slot that held), note, confirm"
+    },
+    {
+      "name": "laser_kerf_list",
+      "description": "List the kerf measurements recorded in a project, oldest first. Read only. Args: project_dir"
+    },
+    {
+      "name": "cam_mill",
+      "description": "Generate a GRBL milling program from a DXF, SVG or PDF (plan.pdf#page=2 picks a page): outside profiles around parts with holding tabs and a lead-in from the waste side, inside profiles in openings, pockets (closed paths on a layer named pocket, islands left standing), and holes of tool size drilled; openings are cut before outlines. The tool ramps into the stock along the path at ramp_angle_deg (default 3, a helix on small rings) unless ramp=false, which plunges and needs a centre-cutting end mill. finish_mm leaves that much on every wall for one full-depth finishing pass after roughing. Feeds, plunge, stepdown and spindle speed come from the tool library for the tool and stock unless given, and are rule-of-thumb starting values. The program is linted against the machine profile. Dry-run by default; pass confirm=true and out to write, which is refused when the lint fails. Args: file, profile, tool, stock, project_dir, depth_mm, stepdown_mm, feed_mm_min, plunge_mm_min, spindle_rpm, safe_z_mm, tabs, tab_width_mm, tab_height_mm, lead_in_mm, stepover, climb, ramp, ramp_angle_deg, finish_mm, pocket_layer, out, confirm"
+    },
+    {
+      "name": "cam_tools",
+      "description": "List the CAM tool library (cutters and stock classes; a project's cam_tools.toml adds or replaces entries) and, when tool and stock are given, suggest spindle speed, feed, plunge and stepdown from the chip-load rule of thumb, with the assumptions stated. Read only. Args: project_dir, tool, stock, max_feed_mm_min"
+    },
+    {
+      "name": "catalog_list",
+      "description": "Browse the catalog: every page (.md) of every loaded pack, the links of reference packs, the procedures of workflow packs and the palettes of skin packs, with title, summary, tags and the level a page claims (sources, agent_checked, machine_done, unstated). Read a page with pack_read. Read only. Args: dir (project folder, optional), kind (pack kind such as howto, cookbook, reference, workflow, skin, city), pack (pack id), tag, level"
+    },
+    {
+      "name": "catalog_search",
+      "description": "Search the catalog. Every word of the query has to be found in an entry; a match in the title or tags counts more than one in the text. Returns entries best first with the matching lines and their line numbers. Read only. Args: query, dir, kind, limit (default 20)"
+    },
+    {
+      "name": "catalog_check",
+      "description": "Check the loaded packs: what each kind must contain (numbered steps and a stated level in a how-to, the seven sections of a cookbook, purpose and check date of each reference link, a valid workflow, text contrast of at least 4.5 in a skin) and whether links between pages and packs lead anywhere. Web links are only listed unless online=true, which opens each address once (the address is all that is sent). A dead link is reported, never deleted. Read only. Args: dir, online"
+    },
+    {
+      "name": "makercraft_dashboard",
+      "description": "Open the interactive MakerCraft fabrication bench dashboard (Klipper, GRBL CNC, Bus Pirate, G-code linter, and bench instruments)."
     }
   ]
 }

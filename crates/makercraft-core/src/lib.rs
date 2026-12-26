@@ -297,9 +297,13 @@ impl MakerEngine {
             path,
             notes: mut warnings,
             refusals: mut errors,
+            from_home,
             seen_units,
             inches,
         } = toolpath::parse(gcode)?;
+        if profile.kind != ProfileKind::Printer {
+            errors.extend(from_home);
+        }
 
         if total_lines == 0 || gcode.trim().is_empty() {
             return Ok(ToolpathLintReport {
@@ -384,7 +388,8 @@ impl MakerEngine {
                 ("X", seg.to_x_mm, 0.0, profile.bed_x_mm),
                 ("Y", seg.to_y_mm, 0.0, profile.bed_y_mm),
             ] {
-                if v < lo - 1e-6 || v > hi + 1e-6 {
+                // Files round to three decimals, so a path along the edge may pass it by a hair.
+                if v < lo - 5e-3 || v > hi + 5e-3 {
                     errors.push(format!(
                         "line {}: {axis}={v:.2}mm outside 0..{hi:.0}mm envelope ({})",
                         seg.line_no, profile.name

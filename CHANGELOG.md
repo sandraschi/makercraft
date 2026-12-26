@@ -18,7 +18,9 @@
 - **Fixed after an independent review:** the check now also refuses rapids sideways below Z0, a rapid
   plunge after homing, the point on the way home (`G28 Z-40`), bare `G92`, macros, scaling and
   rotation, M206 and similar offsets, bed temperatures above 130 C and arcs whose outermost point
-  leaves the bed. An unknown machine profile is an error; it used to mean the 3018 CNC.
+  leaves the bed. An unknown machine profile is an error in the check, milling, drilling, laser,
+  slicing and the gates; it used to mean the 3018 CNC. On a mill, a relative move or an arc that
+  starts at the home position is refused, because that position is not known.
 - **Fixed:** `grbl-stream-gcode` cut lines at a `;` inside a bracket comment and could lose a
   retract that the check had seen. It now sends exactly the checked text.
 - **Fixed:** the app kept showing the last result for a program it could not read.

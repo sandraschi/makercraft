@@ -8,7 +8,7 @@ use crate::cam_path::{emit_drill, emit_loop, emit_pocket, emit_wall, prepare_loo
 use crate::cam_tools::{builtin, load, suggest, ToolLibrary};
 use crate::geom2d::clean::{clean, JOIN_TOL_MM};
 use crate::geom2d::{import_file, BBox, Path2, Pt};
-use crate::{pick_profile, MachineProfile, MakerEngine};
+use crate::{find_profile, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -154,7 +154,7 @@ pub fn mill_file(p: &MillParams) -> Result<MillReport, String> {
     let prof: MachineProfile = if p.profile.trim().is_empty() {
         MachineProfile::happylab_portal_cnc()
     } else {
-        pick_profile(&p.profile)
+        find_profile(&p.profile).map_err(|e| e.to_string())?
     };
     let lib = library(p)?;
     let tool = lib

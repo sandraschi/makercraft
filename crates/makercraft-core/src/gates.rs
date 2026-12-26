@@ -24,7 +24,7 @@ use crate::metrology::{check_batch_readiness, read_measurements};
 use crate::packs::{is_confined, Pack};
 use crate::project::mesh_topology;
 use crate::slicer::parse_sliced_gcode_meta;
-use crate::{parse_stl, pick_profile, MachineProfile, MakerEngine};
+use crate::{find_profile, parse_stl, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -141,6 +141,8 @@ pub struct GateRecord {
 /// Why a gate could not be run.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum GateError {
+    #[error("{0}")]
+    Machine(String),
     #[error("no such assembly: {0}")]
     NoSuchAssembly(String),
     #[error("assembly {assembly} has no {gate} gate: its parts do not call for one")]
@@ -935,20 +937,24 @@ fn has_check(gate: GateId) -> bool {
     )
 }
 
-fn resolve_gate_profile(gate: GateId, profile: Option<&str>) -> Option<MachineProfile> {
-    match gate {
+fn resolve_gate_profile(
+    gate: GateId,
+    profile: Option<&str>,
+) -> Result<Option<MachineProfile>, GateError> {
+    let named = |name: &str| find_profile(name).map_err(|e| GateError::Machine(e.to_string()));
+    Ok(match gate {
         GateId::Printable | GateId::Sliced => {
             Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
-                Some(name) => pick_profile(name),
+                Some(name) => named(name)?,
                 None => MachineProfile::default_printer(),
             })
         }
         GateId::ToolpathSafe => Some(match profile.map(str::trim).filter(|s| !s.is_empty()) {
-            Some(name) => pick_profile(name),
+            Some(name) => named(name)?,
             None => MachineProfile::default_cnc(),
         }),
         _ => None,
-    }
+    })
 }
 
 fn checker_name(gate: GateId, profile: Option<&MachineProfile>) -> String {
@@ -1010,7 +1016,7 @@ pub fn run_gate_with_profile(
         return Err(GateError::NoCheck(gate.as_str().to_string()));
     }
 
-    let machine = resolve_gate_profile(gate, profile);
+    let machine = resolve_gate_profile(gate, profile)?;
     let mut finding = match gate {
         GateId::GeometryReady => check_geometry(root, asm),
         GateId::Printable => {

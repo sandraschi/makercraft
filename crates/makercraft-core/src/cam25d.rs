@@ -4,7 +4,7 @@
 //! verifies the output through [`MakerEngine::lint_gcode_with_profile`].
 
 use crate::dxf::{parse_dxf, DxfEntity};
-use crate::{pick_profile, MachineProfile, MakerEngine};
+use crate::{find_profile, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -66,7 +66,7 @@ pub fn generate_dxf_drill_gcode(
     let prof = if params.profile.trim().is_empty() {
         MachineProfile::happylab_portal_cnc()
     } else {
-        pick_profile(&params.profile)
+        find_profile(&params.profile).map_err(|e| e.to_string())?
     };
     let text = std::fs::read_to_string(dxf_path).map_err(|e| e.to_string())?;
     let name = dxf_path

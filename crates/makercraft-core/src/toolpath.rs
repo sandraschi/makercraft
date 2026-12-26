@@ -15,6 +15,8 @@ pub(crate) struct Parsed {
     pub notes: Vec<String>,
     /// Lines whose movement cannot be checked.
     pub refusals: Vec<String>,
+    /// Lines that move from the home position, which only printers have at zero.
+    pub from_home: Vec<String>,
     pub seen_units: bool,
     pub inches: bool,
 }
@@ -180,6 +182,9 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
     let mut segments: Vec<ToolpathSegment> = Vec::new();
     let mut notes = Vec::new();
     let mut refusals = Vec::new();
+    let mut from_home = Vec::new();
+    // Axes that went home and have had no absolute position since.
+    let mut at_home = [false; 3];
     let mut seen_units = false;
     let mut pos: Point = (0.0, 0.0, 0.0);
     let mut modes = Modes {
@@ -253,7 +258,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                                 param(*k).is_some_and(|v| (v * modes.unit - now).abs() > 1e-6)
                             });
                     // Without any word it sets every axis to zero.
-                    if moved || words.len() == 1 {
+                    if moved || !words.iter().any(|(k, _)| "XYZEABC".contains(*k)) {
                         refusals.push(format!(
                             "line {line_no}: G92 moves the origin, later positions cannot be checked"
                         ));
@@ -311,6 +316,18 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                 refusals.push(format!("line {line_no}: {axis} is given twice"));
             }
         }
+        let follows = !homing && !axes_taken || !moves.is_empty();
+        let mut unknown = false;
+        for (i, p) in ['X', 'Y', 'Z'].into_iter().enumerate() {
+            if let Some(v) = param(p).filter(|_| homing || follows) {
+                unknown |= at_home[i] && !modes.absolute && v != 0.0;
+            }
+        }
+        if unknown {
+            from_home.push(format!(
+                "line {line_no}: a relative move from the home position, which is not known here"
+            ));
+        }
         if homing {
             // The axis words are a point on the way home. The machine passes it in a rapid.
             let via = |p: char, now: f64| match param(p) {
@@ -335,6 +352,9 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                 if homes('Y') { 0.0 } else { to.1 },
                 if homes('Z') { 0.0 } else { to.2 },
             );
+            for (i, p) in ['X', 'Y', 'Z'].into_iter().enumerate() {
+                at_home[i] |= homes(p);
+            }
         }
         if let Some(&motion) = moves.first() {
             modes.motion = motion;
@@ -356,6 +376,16 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
         };
         let to = (axis('X', pos.0), axis('Y', pos.1), axis('Z', pos.2));
         let mut points = vec![to];
+        if arc && (at_home[0] || at_home[1]) {
+            from_home.push(format!(
+                "line {line_no}: an arc from the home position, which is not known here"
+            ));
+        }
+        for (i, p) in ['X', 'Y', 'Z'].into_iter().enumerate() {
+            if modes.absolute && param(p).is_some() {
+                at_home[i] = false;
+            }
+        }
         if arc {
             let clockwise = modes.motion == 2;
             if !modes.xy_plane {
@@ -404,6 +434,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
         },
         notes,
         refusals,
+        from_home,
         seen_units,
         inches: modes.unit > 1.0,
     })

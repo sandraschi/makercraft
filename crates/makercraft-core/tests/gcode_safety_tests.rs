@@ -255,3 +255,53 @@ fn a_carriage_return_does_not_hide_a_move_in_a_comment() {
 fn an_origin_from_an_earlier_program_is_not_brought_back() {
     assert!(refused("G92.3"));
 }
+
+#[test]
+fn a_mill_does_not_know_where_home_is() {
+    assert!(refused("G0 X250 Y100\nG28\nG91\nG1 X200"));
+    assert!(refused("G28 X0\nG91\nG1 X20"));
+    assert!(refused("G28\nG2 X10 Y0 I5 J0 F500"));
+    // The usual way home, and a new absolute position afterwards.
+    assert!(!refused(
+        "G28 G91 Z0\nG28 G91 X0 Y0\nG90\nG0 X20 Y20\nG91\nG1 X5"
+    ));
+    // Printers have their zero at home.
+    let printer = MakerEngine::lint_gcode_with_profile(
+        "G21\nG28\nG91\nG1 Z5 F600\nG1 X20\n",
+        &MachineProfile::default_printer(),
+    );
+    assert!(printer.is_ok_and(|r| r.passes_safety));
+}
+
+#[test]
+fn a_bare_g92_is_found_next_to_other_words() {
+    for line in ["N10 G92", "G90 G92"] {
+        assert!(refused(line), "{line}");
+    }
+    assert!(!refused("N10 G92 E0"));
+}
+
+#[test]
+fn a_circle_that_touches_the_edge_of_the_bed_passes() {
+    // The bed ends at X=300, and the file is rounded to three decimals.
+    let start = 0.7_f64;
+    let (dx, dy) = (30.0 * start.cos(), 30.0 * start.sin());
+    let line = format!(
+        "G0 X{:.3} Y{:.3}\nG3 I{:.3} J{:.3}",
+        270.0 + dx,
+        90.0 + dy,
+        -dx,
+        -dy
+    );
+    assert!(!refused(&line));
+}
+
+#[test]
+fn no_program_is_made_for_an_unknown_machine() {
+    let params = makercraft_core::cam_mill::MillParams {
+        profile: "shapeoko".to_string(),
+        ..Default::default()
+    };
+    let refused = makercraft_core::cam_mill::mill_file(&params).err();
+    assert!(refused.is_some_and(|e| e.contains("unknown machine profile")));
+}

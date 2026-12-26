@@ -493,7 +493,7 @@ pub fn slice_stl(
     let prof = if profile_name.trim().is_empty() {
         crate::MachineProfile::default_printer()
     } else {
-        pick_profile(profile_name)
+        crate::find_profile(profile_name).map_err(|e| e.to_string())?
     };
     let lint = MakerEngine::lint_gcode_with_profile(&gcode, &prof).map_err(|e| e.to_string())?;
 

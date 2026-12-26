@@ -5,7 +5,7 @@
 //! - One-page Markdown makerspace job card with kerf & safety checklist.
 
 use crate::dxf::parse_dxf;
-use crate::{pick_profile, MachineProfile};
+use crate::{find_profile, MachineProfile};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -202,7 +202,7 @@ pub fn preflight_laser_file(
     let prof = if machine_profile.trim().is_empty() {
         MachineProfile::happylab_laser()
     } else {
-        pick_profile(machine_profile)
+        find_profile(machine_profile).map_err(|e| e.to_string())?
     };
     let mat = check_laser_material(material_name);
     let ext = path

@@ -12,8 +12,8 @@ E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pat
 serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
 status.
 
-**Measured on 2026-12-24:** 43,389 lines of Rust under `crates/` (every `.rs` file, tests included), 326 passing
-workspace tests, 81 MCP tools, release v0.4.0 (2026-12-21).
+**Measured on 2026-12-27:** 47,831 lines of Rust under `crates/` (every `.rs` file, tests included), 387 passing
+workspace tests, 85 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
 changelog records it and the module exists in the source today. Behaviour was not run again
@@ -122,12 +122,14 @@ Ends with one pedalboard key built, measured and playing a note.
 - [x] StencilCraft adapter: `.stencilcraft` to DXF or a plotter file (2026-12-24).
 - [ ] `cadcraft-cli` is found through its installed location, not only on PATH.
 - [ ] Mesh adapters to codecad-mcp, freecad-mcp and qcad-mcp.
-- [ ] Regenerate and re-audit as one command.
+- [x] Regenerate and re-audit as one command: `geometry regenerate --audit` (2026-12-27; proven with a small Python generator, not with SolidCraft or the pedalboard).
 
 **E3 Slicer orchestration** - Partial. Accepts when: the pedalboard yields N plate G-codes with real print hours, all through `gcode_check`.
 - [x] PrusaSlicer and OrcaSlicer probe, plate packer (184 pedalboard parts on 4 plates), G-code metadata parser, confirm-gated `slice_stl` (slice 1).
-- [ ] Machine profile and material mapped to a slicer configuration.
-- [ ] Slicing per plate with the result fed to the linter, recorded for the pedalboard.
+- [x] Slicing per plate: bed and height from the machine profile, a slicer `.ini` for the rest, every G-code file through the safety check, `plates/plates.json` read by the `sliced` gate (2026-12-27; tested with a stand-in for the slicer).
+- [ ] Material mapped to a slicer configuration; today it comes from the `.ini`.
+- [ ] A run with a real PrusaSlicer, recorded for the pedalboard. The plan is 184 parts on 4 plates.
+- [x] The `sliced` gate goes stale when the G-code or the plate record changes, not only the parts (2026-12-27).
 
 **E8 First article and metrology** - Partial. Accepts when: printing 28 spacers is blocked until one measured spacer is recorded as fitting the rod.
 - [x] `journal/metrology.jsonl`, hole-shrink compensation hints, "one before many" guard (slice 1).
@@ -151,7 +153,8 @@ Shares E2 and E3 with Tier 13.
 
 **E4 G-code engine v2** - Partial. Accepts when: per-layer time and material match the slicer's own numbers within a stated tolerance.
 - [x] Per-layer statistics and G-code diff (slice 1).
-- [ ] R-form arcs, firmware flavours (Klipper, Marlin, GRBL).
+- [x] R-form arcs, checked along the curve (2026-12-26).
+- [ ] Firmware flavours (Klipper, Marlin, GRBL).
 - [ ] 3MF and STEP bounding data.
 - [ ] The comparison against a slicer's numbers.
 
@@ -200,7 +203,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 
 **E7 Bench in Rust** - Partial. Accepts when: a recipe file for the pedalboard controller passes or fails the `bring_up` gate.
 - [x] Waveform measurements, UART and SPI decode, VCD and CSV export (slice 1).
-- [ ] I2C decode.
+- [x] I2C decode from samples or a VCD file: `bench i2c` (2026-12-27; synthetic captures only).
 - [ ] SWD/JTAG through an existing crate.
 - [ ] Hantek over `rusb` if the protocol allows.
 - [ ] Bring-up recipes with pass or fail.
@@ -227,7 +230,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Gate-locked kanban cards with next-action hints, board in the Project tab (slice 1).
 - [x] Welcome page, navigation sidebar, project selector and project cards (2026-12-20 and 2026-12-21).
 - [x] New Project page: board, case, power, display, sensors, actuators, audio, robot type, appendages, limits, decoration (2026-12-20).
-- [ ] Limits entered on the New Project page are recorded but no gate checks them.
+- [x] Limits entered on the New Project page are judged against measurements of the finished thing: `build limits` and a panel in the Project tab (2026-12-27, not seen in a window yet). It does not block the assembly gates, because a limit belongs to the whole thing.
 
 **E16 Agentic workflows** - Partial.
 - [x] Four inspectable workflows with confirm checkpoints, `workflows_list` / `workflow_plan` (slice 1).
@@ -241,7 +244,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Shared skin engine after devcraft (2026-12-20).
 
 **E19 i18n on `craft-i18n`** - Implemented; coverage Partial. Status table: [i18n.md](i18n.md).
-- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 379 rows each.
+- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 400 rows each.
 - [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, status messages, workbench panels.
 - [ ] Not covered: most other page content (for example the 3D viewer page), text the core returns, files the app writes.
 - [ ] German reviewed by a person; `fr`, `es`, `ja`, `ko`, `zh`.
@@ -255,10 +258,11 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 
 From roadmap section 6. Not checked again for this update except where a number is given.
 
-- [ ] Tool counts in README, PRD and this plan generated from `tools/list`, with a test that fails on drift.
-- [ ] Split `main.rs` (2,397 lines on 2026-12-24) and `lib.rs` (2,169) by workbench and command family. `project_new.rs` (1,218) and `workbench_panels.rs` (739) are also over the 600-line mark.
+- [x] Tool counts in README, PRD, CLI docs, app and the `.mcpb` manifest held to `tools/list` by a test that can also rewrite them (2026-12-27). The dated number in this plan is written by hand.
+- [x] Split the app's `main.rs` (717 lines) and the core's `lib.rs` (103) by workbench and command family (2026-12-27).
+- [ ] Still over the 600-line mark on 2026-12-27: `makercraft-mcp/src/main.rs` (2,595), `project_new.rs` (1,218), `gates.rs` (1,195), `hardware_viz.rs` (1,084), `packs.rs` (967), `live.rs` (958), `chat_dock.rs` (885), and eleven more between 628 and 780.
 - [ ] Read and write roots for the MCP server.
-- [ ] R-form arcs (also listed under E4).
+- [x] R-form arcs (2026-12-26, also listed under E4).
 - [ ] One hardware session with whatever is physically available, written down as a dated record.
 
 Open decisions for Sandra are in roadmap section 10 (slicer choice, reference rig, pedalboard CAD, PRD non-goals, 2D kernel, which laser problem).
@@ -273,4 +277,4 @@ The roadmap's own caution (section 14.11): the repo has breadth; what it lacks i
 2. **Review of the 2D kernel adoption.** E12, E5 and the kernel were built on 2026-12-24 on five craft-libs geometry crates adopted in one change, and `craft-pdf` was added the same day; decision 7 was taken by the agent and is recorded in [DEVELOPMENT.md](DEVELOPMENT.md). Sandra has not reviewed it.
 3. **Tier 15 at a machine.** One laser job and one milled plate, to replace the unconfirmed colour convention, the assumed speeds and the rule-of-thumb feeds with measured ones. Needs a person at Happylab.
 4. **Tier 17, catalog content.** The engine is there with a first handful of pages; the cookbooks and how-tos are writing that mostly needs real machine time.
-5. **Open code work an agent can do:** the split of `main.rs` and `lib.rs`, tool counts generated from `tools/list` with a drift test, slicing per plate from a machine profile (E3), a regenerate-and-re-audit command (E2), R-form arcs (E4), I2C decode (E7), a gate that checks the limits entered on the New Project page (E15).
+5. **Open code work an agent can do:** bring-up recipes with pass or fail (E7), a check for the `fabricated` gate (E1), fit coupons (E8), firmware flavours in the G-code check (E4), read and write roots for the MCP server, the split of `makercraft-mcp/src/main.rs`.

@@ -1,5 +1,43 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-27 - Slicing plate by plate, regenerate and audit, limits check, I2C decode
+
+- **Added: `slicer plates`** (`slicer_plates`). Takes the quantities from the build manifest or the
+  parts list, packs the parts for the chosen printer, writes one STL per plate with every part in
+  place, slices each with PrusaSlicer, runs every G-code file through the safety check and adds up
+  print hours and filament. `plates/plates.json` records it, and the `sliced` gate reads that record:
+  a changed part, a swapped G-code file or too few pieces is a fail.
+- **Added: `geometry regenerate --audit`** (`geometry_regenerate_audit`). Says which output files a
+  parameter change really touched, size and volume before and after, whether they are closed and
+  fit the printer, and runs the geometry gates of the affected assemblies again.
+- **Added: `build limits`** (`build_limits`) and a panel below the gates in the Project tab. The size,
+  weight and runtime limits from the New Project page are now judged. Only a measurement of the
+  finished thing can pass one, and it goes stale when a part changes.
+- **Added: `bench i2c`** (`bench_decode_i2c`). Reads a VCD capture or sample arrays: 7 and 10 bit
+  addresses, acknowledge of every byte, repeated start, clock, and what went wrong.
+- **Fixed: the Run buttons of the gates panel never worked.** The panel read the assembly name from
+  a field the report does not have. The `sliced` gate now also gets the chosen printer.
+- **Fixed: Python generators could not use packages.** They ran in plain Python. Packages are now taken
+  from a `# /// script` block in the script or a `requirements.txt` next to it.
+- **Fixed: slicing with only OrcaSlicer installed** would have passed options it does not know. It now
+  says that only PrusaSlicer is supported.
+- **Fixed: tool counts.** The Claude Desktop bundle listed 15 tools, other places 18, 71 or 81. There
+  are 85; a test compares all of them with the server's own list. The About box shows the real version.
+- **Fixed: a passed `sliced` gate stayed passed** when the G-code was edited or replaced afterwards. It
+  is now stale. Records from before this version do not know their G-code and count as stale: run that gate
+  again.
+- **Fixed: parts list quantities.** `arm.stl` could get the number of `arm_left.stl`. The row named
+  after the file counts now; otherwise the only row that mentions it.
+- **Fixed: a journal line cut off by a crash** also swallowed the next record. This held for the gate,
+  metrology, bring-up, kerf and limits journals.
+- **Changed:** `main.rs` of the app went from 2,415 to 717 lines and `lib.rs` of the core from 1,931 to
+  103, moved into modules without code changes.
+- **Checked:** 387 tests, slicing with a stand-in for the slicer. Independent review
+  of the new modules in three rounds found 17 faults and a few smaller ones; all were fixed before the
+  push. The pedalboard's 184 parts plan onto 4 plates of a Prusa MK4S. **Not checked:** a real slicer run (none is installed here), a real
+  regeneration of the pedalboard (its Python packages are not installed), the new panel in a window,
+  and any machine.
+
 ## 2026-12-26 - Safety: the G-code check reads every word, and a missing file is an error
 
 - **Fixed: unsafe moves passed the check.** Only the first G or M word on a line was read, so

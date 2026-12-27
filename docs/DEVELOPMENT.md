@@ -75,6 +75,27 @@ test covers a disc and a square with 3 and 5 tabs.
 `markdown_view.rs` draws the events of `pulldown-cmark`, which was already in `Cargo.lock`. Only
 `http` and `https` links open the browser; links inside packs stay in the reader.
 
+## Records that must not lie
+
+- Every `.jsonl` journal is written through `journal::append_line`, never with a plain append: a line
+  cut off by a crash would swallow the next one.
+- A gate record keeps the hashes of its inputs and, in `judged`, of generated files it read, such as
+  G-code. A check that reads another file has to return its name, or the pass outlives a change.
+- Code that has to know every part calls `Build::all_assemblies` and looks at the problems of
+  `packs::scan_project`. `Build::assemblies` alone leaves out what could not be read.
+- `slicer plates` writes over or removes a file only when `files` in `plates/plates.json` has its hash,
+  and saves that record before every write. An empty hash means the run was cut off: such a file is
+  renamed, not replaced.
+
+## Where the code is
+
+- App: `main.rs` holds the state and start-up, `shell/` the frame, menus, navigation and the four main
+  pages, and one file per panel for the rest.
+- Core: `command.rs` lists every command, `dispatch.rs` runs it; CLI, MCP server and app all go through
+  them. `profiles.rs`, `lint.rs`, `instruments.rs`, `filament.rs` and `stl.rs` came out of `lib.rs`.
+- The number of MCP tools is `command::MCP_TOOL_COUNT`. After adding a tool, raise it and run
+  `MAKERCRAFT_WRITE_TOOL_LIST=1 cargo test -p makercraft-mcp --test tool_count_tests` once.
+
 ## Machine facts are data
 
 The colour convention the laser export writes (`LaserConvention::trotec_unconfirmed`: red cut,

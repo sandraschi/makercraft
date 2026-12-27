@@ -331,3 +331,32 @@ fn openscad_and_unknown_extensions_are_not_solidcraft_sources() {
         Some(GeometrySourceKind::SolidCraft)
     );
 }
+
+#[test]
+fn a_generator_gets_the_packages_it_declares() -> T {
+    let root = std::env::temp_dir().join(format!("makercraft-deps-{}", std::process::id()));
+    cleanup(&root)?;
+    std::fs::create_dir_all(root.join("cad")).map_err(|e| e.to_string())?;
+    let put = |file: &str, text: &str| {
+        std::fs::write(root.join("cad").join(file), text).map_err(|e| e.to_string())
+    };
+    let args = || {
+        GeneratorScriptAdapter
+            .plan_command(&root, "cad/part.py", None, &BTreeMap::new())
+            .args
+            .join(" ")
+    };
+    put("part.py", "print(1)\n")?;
+    assert_eq!(args(), "run python cad/part.py");
+    put("requirements.txt", "ezdxf\n")?;
+    assert_eq!(
+        args(),
+        "run --with-requirements cad/requirements.txt python cad/part.py"
+    );
+    put(
+        "part.py",
+        "# /// script\n# dependencies = [\"ezdxf\"]\n# ///\nprint(1)\n",
+    )?;
+    assert_eq!(args(), "run --script cad/part.py");
+    cleanup(&root)
+}

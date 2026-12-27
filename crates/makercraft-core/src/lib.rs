@@ -47,6 +47,7 @@ pub mod geometry_source;
 pub mod i18n;
 mod instruments;
 pub mod job_queue;
+mod journal;
 pub mod kanban;
 pub mod laser;
 pub mod laser_box;

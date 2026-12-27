@@ -6,9 +6,9 @@
 //! is recorded as fitting.
 
 use crate::builds::{Assembly, Process, JOURNAL_DIR};
+use crate::journal::append_line;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 /// File name of the metrology log inside the build's `journal/` folder.
@@ -147,16 +147,8 @@ pub fn record_measurement(
         fits,
         note: note.trim().to_string(),
     };
-    let dir = root.join(JOURNAL_DIR);
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let mut line = serde_json::to_string(&rec).map_err(|e| e.to_string())?;
-    line.push('\n');
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(log_path(root))
-        .map_err(|e| e.to_string())?;
-    file.write_all(line.as_bytes()).map_err(|e| e.to_string())?;
+    let line = serde_json::to_string(&rec).map_err(|e| e.to_string())?;
+    append_line(&log_path(root), &line).map_err(|e| e.to_string())?;
     Ok(rec)
 }
 

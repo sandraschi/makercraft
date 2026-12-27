@@ -114,11 +114,9 @@ impl GeometrySource for GeneratorScriptAdapter {
         out_dir: Option<&str>,
         params: &BTreeMap<String, String>,
     ) -> PlannedCommand {
-        let mut args = vec![
-            "run".to_string(),
-            "python".to_string(),
-            script_rel.to_string(),
-        ];
+        let mut args = vec!["run".to_string()];
+        args.extend(python_packages(root, script_rel));
+        args.push(script_rel.to_string());
         if let Some(out) = out_dir.map(str::trim).filter(|s| !s.is_empty()) {
             args.push("--out".to_string());
             args.push(out.to_string());
@@ -134,6 +132,24 @@ impl GeometrySource for GeneratorScriptAdapter {
             cwd: root.to_string_lossy().replace('\\', "/"),
         }
     }
+}
+
+/// How `uv` learns which packages a generator needs: from the `# /// script` block in the script
+/// itself (PEP 723), else from a `requirements.txt` next to it. Without either, plain Python.
+fn python_packages(root: &Path, script_rel: &str) -> Vec<String> {
+    let inline = std::fs::read_to_string(root.join(script_rel))
+        .is_ok_and(|text| text.lines().any(|l| l.trim_end() == "# /// script"));
+    if inline {
+        return vec!["--script".to_string()];
+    }
+    let list = Path::new(script_rel).with_file_name("requirements.txt");
+    let mut args = Vec::new();
+    if root.join(&list).is_file() {
+        args.push("--with-requirements".to_string());
+        args.push(list.to_string_lossy().replace('\\', "/"));
+    }
+    args.push("python".to_string());
+    args
 }
 
 /// File extensions `solidcraft-cli run --out` writes; the extension picks the format.
@@ -339,7 +355,7 @@ fn mtime_secs(path: &Path) -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-fn is_output_ext(ext: &str) -> bool {
+pub(crate) fn is_output_ext(ext: &str) -> bool {
     matches!(
         ext.to_ascii_lowercase().as_str(),
         "stl" | "dxf" | "3mf" | "step" | "stp" | "plt"
@@ -347,9 +363,9 @@ fn is_output_ext(ext: &str) -> bool {
 }
 
 /// Folders searched for generated outputs, relative to the project root.
-const OUTPUT_DIRS: [&str; 6] = ["stl", "drawings", "dxf", "mesh", "plt", ""];
+pub(crate) const OUTPUT_DIRS: [&str; 6] = ["stl", "drawings", "dxf", "mesh", "plt", ""];
 
-fn collect_files(
+pub(crate) fn collect_files(
     root: &Path,
     rel_dirs: &[&str],
     matcher: &dyn Fn(&str) -> bool,
@@ -547,11 +563,11 @@ pub fn regenerate_geometry(
     let outputs_after = collect_files(root, &OUTPUT_DIRS, &is_output_ext).len();
     let code = output.status.code();
     let ok = output.status.success();
-    let stdout = String::from_utf8_lossy(&output.stdout)
+    let stdout: String = String::from_utf8_lossy(&output.stdout)
         .chars()
         .take(4000)
         .collect();
-    let stderr = String::from_utf8_lossy(&output.stderr)
+    let stderr: String = String::from_utf8_lossy(&output.stderr)
         .chars()
         .take(4000)
         .collect();
@@ -561,10 +577,12 @@ pub fn regenerate_geometry(
             planned.program, outputs_after
         )
     } else {
-        format!(
-            "Regeneration exited with status {:?}. Inspect stderr.",
-            code
-        )
+        let missing = if stderr.contains("ModuleNotFoundError") {
+            " A Python package is missing: list what the script needs in a requirements.txt next to it, or in a '# /// script' block at its top."
+        } else {
+            ""
+        };
+        format!("Regeneration exited with status {code:?}. Inspect stderr.{missing}")
     };
     Ok(RegenerateReport {
         executed: true,

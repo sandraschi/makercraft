@@ -69,6 +69,26 @@ pub fn probe_slicers() -> Vec<SlicerProbe> {
     ]
 }
 
+/// PrusaSlicer, the one slicer whose command line is supported. OrcaSlicer has no
+/// `--export-gcode` and refuses options it does not know (its wiki, CLI pages, 2026-12-27).
+pub(crate) fn prusa_exe() -> Result<String, String> {
+    let probes = probe_slicers();
+    let exe_of = |kind| {
+        probes
+            .iter()
+            .find(|p| p.kind == kind)
+            .and_then(|p| p.executable.clone())
+    };
+    exe_of(SlicerKind::PrusaSlicer).ok_or_else(|| {
+        if exe_of(SlicerKind::OrcaSlicer).is_some() {
+            "not_implemented: only OrcaSlicer was found, and its command line takes other options. Install PrusaSlicer to slice from here."
+        } else {
+            "PrusaSlicer was not found on PATH or in the usual install folders."
+        }
+        .to_string()
+    })
+}
+
 fn find_slicer_exe(names: &[&str], fallbacks: &[&str]) -> Option<PathBuf> {
     for name in names {
         if let Some(p) = find_on_path(name) {
@@ -422,15 +442,11 @@ pub fn slice_stl(
         return Err(format!("STL file not found: {stl}"));
     }
 
-    let probes = probe_slicers();
-    let found = probes.iter().find(|p| p.available);
+    let found = prusa_exe();
     let exe = found
-        .and_then(|p| p.executable.clone())
-        .unwrap_or_else(|| "prusa-slicer-console".to_string());
-    let slicer_name = found
-        .map(|p| p.kind.as_str())
-        .unwrap_or("prusa_slicer")
-        .to_string();
+        .clone()
+        .unwrap_or_else(|_| "prusa-slicer-console".to_string());
+    let slicer_name = SlicerKind::PrusaSlicer.as_str().to_string();
 
     let lh = layer_height_mm.clamp(0.05, 0.6);
     let infill = infill_pct.min(100);
@@ -462,12 +478,7 @@ pub fn slice_stl(
         });
     }
 
-    if found.is_none() {
-        return Err(
-            "No slicer CLI found on PATH or standard install dirs (install PrusaSlicer or OrcaSlicer)."
-                .to_string(),
-        );
-    }
+    found?;
 
     let out_abs = root.join(out);
     if let Some(parent) = out_abs.parent() {

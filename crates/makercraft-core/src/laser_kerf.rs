@@ -7,8 +7,8 @@
 //! gives the fit: push an offcut of the same sheet into the slots and note which one holds.
 
 use crate::geom2d::{rect_path, Drawing, Path2, Pt};
+use crate::journal::append_line;
 use serde::{Deserialize, Serialize};
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 /// Side of the calibration square as drawn.
@@ -194,17 +194,8 @@ pub fn record_kerf(project_dir: &Path, m: &KerfMeasurement) -> Result<KerfRecord
         fit_offset_mm,
         note: m.note.trim().to_string(),
     };
-    let path = journal_path(project_dir);
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
     let line = serde_json::to_string(&record).map_err(|e| e.to_string())?;
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&path)
-        .map_err(|e| e.to_string())?;
-    writeln!(file, "{line}").map_err(|e| e.to_string())?;
+    append_line(&journal_path(project_dir), &line).map_err(|e| e.to_string())?;
     Ok(record)
 }
 

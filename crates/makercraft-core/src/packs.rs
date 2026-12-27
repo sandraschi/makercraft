@@ -689,6 +689,24 @@ pub fn scan_dir(root: &Path, origin: PackOrigin) -> PackScan {
     scan
 }
 
+/// The packs of a project folder: the folder itself when it is a pack, and every pack below.
+#[must_use]
+pub fn scan_project(dir: &Path) -> PackScan {
+    let mut scan = scan_dir(dir, PackOrigin::Project);
+    // The project folder may itself be the pack (the Project page opens
+    // `hardware/pedalboard`, not `hardware`); scan_dir only looks below it.
+    if dir.join(MANIFEST_NAME).is_file() {
+        match load_pack_dir(dir, PackOrigin::Project) {
+            Ok(pack) => scan.packs.push(pack),
+            Err(e) => scan.problems.push(PackProblem {
+                path: dir.to_string_lossy().replace('\\', "/"),
+                message: e.to_string(),
+            }),
+        }
+    }
+    scan
+}
+
 /// A requirement that no loaded pack satisfies.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct UnmetRequire {
@@ -876,18 +894,7 @@ pub fn load_layers(project_dir: Option<&Path>) -> (PackRegistry, Vec<PackProblem
         layers.push(scan.packs);
     }
     if let Some(dir) = project_dir {
-        let mut scan = scan_dir(dir, PackOrigin::Project);
-        // The project folder may itself be the pack (the Project page opens
-        // `hardware/pedalboard`, not `hardware`); scan_dir only looks below it.
-        if dir.join(MANIFEST_NAME).is_file() {
-            match load_pack_dir(dir, PackOrigin::Project) {
-                Ok(pack) => scan.packs.push(pack),
-                Err(e) => scan.problems.push(PackProblem {
-                    path: dir.to_string_lossy().replace('\\', "/"),
-                    message: e.to_string(),
-                }),
-            }
-        }
+        let scan = scan_project(dir);
         problems.extend(scan.problems);
         layers.push(scan.packs);
     }

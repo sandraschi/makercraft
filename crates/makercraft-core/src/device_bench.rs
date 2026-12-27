@@ -6,10 +6,10 @@
 
 use crate::builds::JOURNAL_DIR;
 use crate::geometry_source::find_on_path;
+use crate::journal::append_line;
 use crate::packs::is_confined;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command as ProcessCommand;
 
@@ -327,16 +327,8 @@ pub fn record_midi_bring_up(
         ok: report.ok,
         detail: report.summary.clone(),
     };
-    let dir = root.join(JOURNAL_DIR);
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let mut line = serde_json::to_string(&rec).map_err(|e| e.to_string())?;
-    line.push('\n');
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(bring_up_path(root))
-        .map_err(|e| e.to_string())?;
-    file.write_all(line.as_bytes()).map_err(|e| e.to_string())?;
+    let line = serde_json::to_string(&rec).map_err(|e| e.to_string())?;
+    append_line(&bring_up_path(root), &line).map_err(|e| e.to_string())?;
     Ok((report, rec))
 }
 

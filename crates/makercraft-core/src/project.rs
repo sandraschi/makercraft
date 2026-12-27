@@ -13,6 +13,9 @@ pub struct BomItem {
     pub kind: String,
     pub part: String,
     pub qty: u32,
+    /// The quantity in the file is not a whole number above zero; `qty` is then 1 or 0.
+    #[serde(default)]
+    pub qty_unclear: bool,
     pub size_mm: String,
     pub notes: String,
     pub suggested_location: String,
@@ -110,7 +113,9 @@ pub fn parse_bom_csv(csv_text: &str) -> Vec<BomItem> {
         }
         let kind = cols.first().cloned().unwrap_or_default();
         let part = cols.get(1).cloned().unwrap_or_default();
-        let qty = cols.get(2).and_then(|s| s.parse::<u32>().ok()).unwrap_or(1);
+        let read = cols.get(2).and_then(|s| s.trim().parse::<u32>().ok());
+        let qty = read.unwrap_or(1);
+        let qty_unclear = read.is_none_or(|n| n == 0);
         let size_mm = cols.get(3).cloned().unwrap_or_default();
         let notes = cols.get(4).cloned().unwrap_or_default();
         let suggested_location = suggest_location(&kind, &size_mm);
@@ -118,6 +123,7 @@ pub fn parse_bom_csv(csv_text: &str) -> Vec<BomItem> {
             kind,
             part,
             qty,
+            qty_unclear,
             size_mm,
             notes,
             suggested_location,
@@ -325,16 +331,30 @@ pub fn audit_stl_file(
     })
 }
 
-fn match_bom_qty(file_name: &str, bom: &[BomItem]) -> u32 {
+/// The row of the parts list for a file: the row named after it, else the only row that mentions
+/// it as a whole word. `arm.stl` is not `arm_left.stl`.
+pub(crate) fn match_bom<'a>(file_name: &str, bom: &'a [BomItem]) -> Option<&'a BomItem> {
     let lower = file_name.to_ascii_lowercase();
     let stem = lower.strip_suffix(".stl").unwrap_or(&lower);
-    for item in bom {
-        let p = item.part.to_ascii_lowercase();
-        if p == lower || p.contains(&lower) || p.contains(stem) {
-            return item.qty.max(1);
-        }
+    let exact = bom.iter().find(|item| {
+        let p = item.part.trim().to_ascii_lowercase();
+        p == lower || p == stem
+    });
+    if exact.is_some() {
+        return exact;
     }
-    1
+    let mentions = |item: &&BomItem| {
+        let p = item.part.to_ascii_lowercase();
+        let part_of_word = |c: char| c.is_alphanumeric() || c == '_' || c == '-';
+        p.match_indices(stem).any(|(at, _)| {
+            let before = p[..at].chars().next_back();
+            let after = p[at + stem.len()..].chars().next();
+            !before.is_some_and(part_of_word) && !after.is_some_and(part_of_word)
+        })
+    };
+    let mut found = bom.iter().filter(mentions);
+    let first = found.next();
+    first.filter(|_| found.next().is_none())
 }
 
 fn collect_files_with_ext(dir: &Path, exts: &[&str]) -> Vec<PathBuf> {
@@ -411,7 +431,7 @@ pub fn inspect_project(
     let mut stl_audits = Vec::with_capacity(stl_paths.len());
     for stl_path in &stl_paths {
         let fname = stl_path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        let qty = match_bom_qty(fname, &bom_items);
+        let qty = match_bom(fname, &bom_items).map_or(1, |item| item.qty.max(1));
         if let Ok(audit) = audit_stl_file(stl_path, qty, &profile, material) {
             stl_audits.push(audit);
         }

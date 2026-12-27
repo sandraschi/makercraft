@@ -59,7 +59,7 @@
 @id	np.appendages	Appendages:
 @id	np.appendage_end	each ending in:
 @id	np.limits.title	Size and weight
-@id	np.limits.hint	Limits the finished thing must stay within. Leave a field empty for no limit. They are written down in the project; nothing checks them yet.
+@id	np.limits.hint	Limits the finished thing must stay within. Leave a field empty for no limit. They are written down in the project and checked against what you measure on the finished thing.
 @id	np.max_length	Max length:
 @id	np.max_width	Max width:
 @id	np.max_height	Max height:
@@ -377,3 +377,24 @@
 @id	ui.pack_skins	Skins from packs
 @id	status.skin_applied	Skin in use: {name}
 @id	status.skin_failed	Skin could not be used: {error}
+@id	limits.title	Limits of the finished thing
+@id	limits.hint	Only a measurement of the finished thing can pass a limit. It goes stale when a part changes.
+@id	limits.col.limit	Limit
+@id	limits.col.target	Target
+@id	limits.col.state	State
+@id	limits.col.measured	Measured
+@id	limits.name.max_length_mm	Length
+@id	limits.name.max_width_mm	Width
+@id	limits.name.max_height_mm	Height
+@id	limits.name.max_weight_g	Weight
+@id	limits.name.runtime_h	Runtime on one charge
+@id	limits.at_most	at most {value} {unit}
+@id	limits.at_least	at least {value} {unit}
+@id	limits.state.pass	Kept
+@id	limits.state.fail	Not kept
+@id	limits.state.at_risk	At risk
+@id	limits.state.stale	Out of date
+@id	limits.state.unmeasured	Not measured
+@id	limits.record	Record measurement
+@id	limits.err.number	"{text}" is not a number above zero.
+@id	limits.err.empty	Enter at least one measured value.

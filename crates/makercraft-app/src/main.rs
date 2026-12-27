@@ -7,6 +7,7 @@ mod embedded_tab;
 mod gates_panel;
 mod hardware_viz;
 mod laser_job_panel;
+mod limits_panel;
 mod markdown_view;
 mod mill_page;
 mod new_project_page;

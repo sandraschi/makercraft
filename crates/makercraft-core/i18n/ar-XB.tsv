@@ -59,7 +59,7 @@
 @id	np.appendages	‏[:segadneppA]‎
 @id	np.appendage_end	‏[:ni gnidne hcae]‎
 @id	np.limits.title	‏[thgiew dna eziS]‎
-@id	np.limits.hint	‏[.tey meht skcehc gnihton ;tcejorp eht ni nwod nettirw era yehT .timil on rof ytpme dleif a evaeL .nihtiw yats tsum gniht dehsinif eht stimiL]‎
+@id	np.limits.hint	‏[.gniht dehsinif eht no erusaem uoy tahw tsniaga dekcehc dna tcejorp eht ni nwod nettirw era yehT .timil on rof ytpme dleif a evaeL .nihtiw yats tsum gniht dehsinif eht stimiL]‎
 @id	np.max_length	‏[:htgnel xaM]‎
 @id	np.max_width	‏[:htdiw xaM]‎
 @id	np.max_height	‏[:thgieh xaM]‎
@@ -377,3 +377,24 @@
 @id	ui.pack_skins	‏[skcap morf snikS]‎
 @id	status.skin_applied	‏[{name} :esu ni nikS]‎
 @id	status.skin_failed	‏[{error} :desu eb ton dluoc nikS]‎
+@id	limits.title	‏[gniht dehsinif eht fo stimiL]‎
+@id	limits.hint	‏[.segnahc trap a nehw elats seog tI .timil a ssap nac gniht dehsinif eht fo tnemerusaem a ylnO]‎
+@id	limits.col.limit	‏[timiL]‎
+@id	limits.col.target	‏[tegraT]‎
+@id	limits.col.state	‏[etatS]‎
+@id	limits.col.measured	‏[derusaeM]‎
+@id	limits.name.max_length_mm	‏[htgneL]‎
+@id	limits.name.max_width_mm	‏[htdiW]‎
+@id	limits.name.max_height_mm	‏[thgieH]‎
+@id	limits.name.max_weight_g	‏[thgieW]‎
+@id	limits.name.runtime_h	‏[egrahc eno no emitnuR]‎
+@id	limits.at_most	‏[{unit} {value} tsom ta]‎
+@id	limits.at_least	‏[{unit} {value} tsael ta]‎
+@id	limits.state.pass	‏[tpeK]‎
+@id	limits.state.fail	‏[tpek toN]‎
+@id	limits.state.at_risk	‏[ksir tA]‎
+@id	limits.state.stale	‏[etad fo tuO]‎
+@id	limits.state.unmeasured	‏[derusaem toN]‎
+@id	limits.record	‏[tnemerusaem droceR]‎
+@id	limits.err.number	‏[.orez evoba rebmun a ton si "{text}"]‎
+@id	limits.err.empty	‏[.eulav derusaem eno tsael ta retnE]‎

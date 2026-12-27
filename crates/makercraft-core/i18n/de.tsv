@@ -59,7 +59,7 @@
 @id	np.appendages	Gliedmaßen:
 @id	np.appendage_end	jeweils mit:
 @id	np.limits.title	Größe und Gewicht
-@id	np.limits.hint	Grenzen, die das fertige Ding einhalten muss. Ein leeres Feld bedeutet keine Grenze. Sie werden im Projekt festgehalten; geprüft werden sie noch nicht.
+@id	np.limits.hint	Grenzen, die das fertige Ding einhalten muss. Ein leeres Feld bedeutet keine Grenze. Sie werden im Projekt festgehalten und mit dem verglichen, was am fertigen Ding gemessen wird.
 @id	np.max_length	Max. Länge:
 @id	np.max_width	Max. Breite:
 @id	np.max_height	Max. Höhe:
@@ -377,3 +377,24 @@
 @id	ui.pack_skins	Skins aus Paketen
 @id	status.skin_applied	Skin in Verwendung: {name}
 @id	status.skin_failed	Skin konnte nicht verwendet werden: {error}
+@id	limits.title	Grenzen des fertigen Dings
+@id	limits.hint	Nur eine Messung am fertigen Ding kann eine Grenze bestätigen. Ändert sich ein Teil, ist sie veraltet.
+@id	limits.col.limit	Grenze
+@id	limits.col.target	Vorgabe
+@id	limits.col.state	Stand
+@id	limits.col.measured	Gemessen
+@id	limits.name.max_length_mm	Länge
+@id	limits.name.max_width_mm	Breite
+@id	limits.name.max_height_mm	Höhe
+@id	limits.name.max_weight_g	Gewicht
+@id	limits.name.runtime_h	Laufzeit mit einer Ladung
+@id	limits.at_most	höchstens {value} {unit}
+@id	limits.at_least	mindestens {value} {unit}
+@id	limits.state.pass	Eingehalten
+@id	limits.state.fail	Nicht eingehalten
+@id	limits.state.at_risk	Gefährdet
+@id	limits.state.stale	Veraltet
+@id	limits.state.unmeasured	Nicht gemessen
+@id	limits.record	Messung eintragen
+@id	limits.err.number	„{text}“ ist keine Zahl über null.
+@id	limits.err.empty	Mindestens einen Messwert eingeben.

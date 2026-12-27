@@ -920,7 +920,7 @@ pub fn scaffold_project(parent: &Path, spec: &NewProjectSpec) -> Result<PathBuf,
             "None set.\n".to_string()
         } else {
             format!(
-                "Targets set when the project was created. Nothing checks them yet.\n\n{}",
+                "Targets set when the project was created. Measure the finished thing and record it with `build limits`; only that can pass them.\n\n{}",
                 limits_text(&spec.limits)
             )
         },

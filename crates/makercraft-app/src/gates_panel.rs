@@ -3,6 +3,7 @@
 //! Strictly honors L1: all gate reads and runs go through [`makercraft_core::dispatch`]
 //! (`Command::BuildGates` and `Command::GateRun`).
 
+use crate::limits_panel::LimitsPanelState;
 use crate::workbench_panels::{pill_badge, styled_card};
 use eframe::egui;
 use makercraft_core::{dispatch, Command};
@@ -23,6 +24,7 @@ pub struct GatesPanelState {
     pub report: Option<Value>,
     pub last_run_msg: Option<String>,
     pub error: Option<String>,
+    limits: LimitsPanelState,
 }
 
 impl GatesPanelState {
@@ -109,7 +111,7 @@ impl GatesPanelState {
                     ui.end_row();
 
                     for asm in assemblies {
-                        let asm_id = asm["assembly"].as_str().unwrap_or("?");
+                        let asm_id = assembly_id(asm);
                         let title = asm["title"].as_str().unwrap_or(asm_id);
                         ui.strong(title).on_hover_text(format!("id: {asm_id}"));
 
@@ -149,14 +151,21 @@ impl GatesPanelState {
         });
 
         if let Some((asm_id, gate)) = pending_run {
-            let prof = if gate == "printable" {
+            let prof = if matches!(gate.as_str(), "printable" | "sliced") {
                 printer_profile
             } else {
                 ""
             };
             self.run_gate(project_dir, &asm_id, &gate, prof);
         }
+        if self.limits.ui(ui, project_dir, &rep["limits"]) {
+            self.refresh(project_dir);
+        }
     }
+}
+
+fn assembly_id(assembly: &Value) -> &str {
+    assembly["id"].as_str().unwrap_or("?")
 }
 
 fn short_gate_label(gate: &str) -> &'static str {
@@ -194,12 +203,8 @@ fn build_gate_tooltip(g: &Value) -> String {
     let gate = g["gate"].as_str().unwrap_or("?");
     let state = g["state"].as_str().unwrap_or("unrun");
     lines.push(format!("{gate}: {state}"));
-    if let Some(reasons) = g["stale_reasons"].as_array() {
-        for r in reasons {
-            if let Some(s) = r.as_str() {
-                lines.push(format!("stale: {s}"));
-            }
-        }
+    if let Some(why) = g["reason"].as_str().filter(|s| !s.is_empty()) {
+        lines.push(why.to_string());
     }
     if let Some(last) = g.get("last").filter(|v| !v.is_null()) {
         if let Some(checker) = last["checker"].as_str() {
@@ -217,4 +222,48 @@ fn build_gate_tooltip(g: &Value) -> String {
         }
     }
     lines.join("\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The names the panel reads have to be the names the report has.
+    #[test]
+    fn a_gate_run_from_the_panel_reaches_the_assembly_of_the_report() -> Result<(), String> {
+        let root = std::env::temp_dir().join(format!("makercraft-panel-{}", std::process::id()));
+        let dir = root.join("lamp");
+        std::fs::create_dir_all(dir.join("assemblies")).map_err(|e| e.to_string())?;
+        for (file, text) in [
+            (
+                "pack.toml",
+                "kind = \"build\"\nid = \"lamp\"\ntitle = \"lamp\"\nversion = \"0.1.0\"\n",
+            ),
+            (
+                "build.toml",
+                "status = \"design\"\nassemblies = [\"head\"]\n\n[limits]\nmax_weight_g = 300\n",
+            ),
+            (
+                "assemblies/head.toml",
+                "[[part]]\nname = \"shade\"\nqty = 1\nprocess = \"print\"\nsource = \"shade.stl\"\n",
+            ),
+            ("shade.stl", "solid nothing\nendsolid nothing\n"),
+        ] {
+            std::fs::write(dir.join(file), text).map_err(|e| e.to_string())?;
+        }
+        let project = dir.display().to_string();
+        let mut panel = GatesPanelState::default();
+        panel.refresh(&project);
+        let report = panel.report.clone().ok_or("no report")?;
+        let id = assembly_id(&report["assemblies"][0]).to_string();
+        assert_eq!(id, "head");
+        assert_eq!(report["limits"]["limits"][0]["limit"], "max_weight_g");
+        panel.run_gate(&project, &id, "geometry_ready", "");
+        assert_eq!(panel.error, None);
+        let report = panel.report.clone().ok_or("no report after the run")?;
+        let gate = &report["assemblies"][0]["gates"][0];
+        assert_eq!(gate["state"], "fail");
+        assert!(build_gate_tooltip(gate).contains("shade.stl"));
+        std::fs::remove_dir_all(&root).map_err(|e| e.to_string())
+    }
 }

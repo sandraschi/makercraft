@@ -206,7 +206,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
         let param = |p: char| words.iter().find(|(k, _)| *k == p).map(|(_, v)| *v);
         let g_codes = codes(&words, 'G');
         let m_codes = codes(&words, 'M');
-        let has_axes = words.iter().any(|(k, _)| matches!(k, 'X' | 'Y' | 'Z'));
+        let has_axes = words.iter().any(|(k, _)| matches!(k, 'X'..='Z'));
 
         // Modes take effect before the move on the same line, wherever they stand.
         let mut moves: Vec<i64> = Vec::new();

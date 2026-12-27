@@ -85,7 +85,7 @@ pub struct BuildSpec {
     pub summary: String,
     /// Assembly ids in build order. Each has a file `assemblies/<id>.toml`.
     pub assemblies: Vec<String>,
-    /// What the finished thing must stay within. Recorded, not checked by a gate yet.
+    /// What the finished thing must stay within. Judged by [`crate::limits_check`].
     pub limits: Limits,
 }
 
@@ -255,6 +255,20 @@ pub struct Build {
 }
 
 impl Build {
+    /// An error when an assembly file could not be read, for anything that has to know every part.
+    pub fn all_assemblies(&self) -> Result<(), String> {
+        if self.assemblies.len() == self.spec.assemblies.len() {
+            return Ok(());
+        }
+        let unread: Vec<&str> = self
+            .problems
+            .iter()
+            .filter(|p| p.starts_with("assembly "))
+            .map(String::as_str)
+            .collect();
+        Err(unread.join("; "))
+    }
+
     /// Totals per process, only for processes that occur, in a fixed order.
     #[must_use]
     pub fn totals(&self) -> Vec<ProcessTotal> {

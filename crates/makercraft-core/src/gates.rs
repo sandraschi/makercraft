@@ -20,15 +20,17 @@
 use crate::builds::{Assembly, Build, Process, JOURNAL_DIR};
 use crate::device_bench::read_bring_up_records;
 use crate::dxf::parse_dxf;
+use crate::journal::append_line;
 use crate::metrology::{check_batch_readiness, read_measurements};
 use crate::packs::{is_confined, Pack};
+use crate::plate_slicing::{is_plate_output, plates_for, PLATES_FILE};
 use crate::project::mesh_topology;
 use crate::slicer::parse_sliced_gcode_meta;
 use crate::{find_profile, parse_stl, MachineProfile, MakerEngine};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 /// File name of the gate history inside the build's `journal/` folder.
@@ -128,6 +130,10 @@ pub struct GateRecord {
     pub outcome: GateOutcome,
     /// SHA-256 of every file the run looked at, by path relative to the build folder.
     pub inputs: BTreeMap<String, String>,
+    /// SHA-256 of generated files the run judged, such as G-code. They are found by the check, so
+    /// they are kept apart from `inputs`. A change makes the record stale too.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub judged: BTreeMap<String, String>,
     /// For each earlier gate of the assembly, the `seq` of its latest record at run time.
     #[serde(default)]
     pub upstream: BTreeMap<String, u64>,
@@ -350,6 +356,19 @@ fn input_drift(root: &Path, rec: &GateRecord, wanted: &[String]) -> Option<Strin
             Err(_) => return Some(format!("{rel} is missing or unreadable")),
             Ok(h) if rec.inputs.get(rel) != Some(&h) => return Some(format!("{rel} has changed")),
             Ok(_) => {}
+        }
+    }
+    if rec.gate == GateId::Sliced && rec.outcome == GateOutcome::Pass && rec.judged.is_empty() {
+        return Some("recorded before the G-code was kept track of".to_string());
+    }
+    for (rel, then) in &rec.judged {
+        if confined(root, rel)
+            .and_then(|p| sha256_file(&p))
+            .ok()
+            .as_ref()
+            != Some(then)
+        {
+            return Some(format!("{rel} has changed or is missing"));
         }
     }
     None
@@ -742,10 +761,17 @@ fn check_toolpath_safe(root: &Path, assembly: &Assembly, profile: &MachineProfil
 }
 
 /// `sliced`: every `Process::Print` STL has a corresponding sliced G-code file under
-/// `gcode/<stem>.gcode` or `plates/<stem>.gcode` (or `gcode/<assembly>.gcode`), parses with
+/// `gcode/<stem>.gcode` or `plates/<stem>.gcode` (or `gcode/<assembly>.gcode`), or all its pieces
+/// are on the plates recorded by [`crate::plate_slicing`]; every file parses with
 /// non-empty lines, and passes [`MakerEngine::lint_gcode_with_profile`]. Missing G-code makes
 /// the gate inconclusive, never a pass.
-fn check_sliced(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> Finding {
+///
+/// The second value names the files that were judged.
+fn check_sliced(
+    root: &Path,
+    assembly: &Assembly,
+    profile: &MachineProfile,
+) -> (Finding, Vec<String>) {
     let mut fail = false;
     let mut unknown = false;
     let mut detail = Vec::new();
@@ -755,11 +781,36 @@ fn check_sliced(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> F
         .filter(|p| p.process == Process::Print)
         .filter_map(|p| p.source.as_deref())
         .collect();
+    let mut files: BTreeMap<String, PathBuf> = BTreeMap::new();
+    let mut by_plates = false;
     for rel in sources {
         let stem = Path::new(rel)
             .file_stem()
             .and_then(|s| s.to_str())
             .unwrap_or("");
+        // The record of `slicer plates` comes first. A part that is on it must be right there.
+        let qty = assembly
+            .parts
+            .iter()
+            .filter(|p| p.process == Process::Print && p.source.as_deref() == Some(rel))
+            .fold(0_u32, |sum, p| sum.saturating_add(p.qty));
+        match plates_for(root, rel, qty) {
+            Ok(Some(on)) => {
+                detail.push(format!("{rel}: {qty} on {}", on.join(", ")));
+                by_plates = true;
+                files.extend(on.into_iter().map(|f| {
+                    let path = root.join(&f);
+                    (f, path)
+                }));
+                continue;
+            }
+            Ok(None) => {}
+            Err(e) => {
+                fail = true;
+                detail.push(e);
+                continue;
+            }
+        }
         let candidates = [
             format!("gcode/{stem}.gcode"),
             format!("plates/{stem}.gcode"),
@@ -767,15 +818,22 @@ fn check_sliced(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> F
         ];
         let found = candidates.iter().find_map(|cand| {
             let p = confined(root, cand).ok()?;
-            p.is_file().then_some((cand.clone(), p))
+            (p.is_file() && !is_plate_output(root, cand)).then_some((cand.clone(), p))
         });
         let Some((gcode_rel, gcode_path)) = found else {
             unknown = true;
             detail.push(format!(
-                "{rel}: no sliced G-code found (expected gcode/{stem}.gcode or plates/{stem}.gcode)"
+                "{rel}: no sliced G-code found (expected gcode/{stem}.gcode, plates/{stem}.gcode or a run of slicer plates)"
             ));
             continue;
         };
+        files.insert(gcode_rel, gcode_path);
+    }
+    let mut judged: Vec<String> = files.keys().cloned().collect();
+    if by_plates {
+        judged.push(PLATES_FILE.to_string());
+    }
+    for (gcode_rel, gcode_path) in files {
         match std::fs::read_to_string(&gcode_path) {
             Err(e) => {
                 fail = true;
@@ -821,7 +879,7 @@ fn check_sliced(root: &Path, assembly: &Assembly, profile: &MachineProfile) -> F
     } else {
         GateOutcome::Pass
     };
-    Finding { outcome, detail }
+    (Finding { outcome, detail }, judged)
 }
 
 /// `fits`: enforces the E8 "one before many" rule for printed parts with `qty > 1` and verifies
@@ -1017,6 +1075,7 @@ pub fn run_gate_with_profile(
     }
 
     let machine = resolve_gate_profile(gate, profile)?;
+    let mut judged_files = Vec::new();
     let mut finding = match gate {
         GateId::GeometryReady => check_geometry(root, asm),
         GateId::Printable => {
@@ -1031,7 +1090,9 @@ pub fn run_gate_with_profile(
                 .as_ref()
                 .cloned()
                 .unwrap_or_else(MachineProfile::default_printer);
-            check_sliced(root, asm, &prof)
+            let (finding, files) = check_sliced(root, asm, &prof);
+            judged_files = files;
+            finding
         }
         GateId::ToolpathSafe => {
             let prof = machine
@@ -1057,6 +1118,19 @@ pub fn run_gate_with_profile(
         }
     }
 
+    let mut judged = BTreeMap::new();
+    for rel in judged_files {
+        match confined(root, &rel).and_then(|p| sha256_file(&p)) {
+            Ok(hash) => {
+                judged.insert(rel, hash);
+            }
+            Err(e) => {
+                finding.outcome = GateOutcome::Fail;
+                finding.detail.push(format!("{rel}: {e}"));
+            }
+        }
+    }
+
     let seq = records.iter().map(|r| r.seq).max().unwrap_or(0) + 1;
     let record = GateRecord {
         seq,
@@ -1065,6 +1139,7 @@ pub fn run_gate_with_profile(
         gate,
         outcome: finding.outcome,
         inputs,
+        judged,
         upstream,
         checker: checker_name(gate, machine.as_ref()),
         detail: finding.detail,
@@ -1075,17 +1150,8 @@ pub fn run_gate_with_profile(
 
 /// The only writer of the history. Private on purpose: callers cannot hand it an outcome.
 fn append_record(root: &Path, record: &GateRecord) -> Result<(), GateError> {
-    let dir = root.join(JOURNAL_DIR);
-    std::fs::create_dir_all(&dir).map_err(|e| GateError::Io(e.to_string()))?;
-    let mut line = serde_json::to_string(record).map_err(|e| GateError::Io(e.to_string()))?;
-    line.push('\n');
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(history_path(root))
-        .map_err(|e| GateError::Io(e.to_string()))?;
-    file.write_all(line.as_bytes())
-        .map_err(|e| GateError::Io(e.to_string()))
+    let line = serde_json::to_string(record).map_err(|e| GateError::Io(e.to_string()))?;
+    append_line(&history_path(root), &line).map_err(|e| GateError::Io(e.to_string()))
 }
 
 /// `build.gates`: gate state of one build.
@@ -1096,6 +1162,7 @@ pub fn report_json(dir: &str, id: &str) -> serde_json::Value {
             "id": pack.manifest.id,
             "assemblies": report.assemblies,
             "problems": report.problems,
+            "limits": crate::limits_check::check_limits(pack, build),
         }),
         Err(e) => serde_json::json!({"error": e.to_string()}),
     })

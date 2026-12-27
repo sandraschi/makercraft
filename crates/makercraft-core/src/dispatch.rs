@@ -463,6 +463,15 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
         Command::BenchDecodeSpi { sck, mosi, cs } => {
             bench_dsp::decode_spi_json(&sck, &mosi, cs.as_deref())
         }
+        Command::BenchDecodeI2c { params } => i2c::decode_i2c_json(&params),
+        Command::BuildLimits {
+            dir,
+            id,
+            measured,
+            confirm,
+        } => limits_check::limits_json(&dir, &id, &measured, confirm),
+        Command::GeometryRegenerateAudit { params } => regen_audit::regenerate_audit_json(&params),
+        Command::SlicerPlates { params } => plate_slicing::plates_json(&params),
         Command::BenchExportVcd {
             channels,
             sample_rate_hz,

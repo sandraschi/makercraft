@@ -5,7 +5,7 @@
 use crate::*;
 
 /// How many tools the MCP server offers. A test in makercraft-mcp holds it to `tools/list`.
-pub const MCP_TOOL_COUNT: usize = 81;
+pub const MCP_TOOL_COUNT: usize = 85;
 
 /// Canonical string IDs exposed over MCP `tools/list` and the CLI.
 pub const CMD_STATUS: &str = "status";
@@ -382,6 +382,25 @@ pub enum Command {
         sck: Vec<u8>,
         mosi: Vec<u8>,
         cs: Option<Vec<u8>>,
+    },
+    /// Decode I2C transfers from SCL and SDA, as samples or from a VCD file (E7).
+    BenchDecodeI2c {
+        params: Box<i2c::I2cParams>,
+    },
+    /// Judge the `[limits]` of a build; measured values are recorded first (E15).
+    BuildLimits {
+        dir: String,
+        id: String,
+        measured: limits_check::Measured,
+        confirm: bool,
+    },
+    /// Regenerate geometry, compare and check every output, run its gates again (E2).
+    GeometryRegenerateAudit {
+        params: Box<regen_audit::RegenAuditParams>,
+    },
+    /// Slice a project plate by plate and check every G-code file (E3).
+    SlicerPlates {
+        params: Box<plate_slicing::PlateParams>,
     },
     /// Export multi-channel digital logic captures to IEEE 1364 VCD (E7).
     BenchExportVcd {

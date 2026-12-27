@@ -1,5 +1,23 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-27 - Hardened MCP host on `craft-biz` + `craft-mcp-connect`
+
+- **Changed: `makercraft-mcp` now runs on `craft-biz` + `craft-mcp-connect` (`77987aa`)** via
+  `crates/makercraft-mcp/src/mcp_host.rs`, keeping the 8 MB Windows main-thread stack wrapper and
+  purely synchronous execution (no Tokio runtime, `reqwest::blocking`-safe).
+- **Added: MCP annotations on all 85 tools** (`ReadOnly`, `Edits`, `Files`), exact 85-tool
+  default Full mode manifest parity (`makercraft_dashboard` last), `--compact` Core mode (13 tools:
+  4 meta-tools + 9 core tools), `--all-tools`, `--structured`, `--param-check <off|warn|strict>`,
+  `--allow-path` / `--require-allow-path` path confinement, `makercraft://status` resource,
+  `makercraft://skill/{name}` + `makercraft://workflow/{id}` templates, `resources/subscribe`
+  revision tracking, workflow prompts (`print-preflight`, `cnc-setup`, `bench-debug`), and
+  `completion/complete`.
+- **Added: loopback Streamable HTTP (`--http`, `--http-info-file`, `--http-token-file`)** and
+  `makercraft-mcp mcp setup [--dry-run] [--client ...] [--force] [--remove]`.
+- **Checked:** 391 workspace tests, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`
+  on Rust 1.100.1 and 1.101.0, plus live stdio (Full + `--compact` + `--structured` + strict param
+  check), Streamable HTTP (401/403/200/204), and `mcp setup --dry-run` probes.
+
 ## 2026-12-27 - Slicing plate by plate, regenerate and audit, limits check, I2C decode
 
 - **Added: `slicer plates`** (`slicer_plates`). Takes the quantities from the build manifest or the

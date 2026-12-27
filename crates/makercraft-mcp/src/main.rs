@@ -15,22 +15,72 @@
 // The tool catalog is one `json!` array; with 40 entries it passes the default expansion depth.
 #![recursion_limit = "256"]
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
+use craft_biz::mcp::ParamCheck;
+use craft_biz::mcp_setup::{run_setup, ClientKind, ServerEntry, SetupOptions};
 use makercraft_core::{dispatch, Command};
 use serde_json::{json, Value};
-use std::io::{BufRead, Write as _};
+use std::path::PathBuf;
 
 mod mcp_app;
+mod mcp_host;
 mod tools_ext;
 
 #[derive(Parser, Debug)]
 #[command(
     name = "makercraft-mcp",
-    about = "MakerCraft Digital Fabrication Bench (CLI + MCP stdio)"
+    about = "MakerCraft Digital Fabrication Bench (CLI + MCP stdio / HTTP)",
+    version = env!("CARGO_PKG_VERSION")
 )]
 struct Cli {
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
+    /// Compact Core tool mode (13 tools: 4 meta-tools + 9 core tools; cuts token cost)
+    #[arg(long, global = true)]
+    compact: bool,
+    /// List all 85 tools explicitly (overrides MAKERCRAFT_MCP_COMPACT)
+    #[arg(long, global = true)]
+    all_tools: bool,
+    /// Include structuredContent on every tool reply (for programmatic clients)
+    #[arg(long, global = true)]
+    structured: bool,
+    /// Argument validation level: off (default), warn, or strict
+    #[arg(long, global = true, default_value = "off")]
+    param_check: String,
+    /// Allow MCP file tools to reach DIR (repeatable)
+    #[arg(long = "allow-path", global = true)]
+    allow_paths: Vec<PathBuf>,
+    /// Fail at startup if no usable --allow-path is given
+    #[arg(long, global = true)]
+    require_allow_path: bool,
+    /// Serve MCP Streamable HTTP on loopback HOST:PORT (e.g. 127.0.0.1:8765)
+    #[arg(long, global = true)]
+    http: Option<String>,
+    /// Write Streamable HTTP {url, token, pid} metadata JSON to PATH (required for generated tokens)
+    #[arg(long, global = true)]
+    http_info_file: Option<PathBuf>,
+    /// Read explicit Streamable HTTP Bearer token from PATH (or set MAKERCRAFT_MCP_TOKEN)
+    #[arg(long, global = true)]
+    http_token_file: Option<PathBuf>,
+}
+
+#[derive(Subcommand, Debug)]
+enum McpAction {
+    /// Atomically configure installed AI clients (Antigravity, Claude, Cursor, OpenCode, Codex, ...)
+    Setup {
+        /// Preview changes without writing any client config file
+        #[arg(long)]
+        dry_run: bool,
+        /// Target only one client (antigravity, claude-desktop, claude-code, cursor, opencode, codex, gemini, windsurf, vscode, copilot, zed)
+        #[arg(long)]
+        client: Option<String>,
+        /// Overwrite existing custom entries
+        #[arg(long)]
+        force: bool,
+        /// Remove managed MakerCraft entries instead of adding them
+        #[arg(long)]
+        remove: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -332,8 +382,11 @@ enum Commands {
         #[command(subcommand)]
         action: JobsAction,
     },
-    /// Run the MCP 2026-07-28 stdio server (stdout = pure JSON-RPC)
-    Mcp,
+    /// Run the MCP 2026-07-28 server (stdio or --http) or `mcp setup` to configure AI clients
+    Mcp {
+        #[command(subcommand)]
+        action: Option<McpAction>,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -968,10 +1021,9 @@ fn content_text(result: &Value) -> String {
         .to_string()
 }
 
-/// Pure call so tests exercise it without pipes. Accepts `gcode.lint`
-/// and `gcode_lint` spellings (strict hosts reject `.` in tool names).
+/// Pure raw tool dispatch returning the underlying JSON value without the MCP content wrapper.
 #[must_use]
-pub fn call_tool(name: &str, args: &Value) -> Value {
+pub(crate) fn call_tool_value(name: &str, args: &Value) -> Value {
     let profile = {
         let p = arg_str(args, "profile");
         if p.is_empty() {
@@ -980,7 +1032,7 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
             p
         }
     };
-    let value = match name {
+    match name {
         "status" => run(Command::Status),
         "printer_status" | "printer.status" => run(Command::PrinterStatus),
         "cnc_status" | "cnc.status" => run(Command::CncStatus),
@@ -1494,139 +1546,84 @@ pub fn call_tool(name: &str, args: &Value) -> Value {
         }
         other => tools_ext::call(other, args)
             .unwrap_or_else(|| json!({"error": format!("unknown tool: {other}")})),
-    };
+    }
+}
+
+/// Pure call so tests exercise it without pipes. Accepts `gcode.lint`
+/// and `gcode_lint` spellings (strict hosts reject `.` in tool names).
+#[must_use]
+pub fn call_tool(name: &str, args: &Value) -> Value {
+    let value = call_tool_value(name, args);
     let text = serde_json::to_string_pretty(&value)
         .unwrap_or_else(|e| format!("{{\"error\":\"encode: {e}\"}}"));
     json!({"content": [{"type": "text", "text": text}]})
 }
 
-/// Newest MCP revision this server speaks.
-const PROTOCOL_VERSION: &str = "2026-07-28";
-/// Revisions this server can answer in. On `initialize` the client's requested version is
-/// echoed when listed, else [`PROTOCOL_VERSION`] (MCP version negotiation, as in devcraft).
-/// Claude Code rejected a fixed 2026-07-28 reply ("protocol version is not supported"), BUG-098.
-const SUPPORTED_PROTOCOL_VERSIONS: &[&str] = &[
-    PROTOCOL_VERSION,
-    "2025-11-25",
-    "2025-06-18",
-    "2025-03-26",
-    "2024-11-05",
-];
-
-fn negotiate_protocol(params: Option<&serde_json::Value>) -> &'static str {
-    let asked = params
-        .and_then(|p| p.get("protocolVersion"))
-        .and_then(serde_json::Value::as_str);
-    SUPPORTED_PROTOCOL_VERSIONS
-        .iter()
-        .copied()
-        .find(|v| Some(*v) == asked)
-        .unwrap_or(PROTOCOL_VERSION)
+fn build_mcp_config(cli: &Cli) -> Result<mcp_host::McpRunConfig, String> {
+    let param_check = ParamCheck::parse(&cli.param_check)?;
+    Ok(mcp_host::McpRunConfig {
+        compact: cli.compact,
+        all_tools: cli.all_tools,
+        structured: cli.structured,
+        param_check,
+        allow_paths: cli.allow_paths.clone(),
+        require_allow_path: cli.require_allow_path,
+        http_bind: cli.http.clone(),
+        http_info_file: cli.http_info_file.clone(),
+        http_token_file: cli.http_token_file.clone(),
+    })
 }
 
-/// Minimal MCP 2026-07-28 server over stdio. Same `dispatch` as the CLI.
-fn run_mcp_stdio() {
-    eprintln!("makercraft-mcp: MCP server listening on stdio");
-    let stdin = std::io::stdin();
-    let mut out = std::io::stdout();
-    for line in stdin.lock().lines() {
-        let line = match line {
-            Ok(line) => line,
-            Err(_) => break,
-        };
-        if line.trim().is_empty() {
-            continue;
-        }
-        let req: Value = match serde_json::from_str(&line) {
-            Ok(value) => value,
-            Err(e) => {
-                let resp = json!({
-                    "jsonrpc": "2.0",
-                    "id": Value::Null,
-                    "error": {"code": -32700, "message": format!("parse error: {e}")}
-                });
-                if let Ok(text) = serde_json::to_string(&resp) {
-                    let _ = writeln!(out, "{text}");
-                    let _ = out.flush();
-                }
-                continue;
-            }
-        };
-        let id = req.get("id").cloned().unwrap_or(Value::Null);
-        let method = req.get("method").and_then(|m| m.as_str()).unwrap_or("");
-        let is_notification = req.get("id").is_none();
-
-        let result: Option<Value> = match method {
-            "initialize" => Some(json!({
-                "protocolVersion": negotiate_protocol(req.get("params")),
-                "capabilities": {
-                    "tools": {},
-                    "resources": { "listChanged": false }
-                },
-                "serverInfo": {"name": "makercraft-mcp", "version": env!("CARGO_PKG_VERSION")},
+fn run_mcp_setup(
+    dry_run: bool,
+    client: Option<String>,
+    force: bool,
+    remove: bool,
+    compact: bool,
+) -> Result<(), String> {
+    let filter = match client {
+        Some(ref c) => Some(ClientKind::parse(c)?),
+        None => None,
+    };
+    let exe = std::env::current_exe()
+        .map(|p| craft_biz::confine::plain(p).display().to_string())
+        .unwrap_or_else(|_| "makercraft-mcp".to_string());
+    let mut args = vec!["mcp".to_string()];
+    if compact {
+        args.push("--compact".to_string());
+    }
+    let entry = ServerEntry {
+        server_name: "makercraft".to_string(),
+        command: exe,
+        args,
+    };
+    let opts = SetupOptions {
+        dry_run,
+        force,
+        remove,
+    };
+    let mut report = Vec::new();
+    for res in run_setup(&entry, filter, &opts) {
+        match res {
+            Ok(out) => report.push(json!({
+                "server": entry.server_name,
+                "client": out.client,
+                "config_path": out.config_path,
+                "action": out.action,
+                "detail": out.detail,
             })),
-            "tools/list" => Some(tools_list()),
-            "tools/call" => {
-                let params = req.get("params").cloned().unwrap_or(json!({}));
-                let tool_name = params.get("name").and_then(|n| n.as_str()).unwrap_or("");
-                let tool_args = params.get("arguments").cloned().unwrap_or(json!({}));
-                if tool_name == mcp_app::TOOL_NAME {
-                    Some(mcp_app::call_dashboard())
-                } else {
-                    Some(call_tool(tool_name, &tool_args))
-                }
-            }
-            "resources/list" => Some(resources_list()),
-            "resources/read" => {
-                let params = req.get("params").cloned().unwrap_or(json!({}));
-                let uri = params.get("uri").and_then(|u| u.as_str()).unwrap_or("");
-                match resources_read(uri) {
-                    Ok(v) => Some(v),
-                    Err((code, msg)) => {
-                        if !is_notification {
-                            let resp = json!({
-                                "jsonrpc": "2.0",
-                                "id": id,
-                                "error": {"code": code, "message": msg}
-                            });
-                            if let Ok(text) = serde_json::to_string(&resp) {
-                                let _ = writeln!(out, "{text}");
-                                let _ = out.flush();
-                            }
-                        }
-                        continue;
-                    }
-                }
-            }
-            "ping" => Some(json!({})),
-            _ => {
-                if is_notification {
-                    None
-                } else {
-                    let resp = json!({
-                        "jsonrpc": "2.0",
-                        "id": id,
-                        "error": {"code": -32601, "message": format!("unknown method: {method}")}
-                    });
-                    if let Ok(text) = serde_json::to_string(&resp) {
-                        let _ = writeln!(out, "{text}");
-                        let _ = out.flush();
-                    }
-                    continue;
-                }
-            }
-        };
-
-        if is_notification {
-            continue;
-        }
-        let body = result.unwrap_or(json!({}));
-        let resp = json!({"jsonrpc": "2.0", "id": id, "result": body});
-        if let Ok(text) = serde_json::to_string(&resp) {
-            let _ = writeln!(out, "{text}");
-            let _ = out.flush();
+            Err(err) => report.push(json!({
+                "server": entry.server_name,
+                "error": err,
+            })),
         }
     }
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&json!({ "dry_run": dry_run, "results": report }))
+            .unwrap_or_default()
+    );
+    Ok(())
 }
 
 /// Live calls use sync I/O with timeouts (GUI-paint safe), so this binary
@@ -1650,7 +1647,52 @@ fn main() {
 #[inline(never)]
 fn run_cli() {
     let cli = Cli::parse();
-    match cli.command {
+    if cli.http.is_some() {
+        if !matches!(cli.command, None | Some(Commands::Mcp { action: None })) {
+            eprintln!(
+                "--http cannot be combined with a CLI subcommand (use `makercraft-mcp mcp --http ...` or omit the subcommand)"
+            );
+            std::process::exit(2);
+        }
+        if let Err(e) = build_mcp_config(&cli).and_then(mcp_host::run_mcp) {
+            eprintln!("{e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    if let Some(Commands::Mcp { action }) = &cli.command {
+        match action {
+            Some(McpAction::Setup {
+                dry_run,
+                client,
+                force,
+                remove,
+            }) => {
+                if let Err(e) =
+                    run_mcp_setup(*dry_run, client.clone(), *force, *remove, cli.compact)
+                {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            }
+            None => {
+                if let Err(e) = build_mcp_config(&cli).and_then(mcp_host::run_mcp) {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        return;
+    }
+
+    let Some(command) = cli.command else {
+        let _ = Cli::command().print_help();
+        eprintln!();
+        std::process::exit(2);
+    };
+
+    match command {
         Commands::Status => show(&run(Command::Status)),
         Commands::PrinterStatus => show(&run(Command::PrinterStatus)),
         Commands::CncStatus => show(&run(Command::CncStatus)),
@@ -2225,7 +2267,7 @@ fn run_cli() {
                 confirm,
             })),
         },
-        Commands::Mcp => run_mcp_stdio(),
+        Commands::Mcp { .. } => {}
     }
 }
 
@@ -2583,13 +2625,44 @@ mod tests {
 #[cfg(test)]
 mod bug098_negotiate_tests {
     use super::*;
+    use craft_biz::confine::Confinement;
+    use craft_biz::mcp::{Server, ServerOptions, PROTOCOL_VERSION};
 
     #[test]
-    fn initialize_echoes_a_supported_client_version() {
-        let p = |v: &str| serde_json::json!({ "protocolVersion": v });
-        assert_eq!(negotiate_protocol(Some(&p("2024-11-05"))), "2024-11-05");
-        assert_eq!(negotiate_protocol(Some(&p("2025-06-18"))), "2025-06-18");
-        assert_eq!(negotiate_protocol(Some(&p("1999-01-01"))), PROTOCOL_VERSION);
-        assert_eq!(negotiate_protocol(None), PROTOCOL_VERSION);
+    fn initialize_echoes_a_supported_client_version() -> Result<(), String> {
+        let mut srv = Server::new(
+            mcp_host::MakerCraftHost::new(Confinement::unrestricted()),
+            ServerOptions::default(),
+        );
+        let ask =
+            |srv: &mut Server<mcp_host::MakerCraftHost>, params: Value| -> Result<String, String> {
+                let req = json!({
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": params
+                });
+                let resp = srv
+                    .handle_value(&req)
+                    .ok_or("missing initialize response")?;
+                resp["result"]["protocolVersion"]
+                    .as_str()
+                    .map(str::to_string)
+                    .ok_or_else(|| "missing protocolVersion".to_string())
+            };
+        assert_eq!(
+            ask(&mut srv, json!({ "protocolVersion": "2024-11-05" }))?,
+            "2024-11-05"
+        );
+        assert_eq!(
+            ask(&mut srv, json!({ "protocolVersion": "2025-06-18" }))?,
+            "2025-06-18"
+        );
+        assert_eq!(
+            ask(&mut srv, json!({ "protocolVersion": "1999-01-01" }))?,
+            PROTOCOL_VERSION
+        );
+        assert_eq!(ask(&mut srv, json!({}))?, PROTOCOL_VERSION);
+        Ok(())
     }
 }

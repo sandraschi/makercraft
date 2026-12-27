@@ -8,6 +8,8 @@ authors.workspace = true
 [dependencies]
 makercraft-core = { path = "../makercraft-core" }
 makercraft-hal = { path = "../makercraft-hal" }
+craft-biz.workspace = true
+craft-mcp-connect.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

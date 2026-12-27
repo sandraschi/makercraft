@@ -878,12 +878,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-biz"
+version = "0.3.11"
+source = "git+https://github.com/sandraschi/craft-biz?rev=77987aa97cf5a4dc7d3ab3f161d831f000d252b4#77987aa97cf5a4dc7d3ab3f161d831f000d252b4"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
 name = "craft-biz-ui"
 version = "0.3.8"
 source = "git+https://github.com/sandraschi/craft-biz?rev=33fff49ac679554b821d962f32063973923b4d3d#33fff49ac679554b821d962f32063973923b4d3d"
 dependencies = [
  "craft-ai-ui",
- "craft-biz",
+ "craft-biz 0.3.8",
  "craft-i18n",
  "dejavu",
  "eframe",
@@ -942,6 +954,18 @@ dependencies = [
  "unicode-bidi",
  "windows-registry",
  "writeable",
+]
+
+[[package]]
+name = "craft-mcp-connect"
+version = "0.3.11"
+source = "git+https://github.com/sandraschi/craft-biz?rev=77987aa97cf5a4dc7d3ab3f161d831f000d252b4#77987aa97cf5a4dc7d3ab3f161d831f000d252b4"
+dependencies = [
+ "craft-biz 0.3.11",
+ "getrandom 0.4.3",
+ "hex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2669,6 +2693,8 @@ version = "0.4.0"
 dependencies = [
  "chrono",
  "clap",
+ "craft-biz 0.3.11",
+ "craft-mcp-connect",
  "makercraft-core",
  "makercraft-hal",
  "serde",

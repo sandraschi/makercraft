@@ -3,7 +3,7 @@
   "name": "makercraft",
   "display_name": "MakerCraft",
   "version": "__VERSION__",
-  "description": "MakerCraft MCP server (81 tools).",
+  "description": "MakerCraft MCP server (85 tools).",
   "author": {
     "name": "Sandra Schipal",
     "url": "https://github.com/sandraschi"
@@ -195,7 +195,7 @@
     },
     {
       "name": "gate_run",
-      "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (implemented: geometry_ready, printable, toolpath_safe). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable/toolpath_safe)"
+      "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (all but fabricated have one). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable, sliced and toolpath_safe)"
     },
     {
       "name": "geometry_sources",
@@ -215,7 +215,7 @@
     },
     {
       "name": "slicer_slice",
-      "description": "Plan (dry-run by default) or execute (confirm=true) slicing an STL with PrusaSlicer/OrcaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)"
+      "description": "Plan (dry-run by default) or execute (confirm=true) slicing one STL with the PrusaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)"
     },
     {
       "name": "metrology_record",
@@ -348,6 +348,22 @@
     {
       "name": "catalog_check",
       "description": "Check the loaded packs: what each kind must contain (numbered steps and a stated level in a how-to, the seven sections of a cookbook, purpose and check date of each reference link, a valid workflow, text contrast of at least 4.5 in a skin) and whether links between pages and packs lead anywhere. Web links are only listed unless online=true, which opens each address once (the address is all that is sent). A dead link is reported, never deleted. Read only. Args: dir, online"
+    },
+    {
+      "name": "bench_decode_i2c",
+      "description": "Decode I2C transfers from a VCD capture file (PulseView, GTKWave, bench_export_vcd) or from SCL and SDA samples: 7 and 10 bit addresses, read or write, acknowledge of every byte, repeated start, clock, a summary per device address, and what went wrong (no device answered, byte refused, lines swapped or not connected). Read only. Args: vcd_file with scl_channel and sda_channel (default SCL, SDA), or scl, sda (arrays of 0/1) and sample_rate_hz"
+    },
+    {
+      "name": "build_limits",
+      "description": "Is the finished thing within the [limits] of its build.toml (length, width, height, weight, runtime)? Only a measurement of the finished thing can pass a limit; the part files can show that a limit cannot be kept or is at risk. Measured values are appended to journal/limits.jsonl when confirm=true and go stale when a part changes. Read only without measured values. Args: dir, id, length_mm, width_mm, height_mm, weight_g, runtime_h, note, confirm"
+    },
+    {
+      "name": "geometry_regenerate_audit",
+      "description": "Regenerate geometry from a parametric source script and check the result in one command: which output files changed, size and volume before and after, closed mesh, fit on the printer, and geometry_ready and printable run again for every assembly that uses a changed file. Dry-run by default; confirm=true runs the generator. Args: dir, script, params (key->value), out_dir, profile (printer), confirm"
+    },
+    {
+      "name": "slicer_plates",
+      "description": "Slice a whole project plate by plate with PrusaSlicer: quantities from the build manifest or the parts list, parts packed for the printer profile, one STL and one G-code file per plate, print hours and filament per plate, every G-code file through the safety check, and plates/plates.json as the record the sliced gate reads. Dry-run by default (shows plates and commands); confirm=true writes and slices. Args: dir, profile, config (PrusaSlicer .ini inside the project), layer_height_mm, infill_pct, confirm"
     },
     {
       "name": "makercraft_dashboard",

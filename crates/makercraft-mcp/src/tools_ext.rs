@@ -4,9 +4,13 @@
 //! unknown.
 
 use makercraft_core::cam_mill::MillParams;
+use makercraft_core::i2c::I2cParams;
 use makercraft_core::laser_box::BoxParams;
 use makercraft_core::laser_job::LaserJobParams;
 use makercraft_core::laser_kerf::KerfMeasurement;
+use makercraft_core::limits_check::Measured;
+use makercraft_core::plate_slicing::PlateParams;
+use makercraft_core::regen_audit::RegenAuditParams;
 use makercraft_core::{dispatch, Command};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
@@ -121,6 +125,42 @@ pub fn specs() -> Vec<Value> {
             "description": "Check the loaded packs: what each kind must contain (numbered steps and a stated level in a how-to, the seven sections of a cookbook, purpose and check date of each reference link, a valid workflow, text contrast of at least 4.5 in a skin) and whether links between pages and packs lead anywhere. Web links are only listed unless online=true, which opens each address once (the address is all that is sent). A dead link is reported, never deleted. Read only. Args: dir, online",
             "inputSchema": obj(json!({"dir": string, "online": boolean}), &[]),
         }),
+        json!({
+            "name": "bench_decode_i2c",
+            "description": "Decode I2C transfers from a VCD capture file (PulseView, GTKWave, bench_export_vcd) or from SCL and SDA samples: 7 and 10 bit addresses, read or write, acknowledge of every byte, repeated start, clock, a summary per device address, and what went wrong (no device answered, byte refused, lines swapped or not connected). Read only. Args: vcd_file with scl_channel and sda_channel (default SCL, SDA), or scl, sda (arrays of 0/1) and sample_rate_hz",
+            "inputSchema": obj(json!({
+                "vcd_file": string, "scl_channel": string, "sda_channel": string,
+                "scl": {"type": "array", "items": {"type": "integer"}},
+                "sda": {"type": "array", "items": {"type": "integer"}},
+                "sample_rate_hz": num
+            }), &[]),
+        }),
+        json!({
+            "name": "build_limits",
+            "description": "Is the finished thing within the [limits] of its build.toml (length, width, height, weight, runtime)? Only a measurement of the finished thing can pass a limit; the part files can show that a limit cannot be kept or is at risk. Measured values are appended to journal/limits.jsonl when confirm=true and go stale when a part changes. Read only without measured values. Args: dir, id, length_mm, width_mm, height_mm, weight_g, runtime_h, note, confirm",
+            "inputSchema": obj(json!({
+                "dir": string, "id": string, "length_mm": num, "width_mm": num,
+                "height_mm": num, "weight_g": num, "runtime_h": num, "note": string,
+                "confirm": boolean
+            }), &[]),
+        }),
+        json!({
+            "name": "geometry_regenerate_audit",
+            "description": "Regenerate geometry from a parametric source script and check the result in one command: which output files changed, size and volume before and after, closed mesh, fit on the printer, and geometry_ready and printable run again for every assembly that uses a changed file. Dry-run by default; confirm=true runs the generator. Args: dir, script, params (key->value), out_dir, profile (printer), confirm",
+            "inputSchema": obj(json!({
+                "dir": string, "script": string,
+                "params": {"type": "object", "additionalProperties": {"type": "string"}},
+                "out_dir": string, "profile": string, "confirm": boolean
+            }), &["dir", "script"]),
+        }),
+        json!({
+            "name": "slicer_plates",
+            "description": "Slice a whole project plate by plate with PrusaSlicer: quantities from the build manifest or the parts list, parts packed for the printer profile, one STL and one G-code file per plate, print hours and filament per plate, every G-code file through the safety check, and plates/plates.json as the record the sliced gate reads. Dry-run by default (shows plates and commands); confirm=true writes and slices. Args: dir, profile, config (PrusaSlicer .ini inside the project), layer_height_mm, infill_pct, confirm",
+            "inputSchema": obj(json!({
+                "dir": string, "profile": string, "config": string, "layer_height_mm": num,
+                "infill_pct": {"type": "integer"}, "confirm": boolean
+            }), &["dir"]),
+        }),
     ]
 }
 
@@ -183,6 +223,29 @@ pub fn call(name: &str, args: &Value) -> Option<Value> {
             dir: text(args, "dir"),
             online: flag(args, "online"),
         }),
+        "bench_decode_i2c" | "bench.decode_i2c" => {
+            params::<I2cParams>(args).map(|p| Command::BenchDecodeI2c {
+                params: Box::new(p),
+            })
+        }
+        "build_limits" | "build.limits" => {
+            params::<Measured>(args).map(|measured| Command::BuildLimits {
+                dir: text(args, "dir"),
+                id: text(args, "id"),
+                measured,
+                confirm: flag(args, "confirm"),
+            })
+        }
+        "geometry_regenerate_audit" | "geometry.regenerate_audit" => {
+            params::<RegenAuditParams>(args).map(|p| Command::GeometryRegenerateAudit {
+                params: Box::new(p),
+            })
+        }
+        "slicer_plates" | "slicer.plates" => {
+            params::<PlateParams>(args).map(|p| Command::SlicerPlates {
+                params: Box::new(p),
+            })
+        }
         _ => return None,
     };
     Some(match command {

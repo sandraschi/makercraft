@@ -102,6 +102,60 @@ makercraft-mcp catalog check --online          # also opens each web address onc
   link is reported and stays in its file. What the kinds are: [PACKS.md](PACKS.md).
 - MCP: `catalog_list`, `catalog_search`, `catalog_check`.
 
+### Slicing a project plate by plate
+
+```powershell
+makercraft-mcp slicer plates path\to\project --profile prusa_mk4s            # plan: plates, parts, commands
+makercraft-mcp slicer plates path\to\project --profile prusa_mk4s --config slicer/mk4s.ini --confirm
+```
+
+- Needs PrusaSlicer. OrcaSlicer has another command line and is not supported here.
+- `--config` is a PrusaSlicer `.ini` inside the project, exported from your own printer setup. Without
+  it nozzle, filament, temperatures and start code are PrusaSlicer's defaults; only the bed and the
+  height come from the machine profile. Do not print such a file without looking at it.
+- Quantities come from the build manifest, else from the parts list, else one of each STL.
+- Writes `plates/plate_01.stl`, `gcode/plate_01.gcode` and so on, and `plates/plates.json`.
+- Parts that are not closed, do not fit, are missing or have no clear quantity are left out, named,
+  and make the result not ok. A build that cannot be read in full is not sliced at all.
+- Never writes over a file it did not write itself. After an edit by hand, move that file away first.
+- A run that was cut off can simply be repeated; files of unclear state are renamed to `*.kept`. Plates left from an earlier, larger run are removed,
+  unless they were changed since.
+- Hours are the slicer's own when it wrote them (`hours_from: slicer`).
+
+### Regenerate and audit
+
+```powershell
+makercraft-mcp geometry regenerate path\to\project cad/part.py --param height=30 --audit --confirm
+```
+
+- Lists every output as new, changed, unchanged or removed, with size and volume before and after.
+- `--profile` picks the printer the parts have to fit.
+- In a build, `geometry_ready` and `printable` run again for assemblies that use a changed file.
+- A Python script gets its packages from a `# /// script` block at its top or from a
+  `requirements.txt` next to it; `uv` downloads what is missing.
+
+### Limits of a build
+
+```powershell
+makercraft-mcp build limits --dir path\to\project                                  # judge
+makercraft-mcp build limits --dir path\to\project --weight-g 320 --runtime-h 9 --confirm   # record
+```
+
+- States: `pass`, `fail`, `at_risk`, `stale`, `unmeasured`. Parts alone can fail a limit or put it at
+  risk, never pass it. The printed weight is an estimate at 55 percent fill.
+- Measurements go to `journal/limits.jsonl` and count until a part or assembly file changes.
+
+### I2C decode
+
+```powershell
+makercraft-mcp bench i2c capture.vcd                       # channels SCL and SDA
+makercraft-mcp bench i2c capture.vcd --scl D0 --sda D1
+```
+
+- A level marked `x` (unknown) is reported and never counts as an acknowledge.
+- Reads VCD from PulseView, GTKWave or `bench_export_vcd`. Names a missing device, a refused byte,
+  swapped or unconnected lines and a capture that ends too early.
+
 ### StencilCraft documents (`.stencilcraft`)
 
 ```powershell
@@ -120,7 +174,7 @@ makercraft-mcp geometry regenerate path\to\project cad/label.stencilcraft --out-
 - Circles become polylines in the DXF, so drill from the original DXF, not from this one.
 - Not yet tried on the real plotter. Force and speed are set on its panel.
 
-## MCP `2026-07-28` Stdio Server (81 Tools)
+## MCP `2026-07-28` Stdio Server (85 Tools)
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.

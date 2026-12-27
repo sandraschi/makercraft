@@ -596,6 +596,16 @@ enum LaserAction {
 enum BenchAction {
     /// Probe cargo, rustup, elf2uf2-rs, picotool, probe-rs
     Probe,
+    /// Decode I2C transfers from a VCD capture file
+    I2c {
+        vcd_file: String,
+        /// Channel name of the clock line
+        #[arg(long, default_value = "SCL")]
+        scl: String,
+        /// Channel name of the data line
+        #[arg(long, default_value = "SDA")]
+        sda: String,
+    },
     /// Plan (dry-run) or execute (--confirm) Cargo firmware build
     FirmwareBuild {
         dir: String,
@@ -610,6 +620,21 @@ enum BenchAction {
 enum SlicerAction {
     /// Probe installed PrusaSlicer / OrcaSlicer CLIs
     Probe,
+    /// Slice a project plate by plate and check every G-code file (dry-run without --confirm)
+    Plates {
+        dir: String,
+        #[arg(long, default_value = "printer")]
+        profile: String,
+        /// PrusaSlicer config (.ini) inside the project
+        #[arg(long, default_value = "")]
+        config: String,
+        #[arg(long)]
+        layer_height_mm: Option<f64>,
+        #[arg(long)]
+        infill_pct: Option<u8>,
+        #[arg(long)]
+        confirm: bool,
+    },
     /// Pack all STLs in a project folder onto build plates
     Pack {
         dir: String,
@@ -643,6 +668,12 @@ enum GeometryAction {
         /// Optional key=value parameter overrides (may be repeated)
         #[arg(long = "param")]
         params: Vec<String>,
+        /// Compare and check every output afterwards, and run its geometry gates again
+        #[arg(long)]
+        audit: bool,
+        /// Printer profile for --audit
+        #[arg(long, default_value = "", requires = "audit")]
+        profile: String,
         /// Actually execute the external generator CLI (otherwise dry-run)
         #[arg(long)]
         confirm: bool,
@@ -671,6 +702,27 @@ enum BuildAction {
         dir: String,
         #[arg(long)]
         json: bool,
+    },
+    /// Judge the [limits] of a build; measured values are recorded with --confirm
+    Limits {
+        #[arg(default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+        #[arg(long)]
+        length_mm: Option<f64>,
+        #[arg(long)]
+        width_mm: Option<f64>,
+        #[arg(long)]
+        height_mm: Option<f64>,
+        #[arg(long)]
+        weight_g: Option<f64>,
+        #[arg(long)]
+        runtime_h: Option<f64>,
+        #[arg(long, default_value = "")]
+        note: String,
+        #[arg(long)]
+        confirm: bool,
     },
     /// Run one gate of one assembly and record what the check found
     GateRun {
@@ -826,12 +878,12 @@ pub fn tools_list() -> Value {
             {"name": "pack_read", "description": "Read one file of one data pack as text. The file path is relative to the pack and cannot leave it. Args: kind, id, file, dir (optional)", "inputSchema": {"type": "object", "properties": {"kind": {"type": "string"}, "id": {"type": "string"}, "file": {"type": "string"}, "dir": {"type": "string"}}, "required": ["kind", "id", "file"]}},
             {"name": "build_show", "description": "Show one build pack: status (design, first-article, built), assemblies with their parts (name, qty, process, source file, material), totals per process, and problems such as a missing source file or a status that no journal record backs. With no id the build is chosen when exactly one is loaded; otherwise the ids are listed. Args: dir (folder holding build packs, optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
         {"name": "build_gates", "description": "Gate state of one build, per assembly. Gates, in the order they must pass: geometry_ready, printable, sliced, toolpath_safe, fabricated, fits, bring_up; an assembly has only the gates its parts call for. Each gate is unrun, pass, fail, inconclusive or stale (a file it looked at changed, or an earlier gate was run again). Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
-        {"name": "gate_run", "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (implemented: geometry_ready, printable, toolpath_safe). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable/toolpath_safe)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "assembly": {"type": "string"}, "gate": {"type": "string"}, "profile": {"type": "string"}}, "required": ["assembly", "gate"]}},
+        {"name": "gate_run", "description": "Run one gate of one assembly and append the record to the build's journal/gates.jsonl. You cannot supply a result: the check runs and its finding is recorded, pass or fail. Refused, with nothing written, when an earlier gate is not passing, when the assembly has no such gate, or when no check exists for it yet (all but fabricated have one). Args: assembly, gate, dir (optional), id (optional), profile (optional machine profile for printable, sliced and toolpath_safe)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "assembly": {"type": "string"}, "gate": {"type": "string"}, "profile": {"type": "string"}}, "required": ["assembly", "gate"]}},
         {"name": "geometry_sources", "description": "Discover parametric geometry source scripts (cad/*.py, SolidCraft *.sc/*.solidcraft, *.cadcraft, *.stencilcraft) in a project folder, probe installed CAD/generator CLIs (uv, solidcraft-cli, cadcraft-cli, stencilcraft-cli), and report source-newer-than-output staleness. Read only. Args: dir", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}, "required": ["dir"]}},
         {"name": "geometry_regenerate", "description": "Plan (dry-run by default) or execute (confirm=true) geometry regeneration from a parametric source script (Python generator via uv, SolidCraft, CADCraft, or StencilCraft). A .stencilcraft source writes a DXF, or a Graphtec CE7000-130 plotter file when out_dir names a .plt file; files with kerf switched on are refused and nothing is sent to a machine. Refuses paths escaping dir. Args: dir, script, params (optional key->value object), out_dir (optional), confirm (optional bool, default false)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "script": {"type": "string"}, "params": {"type": "object", "additionalProperties": {"type": "string"}}, "out_dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["dir", "script"]}},
         {"name": "slicer_probe", "description": "Probe installed PrusaSlicer and OrcaSlicer CLIs on PATH and standard install locations. Read only.", "inputSchema": {"type": "object", "properties": {}}},
         {"name": "slicer_pack", "description": "Pack all STL parts in a hardware project folder onto 2D build plates for a target printer profile (allowing 90 deg XY rotation). Read only. Args: dir, profile (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}}, "required": ["dir"]}},
-        {"name": "slicer_slice", "description": "Plan (dry-run by default) or execute (confirm=true) slicing an STL with PrusaSlicer/OrcaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "stl": {"type": "string"}, "out_gcode": {"type": "string"}, "profile": {"type": "string"}, "layer_height_mm": {"type": "number"}, "infill_pct": {"type": "integer"}, "confirm": {"type": "boolean"}}, "required": ["dir", "stl", "out_gcode"]}},
+        {"name": "slicer_slice", "description": "Plan (dry-run by default) or execute (confirm=true) slicing one STL with the PrusaSlicer CLI, parse print time/filament, and safety-lint the output G-code. Args: dir, stl, out_gcode, profile (optional), layer_height_mm (optional), infill_pct (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "stl": {"type": "string"}, "out_gcode": {"type": "string"}, "profile": {"type": "string"}, "layer_height_mm": {"type": "number"}, "infill_pct": {"type": "integer"}, "confirm": {"type": "boolean"}}, "required": ["dir", "stl", "out_gcode"]}},
         {"name": "metrology_record", "description": "Append a measured-vs-nominal first-article metrology record to journal/metrology.jsonl (backs the one-before-many batch rule and hole-shrink hints). Args: dir, assembly, part, kind (hole_diameter|shaft_diameter|outer_dimension|slot_width|fit_check), nominal_mm, measured_mm, tolerance_mm (optional), printer (optional), material (optional), fits (optional bool), note (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "part": {"type": "string"}, "printer": {"type": "string"}, "material": {"type": "string"}, "kind": {"type": "string"}, "nominal_mm": {"type": "number"}, "measured_mm": {"type": "number"}, "tolerance_mm": {"type": "number"}, "fits": {"type": "boolean"}, "note": {"type": "string"}}, "required": ["dir", "assembly", "part", "kind", "nominal_mm", "measured_mm"]}},
         {"name": "metrology_report", "description": "Read recorded first-article measurements from journal/metrology.jsonl and compute per-printer/material XY hole-shrink compensation hints. Read only. Args: dir", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}, "required": ["dir"]}},
         {"name": "device_bench_probe", "description": "Probe embedded firmware/flash toolchain (cargo, rustup, elf2uf2-rs, picotool, probe-rs) on PATH. Read only.", "inputSchema": {"type": "object", "properties": {}}},
@@ -1938,6 +1990,29 @@ fn run_cli() {
                     print_gates(&out);
                 }
             }
+            BuildAction::Limits {
+                id,
+                dir,
+                length_mm,
+                width_mm,
+                height_mm,
+                weight_g,
+                runtime_h,
+                note,
+                confirm,
+            } => show(&run(Command::BuildLimits {
+                dir,
+                id,
+                measured: makercraft_core::limits_check::Measured {
+                    length_mm,
+                    width_mm,
+                    height_mm,
+                    weight_g,
+                    runtime_h,
+                    note,
+                },
+                confirm,
+            })),
             BuildAction::GateRun {
                 assembly,
                 gate,
@@ -2074,6 +2149,8 @@ fn run_cli() {
                 script,
                 out_dir,
                 params,
+                audit,
+                profile,
                 confirm,
             } => {
                 let mut map = std::collections::BTreeMap::new();
@@ -2081,6 +2158,19 @@ fn run_cli() {
                     if let Some((k, v)) = kv.split_once('=') {
                         map.insert(k.trim().to_string(), v.trim().to_string());
                     }
+                }
+                if audit {
+                    show(&run(Command::GeometryRegenerateAudit {
+                        params: Box::new(makercraft_core::regen_audit::RegenAuditParams {
+                            dir,
+                            script,
+                            params: map,
+                            out_dir,
+                            profile,
+                            confirm,
+                        }),
+                    }));
+                    return;
                 }
                 show(&run(Command::GeometryRegenerate {
                     dir,
@@ -2093,6 +2183,23 @@ fn run_cli() {
         },
         Commands::Slicer { action } => match action {
             SlicerAction::Probe => show(&run(Command::SlicerProbe)),
+            SlicerAction::Plates {
+                dir,
+                profile,
+                config,
+                layer_height_mm,
+                infill_pct,
+                confirm,
+            } => show(&run(Command::SlicerPlates {
+                params: Box::new(makercraft_core::plate_slicing::PlateParams {
+                    dir,
+                    profile,
+                    config,
+                    layer_height_mm,
+                    infill_pct,
+                    confirm,
+                }),
+            })),
             SlicerAction::Pack { dir, profile } => show(&run(Command::SlicerPack { dir, profile })),
         },
         Commands::Metrology { action } => match action {
@@ -2100,6 +2207,14 @@ fn run_cli() {
         },
         Commands::Bench { action } => match action {
             BenchAction::Probe => show(&run(Command::DeviceBenchProbe)),
+            BenchAction::I2c { vcd_file, scl, sda } => show(&run(Command::BenchDecodeI2c {
+                params: Box::new(makercraft_core::i2c::I2cParams {
+                    vcd_file,
+                    scl_channel: scl,
+                    sda_channel: sda,
+                    ..Default::default()
+                }),
+            })),
             BenchAction::FirmwareBuild {
                 dir,
                 firmware_dir,
@@ -2237,14 +2352,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn catalog_lists_eighteen_tools() {
+    fn catalog_lists_every_tool() {
         let catalog = tools_list();
         let tools = catalog
             .get("tools")
             .and_then(|t| t.as_array())
             .cloned()
             .unwrap_or_default();
-        assert_eq!(tools.len(), 81);
+        assert_eq!(tools.len(), makercraft_core::MCP_TOOL_COUNT);
     }
 
     #[test]
@@ -2313,6 +2428,10 @@ mod tests {
             "bench_decode_uart",
             "bench_decode_spi",
             "bench_export_vcd",
+            "bench_decode_i2c",
+            "build_limits",
+            "geometry_regenerate_audit",
+            "slicer_plates",
         ] {
             assert!(
                 tools.iter().any(|t| t["name"] == name),

@@ -22,24 +22,32 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+fn read(file: &str) -> Result<String, String> {
+    std::fs::read_to_string(root().join(file)).map_err(|e| format!("{file}: {e}"))
+}
+
 /// Name and description of every tool the server offers.
-fn tools() -> Vec<(String, String)> {
+fn tools() -> Result<Vec<(String, String)>, String> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_makercraft-mcp"))
         .arg("mcp")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
-        .expect("the server starts");
+        .map_err(|e| e.to_string())?;
     // Closing stdin at the end of this statement ends the server.
     child
         .stdin
         .take()
-        .expect("stdin is piped")
+        .ok_or("stdin is not piped")?
         .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\n")
-        .expect("the server reads");
-    let out = child.wait_with_output().expect("the server ends");
-    let reply: Value = serde_json::from_slice(&out.stdout).expect("one JSON reply");
-    let list = reply["result"]["tools"].as_array().expect("a tool list");
+        .map_err(|e| e.to_string())?;
+    let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    let reply: Value = serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())?;
+    let list = reply["result"]["tools"].as_array().ok_or("no tool list")?;
+    Ok(names_and_texts(list))
+}
+
+fn names_and_texts(list: &[Value]) -> Vec<(String, String)> {
     list.iter()
         .map(|t| {
             let text = |key: &str| t[key].as_str().unwrap_or_default().to_string();
@@ -69,16 +77,15 @@ fn counts(text: &str) -> Vec<(std::ops::Range<usize>, usize)> {
 }
 
 /// The manifest's `tools` array as text, from `[` to `]`.
-fn manifest_list(manifest: &str) -> std::ops::Range<usize> {
-    let start = manifest.find("\"tools\": [").expect("a tools array") + "\"tools\": ".len();
-    let end = manifest[start..].find("\n  ]").expect("its end") + start + "\n  ]".len();
-    start..end
+fn manifest_list(manifest: &str) -> Option<std::ops::Range<usize>> {
+    let start = manifest.find("\"tools\": [")? + "\"tools\": ".len();
+    let end = manifest[start..].find("\n  ]")? + start + "\n  ]".len();
+    Some(start..end)
 }
 
-fn update(tools: &[(String, String)]) {
+fn update(tools: &[(String, String)]) -> Result<(), String> {
     for file in FILES {
-        let path = root().join(file);
-        let mut text = std::fs::read_to_string(&path).expect(file);
+        let mut text = read(file)?;
         for (range, _) in counts(&text).into_iter().rev() {
             text.replace_range(range, &tools.len().to_string());
         }
@@ -94,18 +101,20 @@ fn update(tools: &[(String, String)]) {
                 })
                 .collect();
             let list = format!("[\n{}\n  ]", items.join(",\n"));
-            text.replace_range(manifest_list(&text), &list);
+            let at = manifest_list(&text).ok_or("no tools array in the manifest")?;
+            text.replace_range(at, &list);
         }
-        std::fs::write(&path, text).expect(file);
+        std::fs::write(root().join(file), text).map_err(|e| format!("{file}: {e}"))?;
     }
+    Ok(())
 }
 
 #[test]
-fn stated_tool_counts_and_the_manifest_match_the_server() {
-    let tools = tools();
+fn stated_tool_counts_and_the_manifest_match_the_server() -> Result<(), String> {
+    let tools = tools()?;
     assert!(tools.len() > 50, "only {} tools", tools.len());
     if std::env::var_os("MAKERCRAFT_WRITE_TOOL_LIST").is_some() {
-        update(&tools);
+        update(&tools)?;
     }
     assert_eq!(
         makercraft_core::MCP_TOOL_COUNT,
@@ -113,27 +122,20 @@ fn stated_tool_counts_and_the_manifest_match_the_server() {
         "set MCP_TOOL_COUNT in makercraft-core/src/command.rs"
     );
     for file in FILES {
-        let text = std::fs::read_to_string(root().join(file)).expect(file);
+        let text = read(file)?;
         let stated = counts(&text);
         assert!(!stated.is_empty(), "{file} states no tool count");
         for (_, n) in stated {
             assert_eq!(n, tools.len(), "{file}: see the top of this test file");
         }
     }
-    let manifest = std::fs::read_to_string(root().join("mcpb/manifest.json")).expect("manifest");
-    let manifest: Value = serde_json::from_str(&manifest).expect("valid JSON");
-    let listed: Vec<(String, String)> = manifest["tools"]
-        .as_array()
-        .expect("tools")
-        .iter()
-        .map(|t| {
-            let text = |key: &str| t[key].as_str().unwrap_or_default().to_string();
-            (text("name"), text("description"))
-        })
-        .collect();
+    let manifest = read("mcpb/manifest.json")?;
+    let manifest: Value = serde_json::from_str(&manifest).map_err(|e| e.to_string())?;
+    let listed = names_and_texts(manifest["tools"].as_array().ok_or("no tools array")?);
     assert!(
         listed == tools,
         "mcpb/manifest.json lists {} tools, or other texts: see the top of this test file",
         listed.len()
     );
+    Ok(())
 }

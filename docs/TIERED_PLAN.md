@@ -1,7 +1,7 @@
 # MakerCraft - Tiered Execution Plan
 
-**Parent Standard:** [`RUST_ARTCRAFT_STANDARD.md`](../../mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md)  
-**Menu Bar Standard:** [`CRAFT_MENU_BAR_STANDARD.md`](../../mcp-central-docs/standards/rust-artcraft/CRAFT_MENU_BAR_STANDARD.md)  
+**Parent Standard:** Rust ArtCraft Architecture Standard  
+**Menu Bar Standard:** ArtCraft Universal 8-Menu Bar Standard  
 **Architecture Model:** 4-Tier ArtCraft Incremental Delivery, then buildout tiers 13 to 17  
 **Status:** Active  
 **Last updated:** 2026-12-24

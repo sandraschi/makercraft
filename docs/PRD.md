@@ -91,7 +91,7 @@ G-code, never models.
 
 ## UI/UX Architecture & Menu Bar Standard
 
-In accordance with [`CRAFT_MENU_BAR_STANDARD.md`](../../mcp-central-docs/standards/rust-artcraft/CRAFT_MENU_BAR_STANDARD.md):
+In accordance with the ArtCraft universal 8-menu bar specification:
 - **Pattern 2 (Viewport-Centric Craft Workstation):** Persistent G-code / XY toolpath canvas and digital fabrication bench surrounded by machine monitors. Top quick button row acts as accelerators into the `View` menu. To add a new hardware monitor or tool:
   1. Register a visibility toggle in the `View` or `Window` menu.
   2. Add an entry in the sidebar Machine / Probe toolbox.

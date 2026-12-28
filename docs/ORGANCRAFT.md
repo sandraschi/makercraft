@@ -21,8 +21,8 @@ Each folder has the layout `project-inspect` expects: a BOM or cut-list CSV unde
 STLs under `stl/`, DXF/SVG drawings and a Rust firmware crate.
 
 ```powershell
-makercraft-mcp project-inspect D:\Dev\repos\organcraft\hardware\pedalboard
-makercraft-mcp project-inspect D:\Dev\repos\organcraft\hardware\clicker --profile printer --material petg
+makercraft-mcp project-inspect /path/to/organcraft/hardware/pedalboard
+makercraft-mcp project-inspect /path/to/organcraft/hardware/clicker --profile printer --material petg
 ```
 
 From an assistant, the same call is the MCP tool `project_inspect` with `dir`, `profile` and

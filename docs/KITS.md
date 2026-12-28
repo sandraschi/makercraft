@@ -1,7 +1,7 @@
 # Self-assembly kits (plywood, later metal) - subproject
 
 **Status:** plan v0.1, 2026-12-24. Docs only; no kit generator exists yet. Research basis:
-`mcp-central-docs/projects/makercraft/research/LASER_PLYWOOD_KITS.md`.
+the laser plywood kits research notes.
 
 ## What this is
 

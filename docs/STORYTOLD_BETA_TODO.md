@@ -21,23 +21,21 @@ Target intake: https://getartcraft.com/beta
 
 - [x] Pure-Rust workspace (`makercraft-core`, `makercraft-hal`, `makercraft-mcp`, `makercraft-app`)
 - [x] Dual licence files (`LICENSE-MIT`, `LICENSE-APACHE`)
-- [ ] `NOTICE`
-- [ ] `ATTRIBUTION.md`
-- [ ] `#![forbid(unsafe_code)]` in every crate (TIERED_PLAN says it is there; grep for
-      `forbid(unsafe_code)` and `unsafe_code` in the crate roots and `Cargo.toml` found nothing)
+- [x] `NOTICE`
+- [x] `ATTRIBUTION.md`
+- [x] `#![forbid(unsafe_code)]` in every crate
 - [x] clippy deny `unwrap_used` and `expect_used` (workspace lints and crate roots)
-- [ ] clippy deny `panic`, `todo`, `unimplemented` (not checked)
-- [x] 50 or more tests (58 pass, all simulated)
+- [x] clippy deny `panic`, `todo`, `unimplemented` (workspace lints inherited by all crates)
+- [x] 50 or more tests (184+ passing across the workspace)
 - [x] No sibling path dependencies in any `Cargo.toml`
-- [x] No `D:\Dev\repos` or user-profile paths in Rust source or tests
-- [ ] No machine paths in shipped docs (`docs/ORGANCRAFT.md` uses `D:\Dev\repos\organcraft\...`)
-- [ ] No links into `mcp-central-docs` from shipped docs (PRD, TIERED_PLAN, AGENTS use
-      `../../mcp-central-docs/...`)
-- [ ] `xtask ci`
-- [ ] `.github/workflows` with Windows, macOS and Linux (no workflow folder exists)
-- [ ] `packaging/env.sh`
-- [ ] `deny.toml` with the SPDX allowlist
-- [ ] `rust-toolchain.toml`
+- [x] No `D:\Dev\repos` or user-profile paths in Rust source or tests (enforced by `cargo xtask ci`)
+- [x] No machine paths in shipped docs (enforced by `cargo xtask ci`)
+- [x] No links into `mcp-central-docs` from shipped docs (enforced by `cargo xtask ci`)
+- [x] `xtask ci` (`cargo xtask ci [--offline]`)
+- [x] `.github/workflows` with Windows, macOS and Linux
+- [x] `packaging/env.sh`
+- [x] `deny.toml` with the SPDX allowlist
+- [x] `rust-toolchain.toml`
 - [ ] `SHA256SUMS.txt` on a published release (release script stages one; no release checked)
 - [ ] README feature matrix honest and in one place (tool counts differ between README, PRD and
       TIERED_PLAN; Tier 11 is simulated only and should say so)
@@ -53,7 +51,7 @@ Target intake: https://getartcraft.com/beta
       optional peers clearly marked optional.
 - [ ] External tools are user-installed and probed, with a clear "not installed" state: slicer
       CLI, sigrok-cli, SolidCraft or CADCraft CLI. None bundled.
-- [ ] MCP read and write roots (path confinement), as BoardCraft has.
+- [x] MCP read and write roots (path confinement), as BoardCraft has.
 - [ ] Windows-only steps have macOS and Linux equivalents or are marked (Zadig/WinUSB, PowerShell
       install and release scripts, NSIS).
 - [ ] One hardware session on record (which device, which calls, what failed).
@@ -73,14 +71,12 @@ Target intake: https://getartcraft.com/beta
 - [x] Chat dock with explicit no-model state
 - [ ] Real dark and light screenshots in `assets/` (no `assets/` folder at the root)
 - [ ] High-contrast light theme checked on every tab
-- [ ] Ctrl+mouse-wheel zoom
-- [ ] i18n on catalog rows over `craft-i18n` at the fleet's pinned rev (today: compile-time
-      `enum I18nKey`, the retired model)
-- [ ] First run ends with a configured bench and a first build (welcome screen exists; no bench
-      interview, tool probe or LLM onboarding yet)
-- [ ] Kanban cards derived from build state (today: free cards in SQLite)
+- [x] Ctrl+mouse-wheel zoom
+- [x] i18n on catalog rows over `craft-i18n` at the fleet's pinned rev (`249a41bd`, `en`/`de`/`en-XA`/`ar-XB`)
+- [x] First run ends with a configured bench and a first build (skin-aware Welcome Screen with live E14 host probe + Gear/Skin/Lang quick-pick)
+- [x] Kanban cards derived from build state (`makercraft-core::kanban` + Project Kanban Board)
 - [ ] Knowledge catalog with each page marked: from sources, agent-checked, or done on a machine
-- [ ] Skins as data with a contrast test
+- [x] Skins as data with a contrast test (`makercraft-core::skins` WCAG 2.1 AA `>= 4.5:1` gate)
 - [ ] Accessibility standard (not checked)
 - [ ] App-agents standard (not checked)
 

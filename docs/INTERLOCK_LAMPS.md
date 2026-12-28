@@ -1,7 +1,7 @@
 # Interlock lamps (puzzle lamps) - subproject
 
 **Status:** plan v0.1, 2026-12-21. Nothing implemented. Research basis:
-`mcp-central-docs/projects/makercraft/research/LASER_PLYWOOD_KITS.md`, section 7 and 7.1.
+the laser plywood kits research notes, sections 7 and 7.1.
 
 ## What this is
 

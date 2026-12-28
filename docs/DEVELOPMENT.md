@@ -1,8 +1,7 @@
 # Development notes
 
 Decisions that are not visible in the code: which shared crates MakerCraft takes, at which
-revision, and why. The fleet table is
-`mcp-central-docs/standards/rust-artcraft/CRAFT_SHARED_CRATES.md`; a pin here is the pin there.
+revision, and why. Every pin here matches the ArtCraft shared-crates pin table.
 
 ## Shared crates from craft-libs
 

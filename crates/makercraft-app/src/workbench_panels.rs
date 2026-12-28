@@ -74,7 +74,8 @@ impl Default for BuildWorkbenchState {
             kanban_json: None,
             plan_json: None,
             book_json: None,
-            city_id: "vienna".to_string(),
+            // Empty means the home city.
+            city_id: String::new(),
             gear_tier: "home_den".to_string(),
             status_msg: None,
         }
@@ -211,7 +212,11 @@ impl BuildWorkbenchState {
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             ui.label(wb_text("plan.city"));
-            ui.add(egui::TextEdit::singleline(&mut self.city_id).desired_width(110.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut self.city_id)
+                    .hint_text(wb_text("plan.city_hint"))
+                    .desired_width(110.0),
+            );
             ui.label(wb_text("plan.gear"));
             // Tier ids are the planner's values and the catalog rows `wb.tier.<id>`.
             for id in ["apartment", "home_den", "makerspace_commuter", "full_lab"] {
@@ -246,6 +251,13 @@ impl BuildWorkbenchState {
             if let Some(err) = plan["error"].as_str() {
                 ui.colored_label(egui::Color32::from_rgb(220, 140, 70), err);
             } else {
+                if plan["city_note"].is_string() {
+                    ui.colored_label(
+                        crate::skin_bridge::ink(ui.ctx()).warn,
+                        wb_text("plan.no_city"),
+                    );
+                    ui.add_space(6.0);
+                }
                 if let Some(briefings) = plan["briefings_to_book"].as_array() {
                     if !briefings.is_empty() {
                         styled_card(ui, egui::Color32::from_rgb(230, 170, 48), |ui| {
@@ -279,7 +291,12 @@ impl BuildWorkbenchState {
                                 ui.label(r["part"].as_str().unwrap_or("?"));
                                 ui.label(format!("{}", r["qty"].as_u64().unwrap_or(0)));
                                 ui.monospace(r["process"].as_str().unwrap_or("?"));
-                                ui.strong(r["location"].as_str().unwrap_or("?"));
+                                let place = r["location"].as_str().unwrap_or("?");
+                                if r["ask_first"] == true {
+                                    ui.strong(wb_fmt("plan.ask_first", &[("place", place)]));
+                                } else {
+                                    ui.strong(place);
+                                }
                                 ui.end_row();
                             }
                         });

@@ -1,5 +1,20 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-28 - Makerspaces of any city
+
+- **Added: a home city.** Chosen on the Makerspaces page, in the welcome window, with `city home <id>` or
+  the tool `city_set_home`; "no city" is a choice too. The build planner uses it.
+- **Changed: nothing falls back to Vienna any more.** Without a home city the planner sends no part to a
+  makerspace and says so. **After the update, choose Vienna once** if that is your city.
+- **Added: "Find my city".** Type a name, pick the place, see what OpenStreetMap and fablabs.io know, save it as
+  your own city pack. Every entry is marked unconfirmed, closed and planned spaces are shown as such, and
+  the planner says "ask first" for their machines.
+- **Changed: "Vienna & Buying" is now "Makerspaces & Buying"** and shows the pack of the home city, with source,
+  date and confidence of each fact. The page's Vienna text moved into the Vienna pack. It had been
+  headed "Verified local workshops" with no source recorded, so it is marked unconfirmed there.
+- **Added: four tools**, `city_list`, `city_show`, `city_set_home`, `city_find` (89 in total).
+- **Changed: the Machines page** offers the spaces of the home city as locations, not a fixed Vienna list.
+
 ## 2026-12-28 - G-code page in plain words, a real slicer run, real Prusa files
 
 - **Changed: the G-code page.** It now says what G-code is, where it comes from and what the page is

@@ -89,7 +89,7 @@ impl Default for ChatDockState {
             input: String::new(),
             messages: vec![ChatMessage {
                 role: "system".to_string(),
-                text: "MakerCraft AI Assistant ready. Grounded in 8 bundled hardware, Vienna makerspace, and buying-guide skills. Configure or scan a local Ollama/LM Studio model in Settings below to start.".to_string(),
+                text: "MakerCraft AI Assistant ready. Grounded in 8 bundled skills on hardware, makerspaces (Vienna) and buying. Configure or scan a local Ollama/LM Studio model in Settings below to start.".to_string(),
                 is_error: false,
             }],
             show_prompt_preview: false,
@@ -548,8 +548,9 @@ impl ChatDockState {
         ui.horizontal(|ui| {
             let resp = ui.add_sized(
                 egui::vec2((ui.available_width() - 64.0).max(120.0), 44.0),
-                egui::TextEdit::multiline(&mut self.input)
-                    .hint_text("Ask about G-code, Klipper, GRBL, scopes, Vienna makerspaces, or buying gear..."),
+                egui::TextEdit::multiline(&mut self.input).hint_text(
+                    "Ask about G-code, Klipper, GRBL, scopes, makerspaces, or buying gear...",
+                ),
             );
             let send_pressed = ui.button("Send").clicked()
                 || (resp.has_focus()

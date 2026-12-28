@@ -1,6 +1,6 @@
 # MakerCraft outside Vienna
 
-Proposal, 2026-12-28. Nothing here is built yet, except where it says so.
+Proposal, 2026-12-28. **Steps 1 and 2 were built the same day**, steps 3 and 4 are open.
 
 ## The short version
 
@@ -40,7 +40,9 @@ What this shows:
 
 So a search can answer "where could I go?" for any city. It cannot answer "can I cut this part there?".
 
-## What is Vienna-only today
+## What was Vienna-only before step 1
+
+As written before the change. The assistant's introduction and the skill still are about Vienna.
 
 - The pack format and the build planner are not: they read any city pack, and a test loads a second city
   from data alone.
@@ -51,12 +53,12 @@ So a search can answer "where could I go?" for any city. It cannot answer "can I
 
 ## Proposed steps
 
-**1. Make the app follow a chosen city.** A home city in the settings and in the first-run setup, also "none".
+**1. Make the app follow a chosen city. Built.** A home city in the settings and in the first-run setup, also "none".
 The page becomes "Makerspaces" and shows whatever pack is chosen, with the source, the date and the
 confidence of each fact. Vienna's text moves into its pack; nothing is lost. The planner uses the home city
 and never falls back to Vienna.
 
-**2. Find my city.** Type a name, pick the right place, see the spaces found. Each is saved with its source and
+**2. Find my city. Built.** Type a name, pick the right place, see the spaces found. Each is saved with its source and
 date as `unconfirmed`. Matching entries from both lists are merged; closed labs are shown as closed. Machine
 kinds from fablabs.io appear as "the lab says so", and the planner words it as "ask first", not as "can do".
 The search runs only when asked for and says which servers see the city name.
@@ -67,6 +69,20 @@ a Happylab, so the structure of the Vienna entry fits, but its facts still need 
 
 **4. Let people send corrections.** "I was there today" marks a fact as seen on site, with the date. A pack is a
 folder of text files, so it can be shared as one.
+
+### How the search works
+
+- `Find my city` on the Makerspaces page and in the welcome window, `makercraft-mcp city find <name>`, or the
+  tool `city_find`.
+- The name goes to Photon (photon.komoot.io), which answers with places of that name. The area of the chosen
+  place goes to an OpenStreetMap server (overpass-api.de). fablabs.io sends its whole list, so it does not learn
+  the city.
+- If one directory does not answer, the result says that the list is incomplete.
+- A pack found this way has an id such as `found-berlin-r62422`, so it never replaces a prepared one. Searching
+  the same city again updates it and keeps facts added by a person.
+
+Tried on 2026-12-28 with the real servers: Berlin 26 entries, New York 14, London 11, Vienna 5. The directories
+also list places that are no workshops, such as a concept store in Berlin.
 
 ## GisCraft's part
 

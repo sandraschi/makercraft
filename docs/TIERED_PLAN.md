@@ -108,7 +108,9 @@ Ends with one pedalboard key built, measured and playing a note.
 - [x] Pack loader, manifest validation, layering (built in, user, project), fact files, `packs_list` / `pack_read`, first Vienna pack as data (slice 1).
 - [x] Build manifests: `build.toml` and `assemblies/*.toml`, `build_show`; the pedalboard manifest loads from organcraft (slice 2).
 - [ ] Vienna and pedalboard text still compiled into the Rust source and the bundled skill moves into packs.
-- [ ] The `Vienna & Buying` tab reads the pack.
+- [x] The `Vienna & Buying` tab reads the pack. Now `Makerspaces & Buying`, for the home city.
+- [x] Home city setting, no fallback to Vienna; `Find my city` search saved as an unconfirmed pack ([CITIES.md](CITIES.md) steps 1 and 2).
+- [ ] Prepared packs for London, Paris and New York; corrections marked as seen on site ([CITIES.md](CITIES.md) steps 3 and 4).
 - [ ] Typed content for the `machine`, `material` and `recipe` pack kinds.
 
 **E1 Build gates and project state** - Partial. Accepts when: changing one STL turns `printable` and everything after it stale.
@@ -247,7 +249,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Shared skin engine after devcraft (2026-12-20).
 
 **E19 i18n on `craft-i18n`** - Implemented; coverage Partial. Status table: [i18n.md](i18n.md).
-- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 512 rows each.
+- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 576 rows each.
 - [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, G-code page, status messages, workbench panels.
 - [ ] Not covered: most other page content (for example the 3D viewer page), text the core returns, files the app writes.
 - [ ] German reviewed by a person; `fr`, `es`, `ja`, `ko`, `zh`.

@@ -40,7 +40,14 @@ impl Default for EmbeddedTabState {
 }
 
 impl EmbeddedTabState {
-    pub fn ui(&mut self, ui: &mut egui::Ui, bench: &BenchConfig, gcode_buffer: &str, estop: bool) {
+    pub fn ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        bench: &BenchConfig,
+        gcode_buffer: &str,
+        machine: &str,
+        estop: bool,
+    ) {
         if estop {
             self.job_armed = false;
         }
@@ -188,6 +195,7 @@ impl EmbeddedTabState {
                                     api_key: bench.printer_api_key.clone(),
                                     filename: self.job_filename.clone(),
                                     gcode: gcode_buffer.to_string(),
+                                    profile: machine.to_string(),
                                     start_print: self.job_start_print,
                                     confirm,
                                 });

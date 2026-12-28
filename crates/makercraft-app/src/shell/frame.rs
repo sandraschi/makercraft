@@ -90,7 +90,7 @@ impl MakerCraftApp {
                         }
                     }
                 } else {
-                    match std::fs::read_to_string(path) {
+                    match super::page_gcode::read_gcode(path) {
                         Ok(contents) => {
                             self.file_path_input = path.to_string_lossy().to_string();
                             self.set_gcode(contents);
@@ -101,8 +101,7 @@ impl MakerCraftApp {
                             );
                         }
                         Err(e) => {
-                            self.status_msg =
-                                Self::status_text("drop_failed", &[("error", &e.to_string())]);
+                            self.status_msg = Self::status_text("drop_failed", &[("error", &e)]);
                         }
                     }
                 }

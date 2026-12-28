@@ -71,19 +71,25 @@ impl MakerCraftApp {
                 ui.small(format!("STL: {} ({} tris)", m.name, m.triangles.len()));
             }
         });
+        let drawn = self.path_cache.path(&self.gcode_buffer);
+        if drawn.nth > 1 {
+            ui.label(makercraft_core::i18n::fmt(
+                &makercraft_core::i18n::tr("gc.nth"),
+                &[("n", &drawn.nth.to_string())],
+            ));
+        }
         ui.add_space(4.0);
         if self.preview_3d {
             let (rect, _) = ui.allocate_exact_size(
                 egui::vec2(ui.available_width(), 440.0),
                 egui::Sense::hover(),
             );
-            let toolpath = MakerEngine::preview_segments(&self.gcode_buffer).ok();
             let prof = self.profile();
             self.viewer_3d.draw(
                 ui,
                 rect,
                 &prof,
-                toolpath.as_ref(),
+                drawn.path.as_ref(),
                 self.stl_mesh.as_ref(),
                 Viewer3dOpts {
                     show_grid: self.show_grid,
@@ -113,8 +119,8 @@ impl MakerCraftApp {
                 egui::Stroke::new(1.5, LINE_BRIGHT),
                 egui::StrokeKind::Inside,
             );
-            match MakerEngine::preview_segments(&self.gcode_buffer) {
-                Ok(path) if !path.segments.is_empty() => {
+            match &drawn.path {
+                Some(path) if !path.segments.is_empty() => {
                     let span_x = (path.max_x_mm - path.min_x_mm).max(1.0);
                     let span_y = (path.max_y_mm - path.min_y_mm).max(1.0);
                     let base =

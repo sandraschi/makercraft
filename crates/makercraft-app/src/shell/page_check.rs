@@ -1,87 +1,6 @@
-//! Dashboard, safety check and G-code editor pages.
+//! Dashboard and safety check pages.
 
 use crate::*;
-
-fn highlight_gcode_job(text: &str, dark: bool) -> egui::text::LayoutJob {
-    let mut job = egui::text::LayoutJob::default();
-    let font = egui::FontId::monospace(14.0);
-    let comment_col = if dark {
-        egui::Color32::from_rgb(120, 140, 170)
-    } else {
-        egui::Color32::from_rgb(100, 115, 135)
-    };
-    let coord_col = if dark {
-        MIST
-    } else {
-        egui::Color32::from_rgb(35, 70, 130)
-    };
-    let feed_col = if dark {
-        TEAL
-    } else {
-        egui::Color32::from_rgb(0, 120, 95)
-    };
-    let rapid_col = if dark {
-        GOLD
-    } else {
-        egui::Color32::from_rgb(175, 105, 0)
-    };
-    let mcode_col = if dark {
-        ROSE
-    } else {
-        egui::Color32::from_rgb(185, 35, 45)
-    };
-    let base_col = if dark { PAPER } else { egui::Color32::BLACK };
-
-    for line in text.split_inclusive('\n') {
-        let (code_part, comment_part) = if let Some(idx) = line.find(';') {
-            (&line[..idx], &line[idx..])
-        } else {
-            (line, "")
-        };
-        let mut i = 0;
-        let bytes = code_part.as_bytes();
-        while i < bytes.len() {
-            if bytes[i].is_ascii_whitespace() {
-                let start = i;
-                while i < bytes.len() && bytes[i].is_ascii_whitespace() {
-                    i += 1;
-                }
-                job.append(
-                    &code_part[start..i],
-                    0.0,
-                    egui::TextFormat::simple(font.clone(), base_col),
-                );
-            } else {
-                let start = i;
-                while i < bytes.len() && !bytes[i].is_ascii_whitespace() {
-                    i += 1;
-                }
-                let tok = &code_part[start..i];
-                let up = tok.to_ascii_uppercase();
-                let color = if up == "G0" || up == "G00" {
-                    rapid_col
-                } else if up.starts_with('G') {
-                    feed_col
-                } else if up.starts_with('M') {
-                    mcode_col
-                } else if up.starts_with(['X', 'Y', 'Z', 'F', 'S', 'E']) {
-                    coord_col
-                } else {
-                    base_col
-                };
-                job.append(tok, 0.0, egui::TextFormat::simple(font.clone(), color));
-            }
-        }
-        if !comment_part.is_empty() {
-            job.append(
-                comment_part,
-                0.0,
-                egui::TextFormat::simple(font.clone(), comment_col),
-            );
-        }
-    }
-    job
-}
 
 impl MakerCraftApp {
     /// The dashboard and what its buttons do.
@@ -212,37 +131,5 @@ impl MakerCraftApp {
         } else {
             body_text(ui, "No report yet - press Re-analyze.");
         }
-    }
-
-    /// The G-code editor.
-    pub(crate) fn page_gcode(&mut self, ui: &mut egui::Ui, dark: bool) {
-        big_heading(ui, "G-code Editor");
-        ui.horizontal(|ui| {
-            body_text(ui, &format!("Profile: {}", self.profile().name));
-            if ui.button("Analyze Toolpath Safety (F5)").clicked() {
-                self.analyze();
-            }
-            if ui.button("Open File...").clicked() {
-                self.file_modal_is_open = Some(true);
-            }
-            if ui.button("Save File...").clicked() {
-                self.file_modal_is_open = Some(false);
-            }
-        });
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap_width: f32| {
-                let is_dark = dark;
-                let mut job = highlight_gcode_job(buf.as_str(), is_dark);
-                job.wrap.max_width = wrap_width;
-                ui.fonts_mut(|f| f.layout_job(job))
-            };
-            ui.add(
-                egui::TextEdit::multiline(&mut self.gcode_buffer)
-                    .desired_width(f32::INFINITY)
-                    .desired_rows(24)
-                    .font(egui::TextStyle::Monospace)
-                    .layouter(&mut layouter),
-            );
-        });
     }
 }

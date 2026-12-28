@@ -33,6 +33,7 @@ impl MakerCraftApp {
                         ("workshop", "Switch to Workshop & ESD Workbench Panorama"),
                         ("lint", "Run G-code Safety Lint (F5)"),
                         ("preview", "Switch to 2D Preview"),
+                        ("gcode", "Open the G-code page"),
                         ("machines", "Switch to Machines & Pictorials"),
                         ("instruments", "Switch to Electronics Instruments"),
                         ("telemetry", "Switch to Hardware Telemetry"),
@@ -98,7 +99,7 @@ impl MakerCraftApp {
                         let btn = if is_open { "Load" } else { "Save" };
                         if ui.button(btn).clicked() {
                             if is_open {
-                                match std::fs::read_to_string(&self.file_path_input) {
+                                match super::page_gcode::read_gcode(self.file_path_input.as_ref()) {
                                     Ok(contents) => {
                                         self.set_gcode(contents);
                                         self.active_tab = BenchTab::Preview;

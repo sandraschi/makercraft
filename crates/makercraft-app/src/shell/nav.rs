@@ -99,7 +99,9 @@ impl MakerCraftApp {
                                 }
                             }
                         });
-                    let est = estimate_filament(&self.gcode_buffer, self.filament_material);
+                    let est = self
+                        .path_cache
+                        .filament(&self.gcode_buffer, self.filament_material);
                     if est.length_mm > 0.0 {
                         ui.small(format!(
                             "Filament: {:.1} mm ({:.2} g | ~{:.2} EUR)",

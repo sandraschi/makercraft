@@ -5,6 +5,8 @@ mod frame;
 mod menu_bar;
 mod nav;
 mod page_check;
+pub(crate) mod page_gcode;
 mod page_machines;
 mod page_preview;
 mod page_workshop;
+pub(crate) mod path_cache;

@@ -31,8 +31,8 @@ use embedded_tab::EmbeddedTabState;
 use hardware_viz::{draw_hardware_diagram, draw_workshop_panorama, HardwareKind, WorkshopAction};
 use makercraft_core::bench::{BenchConfig, GearTier};
 use makercraft_core::{
-    dispatch, estimate_filament, parse_stl, sample_calibration_part_stl, Command, FilamentMaterial,
-    MachineProfile, MakerEngine, StlMesh, ToolpathLintReport, INSTRUMENT_SOURCES,
+    dispatch, parse_stl, sample_calibration_part_stl, Command, FilamentMaterial, MachineProfile,
+    MakerEngine, StlMesh, ToolpathLintReport, INSTRUMENT_SOURCES,
 };
 use project_tab::ProjectTabState;
 use reference_views::{
@@ -48,12 +48,16 @@ use welcome::{WelcomeAction, WelcomeState};
 struct Args {
     #[arg(long)]
     smoke: bool,
+    /// Open this page at the start, by its name in the command palette, such as gcode or preview.
+    #[arg(long)]
+    page: Option<String>,
+    /// A G-code file to open.
+    file: Option<std::path::PathBuf>,
 }
 
 // Precision Lab / Industrial Slate palette.
 const INK_BG: egui::Color32 = egui::Color32::from_rgb(11, 16, 27);
 const GOLD: egui::Color32 = egui::Color32::from_rgb(255, 205, 105);
-const PAPER: egui::Color32 = egui::Color32::from_rgb(242, 246, 252);
 const MIST: egui::Color32 = egui::Color32::from_rgb(186, 206, 232);
 const TEAL: egui::Color32 = egui::Color32::from_rgb(110, 240, 205);
 const ROSE: egui::Color32 = egui::Color32::from_rgb(255, 125, 125);
@@ -109,6 +113,17 @@ enum ActiveProfile {
 }
 
 impl ActiveProfile {
+    /// The name the core knows the machine by.
+    fn id(self) -> &'static str {
+        match self {
+            Self::Cnc3018 => "cnc",
+            Self::Ender3Klipper => "ender3",
+            Self::PrusaMk4s => "mk4s",
+            Self::BambuX1c => "x1c",
+            Self::Voron24 => "voron",
+        }
+    }
+
     const ALL: &'static [ActiveProfile] = &[
         Self::Cnc3018,
         Self::Ender3Klipper,
@@ -142,6 +157,8 @@ pub struct MakerCraftApp {
     status_msg: String,
     locale: makercraft_core::i18n::Lang,
     gcode_buffer: String,
+    gcode_page: shell::page_gcode::GcodePage,
+    path_cache: shell::path_cache::PathCache,
     undo_stack: Vec<String>,
     redo_stack: Vec<String>,
     active_tab: BenchTab,
@@ -219,6 +236,8 @@ impl MakerCraftApp {
             status_msg: String::new(),
             locale: makercraft_core::i18n::Lang::default(),
             gcode_buffer,
+            gcode_page: Default::default(),
+            path_cache: Default::default(),
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             active_tab: BenchTab::Preview,
@@ -351,6 +370,7 @@ impl MakerCraftApp {
                 self.active_tab = BenchTab::Safety;
             }
             "preview" => self.active_tab = BenchTab::Preview,
+            "gcode" => self.active_tab = BenchTab::Gcode,
             "machines" => self.active_tab = BenchTab::Machines,
             "instruments" => self.active_tab = BenchTab::Instruments,
             "telemetry" => self.active_tab = BenchTab::Telemetry,
@@ -602,15 +622,20 @@ impl eframe::App for MakerCraftApp {
                     self.dxf_calc.ui(ui);
                 }
                 BenchTab::Embedded => {
-                    self.embedded_tab
-                        .ui(ui, &self.bench_cfg, &self.gcode_buffer, self.estop);
+                    self.embedded_tab.ui(
+                        ui,
+                        &self.bench_cfg,
+                        &self.gcode_buffer,
+                        self.active_profile.id(),
+                        self.estop,
+                    );
                 }
                 BenchTab::Machines => self.page_machines(ui),
                 BenchTab::Instruments => self.page_instruments(ui),
                 BenchTab::ViennaBuying => {
                     render_vienna_and_buying_tab(ui, &mut self.buying_guide);
                 }
-                BenchTab::Gcode => self.page_gcode(ui, !skin_palette.is_light),
+                BenchTab::Gcode => self.page_gcode(ui),
             }
         });
 
@@ -643,7 +668,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    let app = MakerCraftApp::new();
+    let mut app = MakerCraftApp::new();
+    if let Some(file) = &args.file {
+        app.open_gcode(file);
+        app.active_tab = BenchTab::Gcode;
+    }
+    if let Some(page) = &args.page {
+        app.execute_palette_cmd(page);
+    }
+    if args.file.is_some() || args.page.is_some() {
+        app.welcome.open = false;
+    }
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 800.0])
@@ -671,7 +706,7 @@ mod tests {
     fn a_program_that_cannot_be_read_does_not_keep_the_last_result() {
         let mut app = super::MakerCraftApp::new();
         assert!(app.lint_report.as_ref().is_some_and(|r| r.passes_safety));
-        app.gcode_buffer = "G0 X900\nM862.3 P \"MK4S\"\n".to_string();
+        app.gcode_buffer = "G0 X900\nPRINT_START BED=60\n".to_string();
         app.analyze();
         assert!(app.lint_report.is_none());
     }
@@ -689,6 +724,7 @@ mod tests {
             include_str!("shell/menu_bar.rs"),
             include_str!("shell/nav.rs"),
             include_str!("shell/page_check.rs"),
+            include_str!("shell/page_gcode.rs"),
             include_str!("shell/page_machines.rs"),
             include_str!("shell/page_preview.rs"),
             include_str!("shell/page_workshop.rs"),

@@ -12,7 +12,7 @@ E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pat
 serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
 status.
 
-**Measured on 2026-12-28:** 56,013 lines of Rust under `crates/` (every `.rs` file, tests included), 458 passing
+**Measured on 2026-12-28:** 57,023 lines of Rust under `crates/` (every `.rs` file, tests included), 469 passing
 workspace tests, 92 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the

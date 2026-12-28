@@ -80,7 +80,8 @@ for `cargo test` to pass.
 - No heaters/spindles/motion without an explicit confirm gate.
 - No cloud account, no slicer engine, no CAD modeling (see solidcraft).
 - No database: job files stay files; no SQLite until a job queue is specified.
-- No HTTP sidecar: the GUI calls core in-process; MCP is stdio only.
+- No HTTP sidecar for the GUI: it calls core in-process. MCP runs over stdio, or with `--http` on this computer only,
+  behind a token.
 
 ## Boundary
 

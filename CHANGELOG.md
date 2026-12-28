@@ -1,5 +1,17 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-28 - MCP: the folder lock holds, sending needs a confirm
+
+- **Fixed: the folder lock (`--allow-path`) leaked.** A path starting with `http://`, text after `#` in a file name, a
+  relative output folder, or a tool's own default place could lead outside. All of these are now refused.
+- **Fixed: `mcp setup` registered a client without the lock** and the other start options it was given.
+- **Fixed: `logic_usb` started any program a client named.** Only `sigrok-cli` or `SIGROK_CLI` is started now.
+- **Changed: three tools need `confirm=true`:** `serial_exchange` when it sends a line, `makerspace_pack` and
+  `instrument_capture`. Without it they show what they would do.
+- **Fixed: failures were reported as success,** so a batch went on after a failed machine step. A confirmed jog now
+  counts only when GRBL answers `ok`, and streaming stops at the first line without one.
+- **Fixed: listing the job queue created it.**
+
 ## 2026-12-28 - Makerspaces of any city
 
 - **Added: a home city.** Chosen on the Makerspaces page, in the welcome window, with `city home <id>` or

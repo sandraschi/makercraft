@@ -203,3 +203,28 @@ makercraft-mcp geometry regenerate path\to\project cad/label.stencilcraft --out-
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.
+
+### Lock the server to folders
+
+`makercraft-mcp --require-allow-path --allow-path D:/projects/robot mcp` lets a client read and write files
+only inside that folder. `--allow-path` can be given several times. Put `mcp setup` behind the same options and
+the client is registered with the lock. A client that is already registered with other options is left as it is, and
+the command says so and fails; `--force` replaces or removes it.
+
+- Relative paths, links and `..` are resolved before the check, and the tool gets the resolved path.
+- A project folder with a link that leads outside is refused as a whole. `target`, `.git`, `node_modules` and `.venv`
+  are not looked into.
+- Arguments a tool does not list are refused.
+- Places of MakerCraft's own are outside, unless you allow them. So `job_queue_*` and `instrument_capture` need `dir`,
+  `makerspace_pack` needs `out_dir`, a confirmed `mcu_flash_uf2` needs `drive` (and that drive allowed), and `city_set_home` and confirmed city changes are refused.
+- Without `dir`, reading the built-in packs and your own pack folder still works.
+- The lock is about files. It does not limit serial ports or network addresses, and it does not hold back a
+  project's own scripts or firmware build once you confirm running them.
+
+### Confirm and failures
+
+- `serial_exchange` with `send_line`, `makerspace_pack` and `instrument_capture` answer with a preview until
+  `confirm=true`. The same commands on the command line run at once, as before.
+- A call that did not do what it was asked is an error (`isError`), with its details, and stops a `batch`. A
+  confirmed `grbl_jog` counts as done only when GRBL answered `ok`. A probe that finds no device is not an error.
+- `logic_usb` starts `sigrok-cli`, or the program in `SIGROK_CLI`. A client cannot name another one.

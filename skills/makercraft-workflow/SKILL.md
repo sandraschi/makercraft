@@ -23,5 +23,5 @@ MakerCraft is a local-first digital fabrication bench and instrument studio. One
 - `status`: bench capabilities and available commands.
 - `gcode_lint`, `gcode_check`, `gcode_estimate`, `gcode_preview`: toolpath verification.
 - `instrument_sources`: list the 7 folded bench instruments.
-- `instrument_capture`: write a labelled demo capture JSON (`"demo": true`).
+- `instrument_capture`: write a labelled demo capture JSON (`"demo": true`). Needs `confirm=true`.
 - `makercraft_skill_read`: read any bundled MakerCraft skill.

@@ -38,7 +38,7 @@ struct Cli {
     /// Compact Core tool mode (13 tools: 4 meta-tools + 9 core tools; cuts token cost)
     #[arg(long, global = true)]
     compact: bool,
-    /// List all 85 tools explicitly (overrides MAKERCRAFT_MCP_COMPACT)
+    /// List all 89 tools explicitly (overrides MAKERCRAFT_MCP_COMPACT)
     #[arg(long, global = true)]
     all_tools: bool,
     /// Include structuredContent on every tool reply (for programmatic clients)
@@ -380,6 +380,11 @@ enum Commands {
         #[command(subcommand)]
         action: CatalogAction,
     },
+    /// Home city, city packs, and a search for the makerspaces of any city
+    City {
+        #[command(subcommand)]
+        action: CityAction,
+    },
     /// SQLite fabrication job queue & journal (E6)
     Jobs {
         #[command(subcommand)]
@@ -389,6 +394,34 @@ enum Commands {
     Mcp {
         #[command(subcommand)]
         action: Option<McpAction>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum CityAction {
+    /// List the city packs and which one is home
+    List {
+        #[arg(long, default_value = "")]
+        dir: String,
+    },
+    /// Show a city's makerspaces with every fact, its source and date (default: the home city)
+    Show {
+        #[arg(default_value = "")]
+        id: String,
+        #[arg(long, default_value = "")]
+        dir: String,
+    },
+    /// Choose the home city by pack id, or `none`
+    Home { id: String },
+    /// Look up a city's makerspaces in OpenStreetMap and fablabs.io (sends the name to them)
+    Find {
+        name: String,
+        /// Which of the listed places is meant; without it the places are listed
+        #[arg(long, default_value_t = 0)]
+        pick: usize,
+        /// Save the result as a city pack of your own
+        #[arg(long)]
+        confirm: bool,
     },
 }
 
@@ -815,7 +848,8 @@ enum BuildAction {
         id: String,
         #[arg(long, default_value = "")]
         dir: String,
-        #[arg(long, default_value = "vienna")]
+        /// City pack id; default is the home city
+        #[arg(long, default_value = "")]
         city: String,
         #[arg(long, default_value = "home_den")]
         gear_tier: String,
@@ -946,7 +980,7 @@ pub fn tools_list() -> Value {
         {"name": "firmware_build", "description": "Plan (dry-run by default) or execute (confirm=true) Cargo release firmware build inside a project folder. Refuses paths escaping dir. Args: dir, firmware_dir (optional, default firmware), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "firmware_dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["dir"]}},
         {"name": "midi_verify", "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. OrganCraft 30-key pedalboard ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "assembly": {"type": "string"}, "channel": {"type": "integer"}, "start_note": {"type": "integer"}, "count": {"type": "integer"}, "events": {"type": "array", "items": {"type": "object", "properties": {"channel": {"type": "integer"}, "note": {"type": "integer"}, "velocity": {"type": "integer"}}}}}, "required": ["channel", "start_note", "count", "events"]}},
         {"name": "build_book", "description": "Generate a Markdown Build Book from a build pack's manifest, live gate report, 3D print plate plan, metrology hints, and bring-up records. Dry-run preview by default; pass confirm=true to write BUILD_BOOK.md inside the build folder. Args: dir (optional), id (optional), profile (optional), out_rel (optional), confirm (optional bool)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "profile": {"type": "string"}, "out_rel": {"type": "string"}, "confirm": {"type": "boolean"}}}},
-        {"name": "build_plan", "description": "Capability & makerspace visit planner on city packs (E9): routes every part of a build across Home Bench, local makerspaces from any loaded city pack, or Supplier/Buy, listing required briefings and USB files. Read only. Args: dir (optional), id (optional), city (optional, e.g. vienna), gear_tier (optional: apartment|home_den|makerspace_commuter|full_lab)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "city": {"type": "string"}, "gear_tier": {"type": "string"}}}},
+        {"name": "build_plan", "description": "Capability & makerspace visit planner on city packs (E9): routes every part of a build across Home Bench, local makerspaces from any loaded city pack, or Supplier/Buy, listing required briefings and USB files. Read only. Args: dir (optional), id (optional), city (optional pack id; default is the home city, and without one no makerspace is considered), gear_tier (optional: apartment|home_den|makerspace_commuter|full_lab)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}, "city": {"type": "string"}, "gear_tier": {"type": "string"}}}},
         {"name": "build_kanban", "description": "Derive a gate-locked Kanban board (backlog, in_progress, blocked_or_stale, done) from a build pack's assemblies and live gate states. A card cannot sit in done while any gate is stale or failing. Read only. Args: dir (optional), id (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "id": {"type": "string"}}}},
         {"name": "laser_material_check", "description": "Check a material against the CO2 laser safety allow/deny list (refuses PVC, vinyl, ABS, polycarbonate, FR4, PTFE, foam; returns typical kerf for allowed materials). Read only. Args: material", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}}, "required": ["material"]}},
         {"name": "laser_preflight", "description": "Run CO2 laser preflight on a DXF, SVG or PDF file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)", "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "material": {"type": "string"}, "thickness_mm": {"type": "number"}, "profile": {"type": "string"}}, "required": ["file", "material"]}},
@@ -2154,6 +2188,13 @@ fn run_cli() {
         Commands::Onboarding { action } => match action {
             OnboardingAction::Probe => show(&run(Command::OnboardingProbe)),
         },
+        Commands::City { action } => {
+            let answer = run(tools_ext::city_command(action));
+            show(&answer);
+            if answer["error"].is_string() {
+                std::process::exit(1);
+            }
+        }
         Commands::Catalog { action } => {
             let is_check = matches!(action, CatalogAction::Check { .. });
             let answer = run(tools_ext::catalog_command(action));
@@ -2460,6 +2501,10 @@ mod tests {
             "midi_verify",
             "build_book",
             "build_plan",
+            "city_list",
+            "city_show",
+            "city_set_home",
+            "city_find",
             "build_kanban",
             "laser_material_check",
             "laser_preflight",

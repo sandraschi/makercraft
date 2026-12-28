@@ -1,6 +1,6 @@
 # `makercraft-mcp` (L2 CLI & MCP Stdio Server)
 
-Dual-mode headless CLI and Model Context Protocol (`stdio`) server for **MakerCraft** (85 tools + `skill://` MCP resources).
+Dual-mode headless CLI and Model Context Protocol (`stdio`) server for **MakerCraft** (89 tools + `skill://` MCP resources).
 
 ```powershell
 # Start MCP server over stdio (pure JSON-RPC 2.0 on stdout)

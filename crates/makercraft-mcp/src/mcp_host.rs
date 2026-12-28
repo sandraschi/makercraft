@@ -3,10 +3,10 @@
 //! Replaces the legacy hand-rolled JSON-RPC stdio loop with:
 //! - Full MCP `2026-07-28`..`2024-11-05` negotiation, `instructions`, `ping`,
 //!   bounded framing, BOM guard, and `notifications/cancelled`.
-//! - Real MCP tool `annotations` on all 85 tools (`ToolEffect::ReadOnly`,
+//! - Real MCP tool `annotations` on all 89 tools (`ToolEffect::ReadOnly`,
 //!   `ToolEffect::Edits`, `ToolEffect::Files`).
 //! - Compact Core mode (`--compact`: 13 tools = 4 meta-tools + 9 core tools)
-//!   vs Full mode (default / `--all-tools`, exact 85-tool manifest parity).
+//!   vs Full mode (default / `--all-tools`, exact 89-tool manifest parity).
 //! - `resources/list` (8 `skill://` docs, SEP-1865 `ui://makercraft/dashboard.html`,
 //!   `makercraft://status`), `resources/templates/list` (`makercraft://skill/{name}`,
 //!   `makercraft://workflow/{id}`), `resources/subscribe` + revision tracking,
@@ -105,12 +105,16 @@ impl MakerCraftHost {
             | "catalog_list"
             | "catalog_search"
             | "catalog_check"
+            | "city_list"
+            | "city_show"
             | "bench_decode_i2c"
             | mcp_app::TOOL_NAME => Some(ToolEffect::ReadOnly),
 
             // Scoped local journal / SQLite queue / gate / metrology mutations.
             "gate_run" | "metrology_record" | "midi_verify" | "job_queue_add"
-            | "job_queue_update" | "laser_kerf_record" | "build_limits" => Some(ToolEffect::Edits),
+            | "job_queue_update" | "laser_kerf_record" | "build_limits" | "city_set_home" => {
+                Some(ToolEffect::Edits)
+            }
 
             // Hardware buses, SCPI/HTTP probes, machine actuation, subprocesses, and file generators.
             "printer_live"
@@ -142,7 +146,8 @@ impl MakerCraftHost {
             | "laser_kerf_coupon"
             | "cam_mill"
             | "geometry_regenerate_audit"
-            | "slicer_plates" => Some(ToolEffect::Files),
+            | "slicer_plates"
+            | "city_find" => Some(ToolEffect::Files),
 
             _ => None,
         }
@@ -198,7 +203,7 @@ impl MakerCraftHost {
     }
 }
 
-/// Complete annotated MakerCraft tool catalog (exact 85-tool parity with `mcpb/manifest.json`).
+/// Complete annotated MakerCraft tool catalog (exact 89-tool parity with `mcpb/manifest.json`).
 #[must_use]
 pub fn annotated_tools() -> Vec<Value> {
     let list = crate::tools_list();
@@ -233,7 +238,7 @@ impl ToolHost for MakerCraftHost {
              embedded MCU bring-up, and lab instruments). Start with status, project_inspect, \
              build_show, or gcode_lint. Meta-tools find_commands, describe_command, call_command, \
              and batch are callable by name in both full and --compact modes to search, inspect, \
-             and pipeline any of the 85 tools. Hardware motion, flashing, slicing, and file \
+             and pipeline any of the 89 tools. Hardware motion, flashing, slicing, and file \
              generators are dry-run by default and require confirm=true. Read bundled guides via \
              skill://makercraft-workflow/SKILL.md or makercraft://skill/{name}, or open the \
              interactive SEP-1865 bench UI with makercraft_dashboard."
@@ -666,11 +671,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_85_tools_are_explicitly_annotated_and_compact_mode_reduces_listing() -> Result<(), String>
-    {
+    fn all_tools_are_explicitly_annotated_and_compact_mode_reduces_listing() -> Result<(), String> {
         let all = annotated_tools();
         assert_eq!(all.len(), makercraft_core::MCP_TOOL_COUNT);
-        assert_eq!(all.len(), 85);
+
         assert_eq!(
             all.last().and_then(|t| t["name"].as_str()),
             Some(mcp_app::TOOL_NAME),

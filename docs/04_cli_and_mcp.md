@@ -102,6 +102,22 @@ makercraft-mcp catalog check --online          # also opens each web address onc
   link is reported and stays in its file. What the kinds are: [PACKS.md](PACKS.md).
 - MCP: `catalog_list`, `catalog_search`, `catalog_check`.
 
+### Home city and makerspaces
+
+```powershell
+makercraft-mcp city list                       # city packs, and which one is home
+makercraft-mcp city home vienna                # or none
+makercraft-mcp city show                       # spaces, machines and facts of the home city
+makercraft-mcp city find Lyon                  # places of that name
+makercraft-mcp city find Lyon --pick 1         # makerspaces the directories know there
+makercraft-mcp city find Lyon --pick 1 --confirm   # save them as a city pack
+```
+
+- `city find` uses the network and names the servers it asks. Its entries are unconfirmed text from public
+  directories.
+- `build plan` uses the home city unless `--city` is given. An unknown city is an error.
+- MCP: `city_list`, `city_show`, `city_set_home`, `city_find`.
+
 ### Slicing a project plate by plate
 
 ```powershell
@@ -176,7 +192,7 @@ makercraft-mcp geometry regenerate path\to\project cad/label.stencilcraft --out-
 - Circles become polylines in the DXF, so drill from the original DXF, not from this one.
 - Not yet tried on the real plotter. Force and speed are set on its panel.
 
-## MCP `2026-07-28` Stdio Server (85 Tools)
+## MCP `2026-07-28` Stdio Server (89 Tools)
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.

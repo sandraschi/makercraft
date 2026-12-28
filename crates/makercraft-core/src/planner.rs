@@ -75,45 +75,157 @@ const NOT_ABOUT_MACHINES: &[&str] = &[
     "listed_in",
     "status",
     "machine_list",
+    "not_known",
 ];
 
 /// Whether a status says that nobody can work there now.
 fn is_shut(status: &str) -> bool {
-    !status.starts_with("disputed")
-        && (status.starts_with("closed")
-            || status.starts_with("planned")
-            || [
-                "permanently closed",
-                "temporarily closed",
-                "closed down",
-                "not open yet",
-                "geschlossen",
-            ]
-            .iter()
-            .any(|s| status.contains(s)))
+    const TIMES: &[&str] = &[
+        "on", "at", "every", "between", "during", "from", "weekends", "sundays", "sunday",
+        "mondays", "monday", "tuesdays", "tuesday", "am", "an", "montags", "sonntags",
+    ];
+    let status = status.trim();
+    if status.starts_with("disputed") {
+        return false;
+    }
+    let first_word = |t: &str| -> String {
+        let words = t.split(|c: char| !c.is_alphanumeric());
+        words.take(1).collect()
+    };
+    let after = |word: &str| status.strip_prefix(word);
+    // "Closed on Mondays" and "planned maintenance" are open places.
+    let closed = ["closed", "geschlossen"]
+        .iter()
+        .filter_map(|w| after(w))
+        .any(|rest| !TIMES.contains(&first_word(rest.trim_start()).as_str()));
+    let planned = ["planned", "geplant"]
+        .iter()
+        .filter_map(|w| after(w))
+        .any(|rest| first_word(rest.trim_start()).is_empty());
+    closed
+        || planned
+        || [
+            "permanently closed",
+            "temporarily closed",
+            "currently closed",
+            "closed down",
+            "closed permanently",
+            "closed for good",
+            "shut down",
+            "not open yet",
+            "dauerhaft geschlossen",
+            "derzeit geschlossen",
+        ]
+        .iter()
+        .any(|s| status.contains(s))
 }
 
-const NO_WORDS: &[&str] = &[
-    "no", "not", "without", "never", "none", "kein", "keine", "keinen", "ohne", "nicht",
+/// How a fact speaks about the machines it names.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Says {
+    Yes,
+    /// There is a "without", a "sold" or the like in it: a person has to read it.
+    Unclear,
+    /// A plain no.
+    No,
+}
+
+const NO: &[&str] = &["no", "not", "none", "kein", "keine", "keinen", "nicht"];
+const DOUBT: &[&str] = &[
+    "without",
+    "never",
+    "nothing",
+    "cannot",
+    "don",
+    "doesn",
+    "isn",
+    "aren",
+    "wasn",
+    "won",
+    "sold",
+    "broken",
+    "removed",
+    "gone",
+    "repair",
+    "repairs",
+    "unavailable",
+    "missing",
+    "defective",
+    "ohne",
+    "keiner",
+    "nichts",
+    "verkauft",
+    "kaputt",
+    "defekt",
+    "entfernt",
+    "reparatur",
 ];
 
-fn is_denied(part: &str) -> bool {
-    part.split(|c: char| !c.is_alphanumeric())
-        .any(|w| NO_WORDS.contains(&w))
+/// What a "no" can be about besides the machine itself.
+const NOT_MACHINES: &[&str] = &[
+    "induction",
+    "training",
+    "briefing",
+    "booking",
+    "reservation",
+    "model",
+    "models",
+    "details",
+    "einschulung",
+    "anmeldung",
+];
+
+fn words(text: &str) -> Vec<&str> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect()
 }
 
-/// Whether the first part of a fact's text says no.
-fn starts_denied(value: &str) -> bool {
-    let v = value.to_ascii_lowercase();
-    is_denied(v.split([',', ';', '.', ':', '(']).next().unwrap_or(""))
-}
-
-/// The parts of a text that say what is there, and the parts that say what is not.
-fn split_denied(value: &str) -> (String, String) {
-    let (no, yes): (Vec<&str>, Vec<&str>) = value
-        .split([',', ';', '.', ':', '('])
-        .partition(|part| is_denied(part));
-    (yes.join(","), no.join(","))
+/// The machines of one fact, each with what the fact says about it.
+fn statements(key: &str, value: &str) -> Vec<(Says, Vec<Process>)> {
+    let value = value.replace(" but ", ";").replace(" aber ", ";");
+    let begins_no = |t: &str| words(t).first().is_some_and(|w| NO.contains(w));
+    let mut out = Vec::new();
+    let mut doubt = value.contains("out of order") || value.contains("ausser betrieb");
+    for (i, sentence) in value.split(['.', ';']).enumerate() {
+        let parts: Vec<&str> = sentence.split([',', ':', '(']).collect();
+        let first = parts.first().copied().unwrap_or("");
+        // "No laser, CNC machine or 3D printer" denies all three, "None any more" the machine of
+        // the key. "No induction needed, Trotec Speedy" denies something else.
+        let short = words(first).len() <= 4 && parts.len() == 1 || words(first).len() <= 2;
+        let about_else = words(first).iter().any(|w| NOT_MACHINES.contains(w));
+        let denies = begins_no(first) && !about_else && (short || !machines("", first).is_empty());
+        let mut key_says = Says::Yes;
+        if denies {
+            key_says = Says::No;
+            out.push((Says::No, machines("", sentence)));
+        } else {
+            for part in parts {
+                if begins_no(part) && !machines("", part).is_empty() {
+                    out.push((Says::No, machines("", part)));
+                    continue;
+                }
+                doubt |= words(part)
+                    .iter()
+                    .any(|w| NO.contains(w) || DOUBT.contains(w));
+                out.push((Says::Yes, machines("", part)));
+            }
+        }
+        // `laser = "No laser any more"`: the key names the machine, the text denies it.
+        if i == 0 {
+            out.push((key_says, machines(key, "")));
+        } else if denies && machines("", sentence).is_empty() {
+            doubt = true;
+        }
+    }
+    if doubt {
+        for (says, _) in &mut out {
+            if *says == Says::Yes {
+                *says = Says::Unclear;
+            }
+        }
+    }
+    out
 }
 
 /// Machines a fact names, by its key and its text, both in small letters.
@@ -131,11 +243,18 @@ fn machines(k: &str, v: &str) -> Vec<Process> {
     if k.contains("wood")
         || k.contains("saw")
         || v.contains("wood workshop")
+        || v.contains("wood shop")
         || v.contains("table saw")
     {
         procs.push(Process::Saw);
     }
-    if k.contains("lathe") || k.contains("turn") || v.contains("lathe") {
+    // A wood lathe does not turn metal parts.
+    let metal = |t: &str| {
+        t.replace("wood lathe", "")
+            .replace("wood_lathe", "")
+            .contains("lathe")
+    };
+    if metal(k) || k.contains("turn") || metal(v) {
         procs.push(Process::Turn);
     }
     if k.contains("electronics")
@@ -174,21 +293,20 @@ pub fn capabilities(space_id: &str, file: &FactFile) -> SpaceCapability {
         }
         let briefing =
             k.contains("briefing") || v.contains("briefing") || v.contains("einschulung");
-        let (v, denied) = split_denied(&v);
-        // `laser = "No laser any more"`: the key names the machine, the text denies it.
-        let k = if starts_denied(&fact.value) {
-            String::new()
-        } else {
-            k
-        };
-        let procs = machines(&k, &v);
-        if fact.confidence != Confidence::Unconfirmed {
-            gone.extend(machines(if k.is_empty() { &fact.key } else { "" }, &denied));
+        let confirmed = fact.confidence != Confidence::Unconfirmed;
+        for (says, procs) in statements(&k, &v) {
+            match says {
+                Says::Yes if confirmed => sure.extend(procs.iter().copied()),
+                Says::No => {
+                    if confirmed {
+                        gone.extend(procs);
+                    }
+                    continue;
+                }
+                Says::Yes | Says::Unclear => {}
+            }
+            all.extend(procs);
         }
-        if fact.confidence != Confidence::Unconfirmed {
-            sure.extend(procs.iter().copied());
-        }
-        all.extend(procs);
         if briefing {
             briefings.push(format!("{title}: {}", fact.value));
         }

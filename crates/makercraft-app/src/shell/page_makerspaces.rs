@@ -19,6 +19,8 @@ const MAIN_FACTS: &[&str] = &[
     "what_it_is",
     "access",
     "first_visit",
+    "pricing",
+    "briefings",
     "good_for",
 ];
 
@@ -569,6 +571,8 @@ mod tests {
     #[test]
     fn without_a_city_no_makerspace_is_named() {
         let _lock = LANG_TEST_LOCK.lock();
+        // Another test may have left German behind.
+        makercraft_core::i18n::set_active(makercraft_core::i18n::Lang::En);
         let mut app = MakerCraftApp::new();
         app.bench_cfg.home_city = String::new();
         let page = shown(&mut app);
@@ -589,6 +593,8 @@ mod tests {
     #[test]
     fn a_search_result_says_that_nobody_checked_it() {
         let _lock = LANG_TEST_LOCK.lock();
+        // Another test may have left German behind.
+        makercraft_core::i18n::set_active(makercraft_core::i18n::Lang::En);
         let mut app = MakerCraftApp::new();
         app.bench_cfg.home_city = String::new();
         let fact = |key: &str, value: &str| Fact {
@@ -632,6 +638,8 @@ mod tests {
     #[test]
     fn a_fact_without_a_label_shows_its_key_in_plain_letters() {
         let _lock = LANG_TEST_LOCK.lock();
+        // Another test may have left German behind.
+        makercraft_core::i18n::set_active(makercraft_core::i18n::Lang::En);
         assert_eq!(key_label("wood_shop_rules"), "Wood shop rules");
         assert_eq!(key_label(""), "");
         assert_eq!(site("https://a.example/b/c"), "a.example");

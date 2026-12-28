@@ -63,9 +63,10 @@ fn the_planner_follows_the_home_city() {
 
     let list = run(&dir, &["city", "list"]);
     assert_eq!(list["chosen"], false);
-    assert_eq!(list["cities"].as_array().map(Vec::len), Some(2), "{list}");
+    // Lyon beside the prepared Vienna, London, Paris and New York.
+    assert_eq!(list["cities"].as_array().map(Vec::len), Some(5), "{list}");
 
-    assert_eq!(run(&dir, &["city", "home", "paris"])["saved"], false);
+    assert_eq!(run(&dir, &["city", "home", "atlantis"])["saved"], false);
     assert_eq!(run(&dir, &["city", "home", "lyon"])["saved"], true);
     let lyon = plan(&[]);
     assert_eq!(lyon["city_id"], "lyon", "{lyon}");

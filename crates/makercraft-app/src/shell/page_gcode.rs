@@ -637,6 +637,8 @@ mod tests {
     #[test]
     fn the_page_says_what_gcode_is_and_whether_it_is_safe() {
         let _lock = LANG_TEST_LOCK.lock();
+        // Another test may have left German behind.
+        makercraft_core::i18n::set_active(makercraft_core::i18n::Lang::En);
         let mut app = MakerCraftApp::new();
         let page = shown(&mut app);
         for id in ["gc.about", "gc.about_what_text", "gcx.g1"] {
@@ -658,6 +660,8 @@ mod tests {
     #[test]
     fn a_large_file_is_drawn_without_reading_all_of_it() {
         let _lock = LANG_TEST_LOCK.lock();
+        // Another test may have left German behind.
+        makercraft_core::i18n::set_active(makercraft_core::i18n::Lang::En);
         let mut app = MakerCraftApp::new();
         let mut program = "G21\nG90\n".to_string();
         for i in 0..60_000 {

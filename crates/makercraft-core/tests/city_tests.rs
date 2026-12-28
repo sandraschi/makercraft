@@ -183,7 +183,7 @@ fn text_from_strangers_is_cut_and_cleaned() {
 fn searching_again_keeps_what_a_person_wrote() {
     let dir = scratch("again");
     let (root, files) = save(&found(), &dir).expect("save");
-    assert_eq!(files, 6);
+    assert_eq!(files, 5);
     let path = root.join("spaces/osm-way-7.toml");
     let mut file = parse_fact_file(&std::fs::read_to_string(&path).expect("read")).expect("facts");
     file.title = Some("Happylab (visited)".to_string());
@@ -476,5 +476,224 @@ fn settings_that_cannot_be_read_are_not_written_over() {
         std::fs::read_to_string(&path).expect("read"),
         "{ \"printer_url\": "
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_prepared_cities_say_where_each_fact_is_from() {
+    let registry = resolve(vec![builtin_packs()]);
+    for (id, spaces) in [("london", 4), ("paris", 5), ("new-york", 5)] {
+        let pack = registry.get(PackKind::City, id).expect(id);
+        let v = view(pack);
+        assert_eq!(v.spaces.len(), spaces, "{id}");
+        assert_eq!(v.fact_summary.unreadable_files, 0, "{id}");
+        for s in &v.spaces {
+            assert!(s.can.address.is_some(), "{}", s.can.title);
+            for f in &s.facts {
+                assert_eq!(f.confidence, Confidence::Published);
+                assert!(f.source.starts_with("https://"), "{}", f.source);
+            }
+        }
+    }
+    let can = |city: &str, space: &str| {
+        let pack = registry.get(PackKind::City, city).expect(city);
+        view(pack)
+            .spaces
+            .iter()
+            .find(|s| s.can.space_id == space)
+            .map(|s| s.can.processes.clone())
+            .expect(space)
+    };
+    use makercraft_core::builds::Process;
+    // A workshop without a laser is not sent laser parts, and wood lathes turn no metal.
+    for (city, space) in [
+        ("london", "blackhorse-workshop"),
+        ("paris", "l-etablisienne"),
+    ] {
+        assert_eq!(can(city, space), [Process::Saw], "{space}");
+    }
+    assert!(!can("paris", "cite-des-sciences-fab-lab").contains(&Process::Mill));
+    assert!(!can("new-york", "hack-manhattan").contains(&Process::Mill));
+    assert!(can("london", "london-hackspace").contains(&Process::Turn));
+}
+
+#[test]
+fn a_place_that_splits_in_two_gets_two_files() {
+    let dir = scratch("split");
+    let (root, _) = save(&found(), &dir).expect("save");
+    let path = root.join("spaces/osm-way-7.toml");
+    let mut file = read(&path);
+    file.fact[0].note = Some("mine".to_string());
+    std::fs::write(&path, toml::to_string(&file).expect("toml")).expect("write");
+    // The lab moves across town, so the two entries no longer match.
+    let moved = LABS.replace("52.4901", "52.5901");
+    let ask = |url: &str, f: &[(&str, &str)], p: bool| match url {
+        FABLABS_URL => Ok(moved.clone()),
+        _ => server(url, f, p),
+    };
+    let got = search(&berlin(), DAY, &ask).expect("search");
+    assert_eq!(got.spaces.len(), 6);
+    save(&got, &dir).expect("save");
+    let osm = read(&path);
+    assert!(osm.fact.iter().any(|f| f.note.as_deref() == Some("mine")));
+    assert!(value(&osm, "laser").is_none(), "that was the lab's");
+    let lab = read(&root.join("spaces/fablabs-happylabberlin.toml"));
+    assert!(value(&lab, "laser").is_some());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_changed_value_counts_as_a_persons() {
+    let dir = scratch("value");
+    let (root, _) = save(&found(), &dir).expect("save");
+    let path = root.join("spaces/osm-node-260050809.toml");
+    let text = std::fs::read_to_string(&path).expect("read");
+    std::fs::write(&path, text.replace("Open at events.", "Thursdays")).expect("write");
+    save(&found(), &dir).expect("save");
+    assert_eq!(value(&read(&path), "opening_hours"), Some("Thursdays"));
+    // What nobody touched still follows the directory.
+    let shut = OSM.replace("Rungestraße", "Neue Straße");
+    let ask = |url: &str, f: &[(&str, &str)], p: bool| match url {
+        OSM_URL => Ok(shut.clone()),
+        _ => server(url, f, p),
+    };
+    save(&search(&berlin(), DAY, &ask).expect("search"), &dir).expect("save");
+    let file = read(&path);
+    assert_eq!(
+        value(&file, "address"),
+        Some("Neue Straße 20, 10179 Berlin")
+    );
+    assert_eq!(value(&file, "opening_hours"), Some("Thursdays"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_place_saved_twice_becomes_one_again() {
+    let dir = scratch("twice");
+    let only = |silent: &'static str| {
+        move |url: &str, f: &[(&str, &str)], p: bool| {
+            if url == silent {
+                Err("busy".to_string())
+            } else {
+                server(url, f, p)
+            }
+        }
+    };
+    for silent in [OSM_URL, FABLABS_URL] {
+        let got = search(&berlin(), DAY, &only(silent)).expect("half");
+        save(&got, &dir).expect("save");
+    }
+    let (root, _) = save(&found(), &dir).expect("save");
+    let names: Vec<String> = std::fs::read_dir(root.join("spaces"))
+        .expect("dir")
+        .map(|e| e.expect("entry").file_name().to_string_lossy().to_string())
+        .filter(|n| n.ends_with(".toml"))
+        .collect();
+    assert_eq!(names.len(), 5, "{names:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn unclear_words_mean_ask_and_only_a_plain_no_means_no() {
+    use makercraft_core::builds::Process::{Laser, Mill, Print};
+    let space = |key: &str, value: &str| {
+        let text = format!("title = \"X\"\n[[fact]]\nkey = \"{key}\"\nvalue = \"{value}\"\nsource = \"s\"\nchecked = \"2026-12-28\"\nconfidence = \"on-site\"\n[[fact]]\nkey = \"focus\"\nvalue = \"laser\"\nsource = \"s\"\nchecked = \"2026-12-28\"\nconfidence = \"unconfirmed\"\n");
+        capabilities("x", &parse_fact_file(&text).expect("facts"))
+    };
+    for text in [
+        "We don't have a laser",
+        "Laser was sold",
+        "Laser ohne Einschulung nutzbar",
+    ] {
+        assert_eq!(space("machines", text).ask_first, [Laser], "{text}");
+    }
+    assert!(space("Laser", "None any more").processes.is_empty());
+    let mixed = space("machines", "3D printers and a laser cutter but no CNC");
+    assert_eq!(mixed.ask_first, []);
+    assert!(mixed.processes.contains(&Print) && mixed.processes.contains(&Laser));
+    assert!(!mixed.processes.contains(&Mill));
+    let shut = |s: &str| space("status", s).shut;
+    for s in [
+        "Currently closed",
+        "Shut down",
+        "geplant",
+        "closed",
+        "planned, may not exist yet",
+    ] {
+        assert!(shut(s), "{s}");
+    }
+    for s in [
+        "Closed on Mondays",
+        "Sonntags geschlossen",
+        "Planned maintenance in May",
+    ] {
+        assert!(!shut(s), "{s}");
+    }
+}
+
+#[test]
+fn settings_in_another_encoding_are_left_alone() {
+    let dir = scratch("latin");
+    let path = dir.join("bench.json");
+    std::fs::write(&path, [0x7b, 0xfc, 0x7d]).expect("write");
+    let config = makercraft_core::bench::BenchConfig::default();
+    assert!(config.save(&path).is_err());
+    assert_eq!(std::fs::read(&path).expect("read"), [0x7b, 0xfc, 0x7d]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn doubtful_words_anywhere_in_a_fact_mean_ask_first() {
+    use makercraft_core::builds::Process::{Laser, Saw};
+    let space = |key: &str, value: &str| {
+        let text = format!("title = \"X\"\n[[fact]]\nkey = \"{key}\"\nvalue = \"{value}\"\nsource = \"s\"\nchecked = \"2026-12-28\"\nconfidence = \"on-site\"\n");
+        capabilities("x", &parse_fact_file(&text).expect("facts"))
+    };
+    for text in [
+        "Trotec Speedy 300, broken",
+        "Trotec Speedy 300. Sold in May",
+        "Laser cutter (removed)",
+        "Out of order since May",
+        "Under repair",
+        "No induction needed, Trotec Speedy 300",
+        "No induction needed",
+    ] {
+        assert_eq!(space("laser", text).ask_first, [Laser], "{text}");
+    }
+    for text in ["No laser, CNC machine or 3D printer", "None"] {
+        assert!(space("machines", text).processes.is_empty(), "{text}");
+    }
+    assert!(space("laser", "Not working, says the wiki")
+        .processes
+        .is_empty());
+    let plain = space("laser", "Trotec Speedy 300, 60 W. An induction is needed.");
+    assert!(plain.processes == [Laser] && plain.ask_first.is_empty());
+    assert_eq!(space("tools", "Wood shop and hand tools").processes, [Saw]);
+    let shut = |s: &str| space("status", s).shut;
+    for s in [
+        "Closed until further notice",
+        "Closed for renovation",
+        "Closed in 2025",
+    ] {
+        assert!(shut(s), "{s}");
+    }
+    assert!(!shut("Closed Mondays"));
+}
+
+#[test]
+fn a_dispute_ends_when_the_directories_agree() {
+    let dir = scratch("dispute");
+    let (root, _) = save(&found(), &dir).expect("save");
+    let path = root.join("spaces/osm-way-7.toml");
+    let closed = LABS.replacen("\"active\"", "\"closed\"", 1);
+    let half = |url: &str, f: &[(&str, &str)], p: bool| match url {
+        OSM_URL => Err("busy".to_string()),
+        FABLABS_URL => Ok(closed.clone()),
+        _ => server(url, f, p),
+    };
+    save(&search(&berlin(), DAY, &half).expect("half"), &dir).expect("save");
+    assert!(value(&read(&path), "status").is_some_and(|s| s.starts_with("disputed")));
+    save(&found(), &dir).expect("save");
+    assert_eq!(value(&read(&path), "status"), None);
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -134,11 +134,14 @@ impl BenchConfig {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("create config dir failed: {e}"))?;
         }
-        if let Ok(old) = std::fs::read_to_string(path) {
-            if !old.trim().is_empty() {
+        match std::fs::read_to_string(path) {
+            Ok(old) if !old.trim().is_empty() => {
                 serde_json::from_str::<Self>(&old)
                     .map_err(|e| format!("{} is not readable: {e}", path.display()))?;
             }
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("{} is not readable: {e}", path.display())),
         }
         let body = serde_json::to_string_pretty(self)
             .map_err(|e| format!("serialize bench config failed: {e}"))?;

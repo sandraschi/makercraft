@@ -1,0 +1,76 @@
+title = "Fab Lab, Cité des sciences"
+
+[[fact]]
+key = "what_it_is"
+value = "Public fab lab in the Carrefour numérique of the Cité des sciences museum."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "30 avenue Corentin Cariou, 75019 Paris"
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab"
+checked = "2026-12-28"
+confidence = "published"
+note = "Level -1, according to the page of the Carrefour numérique."
+
+[[fact]]
+key = "website"
+value = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab"
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Free and open to everyone; under 15 with an adult. Machines are booked in advance. Bring your own material, except PLA and vinyl."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab"
+checked = "2026-12-28"
+confidence = "published"
+note = "Parts of the page date from the time of Covid."
+
+[[fact]]
+key = "opening_hours"
+value = "Tuesday, Wednesday, Friday and Saturday, 14:30 to 17:30."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "briefings"
+value = "A free check of about 30 minutes is needed before you use a machine alone. It covers 3D printing, laser and embroidery."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab/habilitations-machines"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Speedy 300 with a 720 x 430 mm bed and Speedy 400 with a 1000 x 600 mm bed, in slots of 1 hour."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab/reservations-machines"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page has no year on it and may be old."
+
+[[fact]]
+key = "printer_3d"
+value = "Ultimaker 2+ with a 0.4 mm nozzle, in slots of 3 hours. PLA is provided."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab/reservations-machines"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page has no year on it and may be old."
+
+[[fact]]
+key = "not_known"
+value = "Laser power, laser material rules and what the laser costs now. No CNC machine or wood shop is mentioned."
+source = "https://www.cite-sciences.fr/fr/au-programme/lieux-ressources/carrefour-numerique2/fab-lab"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser_pricing"
+value = "The rules of 2020 ask for a paid pass for the laser and name no price."
+source = "https://www.cite-sciences.fr/fileadmin/fileadmin_CSI/fichiers/au-programme/lieux-ressources/carrefour-numerique/_documents/FabLab/regles_usage_espace_fablab.pdf"
+checked = "2026-12-28"
+confidence = "published"
+note = "Old file. Ask."

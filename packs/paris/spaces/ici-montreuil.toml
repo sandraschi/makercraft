@@ -1,0 +1,100 @@
+title = "Make ICI Montreuil"
+
+[[fact]]
+key = "what_it_is"
+value = "1,800 m2 of shared workshops for professionals in the former Dufour factories."
+source = "https://makeici.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "135 boulevard Chanzy, 93100 Montreuil, metro Robespierre"
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://makeici.org/location-atelier/ici-montreuil/"
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "By monthly subscription, for craftspeople, artists, designers and the self-employed. At least 3 months, then 1 month's notice."
+source = "https://makeici.org/abonnement/petit-abonnement-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Residents around the clock; staffed Monday to Friday, 9:00 to 19:00."
+source = "https://makeici.org/abonnement/petit-abonnement-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "Small subscription 347 EUR a month without tax. Large: 675 EUR in the first year, then 755 EUR."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+note = "No date. The pages disagree on whether the small one covers the large machines. Ask."
+
+[[fact]]
+key = "briefings"
+value = "Introductions to the digital machines are included and held every month."
+source = "https://makeici.org/abonnement/petit-abonnement-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Two laser cutters, 100 W and 60 W."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "cnc_mill"
+value = "One large and one small CNC mill."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "printer_3d"
+value = "Seven 3D printers."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "Format saws, table saw, bandsaw, thicknesser-planer, router and more."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_shop"
+value = "Arc, TIG and MIG welding, horizontal bandsaw, column drill, grinder."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "electronics"
+value = "Electronics benches."
+source = "https://makeici.org/abonnement/petit-abonnement-montreuil/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Machine models, bed sizes and laser material rules."
+source = "https://makeici.org/location-atelier/ici-montreuil/"
+checked = "2026-12-28"
+confidence = "published"

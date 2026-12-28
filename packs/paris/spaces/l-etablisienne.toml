@@ -1,0 +1,80 @@
+title = "L'Établisienne"
+
+[[fact]]
+key = "what_it_is"
+value = "Shared furniture and craft workshop with courses and benches for rent, open since 2011."
+source = "https://letablisienne.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "88 boulevard de Picpus, 75012 Paris"
+source = "https://letablisienne.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://letablisienne.com/"
+source = "https://letablisienne.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Yearly registration and liability insurance are needed. Reserve a bench ahead. Minors need the signature of a guardian."
+source = "https://letablisienne.com/location/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Every day, 10:00 to 19:00."
+source = "https://letablisienne.com/location/"
+checked = "2026-12-28"
+confidence = "published"
+note = "Closed for the holidays until 4 January 2027."
+
+[[fact]]
+key = "pricing"
+value = "Registration 20 EUR a year. Bench 10 EUR an hour, 35 EUR half a day, 65 EUR a day."
+source = "https://letablisienne.com/location/"
+checked = "2026-12-28"
+confidence = "published"
+note = "The day rate is for 10:00 to 18:00, half a day is 4 hours in a row."
+
+[[fact]]
+key = "briefings"
+value = "Routers and circular saws need a course unless you are trained already."
+source = "https://letablisienne.com/faq"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "Workbenches, table saw, mitre saw, scroll saw, belt sander, column drill."
+source = "https://letablisienne.com/les-outils-et-accessoires-disponibles/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_lathe"
+value = "Woodfast M320 wood lathe."
+source = "https://letablisienne.com/les-outils-et-accessoires-disponibles/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_shop"
+value = "Welding is not allowed."
+source = "https://letablisienne.com/location/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Which digital machines there are. The page says they are billed by time and names none."
+source = "https://letablisienne.com/les-outils-et-accessoires-disponibles/"
+checked = "2026-12-28"
+confidence = "published"

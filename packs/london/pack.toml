@@ -1,0 +1,13 @@
+kind = "city"
+id = "london"
+title = "London makerspaces"
+version = "0.1.0"
+language = "en"
+description = "Makerspaces in London: where they are, how access works, what machines they have. Read from the spaces' own published pages, through a reading tool; nothing in this pack has been confirmed on site. Prices and hours change, so check before you go."
+reviewed = "2026-12-28"
+sources = [
+    "https://london.hackspace.org.uk/",
+    "https://southlondonmakerspace.org/",
+    "https://blackhorseworkshop.co.uk/",
+    "https://bloqslondon.com/",
+]

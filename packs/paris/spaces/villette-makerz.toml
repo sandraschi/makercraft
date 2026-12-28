@@ -1,0 +1,101 @@
+title = "Villette Makerz"
+
+[[fact]]
+key = "what_it_is"
+value = "Fab lab, coworking and cultural space in the Parc de la Villette."
+source = "https://villettemakerz.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "Folie L5, Parc de la Villette, 211 avenue Jean Jaurès, 75019 Paris"
+source = "https://villettemakerz.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://villettemakerz.com/"
+source = "https://villettemakerz.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "After a training anyone can book machines. Without it you can ask for a slot with a member of the team."
+source = "https://villettemakerz.com/reservation-machine/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Monday to Friday 9:00 to 18:00, weekend 14:30 to 18:30."
+source = "https://villettemakerz.com/"
+checked = "2026-12-28"
+confidence = "published"
+note = "The booking page says 9:30 to 18:30 for machines, Monday to Friday."
+
+[[fact]]
+key = "pricing"
+value = "Laser training 80 EUR including tax, then 40 EUR per hour, or 15 EUR for coworkers. Without a subscription a coworking day has to be booked too."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+note = "No date. Machine time with a member of the team is 80 EUR per hour on the booking page."
+
+[[fact]]
+key = "briefings"
+value = "Laser, 3D printing and digital embroidery each need a training of 2 hours."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Trotec Speedy 400, 100 x 60 cm."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser_materials"
+value = "Cut: wood, paper, cardboard, PMMA, leather, some textiles (ask which). Engrave only: stone, glass. Not allowed: metal, compound materials such as carpet or foam board, and anything with chlorine such as PVC."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "cnc_mill"
+value = "Charly Robot, 60 x 40 cm with a rotary axis, for polyurethane foam and wood. The team runs it for you; price by quote."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "printer_3d"
+value = "Creality CR-10s Pro v2 and Bambu Lab P1S; bring your own filament. A Vormvrij Lutum 4 prints clay, run by the team."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "Drill, saws, router, wood lathe and hand tools."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "electronics"
+value = "A soldering iron is listed."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Laser power, and whether there is a metal shop."
+source = "https://villettemakerz.com/formations-machines/"
+checked = "2026-12-28"
+confidence = "published"

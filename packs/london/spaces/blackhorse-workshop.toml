@@ -1,0 +1,79 @@
+title = "Blackhorse Workshop"
+
+[[fact]]
+key = "what_it_is"
+value = "Social enterprise with a wood and metal workshop open to all."
+source = "https://blackhorseworkshop.co.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "1-2 Sutherland Road Path, Walthamstow, London E17 6BX"
+source = "https://blackhorseworkshop.co.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://blackhorseworkshop.co.uk/"
+source = "https://blackhorseworkshop.co.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Book a bench by the day or half day, or take a membership. An induction and public liability insurance come first."
+source = "https://blackhorseworkshop.co.uk/how-to-start"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "Bench GBP 35 a day, GBP 25 half a day. Membership GBP 270 for 1 month, GBP 1320 for 6 months, GBP 2400 for a year."
+source = "https://blackhorseworkshop.co.uk/benches"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Monday to Saturday, 9:30 to 17:30."
+source = "https://blackhorseworkshop.co.uk/how-to-start"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "briefings"
+value = "Woodwork level 1 GBP 40, levels 1 and 2 together GBP 95, metalwork GBP 60. Level 2 is needed for table saw, planer and thicknesser."
+source = "https://blackhorseworkshop.co.uk/how-to-start"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "Felder table saw and thicknesser, Wadkin surface planer, Wadkin and Sealey bandsaws, Sedgewick morticer."
+source = "https://blackhorseworkshop.co.uk/facilities"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_shop"
+value = "MIG and TIG welders and plasma cutter, oxy-acetylene, sheet metal guillotine, small forge."
+source = "https://blackhorseworkshop.co.uk/facilities"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_lathe"
+value = "Hood wood lathe. People new to woodturning need the woodturning weekend and woodwork level 1 first."
+source = "https://blackhorseworkshop.co.uk/how-to-start"
+checked = "2026-12-28"
+confidence = "published"
+note = "The lathe itself is named on the page facilities. The woodturning centre is up three flights of stairs."
+
+[[fact]]
+key = "not_known"
+value = "The facilities page lists no laser, CNC machine or 3D printer, and no machine sizes."
+source = "https://blackhorseworkshop.co.uk/facilities"
+checked = "2026-12-28"
+confidence = "published"

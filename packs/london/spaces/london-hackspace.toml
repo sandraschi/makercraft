@@ -1,0 +1,126 @@
+title = "London Hackspace"
+
+[[fact]]
+key = "what_it_is"
+value = "Non-profit, community-run hackerspace whose members help run it."
+source = "https://london.hackspace.org.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "41-43 Standard Road, Park Royal, London NW10 6HF"
+source = "https://london.hackspace.org.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://london.hackspace.org.uk/"
+source = "https://london.hackspace.org.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Anyone may come to the Wednesday tour and induction: doors about 18:30, start 19:00, about two hours. Check their Discord first, it may be cancelled. Members have access around the clock after the induction."
+source = "https://wiki.london.hackspace.org.uk/view/Weekly_Open_Evenings"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "age"
+value = "Members have to be over 16; younger visitors need an adult. For ages 16 to 18 the trustees talk to the parents first."
+source = "https://wiki.london.hackspace.org.uk/view/Membership"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "Pay what you think is fair; the average needed is GBP 20 a month."
+source = "https://wiki.london.hackspace.org.uk/view/Membership"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Around the clock for members."
+source = "https://london.hackspace.org.uk/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "briefings"
+value = "Laser, CNC, metal lathe, 3D printers, large bandsaw, table saw, mitre saw and planers each need training."
+source = "https://wiki.london.hackspace.org.uk/view/Equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "joining"
+value = "The free space induction is compulsory for every member."
+source = "https://wiki.london.hackspace.org.uk/view/Membership"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Silvertail A0, cutting area 1200 x 900 mm."
+source = "https://wiki.london.hackspace.org.uk/view/Silvertail_A0_Laser_Cutter"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page gives two different figures for the power, so none is repeated here."
+
+[[fact]]
+key = "laser_pricing"
+value = "Induction GBP 10 per person; use GBP 6 per hour of active laser time."
+source = "https://wiki.london.hackspace.org.uk/view/Silvertail_A0_Laser_Cutter"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser_materials"
+value = "Allowed: laser grade MDF to 8 mm, laser grade birch and poplar plywood to 9 mm, acrylic to 10 mm, Delrin to 8 mm; paper and card for cutting only; felt and cotton without plastic in them; glass, stone, ceramic tile and hardwood for engraving only. Banned: PVC, ABS, polycarbonate, polystyrene, HDPE, leather, latex, cork, carbon fibre, fibreglass, circuit boards, food, shuttering ply and any other wood that is not laser grade, metal except engraving anodised aluminium. Anything not on their list needs a maintainer's OK first."
+source = "https://wiki.london.hackspace.org.uk/view/Silvertail_A0_Laser_Cutter"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page is unclear about polypropylene. Ask."
+
+[[fact]]
+key = "cnc_mill"
+value = "Denford CNC 2600, for materials other than metal."
+source = "https://wiki.london.hackspace.org.uk/view/Denford_CNC_2600"
+checked = "2026-12-28"
+confidence = "published"
+note = "Listed as working, but its page still has the controller, dust extraction and training on the list of things to do. Ask whether a new member can use it."
+
+[[fact]]
+key = "printer_3d"
+value = "Bambu P1S (filament is fed by hand), QIDI X-CF Pro, Anycubic Kobra Go."
+source = "https://wiki.london.hackspace.org.uk/view/Equipment"
+checked = "2026-12-28"
+confidence = "published"
+note = "Two Lulzbots are out of order."
+
+[[fact]]
+key = "wood_shop"
+value = "iTech bandsaw, Dewalt DW745 table saw, Charnwood W583 planer thicknesser, Evolution Rage3 mitre saw."
+source = "https://wiki.london.hackspace.org.uk/view/Equipment"
+checked = "2026-12-28"
+confidence = "published"
+note = "Some entries were last edited in 2024 and 2025."
+
+[[fact]]
+key = "metal_lathe"
+value = "Colchester Master metal lathe, training required."
+source = "https://wiki.london.hackspace.org.uk/view/Equipment/Colchester_Master_Lathe"
+checked = "2026-12-28"
+confidence = "published"
+note = "Page of July 2025."
+
+[[fact]]
+key = "not_known"
+value = "Whether the laser runs today (only members see that) and the work area of the CNC."
+source = "https://wiki.london.hackspace.org.uk/view/Equipment"
+checked = "2026-12-28"
+confidence = "published"

@@ -853,7 +853,7 @@ const BUILTIN: &[EmbeddedFiles] = &[
 /// embedded manifest is valid; a test holds the two equal.
 #[must_use]
 pub fn builtin_pack_count() -> usize {
-    BUILTIN.len() + crate::catalog_builtin::PACKS.len()
+    BUILTIN.len() + crate::city_builtin::PACKS.len() + crate::catalog_builtin::PACKS.len()
 }
 
 /// The packs compiled into the binary.
@@ -861,6 +861,7 @@ pub fn builtin_pack_count() -> usize {
 pub fn builtin_packs() -> Vec<Pack> {
     BUILTIN
         .iter()
+        .chain(crate::city_builtin::PACKS.iter())
         .chain(crate::catalog_builtin::PACKS.iter())
         .filter_map(|files| {
             let (_, manifest_text) = files.first()?;

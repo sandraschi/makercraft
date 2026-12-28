@@ -284,6 +284,12 @@ fn read_places(answer: &str) -> Result<Vec<Place>, String> {
         };
         place.region = join(&[mark, place.region.clone()], ", ");
     }
+    let labels: Vec<String> = places.iter().map(Place::label).collect();
+    for (i, place) in places.iter_mut().enumerate() {
+        if labels.iter().filter(|m| **m == labels[i]).count() > 1 {
+            place.region = format!("{:.2} {:.2}, {}", place.lat, place.lon, place.region);
+        }
+    }
     Ok(places)
 }
 
@@ -528,6 +534,20 @@ fn km_apart(a: Option<(f64, f64)>, b: Option<(f64, f64)>) -> f64 {
     lat.hypot(lon)
 }
 
+/// Whether the words of one name appear in the other: `Happylab` in `Happylab Berlin`, but not
+/// `Werkstatt` in `Holzwerkstatt`.
+fn within(short: &str, long: &str) -> bool {
+    let words = |t: &str| -> Vec<String> {
+        t.to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_string)
+            .collect()
+    };
+    let (short, long) = (words(short), words(long));
+    !short.is_empty() && long.windows(short.len()).any(|w| w == short)
+}
+
 /// Whether two entries are the same makerspace: near each other, and the same website or name.
 fn same_space(a: &FoundSpace, b: &FoundSpace) -> bool {
     let bare = |t: &str| -> String {
@@ -544,7 +564,7 @@ fn same_space(a: &FoundSpace, b: &FoundSpace) -> bool {
     let named = if vague(&na) || vague(&nb) {
         na == nb && km < 0.3
     } else {
-        na == nb || short >= 5 && (na.contains(&nb) || nb.contains(&na))
+        na == nb || short >= 5 && (within(&a.title, &b.title) || within(&b.title, &a.title))
     };
     let site = match (a.fact("website"), b.fact("website")) {
         // Two labs of one university share the host, not the page.
@@ -552,7 +572,7 @@ fn same_space(a: &FoundSpace, b: &FoundSpace) -> bool {
             let (px, py) = (page(x), page(y));
             !shared(x)
                 && host(x).eq_ignore_ascii_case(host(y))
-                && (px.is_empty() || py.is_empty() || px == py)
+                && (px == py || km < 0.3 && (px.is_empty() || py.is_empty()))
         }
         _ => false,
     };
@@ -719,6 +739,9 @@ pub fn find_json(name: &str, pick: usize, confirm: bool, ask: Ask) -> Value {
         "credit": CREDIT,
         "saved": false,
     });
+    if let Some(pack) = prepared(&crate::packs::load_layers(None).0, &found) {
+        out["prepared"] = pack.manifest.id.clone().into();
+    }
     if confirm {
         match crate::packs::user_packs_dir()
             .ok_or_else(|| "there is no pack folder to save in".to_string())

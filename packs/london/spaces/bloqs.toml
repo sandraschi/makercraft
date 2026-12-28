@@ -1,0 +1,65 @@
+title = "BLOQS"
+
+[[fact]]
+key = "what_it_is"
+value = "Open-access factory with machines, workspace and training, used pay as you go."
+source = "https://bloqslondon.com/pages/contact"
+checked = "2026-12-28"
+confidence = "published"
+note = "The company behind it is called Building Bloqs at Meridian Works Limited."
+
+[[fact]]
+key = "address"
+value = "2 Anthony Way, London N18 3QT"
+source = "https://bloqslondon.com/policies/contact-information"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://bloqslondon.com/"
+source = "https://bloqslondon.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Book machines and workspace as needed. Free guided tours by booking."
+source = "https://bloqslondon.com/pages/contact"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "briefings"
+value = "A free safety induction, then training with a sign-off for each machine."
+source = "https://bloqslondon.com/pages/contact"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "Woodwork is listed as a facility."
+source = "https://bloqslondon.com/pages/contact"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_shop"
+value = "Metalwork is listed as a facility."
+source = "https://bloqslondon.com/pages/contact"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "CO2 laser cutter, working area 1245 x 705 mm, 120 W, for pieces up to 112 mm high, or 300 mm without the table."
+source = "https://www.bloqslondon.com/products/laser-cutter"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Opening hours, prices, the model of the laser and what material it may cut."
+source = "https://bloqslondon.com/pages/contact"
+checked = "2026-12-28"
+confidence = "published"

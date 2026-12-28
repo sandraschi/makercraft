@@ -1,0 +1,108 @@
+title = "Fat Cat Fab Lab"
+
+[[fact]]
+key = "what_it_is"
+value = "Lab in Manhattan with areas for laser, wood, metal, sewing, electronics and 3D printing."
+source = "https://www.fatcatfablab.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "224 West 4th St, Ste 206, New York, NY 10014"
+source = "https://www.fatcatfablab.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://www.fatcatfablab.org/"
+source = "https://www.fatcatfablab.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Open house every Wednesday at 7pm, no RSVP. New members sign up there."
+source = "https://www.fatcatfablab.org/join"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Around the clock for members. Visitors come to an open house or write first."
+source = "https://www.fatcatfablab.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "$110 a month, students $99. That includes 3 hours of laser or CNC router time a month."
+source = "https://wiki.fatcatfablab.org/wiki/Membership_Levels_and_Benefits"
+checked = "2026-12-28"
+confidence = "published"
+note = "Page of October 2025."
+
+[[fact]]
+key = "briefings"
+value = "Classes are required for the laser and the CNC router, an orientation for the metal shop."
+source = "https://wiki.fatcatfablab.org"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Trotec Speedy 300, CO2, 80 W, work area 729 x 432 mm."
+source = "https://wiki.fatcatfablab.org/wiki/Laser_Cutting"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser_materials"
+value = "Allowed, for example: acrylic, paper, cardboard, balsa, birch, Mylar, PET; some only for engraving. Forbidden: ABS, PVC and vinyl, MDF, HDPE, nylon, polycarbonate, PETG, PTFE, fiberglass, coated carbon fiber, synthetic leather, polystyrene and polypropylene foam."
+source = "https://wiki.fatcatfablab.org/wiki/Laser_Cutting"
+checked = "2026-12-28"
+confidence = "published"
+note = "Leather, rubber, Delrin and polyester have conditions of their own on the page. Read it first."
+
+[[fact]]
+key = "cnc_router"
+value = "CAMaster Stinger I, 635 x 914.4 x 127 mm, 1.7 kW spindle. The first cut after the class is supervised."
+source = "https://wiki.fatcatfablab.org/wiki/CNC_Router"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "printer_3d"
+value = "Bambu X1C, H2D and H2S, Prusa Core One L+, and a tall Ultimaker 2+ for PLA. ABS is not allowed."
+source = "https://wiki.fatcatfablab.org/wiki/3D_Printing"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "Band saw, miter saw, scroll saw, drill press, belt and disc sander, router table."
+source = "https://wiki.fatcatfablab.org/wiki/Woodshop"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_lathe"
+value = "Grizzly G4015Z, a manual lathe and mill in one."
+source = "https://wiki.fatcatfablab.org/wiki/Milling"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "electronics"
+value = "Controleo2 reflow oven."
+source = "https://wiki.fatcatfablab.org"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "What the classes cost. No table saw is listed."
+source = "https://wiki.fatcatfablab.org"
+checked = "2026-12-28"
+confidence = "published"

@@ -574,3 +574,21 @@
 @id	wb.plan.no_city	No home city is chosen, so no makerspace was considered. Choose one on the Makerspaces page.
 @id	wb.plan.ask_first	{place} (ask first)
 @id	ms.prepared	There is a prepared pack of this name, which knows more than the directories:
+@id	ms.key.pricing	Prices
+@id	ms.key.briefings	Training
+@id	ms.key.laser_materials	Laser materials
+@id	ms.key.laser_pricing	Laser prices
+@id	ms.key.cnc	CNC machines
+@id	ms.key.cnc_mill	CNC mill
+@id	ms.key.cnc_router	CNC router
+@id	ms.key.cnc_desktop	Small CNC mill
+@id	ms.key.wood_shop	Wood shop
+@id	ms.key.wood_rules	Wood rules
+@id	ms.key.wood_lathe	Wood lathe
+@id	ms.key.metal_shop	Metal shop
+@id	ms.key.metal_lathe	Metal lathe
+@id	ms.key.age	Age
+@id	ms.key.not_known	Not known
+@id	ms.key.joining	Joining
+@id	ms.key.machine_rental	Renting machines
+@id	ms.key.other_machines	Other machines

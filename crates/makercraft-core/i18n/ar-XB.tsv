@@ -574,3 +574,21 @@
 @id	wb.plan.no_city	‏[.egap secapsrekaM eht no eno esoohC .deredisnoc saw ecapsrekam on os ,nesohc si ytic emoh oN]‎
 @id	wb.plan.ask_first	‏[)tsrif ksa( {place}]‎
 @id	ms.prepared	‏[:seirotcerid eht naht erom swonk hcihw ,eman siht fo kcap deraperp a si erehT]‎
+@id	ms.key.pricing	‏[secirP]‎
+@id	ms.key.briefings	‏[gniniarT]‎
+@id	ms.key.laser_materials	‏[slairetam resaL]‎
+@id	ms.key.laser_pricing	‏[secirp resaL]‎
+@id	ms.key.cnc	‏[senihcam CNC]‎
+@id	ms.key.cnc_mill	‏[llim CNC]‎
+@id	ms.key.cnc_router	‏[retuor CNC]‎
+@id	ms.key.cnc_desktop	‏[llim CNC llamS]‎
+@id	ms.key.wood_shop	‏[pohs dooW]‎
+@id	ms.key.wood_rules	‏[selur dooW]‎
+@id	ms.key.wood_lathe	‏[ehtal dooW]‎
+@id	ms.key.metal_shop	‏[pohs lateM]‎
+@id	ms.key.metal_lathe	‏[ehtal lateM]‎
+@id	ms.key.age	‏[egA]‎
+@id	ms.key.not_known	‏[nwonk toN]‎
+@id	ms.key.joining	‏[gninioJ]‎
+@id	ms.key.machine_rental	‏[senihcam gnitneR]‎
+@id	ms.key.other_machines	‏[senihcam rehtO]‎

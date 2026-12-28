@@ -1,0 +1,72 @@
+title = "MakerSpace NYC, Staten Island"
+
+[[fact]]
+key = "what_it_is"
+value = "The first workshop of MakerSpace NYC, a non-profit, open since 2013."
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "450 Front St, Unit B, Staten Island, NY 10304"
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://www.makerspace.nyc/"
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Single days or blocks of days at set times, arranged by email."
+source = "https://www.makerspace.nyc/memberships"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "By appointment."
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "briefings"
+value = "You have to be checked out on every industrial machine, by a class or a test."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page describes the Brooklyn shop. Ask whether Staten Island does the same."
+
+[[fact]]
+key = "laser"
+value = "Laser cutter, no model given."
+source = "https://www.makerspace.nyc/memberships"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "cnc"
+value = "CNC router and a Tormach CNC."
+source = "https://www.makerspace.nyc/memberships"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "other_machines"
+value = "Wood shop, metal shop with welding, manual mills, a lathe, blacksmithing and 3D printers."
+source = "https://www.makerspace.nyc/memberships"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Bed sizes, laser power and laser material rules."
+source = "https://www.makerspace.nyc/memberships"
+checked = "2026-12-28"
+confidence = "published"

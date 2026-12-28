@@ -19,6 +19,8 @@ const MAIN_FACTS: &[&str] = &[
     "what_it_is",
     "access",
     "first_visit",
+    "pricing",
+    "briefings",
     "good_for",
 ];
 

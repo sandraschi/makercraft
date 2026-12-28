@@ -1,0 +1,117 @@
+title = "South London Makerspace"
+
+[[fact]]
+key = "what_it_is"
+value = "Volunteer-run community workshop in railway arches in Herne Hill, with no paid staff."
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "Arch 1129-1130, 41 Norwood Road, London SE24 9AJ"
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://southlondonmakerspace.org/"
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Members only, 18 or older. Open evenings are usually on alternate Wednesdays from 19:00. To join, create a Maker ID, fill in the survey on the forum, then set up the subscription."
+source = "https://southlondonmakerspace.org/join/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "GBP 28 a month plus some volunteer time. No pay-per-use; a concession rate is available on request."
+source = "https://southlondonmakerspace.org/join/"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page has no date."
+
+[[fact]]
+key = "briefings"
+value = "The more dangerous tools need a safety induction from a volunteer. The wood and metal workshops have a waiting list of around 3 months."
+source = "https://southlondonmakerspace.org/join/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Trotec Speedy 300, cutting area 726 x 432 mm, 60 W. An induction is needed."
+source = "https://discourse.southlondonmakerspace.org/t/laser-cutter-trotec-speedy-300/14/1"
+checked = "2026-12-28"
+confidence = "published"
+note = "Forum page. The 60 W comes from the title and a note of October 2023."
+
+[[fact]]
+key = "laser_materials"
+value = "Allowed: laser grade plywood, acrylic, laser grade rubber, untreated wood; glass and anodised metal for engraving only. Forbidden: PVC, polyurethane foam, polycarbonate, wood not rated for lasers, food, fibreglass, circuit boards, metals. Ask the laser team before etching metal or using anything that is not listed."
+source = "https://discourse.southlondonmakerspace.org/t/laser-cutter-trotec-speedy-300/14/1"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "cnc_router"
+value = "8 x 4 ft router, working area 1250 x 2500 x 100 mm, 2.2 kW spindle. The induction for the desktop CNC comes first."
+source = "https://discourse.southlondonmakerspace.org/t/8-x-4-cnc-machine/20133"
+checked = "2026-12-28"
+confidence = "published"
+note = "Page of February 2022, last entry May 2024."
+
+[[fact]]
+key = "cnc_desktop"
+value = "Isel CPM 2018, travel 200/175/90 mm. An induction is needed."
+source = "https://discourse.southlondonmakerspace.org/t/mini-cnc-machine-isel-cpm-2018/15929"
+checked = "2026-12-28"
+confidence = "published"
+note = "Page of January 2020."
+
+[[fact]]
+key = "printer_3d"
+value = "Two Bambu Lab X1 Carbon, each with a four-spool AMS."
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "SCM SI12 table saw, Startrite 352 bandsaw, Wadkin Bursgreen planer and thicknesser, Multico K2 mortiser, Startrite T30 spindle moulder."
+source = "https://southlondonmakerspace.org/facilities/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_shop"
+value = "MIG and TIG welders, vertical mill, metal chop saw, grinders."
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_lathe"
+value = "One metal lathe. There are two wood lathes too."
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "electronics"
+value = "Oscilloscope, bench supplies, soldering and desoldering gear, stereo microscope, thermal camera."
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Whether the laser runs at present, what its use costs, and the hours members have access."
+source = "https://southlondonmakerspace.org/"
+checked = "2026-12-28"
+confidence = "published"

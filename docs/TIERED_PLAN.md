@@ -12,7 +12,7 @@ E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pat
 serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
 status.
 
-**Measured on 2026-12-27:** 47,831 lines of Rust under `crates/` (every `.rs` file, tests included), 387 passing
+**Measured on 2026-12-28:** 50,449 lines of Rust under `crates/` (every `.rs` file, tests included), 412 passing
 workspace tests, 85 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
@@ -128,7 +128,9 @@ Ends with one pedalboard key built, measured and playing a note.
 - [x] PrusaSlicer and OrcaSlicer probe, plate packer (184 pedalboard parts on 4 plates), G-code metadata parser, confirm-gated `slice_stl` (slice 1).
 - [x] Slicing per plate: bed and height from the machine profile, a slicer `.ini` for the rest, every G-code file through the safety check, `plates/plates.json` read by the `sliced` gate (2026-12-27; tested with a stand-in for the slicer).
 - [ ] Material mapped to a slicer configuration; today it comes from the `.ini`.
-- [ ] A run with a real PrusaSlicer, recorded for the pedalboard. The plan is 184 parts on 4 plates.
+- [x] A run with a real PrusaSlicer for the pedalboard (2026-12-28, version 2.9.8, on a copy): 184 parts on 4 plates, all through the safety check. 78.5 h with bare defaults; 25.5 h and 674 g PLA when sliced by hand with Prusa's MK4S profile.
+- [x] The safety check reads files made with Prusa's own profiles (2026-12-28).
+- [ ] `slicer plates` uses the printer profiles that PrusaSlicer brings along, so no exported `.ini` is needed.
 - [x] The `sliced` gate goes stale when the G-code or the plate record changes, not only the parts (2026-12-27).
 
 **E8 First article and metrology** - Partial. Accepts when: printing 28 spacers is blocked until one measured spacer is recorded as fitting the rod.
@@ -165,6 +167,7 @@ The pathway most other people will use: arrive at the makerspace with a file tha
 **E9 Capability planner on city packs** - Partial. Accepts when: the pedalboard produces a per-location plan with the briefings to book first, and a second city loads from data alone.
 - [x] Part routing across the home bench and a city pack's spaces, briefings, USB files; checked on Vienna and a data-only second city (slice 1).
 - [ ] Visit plan.
+- [ ] Other cities: home city, search for makerspaces, prepared packs. Proposal: [CITIES.md](CITIES.md).
 - [ ] Cost roll-up over all BOM categories.
 
 **E12 Laser workbench** - Partial. Accepts when: a finger-joint box goes from SolidCraft or DXF to a Happylab-ready file and job card, a PVC job is refused, and the first cut fits.
@@ -244,8 +247,8 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Shared skin engine after devcraft (2026-12-20).
 
 **E19 i18n on `craft-i18n`** - Implemented; coverage Partial. Status table: [i18n.md](i18n.md).
-- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 400 rows each.
-- [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, status messages, workbench panels.
+- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 512 rows each.
+- [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, G-code page, status messages, workbench panels.
 - [ ] Not covered: most other page content (for example the 3D viewer page), text the core returns, files the app writes.
 - [ ] German reviewed by a person; `fr`, `es`, `ja`, `ko`, `zh`.
 

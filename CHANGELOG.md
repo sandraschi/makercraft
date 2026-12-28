@@ -1,5 +1,33 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-28 - G-code page in plain words, a real slicer run, real Prusa files
+
+- **Changed: the G-code page.** It now says what G-code is, where it comes from and what the page is
+  for. The result of the safety check is a sentence, and a click
+  on a problem goes to its line. The chosen line is explained word by word, in English and German.
+  Files over 200 kB are shown for reading only and stay quick to scroll.
+- **Added: start options.** `makercraft.exe plate.gcode` opens a file on the G-code page, `--page`
+  picks any page. A file sliced for a Prusa MK4S selects that machine.
+- **Fixed: files sliced with Prusa's own profiles were refused as unreadable.** Lines such as
+  `M862.3 P "MK4S"`, `M84 E` and `M115 U6.5.3+12780` are read now, for these named commands only, and
+  remain errors for mills and lasers. The MK4S may go 4 mm in front of its bed, where Prusa's start
+  code cleans the nozzle, the XL 8 mm.
+- **Fixed: ways a printer file could pass the safety check and still go somewhere else.** Printers
+  run one command per line, so a second one is an error now (`M104 S0 G90`). After homing, probing,
+  parking, a tool change, and at the start of a file, the place of the nozzle counts as unknown:
+  relative moves, arcs and `G92` from there are errors until an absolute position is given. Mills and
+  lasers keep their rules; `M84 X0 G0 X900` is now refused for them too.
+- **Added: `printer-upload-gcode --profile`.** The upload was always checked for an Ender-3, so every
+  MK4S file was refused. The app passes the chosen machine.
+- **Fixed: `slicer plates` showed no weight** when the slicer has no filament density. It now takes
+  the volume with the density of PLA and says so (`filament_from: volume_as_pla`).
+- **Fixed: the preview read the whole program again for every picture.** It is read once. Above
+  100,000 moves only every n-th layer is drawn, and the page says so.
+- **Checked with PrusaSlicer 2.9.8:** `slicer plates` cut the pedalboard's 184 parts into 4 plates, all
+  through the safety check: 78.5 h with the slicer's bare defaults. The same plates with Prusa's
+  MK4S profile (0.20 mm SPEED, Generic PLA): 25.5 h and 674 g. **Not checked:** a real print.
+- **Proposal:** MakerCraft for other cities, with measured numbers: [docs/CITIES.md](docs/CITIES.md).
+
 ## 2026-12-27 - Hardened MCP host on `craft-biz` + `craft-mcp-connect`
 
 - **Changed: `makercraft-mcp` now runs on `craft-biz` + `craft-mcp-connect` (`77987aa`)** via

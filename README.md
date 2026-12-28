@@ -87,7 +87,7 @@ cargo test
 
 **Does today:** G-code lint, printer probes (Moonraker/Klipper, OctoPrint, PrusaLink, Marlin), GRBL CNC probe & confirm-gated jog/zero, scope/DMM/function-generator SCPI probes, logic & Bus Pirate probes, demo capture files for seven bench sources, Universal 8-menu bar + 5-item Help suite (`HELP.md`), pictorial vector diagrams for all 9 hardware devices, 8 bundled skills (`skill://` MCP resources + `makercraft_skill_read`), local-first AI Chat Dock (`Ctrl+J`) with read-only tool calling, and the Vienna Makerspaces + Buying Guide tab.
 
-**Added on 27 December 2026:** slicing a whole project plate by plate through PrusaSlicer, regenerating geometry with an audit of what changed, checking the size, weight and runtime limits of a build, and I2C decode from a VCD capture. Tested in software; not yet with a real slicer or on a machine. Current status per tier: [docs/TIERED_PLAN.md](docs/TIERED_PLAN.md).
+**Added on 27 December 2026:** slicing a whole project plate by plate through PrusaSlicer, regenerating geometry with an audit of what changed, checking the size, weight and runtime limits of a build, and I2C decode from a VCD capture. Slicing was run with a real PrusaSlicer on 28 December; nothing has been printed yet. Current status per tier: [docs/TIERED_PLAN.md](docs/TIERED_PLAN.md).
 
 **Still open:** live hardware readings inside the capture file for the spectrum analyzer and JTAG adapter; Tier 8+ bench config, project/BOM/batch-STL workspace, DXF/SVG 2D viewer, serial monitor, and re-cutting the release NSIS installer.
 

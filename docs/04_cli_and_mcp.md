@@ -121,6 +121,8 @@ makercraft-mcp slicer plates path\to\project --profile prusa_mk4s --config slice
 - A run that was cut off can simply be repeated; files of unclear state are renamed to `*.kept`. Plates left from an earlier, larger run are removed,
   unless they were changed since.
 - Hours are the slicer's own when it wrote them (`hours_from: slicer`).
+- Without `--config`, PrusaSlicer uses bare defaults: slow, and without a filament. The weight is then
+  the volume with the density of PLA (`filament_from: volume_as_pla`).
 
 ### Regenerate and audit
 

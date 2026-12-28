@@ -5,6 +5,7 @@ members = [
     "crates/makercraft-core",
     "crates/makercraft-mcp",
     "crates/makercraft-app",
+    "xtask",
 ]
 
 [workspace.package]

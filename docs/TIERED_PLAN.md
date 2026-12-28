@@ -12,7 +12,7 @@ E20 from [`ANALYSIS_AND_ROADMAP_40K.md`](ANALYSIS_AND_ROADMAP_40K.md) by the pat
 serves. The roadmap keeps the reasoning, budgets and acceptance checks; this file keeps the
 status.
 
-**Measured on 2026-12-28:** 50,449 lines of Rust under `crates/` (every `.rs` file, tests included), 412 passing
+**Measured on 2026-12-28:** 53,669 lines of Rust under `crates/` (every `.rs` file, tests included), 443 passing
 workspace tests, 85 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
@@ -110,7 +110,8 @@ Ends with one pedalboard key built, measured and playing a note.
 - [ ] Vienna and pedalboard text still compiled into the Rust source and the bundled skill moves into packs.
 - [x] The `Vienna & Buying` tab reads the pack. Now `Makerspaces & Buying`, for the home city.
 - [x] Home city setting, no fallback to Vienna; `Find my city` search saved as an unconfirmed pack ([CITIES.md](CITIES.md) steps 1 and 2).
-- [ ] Prepared packs for London, Paris and New York; corrections marked as seen on site ([CITIES.md](CITIES.md) steps 3 and 4).
+- [x] Prepared packs for London, Paris and New York ([CITIES.md](CITIES.md) step 3), desk review only.
+- [ ] Corrections marked as seen on site, packs shared as a folder ([CITIES.md](CITIES.md) step 4).
 - [ ] Typed content for the `machine`, `material` and `recipe` pack kinds.
 
 **E1 Build gates and project state** - Partial. Accepts when: changing one STL turns `printable` and everything after it stale.
@@ -249,7 +250,7 @@ With BoardCraft. Also needs the STEP read from E4 (Tier 14) and E10 (Tier 13).
 - [x] Shared skin engine after devcraft (2026-12-20).
 
 **E19 i18n on `craft-i18n`** - Implemented; coverage Partial. Status table: [i18n.md](i18n.md).
-- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 576 rows each.
+- [x] Catalogs `en`, `de`, `en-XA`, `ar-XB` at 594 rows each.
 - [x] Covered: menu bar, main tabs, skin and zoom controls, New Project page, G-code page, status messages, workbench panels.
 - [ ] Not covered: most other page content (for example the 3D viewer page), text the core returns, files the app writes.
 - [ ] German reviewed by a person; `fr`, `es`, `ja`, `ko`, `zh`.

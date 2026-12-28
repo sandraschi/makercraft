@@ -1,6 +1,6 @@
 # MakerCraft outside Vienna
 
-Proposal, 2026-12-28. **Steps 1 and 2 were built the same day**, steps 3 and 4 are open.
+Proposal, 2026-12-28. **Steps 1 to 3 were built the same day**, step 4 is open.
 
 ## The short version
 
@@ -63,12 +63,28 @@ date as `unconfirmed`. Matching entries from both lists are merged; closed labs 
 kinds from fablabs.io appear as "the lab says so", and the planner words it as "ask first", not as "can do".
 The search runs only when asked for and says which servers see the city name.
 
-**3. Prepared packs.** First London, Paris and New York. For each, the three to five spaces that are open to the public
+**3. Prepared packs. Built for London, Paris and New York.** First London, Paris and New York. For each, the three to five spaces that are open to the public
 and have a laser, a mill or a wood shop, read from their own pages. Berlin would be a cheap fourth: it has
 a Happylab, so the structure of the Vienna entry fits, but its facts still need checking.
 
 **4. Let people send corrections.** "I was there today" marks a fact as seen on site, with the date. A pack is a
 folder of text files, so it can be shared as one.
+
+### The prepared packs of 2026-12-28
+
+| City | Spaces |
+|---|---|
+| London | South London Makerspace, London Hackspace, Blackhorse Workshop, BLOQS |
+| Paris | Fab Lab of the Cité des sciences, Villette Makerz, FabLab La Verrière, Make ICI Montreuil, L'Établisienne |
+| New York | MakerSpace NYC (Brooklyn and Staten Island), Fat Cat Fab Lab, NYC Resistor, Hack Manhattan |
+
+- Every fact names the page it was read from, nearly always the space's own. One reader collected the facts,
+  a second one compared each with its page, and what did not match was corrected. Some pages could
+  only be read through a tool that summarises them. Nobody was there.
+- Left out: Richmond MakerLabs (its wiki says it closed in December 2026), Electrolab in Nanterre (its lease ends
+  on 31 December 2026 and it has no new address yet), Batch Space (no page of its own found), Bien Hecho
+  Academy (courses only). WoMa in Paris is open, but its pages give no machine data.
+- When a search finds two or more websites that a prepared pack knows, the app offers that pack.
 
 ### How the search works
 
@@ -79,7 +95,8 @@ folder of text files, so it can be shared as one.
   the city.
 - If one directory does not answer, the result says that the list is incomplete.
 - A pack found this way has an id such as `found-berlin-r62422`, so it never replaces a prepared one. Searching
-  the same city again updates it and keeps facts added by a person.
+  the same city again updates it and keeps facts added or changed by a person. The version before a change stays
+  beside the file, ending in `.old`.
 
 Tried on 2026-12-28 with the real servers: Berlin 26 entries, New York 14, London 11, Vienna 5. The directories
 also list places that are no workshops, such as a concept store in Berlin.

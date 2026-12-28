@@ -9,6 +9,8 @@
 - **Added: "Find my city".** Type a name, pick the place, see what OpenStreetMap and fablabs.io know, save it as
   your own city pack. Every entry is marked unconfirmed, closed and planned spaces are shown as such, and
   the planner says "ask first" for their machines.
+- **Added: prepared packs for London, Paris and New York**, 14 makerspaces with machines, training, prices and laser
+  material rules, each fact with its page and date. Read from web pages, not confirmed on site.
 - **Changed: "Vienna & Buying" is now "Makerspaces & Buying"** and shows the pack of the home city, with source,
   date and confidence of each fact. The page's Vienna text moved into the Vienna pack. It had been
   headed "Verified local workshops" with no source recorded, so it is marked unconfirmed there.

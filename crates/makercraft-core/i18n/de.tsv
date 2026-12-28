@@ -574,3 +574,21 @@
 @id	wb.plan.no_city	Es ist keine Heimatstadt gewählt, deshalb wurde kein Makerspace berücksichtigt. Wähle eine auf der Seite Makerspaces.
 @id	wb.plan.ask_first	{place} (vorher fragen)
 @id	ms.prepared	Es gibt ein vorbereitetes Paket dieses Namens, das mehr weiß als die Verzeichnisse:
+@id	ms.key.pricing	Preise
+@id	ms.key.briefings	Einschulung
+@id	ms.key.laser_materials	Material für den Laser
+@id	ms.key.laser_pricing	Preise für den Laser
+@id	ms.key.cnc	CNC-Maschinen
+@id	ms.key.cnc_mill	CNC-Fräse
+@id	ms.key.cnc_router	CNC-Portalfräse
+@id	ms.key.cnc_desktop	Kleine CNC-Fräse
+@id	ms.key.wood_shop	Holzwerkstatt
+@id	ms.key.wood_rules	Regeln für Holz
+@id	ms.key.wood_lathe	Holzdrehbank
+@id	ms.key.metal_shop	Metallwerkstatt
+@id	ms.key.metal_lathe	Metalldrehbank
+@id	ms.key.age	Alter
+@id	ms.key.not_known	Nicht bekannt
+@id	ms.key.joining	Mitglied werden
+@id	ms.key.machine_rental	Maschinen mieten
+@id	ms.key.other_machines	Weitere Maschinen

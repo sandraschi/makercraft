@@ -1,6 +1,6 @@
 # MakerCraft outside Vienna
 
-Proposal, 2026-12-28. **Steps 1 to 3 were built the same day**, step 4 is open.
+Proposal, 2026-12-28. **All four steps were built the same day.**
 
 ## The short version
 
@@ -67,8 +67,25 @@ The search runs only when asked for and says which servers see the city name.
 and have a laser, a mill or a wood shop, read from their own pages. Berlin would be a cheap fourth: it has
 a Happylab, so the structure of the Vienna entry fits, but its facts still need checking.
 
-**4. Let people send corrections.** "I was there today" marks a fact as seen on site, with the date. A pack is a
+**4. Let people send corrections. Built.** "I was there today" marks a fact as seen on site, with the date. A pack is a
 folder of text files, so it can be shared as one.
+
+### How corrections and sharing work
+
+- Open "All facts" of a makerspace. **Still true** confirms a fact as seen on site on the day of your visit,
+  **Correct** changes it, **Add something you saw** adds what the pack does not know, **Take back** undoes it.
+- What you say never changes the pack. It goes into `packs/.corrections/<city>/<space>.toml` beside your settings
+  and is laid over the pack when it is read. A new release or a new search leaves it alone.
+- What was seen on site counts more than what a page says, in the planner too: a laser you found gone is not
+  offered, one you found broken becomes "ask first". The page still shows what the pack says instead.
+- **Share > Write this city to a folder** writes the pack with everything seen on site, your notes included.
+  Hand the folder on as it is. An existing folder is never overwritten.
+- **Share > Take in a shared city** first shows what the folder brings. A new city is copied. Of a city you have, only new
+  makerspaces and what others saw on site are taken, marked as seen by someone else. What you saw yourself
+  always stays; a newer word from someone else is only shown beside it. The page names what is left out, for example other published prices. Only text
+  files are copied, and nothing in them is run.
+- Places that came with a shared pack are in `packs/.corrections/<city>/shared/`, apart from what you saw yourself.
+- Nobody checks who was really there. A shared pack is worth as much as the person who gave it to you.
 
 ### The prepared packs of 2026-12-28
 

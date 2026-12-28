@@ -3,7 +3,7 @@ id = "vienna"
 title = "Vienna makerspaces"
 version = "0.1.0"
 language = "en"
-description = "Makerspaces in Vienna: where they are, how access works, what machines they have. Desk review from the spaces' own published pages; nothing in this pack has been confirmed on site yet. Each fact carries its own source, check date and confidence."
+description = "Makerspaces in Vienna: where they are, how access works, what machines they have. Desk review from the spaces' own published pages; none of these prepared facts was checked on site yet. Each fact carries its own source, check date and confidence."
 reviewed = "2026-12-13"
 sources = [
     "https://happylab.at/en_vie/ausstattung",

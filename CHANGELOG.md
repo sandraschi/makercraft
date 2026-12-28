@@ -11,10 +11,17 @@
   the planner says "ask first" for their machines.
 - **Added: prepared packs for London, Paris and New York**, 14 makerspaces with machines, training, prices and laser
   material rules, each fact with its page and date. Read from web pages, not confirmed on site.
+- **Added: corrections.** On the Makerspaces page you can say what is still true, correct it or add what you saw, with
+  the day of your visit. It counts more than the pack, survives updates and searches, and can be taken back.
+- **Added: sharing.** A city can be written to a folder and taken in from one. Before anything is taken in, the
+  page shows what is new.
+- **Changed: a machine someone found gone or broken** is not offered as available, even when a page of the
+  makerspace still speaks of it.
 - **Changed: "Vienna & Buying" is now "Makerspaces & Buying"** and shows the pack of the home city, with source,
   date and confidence of each fact. The page's Vienna text moved into the Vienna pack. It had been
   headed "Verified local workshops" with no source recorded, so it is marked unconfirmed there.
-- **Added: four tools**, `city_list`, `city_show`, `city_set_home`, `city_find` (89 in total).
+- **Added: seven tools**, `city_list`, `city_show`, `city_set_home`, `city_find`, `city_seen`, `city_export`,
+  `city_import` (92 in total).
 - **Changed: the Machines page** offers the spaces of the home city as locations, not a fixed Vienna list.
 
 ## 2026-12-28 - G-code page in plain words, a real slicer run, real Prusa files

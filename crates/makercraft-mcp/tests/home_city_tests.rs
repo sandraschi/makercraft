@@ -81,3 +81,61 @@ fn the_planner_follows_the_home_city() {
     assert!(plan(&[])["city_id"].is_null());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn what_someone_saw_can_be_kept_shared_and_taken_in() {
+    let base = std::env::temp_dir().join(format!("makercraft-seen-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let (anna, ben) = (base.join("anna"), base.join("ben"));
+    let out = base.join("out").to_string_lossy().to_string();
+    let say = [
+        "city",
+        "seen",
+        "metalab",
+        "laser",
+        "--city",
+        "vienna",
+        "--value",
+        "Two lasers",
+    ];
+    let looked = run(&anna, &say);
+    assert_eq!(looked["saved"], false, "{looked}");
+    assert_eq!(looked["now"]["confidence"], "on-site");
+    assert!(!anna.join("packs/.corrections").exists());
+    let confirmed: Vec<&str> = say.iter().copied().chain(["--confirm"]).collect();
+    assert_eq!(run(&anna, &confirmed)["saved"], true);
+
+    let sent = run(
+        &anna,
+        &["city", "export", &out, "--id", "vienna", "--confirm"],
+    );
+    assert_eq!(sent["seen_on_site"], 1, "{sent}");
+    let folder = sent["folder"].as_str().expect("folder");
+    let look = run(&ben, &["city", "import", folder]);
+    assert_eq!(look["saved"], false, "{look}");
+    assert_eq!(look["taken"][0]["fact"]["value"], "Two lasers");
+    assert_eq!(
+        run(&ben, &["city", "import", folder, "--confirm"])["saved"],
+        true
+    );
+    assert_eq!(
+        run(&ben, &["city", "show", "vienna"])["fact_summary"]["on_site"],
+        1
+    );
+    let undo = [
+        "city",
+        "seen",
+        "metalab",
+        "laser",
+        "--city",
+        "vienna",
+        "--undo",
+        "--confirm",
+    ];
+    assert_eq!(run(&ben, &undo)["taken_back"], true);
+    assert_eq!(
+        run(&ben, &["city", "show", "vienna"])["fact_summary"]["on_site"],
+        0
+    );
+    let _ = std::fs::remove_dir_all(&base);
+}

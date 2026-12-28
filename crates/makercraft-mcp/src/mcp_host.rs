@@ -3,10 +3,10 @@
 //! Replaces the legacy hand-rolled JSON-RPC stdio loop with:
 //! - Full MCP `2026-07-28`..`2024-11-05` negotiation, `instructions`, `ping`,
 //!   bounded framing, BOM guard, and `notifications/cancelled`.
-//! - Real MCP tool `annotations` on all 89 tools (`ToolEffect::ReadOnly`,
+//! - Real MCP tool `annotations` on all 92 tools (`ToolEffect::ReadOnly`,
 //!   `ToolEffect::Edits`, `ToolEffect::Files`).
 //! - Compact Core mode (`--compact`: 13 tools = 4 meta-tools + 9 core tools)
-//!   vs Full mode (default / `--all-tools`, exact 89-tool manifest parity).
+//!   vs Full mode (default / `--all-tools`, exact 92-tool manifest parity).
 //! - `resources/list` (8 `skill://` docs, SEP-1865 `ui://makercraft/dashboard.html`,
 //!   `makercraft://status`), `resources/templates/list` (`makercraft://skill/{name}`,
 //!   `makercraft://workflow/{id}`), `resources/subscribe` + revision tracking,
@@ -112,9 +112,8 @@ impl MakerCraftHost {
 
             // Scoped local journal / SQLite queue / gate / metrology mutations.
             "gate_run" | "metrology_record" | "midi_verify" | "job_queue_add"
-            | "job_queue_update" | "laser_kerf_record" | "build_limits" | "city_set_home" => {
-                Some(ToolEffect::Edits)
-            }
+            | "job_queue_update" | "laser_kerf_record" | "build_limits" | "city_set_home"
+            | "city_seen" => Some(ToolEffect::Edits),
 
             // Hardware buses, SCPI/HTTP probes, machine actuation, subprocesses, and file generators.
             "printer_live"
@@ -147,7 +146,9 @@ impl MakerCraftHost {
             | "cam_mill"
             | "geometry_regenerate_audit"
             | "slicer_plates"
-            | "city_find" => Some(ToolEffect::Files),
+            | "city_find"
+            | "city_export"
+            | "city_import" => Some(ToolEffect::Files),
 
             _ => None,
         }
@@ -203,7 +204,7 @@ impl MakerCraftHost {
     }
 }
 
-/// Complete annotated MakerCraft tool catalog (exact 89-tool parity with `mcpb/manifest.json`).
+/// Complete annotated MakerCraft tool catalog (exact 92-tool parity with `mcpb/manifest.json`).
 #[must_use]
 pub fn annotated_tools() -> Vec<Value> {
     let list = crate::tools_list();
@@ -238,7 +239,7 @@ impl ToolHost for MakerCraftHost {
              embedded MCU bring-up, and lab instruments). Start with status, project_inspect, \
              build_show, or gcode_lint. Meta-tools find_commands, describe_command, call_command, \
              and batch are callable by name in both full and --compact modes to search, inspect, \
-             and pipeline any of the 89 tools. Hardware motion, flashing, slicing, and file \
+             and pipeline any of the 92 tools. Hardware motion, flashing, slicing, and file \
              generators are dry-run by default and require confirm=true. Read bundled guides via \
              skill://makercraft-workflow/SKILL.md or makercraft://skill/{name}, or open the \
              interactive SEP-1865 bench UI with makercraft_dashboard."

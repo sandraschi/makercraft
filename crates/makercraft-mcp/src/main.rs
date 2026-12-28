@@ -38,7 +38,7 @@ struct Cli {
     /// Compact Core tool mode (13 tools: 4 meta-tools + 9 core tools; cuts token cost)
     #[arg(long, global = true)]
     compact: bool,
-    /// List all 89 tools explicitly (overrides MAKERCRAFT_MCP_COMPACT)
+    /// List all 92 tools explicitly (overrides MAKERCRAFT_MCP_COMPACT)
     #[arg(long, global = true)]
     all_tools: bool,
     /// Include structuredContent on every tool reply (for programmatic clients)
@@ -420,6 +420,47 @@ enum CityAction {
         #[arg(long, default_value_t = 0)]
         pick: usize,
         /// Save the result as a city pack of your own
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Say what you saw at a makerspace: `city seen happylab laser` confirms what the pack says,
+    /// `--value` corrects it. It wins over the pack until you take it back with `--undo`
+    Seen {
+        /// Makerspace id from `city show`
+        space: String,
+        /// Name of the fact, such as laser, opening_hours or pricing
+        key: String,
+        /// What you saw; without it the pack is right
+        #[arg(long, default_value = "")]
+        value: String,
+        #[arg(long, default_value = "")]
+        note: String,
+        /// Day of the visit, like 2026-12-28 (default: today)
+        #[arg(long, default_value = "")]
+        date: String,
+        /// City pack id (default: the home city)
+        #[arg(long, default_value = "")]
+        city: String,
+        /// Take back what you said about this
+        #[arg(long)]
+        undo: bool,
+        /// Save it; without this it is only shown
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Write a city pack with everything you saw as a new folder, to give it to someone
+    Export {
+        /// The new folder goes in here
+        out_dir: String,
+        /// City pack id (default: the home city)
+        #[arg(long, default_value = "")]
+        id: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Take in a city pack that someone shared as a folder
+    Import {
+        path: String,
         #[arg(long)]
         confirm: bool,
     },
@@ -2505,6 +2546,9 @@ mod tests {
             "city_show",
             "city_set_home",
             "city_find",
+            "city_seen",
+            "city_export",
+            "city_import",
             "build_kanban",
             "laser_material_check",
             "laser_preflight",

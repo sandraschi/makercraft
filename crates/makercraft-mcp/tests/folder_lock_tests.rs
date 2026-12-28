@@ -187,11 +187,14 @@ fn nothing_outside_the_folder_is_read_or_written() {
     std::fs::write(b.base.join("ok/a.py"), "print(1)\n").expect("write");
     for ((name, args), (failed, text)) in calls.iter().zip(b.locked(&calls)) {
         assert!(failed, "{name} {args} was let through: {text}");
-        // Refused by the lock, not by chance.
+        // Refused by the lock, not by chance. `a.dxf#x/..` is a real path on Windows only;
+        // elsewhere the lock finds nothing there.
+        let nowhere = !cfg!(windows) && args["file"] == hidden.as_str();
         assert!(
             ["outside", "locked", "refused", "resolved", "parameter"]
                 .iter()
-                .any(|w| text.contains(w)),
+                .any(|w| text.contains(w))
+                || (nowhere && text.contains("No such file")),
             "{name} {args}: {text}"
         );
     }
@@ -224,6 +227,18 @@ fn a_link_in_the_folder_does_not_lead_out() {
     let inside = b.locked(&[("job_queue_list", json!({"dir": b.at("ok")}))]);
     assert!(!inside[0].0, "a link that stays inside is fine: {inside:?}");
 
+    // Two allowed folders: the link in the first leads to the second, whose link leads out.
+    std::fs::create_dir_all(b.base.join("ok2/deep")).expect("dir");
+    std::fs::create_dir_all(b.base.join("ok3")).expect("dir");
+    link_folder(&b.base.join("ok3/loop"), &b.base.join("ok3"));
+    link_folder(&b.base.join("ok3/journal"), &b.base.join("ok2"));
+    let two = ["--allow-path", &b.at("ok2"), "--allow-path", &b.at("ok3")];
+    let list = [("job_queue_list", json!({"dir": b.at("ok3")}))];
+    assert!(!b.talk(&two, &list)[0].0, "a loop inside is fine");
+    link_folder(&b.base.join("ok2/deep/out"), &b.base.join("other"));
+    let (failed, text) = b.talk(&two, &list).remove(0);
+    assert!(failed && text.contains("is a link"), "{text}");
+
     link_folder(&b.base.join("ok/journal"), &b.base.join("other"));
     let answers = b.locked(&[
         ("job_queue_add", record),
@@ -237,7 +252,13 @@ fn a_link_in_the_folder_does_not_lead_out() {
         .count();
     assert_eq!(other, 1);
     // Take the links away first, so cleaning up cannot follow them.
-    for link in ["ok/journal", "ok/inner"] {
+    for link in [
+        "ok/journal",
+        "ok/inner",
+        "ok2/deep/out",
+        "ok3/journal",
+        "ok3/loop",
+    ] {
         let at = b.base.join(link);
         if cfg!(windows) {
             std::fs::remove_dir(at).expect("unlink");
@@ -423,7 +444,8 @@ fn setup_hands_the_lock_on_to_the_client() {
         cmd.args(more).output().expect("run").status.success()
     };
     assert!(!remove(&[]));
-    assert!(remove(&["--force"]));
+    let same = ["--require-allow-path", "--allow-path", &ok, "--compact"];
+    assert!(remove(&same));
     let left = std::fs::read_to_string(b.base.join("home/.cursor/mcp.json")).expect("read");
     assert!(!left.contains("makercraft"), "{left}");
     assert!(

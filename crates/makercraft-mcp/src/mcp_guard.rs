@@ -200,6 +200,7 @@ const MAX_ENTRIES: usize = 200_000;
 fn check_links(lock: &Confinement, folder: &Path) -> Result<(), String> {
     let mut open = vec![folder.to_path_buf()];
     let mut seen = 0_usize;
+    let mut followed = std::collections::HashSet::new();
     while let Some(dir) = open.pop() {
         // Not a folder, not there yet, or not readable: then nothing can be reached through it.
         let Ok(entries) = std::fs::read_dir(&dir) else {
@@ -219,8 +220,13 @@ fn check_links(lock: &Confinement, folder: &Path) -> Result<(), String> {
             };
             if is_link(&meta) {
                 // A link to nowhere is refused too: writing through it would create its target.
-                lock.check(&shown(&path), false)
+                let real = lock
+                    .check(&shown(&path), false)
                     .map_err(|e| format!("{} is a link: {e}", path.display()))?;
+                // Its target may lie elsewhere in the allowed folders and hold links of its own.
+                if followed.insert(real.clone()) {
+                    open.push(real);
+                }
             } else if meta.is_dir() {
                 let skip = matches!(
                     entry.file_name().to_str(),

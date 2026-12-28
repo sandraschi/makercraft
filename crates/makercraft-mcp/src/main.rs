@@ -1800,11 +1800,11 @@ fn run_cli() {
                 force,
                 remove,
             }) => {
-                // Removing needs no valid folders: the locked one may be gone by now.
-                let args = if *remove {
-                    Ok(vec!["mcp".to_string()])
-                } else {
-                    client_args(&cli)
+                // Given the same options, removing finds the entry. The locked folder may be gone by
+                // now, so removing does not fail over it.
+                let args = match client_args(&cli) {
+                    Err(_) if *remove => Ok(vec!["mcp".to_string()]),
+                    other => other,
                 };
                 let done = args.and_then(|args| {
                     run_mcp_setup(*dry_run, client.clone(), *force, *remove, args)

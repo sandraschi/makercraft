@@ -318,20 +318,25 @@ pub struct Fact {
     pub note: Option<String>,
 }
 
-#[derive(Deserialize)]
+/// A fact file: what it is about, and what is known.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RawFactFile {
+pub struct FactFile {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     #[serde(default)]
-    #[allow(dead_code)]
-    title: Option<String>,
-    #[serde(default)]
-    fact: Vec<Fact>,
+    pub fact: Vec<Fact>,
 }
 
 /// Parse a fact file. Every fact must name a source, a check date and a confidence.
 pub fn parse_facts(text: &str) -> Result<Vec<Fact>, PackError> {
+    parse_fact_file(text).map(|file| file.fact)
+}
+
+/// Like [`parse_facts`], with the title of the file.
+pub fn parse_fact_file(text: &str) -> Result<FactFile, PackError> {
     check_size(text.len(), MAX_MANIFEST_BYTES)?;
-    let raw: RawFactFile = toml::from_str(text).map_err(|e| PackError::BadFact(e.to_string()))?;
+    let raw: FactFile = toml::from_str(text).map_err(|e| PackError::BadFact(e.to_string()))?;
     for fact in &raw.fact {
         for (name, value) in [
             ("key", &fact.key),
@@ -352,7 +357,7 @@ pub fn parse_facts(text: &str) -> Result<Vec<Fact>, PackError> {
             )));
         }
     }
-    Ok(raw.fact)
+    Ok(raw)
 }
 
 /// What the facts of one pack rest on, counted over all its fact files.

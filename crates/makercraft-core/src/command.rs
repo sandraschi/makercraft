@@ -5,7 +5,7 @@
 use crate::*;
 
 /// How many tools the MCP server offers. A test in makercraft-mcp holds it to `tools/list`.
-pub const MCP_TOOL_COUNT: usize = 85;
+pub const MCP_TOOL_COUNT: usize = 89;
 
 /// Canonical string IDs exposed over MCP `tools/list` and the CLI.
 pub const CMD_STATUS: &str = "status";
@@ -301,6 +301,26 @@ pub enum Command {
         id: String,
         city: String,
         gear_tier: String,
+    },
+    /// City packs in effect, and which one is the home city.
+    CityList {
+        dir: String,
+    },
+    /// One city pack with its makerspaces; the home city when `id` is empty.
+    CityShow {
+        id: String,
+        dir: String,
+    },
+    /// Make a city pack the home city. `none` works without one.
+    CitySetHome {
+        id: String,
+    },
+    /// Look up a city's makerspaces in public directories (uses the network). `pick` 0 lists the
+    /// places the name can mean; `confirm` saves the result as a city pack.
+    CityFind {
+        name: String,
+        pick: usize,
+        confirm: bool,
     },
     /// Derive a gate-locked Kanban board from a build pack's assemblies and gate states (E15).
     BuildKanban {

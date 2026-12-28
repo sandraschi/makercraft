@@ -346,6 +346,14 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             city,
             gear_tier,
         } => planner::plan_json(&dir, &id, &city, &gear_tier),
+        Command::CityList { dir } => home_city::list_json(&dir),
+        Command::CityShow { id, dir } => home_city::show_json(&id, &dir),
+        Command::CitySetHome { id } => home_city::set_home_json(&id),
+        Command::CityFind {
+            name,
+            pick,
+            confirm,
+        } => city_find::find_json(&name, pick, confirm, &makercraft_hal::web::ask),
         Command::BuildKanban { dir, id } => kanban::kanban_json(&dir, &id),
         Command::LaserMaterialCheck { material } => laser::material_check_json(&material),
         Command::LaserPreflight {

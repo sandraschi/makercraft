@@ -62,8 +62,12 @@ impl GearTier {
 }
 
 /// Persistent bench connection and location configuration (`bench.json`).
+/// A field an older file does not have gets its default; the rest of the file still counts.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct BenchConfig {
+    /// Id of the city pack to use, `none`, or empty when nothing was chosen yet.
+    pub home_city: String,
     pub active_location: String,
     pub gear_tier: GearTier,
     pub printer_firmware: String,
@@ -81,6 +85,7 @@ pub struct BenchConfig {
 impl Default for BenchConfig {
     fn default() -> Self {
         Self {
+            home_city: String::new(),
             active_location: "Home Den".to_string(),
             gear_tier: GearTier::HomeDen,
             printer_firmware: "moonraker".to_string(),
@@ -122,15 +127,32 @@ impl BenchConfig {
         serde_json::from_str(&raw).unwrap_or_default()
     }
 
-    /// Save `bench.json` to `path`, creating parent directories as needed.
+    /// Save `bench.json` to `path`, creating parent directories as needed. A file that cannot be
+    /// read as settings is left alone: it may hold an address or a key worth rescuing.
     pub fn save(&self, path: &Path) -> Result<(), String> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("create config dir failed: {e}"))?;
         }
+        if let Ok(old) = std::fs::read_to_string(path) {
+            if !old.trim().is_empty() {
+                serde_json::from_str::<Self>(&old)
+                    .map_err(|e| format!("{} is not readable: {e}", path.display()))?;
+            }
+        }
         let body = serde_json::to_string_pretty(self)
             .map_err(|e| format!("serialize bench config failed: {e}"))?;
-        std::fs::write(path, body).map_err(|e| format!("write bench config failed: {e}"))
+        crate::city_save::write_whole(path, &body)
+    }
+
+    /// Work at a makerspace of the home city. The two that have a machine profile here pick it.
+    pub fn apply_space(&mut self, title: &str) {
+        if matches!(title, "Happylab Wien" | "Metalab") {
+            self.apply_location_preset(title);
+        } else {
+            self.active_location = title.to_string();
+            self.gear_tier = GearTier::MakerspaceCommuter;
+        }
     }
 
     /// Apply a quick location preset (updates location label, gear tier, and default profile).
@@ -163,6 +185,30 @@ impl BenchConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn settings_of_an_older_version_are_kept() {
+        let dir = std::env::temp_dir().join(format!("makercraft-bench-old-{}", std::process::id()));
+        let path = dir.join("bench.json");
+        assert!(std::fs::create_dir_all(&dir).is_ok());
+        let old = r#"{"active_location":"Metalab","gear_tier":"Apartment","printer_url":"http://10.0.0.5"}"#;
+        assert!(std::fs::write(&path, old).is_ok());
+        let loaded = BenchConfig::load_or_default(&path);
+        assert_eq!(loaded.active_location, "Metalab");
+        assert_eq!(loaded.printer_url, "http://10.0.0.5");
+        assert_eq!(loaded.home_city, "");
+
+        assert!(crate::home_city::save("vienna", &path).is_ok());
+        let loaded = BenchConfig::load_or_default(&path);
+        assert_eq!(loaded.home_city, "vienna");
+        assert_eq!(loaded.printer_url, "http://10.0.0.5");
+
+        // A file that cannot be read is not replaced by an almost empty one.
+        assert!(std::fs::write(&path, "{ broken").is_ok());
+        assert!(crate::home_city::save("vienna", &path).is_err());
+        assert!(std::fs::read_to_string(&path).is_ok_and(|t| t == "{ broken"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn bench_config_round_trip() {

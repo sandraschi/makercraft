@@ -1,11 +1,13 @@
 //! Capability planner on city packs (roadmap E9 slice 1):
-//! Reads a build manifest plus any loaded `PackKind::City` pack (built-in Vienna or any
-//! user/project city pack with zero Rust changes) and routes every part to Home Bench,
+//! Reads a build manifest plus the chosen `PackKind::City` pack (prepared, found by a search,
+//! or written by hand) and routes every part to Home Bench,
 //! a local Makerspace, or Supplier/Buy, listing required briefings and files to bring.
 
 use crate::bench::GearTier;
 use crate::builds::{load_build, Build, Process};
-use crate::packs::{load_layers, parse_facts, read_pack_file, Pack, PackKind};
+use crate::packs::{
+    load_layers, parse_fact_file, read_pack_file, Confidence, FactFile, Pack, PackKind,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -16,6 +18,12 @@ pub struct SpaceCapability {
     pub title: String,
     pub address: Option<String>,
     pub processes: Vec<Process>,
+    /// Processes only an unconfirmed fact speaks for. They are also in `processes`.
+    #[serde(default)]
+    pub ask_first: Vec<Process>,
+    /// Closed or not open yet, so nothing is sent there.
+    #[serde(default)]
+    pub shut: bool,
     pub briefings: Vec<String>,
 }
 
@@ -28,6 +36,9 @@ pub struct PartRoute {
     pub location: String,
     pub source: Option<String>,
     pub briefing_needed: Option<String>,
+    /// The place may not have this machine: nobody has confirmed it.
+    #[serde(default)]
+    pub ask_first: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -42,88 +53,158 @@ pub struct CapabilityPlan {
     pub unresolved_parts: Vec<String>,
 }
 
-/// Extract makerspace capabilities and briefing notes from a `PackKind::City` pack's `spaces/*.toml`.
+/// Makerspace capabilities and briefing notes from the `spaces/*.toml` of a city pack.
 #[must_use]
 pub fn extract_city_spaces(city: &Pack) -> Vec<SpaceCapability> {
-    let mut spaces = Vec::new();
-    for rel in city.files() {
-        if !rel.starts_with("spaces/") || !rel.ends_with(".toml") {
-            continue;
-        }
-        let Ok(raw) = read_pack_file(city, &rel) else {
-            continue;
-        };
-        let Ok(facts) = parse_facts(&raw) else {
-            continue;
-        };
-        let space_id = rel
-            .trim_start_matches("spaces/")
-            .trim_end_matches(".toml")
-            .to_string();
-        let title = raw
-            .lines()
-            .find_map(|l| {
-                l.trim()
-                    .strip_prefix("title")
-                    .and_then(|r| r.trim_start().strip_prefix('='))
-                    .map(|v| v.trim().trim_matches('"').to_string())
-            })
-            .unwrap_or_else(|| space_id.clone());
-        let mut procs = BTreeSet::new();
-        let mut briefings = Vec::new();
-        let mut address = None;
+    city.files()
+        .iter()
+        .filter_map(|rel| {
+            let id = rel.strip_prefix("spaces/")?.strip_suffix(".toml")?;
+            let file = parse_fact_file(&read_pack_file(city, rel).ok()?).ok()?;
+            Some(capabilities(id, &file))
+        })
+        .collect()
+}
 
-        for fact in &facts {
-            let k = fact.key.to_ascii_lowercase();
-            let v = fact.value.to_ascii_lowercase();
-            if k == "address" {
-                address = Some(fact.value.clone());
-            }
-            if k.contains("fdm")
-                || k.contains("printer")
-                || v.contains("prusa")
-                || v.contains("3d print")
-            {
-                procs.insert(Process::Print);
-            }
-            if k.contains("laser") || v.contains("laser") {
-                procs.insert(Process::Laser);
-            }
-            if k.contains("cnc") || k.contains("mill") || v.contains("cnc") {
-                procs.insert(Process::Mill);
-            }
-            if k.contains("wood")
-                || k.contains("saw")
-                || v.contains("wood workshop")
-                || v.contains("table saw")
-            {
-                procs.insert(Process::Saw);
-            }
-            if k.contains("lathe") || k.contains("turn") || v.contains("lathe") {
-                procs.insert(Process::Turn);
-            }
-            if k.contains("electronics")
-                || k.contains("solder")
-                || v.contains("solder")
-                || v.contains("oscilloscope")
-            {
-                procs.insert(Process::Solder);
-                procs.insert(Process::Flash);
-            }
-            if k.contains("briefing") || v.contains("briefing") || v.contains("einschulung") {
-                briefings.push(format!("{title}: {}", fact.value));
-            }
-        }
+/// Facts that say where a place is or how to reach it. A word in them is no machine: a street or
+/// a web address can have "laser" in it.
+const NOT_ABOUT_MACHINES: &[&str] = &[
+    "address",
+    "website",
+    "opening_hours",
+    "listed_in",
+    "status",
+    "machine_list",
+];
 
-        spaces.push(SpaceCapability {
-            space_id,
-            title,
-            address,
-            processes: procs.into_iter().collect(),
-            briefings,
-        });
+/// Whether a status says that nobody can work there now.
+fn is_shut(status: &str) -> bool {
+    !status.starts_with("disputed")
+        && (status.starts_with("closed")
+            || status.starts_with("planned")
+            || [
+                "permanently closed",
+                "temporarily closed",
+                "closed down",
+                "not open yet",
+                "geschlossen",
+            ]
+            .iter()
+            .any(|s| status.contains(s)))
+}
+
+const NO_WORDS: &[&str] = &[
+    "no", "not", "without", "never", "none", "kein", "keine", "keinen", "ohne", "nicht",
+];
+
+fn is_denied(part: &str) -> bool {
+    part.split(|c: char| !c.is_alphanumeric())
+        .any(|w| NO_WORDS.contains(&w))
+}
+
+/// Whether the first part of a fact's text says no.
+fn starts_denied(value: &str) -> bool {
+    let v = value.to_ascii_lowercase();
+    is_denied(v.split([',', ';', '.', ':', '(']).next().unwrap_or(""))
+}
+
+/// The parts of a text that say what is there, and the parts that say what is not.
+fn split_denied(value: &str) -> (String, String) {
+    let (no, yes): (Vec<&str>, Vec<&str>) = value
+        .split([',', ';', '.', ':', '('])
+        .partition(|part| is_denied(part));
+    (yes.join(","), no.join(","))
+}
+
+/// Machines a fact names, by its key and its text, both in small letters.
+fn machines(k: &str, v: &str) -> Vec<Process> {
+    let mut procs = Vec::new();
+    if k.contains("fdm") || k.contains("printer") || v.contains("prusa") || v.contains("3d print") {
+        procs.push(Process::Print);
     }
-    spaces
+    if k.contains("laser") || v.contains("laser") {
+        procs.push(Process::Laser);
+    }
+    if k.contains("cnc") || k.contains("mill") || v.contains("cnc") {
+        procs.push(Process::Mill);
+    }
+    if k.contains("wood")
+        || k.contains("saw")
+        || v.contains("wood workshop")
+        || v.contains("table saw")
+    {
+        procs.push(Process::Saw);
+    }
+    if k.contains("lathe") || k.contains("turn") || v.contains("lathe") {
+        procs.push(Process::Turn);
+    }
+    if k.contains("electronics")
+        || k.contains("solder")
+        || v.contains("solder")
+        || v.contains("oscilloscope")
+    {
+        procs.push(Process::Solder);
+        procs.push(Process::Flash);
+    }
+    procs
+}
+
+/// What a place can do, read from its facts.
+#[must_use]
+pub fn capabilities(space_id: &str, file: &FactFile) -> SpaceCapability {
+    let title = file.title.clone().unwrap_or_else(|| space_id.to_string());
+    let mut sure = BTreeSet::new();
+    let mut all = BTreeSet::new();
+    let mut gone = BTreeSet::new();
+    let mut briefings = Vec::new();
+    let mut address = None;
+    let mut shut = false;
+
+    for fact in &file.fact {
+        let k = fact.key.to_ascii_lowercase();
+        let v = fact.value.to_ascii_lowercase();
+        if k == "address" && address.is_none() {
+            address = Some(fact.value.clone());
+        }
+        if k == "status" {
+            shut |= is_shut(&v);
+        }
+        if NOT_ABOUT_MACHINES.contains(&k.as_str()) {
+            continue;
+        }
+        let briefing =
+            k.contains("briefing") || v.contains("briefing") || v.contains("einschulung");
+        let (v, denied) = split_denied(&v);
+        // `laser = "No laser any more"`: the key names the machine, the text denies it.
+        let k = if starts_denied(&fact.value) {
+            String::new()
+        } else {
+            k
+        };
+        let procs = machines(&k, &v);
+        if fact.confidence != Confidence::Unconfirmed {
+            gone.extend(machines(if k.is_empty() { &fact.key } else { "" }, &denied));
+        }
+        if fact.confidence != Confidence::Unconfirmed {
+            sure.extend(procs.iter().copied());
+        }
+        all.extend(procs);
+        if briefing {
+            briefings.push(format!("{title}: {}", fact.value));
+        }
+    }
+
+    // Someone who was there and found no laser outweighs a directory that lists one.
+    all.retain(|p| sure.contains(p) || !gone.contains(p));
+    SpaceCapability {
+        space_id: space_id.to_string(),
+        title,
+        address,
+        ask_first: all.difference(&sure).copied().collect(),
+        processes: all.into_iter().collect(),
+        briefings,
+        shut,
+    }
 }
 
 fn home_can_do(tier: GearTier, proc_kind: Process) -> bool {
@@ -161,6 +242,7 @@ pub fn plan_build_capabilities(
                     location: "Supplier / Buy".to_string(),
                     source: part.source.clone(),
                     briefing_needed: None,
+                    ask_first: false,
                 });
                 continue;
             }
@@ -173,10 +255,17 @@ pub fn plan_build_capabilities(
                     location: "Home Bench".to_string(),
                     source: part.source.clone(),
                     briefing_needed: None,
+                    ask_first: false,
                 });
                 continue;
             }
-            if let Some(space) = spaces.iter().find(|s| s.processes.contains(&part.process)) {
+            let able = |s: &&SpaceCapability| !s.shut && s.processes.contains(&part.process);
+            let certain = |s: &&SpaceCapability| able(s) && !s.ask_first.contains(&part.process);
+            if let Some(space) = spaces
+                .iter()
+                .find(certain)
+                .or_else(|| spaces.iter().find(able))
+            {
                 let matching_briefing = space
                     .briefings
                     .iter()
@@ -204,6 +293,7 @@ pub fn plan_build_capabilities(
                     location: space.title.clone(),
                     source: part.source.clone(),
                     briefing_needed: matching_briefing,
+                    ask_first: space.ask_first.contains(&part.process),
                 });
             } else {
                 unresolved.push(format!(
@@ -220,6 +310,7 @@ pub fn plan_build_capabilities(
                     location: "Unassigned (no local machine or city space)".to_string(),
                     source: part.source.clone(),
                     briefing_needed: None,
+                    ask_first: false,
                 });
             }
         }
@@ -274,17 +365,17 @@ pub fn plan_json(dir: &str, id: &str, city_id: &str, gear_tier: &str) -> serde_j
         Err(e) => return serde_json::json!({"error": e.to_string()}),
     };
 
-    let cities = registry.by_kind(PackKind::City);
-    let city_pack = if city_id.trim().is_empty() {
-        cities.first().copied()
-    } else {
-        cities
-            .iter()
-            .find(|c| c.manifest.id.eq_ignore_ascii_case(city_id.trim()))
-            .copied()
+    let city_pack = match crate::home_city::pick(&registry, city_id, &crate::home_city::saved()) {
+        Ok(city) => city,
+        Err(e) => return serde_json::json!({"error": e}),
     };
 
     let tier = parse_gear_tier(gear_tier);
     let plan = plan_build_capabilities(&build_pack.manifest.id, &build, city_pack, tier);
-    serde_json::to_value(&plan).unwrap_or_else(|e| serde_json::json!({"error": e.to_string()}))
+    let mut out =
+        serde_json::to_value(&plan).unwrap_or_else(|e| serde_json::json!({"error": e.to_string()}));
+    if city_pack.is_none() {
+        out["city_note"] = crate::home_city::NO_CITY_NOTE.into();
+    }
+    out
 }

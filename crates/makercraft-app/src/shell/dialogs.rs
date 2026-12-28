@@ -44,7 +44,8 @@ impl MakerCraftApp {
                             "New Project (board, power, display, sensors, case)",
                         ),
                         ("sidebar", "Toggle Navigation Sidebar"),
-                        ("vienna", "Switch to Vienna Makerspaces & Buying Guide"),
+                        ("makerspaces", "Switch to Makerspaces & Buying"),
+                        ("find_city", "Find the makerspaces of my city"),
                         ("chat", "Toggle AI Bench Assistant Chat (Ctrl+J)"),
                         ("probe_printer", "Probe Klipper Printer (Moonraker)"),
                         ("probe_cnc", "Probe GRBL CNC (Serial)"),
@@ -193,12 +194,22 @@ impl MakerCraftApp {
         }
 
         // Modal: Welcome Screen (First-Time User Studio Onboarding)
-        match self.welcome.draw(
+        if self.welcome.open {
+            self.makerspaces.follow(&self.bench_cfg.home_city);
+        }
+        let action = self.welcome.draw(
             ui.ctx(),
             &mut self.skin,
             &mut self.locale,
             &mut self.bench_cfg.gear_tier,
-        ) {
+            &self.makerspaces,
+            &self.bench_cfg.home_city,
+        );
+        if let Some(id) = self.welcome.city_picked.take() {
+            self.use_city(&id);
+        }
+        match action {
+            WelcomeAction::FindMyCity => self.execute_palette_cmd("find_city"),
             WelcomeAction::OpenProjectBuild => {
                 self.active_tab = BenchTab::Project;
                 if !self.project_tab.dir_input.trim().is_empty() {

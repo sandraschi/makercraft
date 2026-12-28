@@ -36,8 +36,8 @@ use makercraft_core::{
 };
 use project_tab::ProjectTabState;
 use reference_views::{
-    render_help_docs_window, render_licenses_window, render_shortcuts_window,
-    render_vienna_and_buying_tab, BuyingGuideState, HelpDocTab,
+    render_buying_matrices, render_help_docs_window, render_licenses_window,
+    render_shortcuts_window, BuyingGuideState, GuideSubTab, HelpDocTab,
 };
 use serde_json::json;
 use viewer3d::{Viewer3dOpts, Viewer3dState};
@@ -76,7 +76,7 @@ enum BenchTab {
     Machines,
     Instruments,
     Gcode,
-    ViennaBuying,
+    Makerspaces,
     Telemetry,
     NewProject,
     Catalog,
@@ -99,7 +99,7 @@ const NAV_PAGES: &[(BenchTab, &str)] = &[
     (BenchTab::Instruments, "tab.instruments"),
     (BenchTab::Telemetry, "tab.telemetry"),
     (BenchTab::Gcode, "tab.gcode"),
-    (BenchTab::ViennaBuying, "tab.vienna"),
+    (BenchTab::Makerspaces, "tab.makerspaces"),
     (BenchTab::Catalog, "tab.catalog"),
 ];
 
@@ -214,6 +214,7 @@ pub struct MakerCraftApp {
     dxf_calc: DxfCalcState,
     embedded_tab: EmbeddedTabState,
     buying_guide: BuyingGuideState,
+    makerspaces: shell::page_makerspaces::MakerspacesPage,
     dashboard: DashboardState,
     welcome: WelcomeState,
     chat: ChatDockState,
@@ -291,6 +292,7 @@ impl MakerCraftApp {
             dxf_calc: DxfCalcState::default(),
             embedded_tab: EmbeddedTabState::default(),
             buying_guide: BuyingGuideState::default(),
+            makerspaces: Default::default(),
             dashboard: DashboardState::new(),
             welcome: WelcomeState::default(),
             chat: ChatDockState::default(),
@@ -376,7 +378,16 @@ impl MakerCraftApp {
             "telemetry" => self.active_tab = BenchTab::Telemetry,
             "new_project" => self.active_tab = BenchTab::NewProject,
             "sidebar" => self.show_sidebar = !self.show_sidebar,
-            "vienna" => self.active_tab = BenchTab::ViennaBuying,
+            // "vienna" is what the page was called before it knew other cities.
+            "makerspaces" | "vienna" => {
+                self.active_tab = BenchTab::Makerspaces;
+                self.buying_guide.sub_tab = GuideSubTab::Makerspaces;
+            }
+            "find_city" => {
+                self.active_tab = BenchTab::Makerspaces;
+                self.buying_guide.sub_tab = GuideSubTab::Makerspaces;
+                self.makerspaces.search_open = true;
+            }
             "catalog" => self.active_tab = BenchTab::Catalog,
             "mill" => self.active_tab = BenchTab::Mill,
             "chat" => self.chat.open = !self.chat.open,
@@ -632,9 +643,7 @@ impl eframe::App for MakerCraftApp {
                 }
                 BenchTab::Machines => self.page_machines(ui),
                 BenchTab::Instruments => self.page_instruments(ui),
-                BenchTab::ViennaBuying => {
-                    render_vienna_and_buying_tab(ui, &mut self.buying_guide);
-                }
+                BenchTab::Makerspaces => self.page_makerspaces_and_buying(ui),
                 BenchTab::Gcode => self.page_gcode(ui),
             }
         });
@@ -726,6 +735,7 @@ mod tests {
             include_str!("shell/page_check.rs"),
             include_str!("shell/page_gcode.rs"),
             include_str!("shell/page_machines.rs"),
+            include_str!("shell/page_makerspaces.rs"),
             include_str!("shell/page_preview.rs"),
             include_str!("shell/page_workshop.rs"),
         ];

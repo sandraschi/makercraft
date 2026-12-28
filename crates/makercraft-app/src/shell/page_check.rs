@@ -40,7 +40,7 @@ impl MakerCraftApp {
             DashboardAction::OpenWorkshop => self.active_tab = BenchTab::Workshop,
             DashboardAction::OpenInstruments => self.active_tab = BenchTab::Instruments,
             DashboardAction::OpenChat => self.chat.open = true,
-            DashboardAction::OpenVienna => self.active_tab = BenchTab::ViennaBuying,
+            DashboardAction::OpenMakerspaces => self.active_tab = BenchTab::Makerspaces,
             DashboardAction::None => {}
         }
     }

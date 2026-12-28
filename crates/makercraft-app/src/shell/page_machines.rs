@@ -5,6 +5,17 @@ use crate::*;
 impl MakerCraftApp {
     /// Machines, their probes and live commands.
     pub(crate) fn page_machines(&mut self, ui: &mut egui::Ui) {
+        self.makerspaces.follow(&self.bench_cfg.home_city);
+        let mut places: Vec<(String, bool)> = ["Apartment", "Home Den"]
+            .map(|p| (p.to_string(), false))
+            .to_vec();
+        places.extend(
+            self.makerspaces
+                .open_spaces()
+                .into_iter()
+                .take(8)
+                .map(|s| (s, true)),
+        );
         egui::ScrollArea::vertical()
             .id_salt("machines_scroll")
             .show(ui, |ui| {
@@ -14,12 +25,16 @@ impl MakerCraftApp {
                 ui.group(|ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.strong("Bench Profile:");
-                        for preset in ["Apartment", "Home Den", "Happylab Wien", "Metalab"] {
+                        for (preset, is_space) in &places {
                             if ui
-                                .selectable_label(self.bench_cfg.active_location == preset, preset)
+                                .selectable_label(self.bench_cfg.active_location == *preset, preset)
                                 .clicked()
                             {
-                                self.bench_cfg.apply_location_preset(preset);
+                                if *is_space {
+                                    self.bench_cfg.apply_space(preset);
+                                } else {
+                                    self.bench_cfg.apply_location_preset(preset);
+                                }
                                 self.status_msg = Self::status_text(
                                     "bench_location",
                                     &[
@@ -56,6 +71,8 @@ impl MakerCraftApp {
                             );
                         }
                         if ui.small_button("Save Bench").clicked() {
+                            // The command line or an assistant may have changed it meanwhile.
+                            self.bench_cfg.home_city = makercraft_core::home_city::saved();
                             match self.bench_cfg.save(&BenchConfig::default_path()) {
                                 Ok(()) => {
                                     self.status_msg = Self::status_text("bench_saved", &[]);

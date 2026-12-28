@@ -258,7 +258,7 @@ impl MakerCraftApp {
                         (BenchTab::Instruments, "Instruments"),
                         (BenchTab::Telemetry, "Telemetry"),
                         (BenchTab::Gcode, "G-code Editor"),
-                        (BenchTab::ViennaBuying, "Vienna & Buying"),
+                        (BenchTab::Makerspaces, "Makerspaces & Buying"),
                         (BenchTab::Catalog, "Catalog"),
                     ] {
                         if ui.button(label).clicked() {

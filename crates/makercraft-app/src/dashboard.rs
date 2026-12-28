@@ -69,7 +69,7 @@ pub enum DashboardAction {
     OpenWorkshop,
     OpenInstruments,
     OpenChat,
-    OpenVienna,
+    OpenMakerspaces,
 }
 
 pub struct DashboardState {
@@ -319,7 +319,7 @@ impl DashboardState {
                             });
                         }
                         1 => {
-                            ui.label("Step 1: Select Ender-3 Klipper profile -> Step 2: Load calibration frame -> Step 3: Verify nozzle/bed temps & Z >= 0 -> Step 4: Check Vienna Makerspaces if printing on shared hardware.");
+                            ui.label("Step 1: Select Ender-3 Klipper profile -> Step 2: Load calibration frame -> Step 3: Verify nozzle/bed temps & Z >= 0 -> Step 4: Check the makerspaces of your city if printing on shared hardware.");
                             ui.horizontal_wrapped(|ui| {
                                 if ui.button("Select Ender-3").clicked() {
                                     action = DashboardAction::SelectPrinterProfile;
@@ -330,8 +330,8 @@ impl DashboardState {
                                 if ui.button("Run Safety Lint (F5)").clicked() {
                                     action = DashboardAction::RunLint;
                                 }
-                                if ui.button("Open Vienna & Buying Guide").clicked() {
-                                    action = DashboardAction::OpenVienna;
+                                if ui.button("Open Makerspaces & Buying").clicked() {
+                                    action = DashboardAction::OpenMakerspaces;
                                 }
                             });
                         }

@@ -1,4 +1,4 @@
-//! Vienna Makerspaces directory, Machine Buying Guide, and the
+//! Machine Buying Guide, and the
 //! mandatory 5-item Craft Help Suite (Command Palette, Shortcuts,
 //! Project Files & Docs + Skills, Licenses & Notices, About).
 
@@ -48,8 +48,8 @@ impl HelpDocTab {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GuideSubTab {
+    Makerspaces,
     BuyingMatrix,
-    ViennaSpaces,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,7 +90,7 @@ pub struct BuyingGuideState {
 impl Default for BuyingGuideState {
     fn default() -> Self {
         Self {
-            sub_tab: GuideSubTab::BuyingMatrix,
+            sub_tab: GuideSubTab::Makerspaces,
             category: MatrixCategory::Printers3d,
             prefer_open_firmware: true,
             prefer_enclosed: false,
@@ -130,38 +130,7 @@ impl MatrixRow {
     }
 }
 
-pub fn render_vienna_and_buying_tab(ui: &mut egui::Ui, state: &mut BuyingGuideState) {
-    ui.horizontal(|ui| {
-        if ui
-            .selectable_label(
-                state.sub_tab == GuideSubTab::BuyingMatrix,
-                "Device Acquisition Matrices",
-            )
-            .clicked()
-        {
-            state.sub_tab = GuideSubTab::BuyingMatrix;
-        }
-        if ui
-            .selectable_label(
-                state.sub_tab == GuideSubTab::ViennaSpaces,
-                "Vienna Makerspaces (How-To)",
-            )
-            .clicked()
-        {
-            state.sub_tab = GuideSubTab::ViennaSpaces;
-        }
-    });
-    ui.separator();
-
-    egui::ScrollArea::vertical()
-        .id_salt("vienna_buying_scroll")
-        .show(ui, |ui| match state.sub_tab {
-            GuideSubTab::BuyingMatrix => render_buying_matrices(ui, state),
-            GuideSubTab::ViennaSpaces => render_vienna_spaces(ui),
-        });
-}
-
-fn render_buying_matrices(ui: &mut egui::Ui, st: &mut BuyingGuideState) {
+pub fn render_buying_matrices(ui: &mut egui::Ui, st: &mut BuyingGuideState) {
     ui.heading("Device Acquisition Decision Matrices");
     ui.label("Toggle your priorities below to re-score models live (0-100 Fit Score).");
     ui.add_space(4.0);
@@ -416,51 +385,6 @@ fn render_buying_matrices(ui: &mut egui::Ui, st: &mut BuyingGuideState) {
         });
 }
 
-fn render_vienna_spaces(ui: &mut egui::Ui) {
-    ui.heading("Vienna Makerspaces - Complete Reference & How-To");
-    ui.label("Verified local workshops in Vienna for laser cutting, CNC milling, 3D printing, and electronics benches.");
-    ui.add_space(6.0);
-
-    for (name, addr, focus, how_to, best_for) in [
-                (
-                    "Metalab",
-                    "Rathausstrasse 6, 1010 Wien (1st District)",
-                    "Community hackerspace (founded 2006): electronics lab, soldering/SMD rework, 3D printers, CNC/laser, software & hardware hacking.",
-                    "Drop in during open evenings or weekly meetups and ask for a tour. Monthly membership grants 24/7 keycard access after intro.",
-                    "Embedded debugging (Bus Pirate, logic analyzer, scope), Linux/Klipper builds, late-night prototyping.",
-                ),
-                (
-                    "Happylab",
-                    "Schoengasse 15-17, 1020 Wien (2nd District / Stuwerviertel)",
-                    "900+ m2 structured Fab Lab: industrial laser cutters, FDM/SLA 3D printers, CNC routers, wood & metal workshops, vinyl/textile.",
-                    "Book an online Einschulung (safety briefing) per machine class (Laser, CNC, Wood, 3D Print), then reserve machine slots via the member portal.",
-                    "Laser-cutting acrylic/birch plywood, repeatable CNC jobs, beginners wanting formal machine training.",
-                ),
-                (
-                    "Maker Austria",
-                    "Schoenbrunner Strasse 125, 1050 Wien (5th District)",
-                    "800 m2 non-profit open workshop: wood, metal, ceramics/pottery, textiles, 3D printing, laser cutting, and electronics.",
-                    "Register for a workshop orientation and machine-specific safety briefings; day passes and memberships available.",
-                    "Mixed-material builds (wood/metal enclosures + electronics), ceramics, collaborative craft.",
-                ),
-            ] {
-                ui.group(|ui| {
-                    ui.strong(format!("{name}  -  {addr}"));
-                    ui.label(format!("Focus: {focus}"));
-                    ui.label(format!("How to start: {how_to}"));
-                    ui.label(format!("Best for: {best_for}"));
-                });
-                ui.add_space(4.0);
-            }
-
-    ui.group(|ui| {
-                ui.strong("Before You Go: Makerspace Prep Checklist");
-                ui.label("1. Lint G-code at home with MakerCraft (`gcode_lint` / `F5`) so envelope and plunge errors are caught before arriving.");
-                ui.label("2. For laser cutters: export clean DXF/SVG (mm units, hairline strokes, text converted to paths). Never cut PVC (toxic chlorine gas).");
-                ui.label("3. Bring your own consumables (filament, clean plywood/acrylic, endmills, USB stick) and respect all safety briefings & dust extraction.");
-            });
-}
-
 pub fn render_help_docs_window(
     ctx: &egui::Context,
     open: &mut bool,
@@ -498,7 +422,7 @@ pub fn render_help_docs_window(
                         ui.label("2) Pick your machine profile in the left sidebar (3018 CNC, Ender-3, Prusa MK4S, Bambu X1C, or Voron 2.4) and material (PLA/PETG/ABS/TPU).");
                         ui.label("3) Drag-and-drop any .gcode or .stl file onto the window (or use File -> Open / Insert -> Sample) to inspect it in 3D Orbit or 2D XY.");
                         ui.label("4) Press F5 (Run Safety Lint) to verify bed envelopes, rapid-plunge blocks, depth limits, and feedrates.");
-                        ui.label("5) Open the Workshop tab to click & probe hardware stations, Vienna & Buying for local workshops + hardware matrices, or Ctrl+J for the AI Bench Assistant.");
+                        ui.label("5) Open the Workshop tab to click & probe hardware stations, Makerspaces & Buying for the workshops of your city + hardware matrices, or Ctrl+J for the AI Bench Assistant.");
                     }
                     HelpDocTab::Functions => {
                         ui.heading("Core Architecture & Modules");
@@ -521,7 +445,7 @@ pub fn render_help_docs_window(
                         ui.label("- Drag-and-drop any .stl part directly onto the window to inspect its geometry on your chosen printer's build plate before slicing.");
                         ui.label("- In Preview, switch to 2D XY + enable Z-Layer Filter to scrub through individual CNC depth passes or print layers.");
                         ui.label("- Use `makercraft-cli check <file>` in pre-commit or CI scripts: it exits with code 2 whenever `passes_safety` is false.");
-                        ui.label("- In the Vienna & Buying tab, toggle priorities (Open Firmware, Enclosed, Display-less USB, <= 400 EUR) to re-score printers and scopes.");
+                        ui.label("- In Makerspaces & Buying, under What to buy, toggle priorities (Open Firmware, Enclosed, Display-less USB, <= 400 EUR) to re-score printers and scopes.");
                     }
                     HelpDocTab::Pitfalls => {
                         ui.heading("Common Pitfalls & Critical Safety");
@@ -529,7 +453,7 @@ pub fn render_help_docs_window(
                         ui.label("- CNC Rapid Plunge: Never use G0 downward into stock (e.g. G0 Z-5). Always rapid to safe Z, then plunge with G1 F150..F300. MakerCraft flags rapid plunges as hard errors.");
                         ui.label("- Logic Analyzer Voltage Thresholds: Cheap 24 MHz FX2LP clones expect 2.0V-5.25V and are NOT 1.8V safe without a level shifter.");
                         ui.label("- PTFE Hotend Thermal Limit: Printing >260 C on PTFE-lined hotends (like stock Ender-3) degrades tubing and releases toxic fumes.");
-                        ui.label("- Vienna Makerspaces Laser Rule: NEVER cut PVC, vinyl, or unknown plastics on a laser cutter - it releases corrosive chlorine gas.");
+                        ui.label("- Laser rule in every makerspace: NEVER cut PVC, vinyl, or unknown plastics on a laser cutter - it releases corrosive chlorine gas.");
                         ui.label("- Bus Pirate Power: Verify target current < 150 mA and match 3.3V vs 5V before enabling onboard power supplies.");
                     }
                     HelpDocTab::PlannedExtensions => {

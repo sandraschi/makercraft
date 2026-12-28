@@ -5,6 +5,7 @@
 //! - Live E14 host tool readiness pills (cached once on open, zero per-frame probing)
 //! - 10-second inline quick-pick footer: Gear Tier, Skin, Language, and startup preference
 
+use crate::shell::page_makerspaces::{city_combo, MakerspacesPage};
 use crate::workbench_panels::pill_badge;
 use craft_biz_ui::skins::{SkinId, SkinState};
 use egui::{Color32, Pos2, Stroke, Vec2};
@@ -20,6 +21,7 @@ pub enum WelcomeAction {
     OpenProjectBuild,
     OpenLaserWorkbench,
     LaunchDemo3d,
+    FindMyCity,
     EnterWorkspace,
 }
 
@@ -27,6 +29,8 @@ pub struct WelcomeState {
     pub open: bool,
     pub show_on_startup: bool,
     probe_cache: Option<Value>,
+    /// A home city chosen in the footer, for the app to take.
+    pub city_picked: Option<String>,
 }
 
 impl Default for WelcomeState {
@@ -36,6 +40,7 @@ impl Default for WelcomeState {
             open: show,
             show_on_startup: show,
             probe_cache: None,
+            city_picked: None,
         }
     }
 }
@@ -52,6 +57,8 @@ impl WelcomeState {
         skin: &mut SkinState,
         locale: &mut Lang,
         gear_tier: &mut GearTier,
+        cities: &MakerspacesPage,
+        home_city: &str,
     ) -> WelcomeAction {
         if !self.open {
             return WelcomeAction::None;
@@ -141,7 +148,7 @@ impl WelcomeState {
 
                 // 2. Three 1-Click Starter Cards
                 const DESC_BUILD: &str = "Inspect BOM, batch-audit STLs, run per-assembly build gates, view Kanban, and pack print plates.";
-                const DESC_LASER: &str = "Check material safety (refuses PVC/ABS/FR4), preflight DXF/SVG files, and print a Happylab job card.";
+                const DESC_LASER: &str = "Check material safety (refuses PVC/ABS/FR4), preflight DXF/SVG files, and print a job card for the makerspace.";
                 const DESC_DEMO: &str = "Load a calibration STL + G2 circular arc toolpath onto the 3D Orbit bed and run the zero-collision linter.";
                 ui.columns(3, |cols| {
                     let desc_height = tallest_desc(
@@ -198,15 +205,6 @@ impl WelcomeState {
                 if let Some(probe) = &self.probe_cache {
                     let ready = probe["ready_count"].as_u64().unwrap_or(0);
                     let total = probe["tools"].as_array().map_or(0, Vec::len);
-                    let cities = probe["city_packs"]
-                        .as_array()
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|v| v.as_str())
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        })
-                        .unwrap_or_default();
                     let llm_p = probe["llm_provider"].as_str().unwrap_or("ollama");
                     let llm_ok = probe["llm_model_set"].as_bool().unwrap_or(false);
                     let llm_badge = if llm_ok {
@@ -227,8 +225,9 @@ impl WelcomeState {
                             Color32::from_rgb(36, 98, 168),
                             Color32::WHITE,
                             &format!(
-                                "City Packs: {}",
-                                if cities.is_empty() { "none" } else { &cities }
+                                "{} {}",
+                                makercraft_core::i18n::tr("ms.home"),
+                                cities.home_title(home_city)
                             ),
                         );
                         pill_badge(
@@ -258,6 +257,17 @@ impl WelcomeState {
                         (GearTier::FullLab, "Full Lab"),
                     ] {
                         ui.selectable_value(gear_tier, tier, lbl);
+                    }
+                    ui.separator();
+                    ui.small(makercraft_core::i18n::tr("ms.home"));
+                    if let Some(id) = city_combo(ui, "welcome_city", cities, home_city) {
+                        self.city_picked = Some(id);
+                    }
+                    if ui
+                        .small_button(makercraft_core::i18n::tr("ms.find"))
+                        .clicked()
+                    {
+                        action = WelcomeAction::FindMyCity;
                     }
                     ui.separator();
                     ui.small("Skin:");

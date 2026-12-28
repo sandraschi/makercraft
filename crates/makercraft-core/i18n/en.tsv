@@ -398,3 +398,115 @@
 @id	limits.record	Record measurement
 @id	limits.err.number	"{text}" is not a number above zero.
 @id	limits.err.empty	Enter at least one measured value.
+@id	gc.title	G-code
+@id	gc.about	What is G-code?
+@id	gc.about_what_text	3D printers and milling machines do not understand models or drawings. They follow a list of small steps: go there, this fast, printing or cutting on the way. That list is called G-code.
+@id	gc.about_from_text	You rarely write it yourself. A slicer such as PrusaSlicer makes it from a 3D model. The Milling page makes it from a drawing.
+@id	gc.about_do_text	Open a file, pick the machine it is for, and read the result below. Fix what it names before you send the file to the machine.
+@id	gc.open	Open a file
+@id	gc.save	Save as
+@id	gc.example	Load an example
+@id	gc.path	Show the path
+@id	gc.path_hint	Draws where the machine moves
+@id	gc.check	Check again
+@id	gc.machine	Machine:
+@id	gc.kind_files	G-code files
+@id	gc.kind_all	All files
+@id	gc.ok	No problem found for the {machine}
+@id	gc.bad	{n} problems. Do not run this on the {machine}.
+@id	gc.bad_one	1 problem. Do not run this on the {machine}.
+@id	gc.unread	The check could not read this program
+@id	gc.none	Nothing loaded yet. Open a file or load the example.
+@id	gc.facts	{lines} lines, {moves} moves, {metres} m of travel, at least {time}
+@id	gc.limits_of_check	The check knows the size of the machine, plunges and temperatures. It cannot see clamps, a wrong zero point or a loose part.
+@id	gc.notes	{n} notes
+@id	gc.more	and {n} more
+@id	gc.jump	Go to this line
+@id	gc.minutes	{n} min
+@id	gc.hours	{h} h {m} min
+@id	gc.line	Line {n} in plain words
+@id	gc.line_hint	Click a line on the left to see what it says.
+@id	gc.line_empty	An empty line. The machine skips it.
+@id	gc.large	This file has {lines} lines, so it is shown for reading only. Change it in the slicer that made it.
+@id	gcx.unit_mm	mm
+@id	gcx.unit_inch	inch
+@id	gcx.comment	A comment for people. The machine skips it.
+@id	gcx.repeat	The last kind of move goes on:
+@id	gcx.unreadable	This line is not made of letters and numbers only. MakerCraft does not explain it.
+@id	gcx.unknown	MakerCraft has no explanation for this one. Look it up in the manual of your machine.
+@id	gcx.value	A number for the command on this line.
+@id	gcx.line_number	Line number, only for reference.
+@id	gcx.tool	Use tool {v}.
+@id	gcx.g0	Go there quickly, without cutting or printing.
+@id	gcx.g1	Go there in a straight line, cutting or printing on the way.
+@id	gcx.g2	Go there in a curve, clockwise.
+@id	gcx.g3	Go there in a curve, counterclockwise.
+@id	gcx.g4	Wait for a moment.
+@id	gcx.g17	Curves lie flat, in X and Y.
+@id	gcx.g18	Curves stand upright, in X and Z.
+@id	gcx.g19	Curves stand upright, in Y and Z.
+@id	gcx.g20	All numbers from here on are inches.
+@id	gcx.g21	All numbers from here on are millimetres.
+@id	gcx.g28	Go to the home position, where the machine knows exactly where it is.
+@id	gcx.g29	Measure how level the bed is.
+@id	gcx.g54	Use the zero point you set on the workpiece.
+@id	gcx.g90	Numbers are places: X50 means the place 50.
+@id	gcx.g91	Numbers are distances: X50 means 50 further.
+@id	gcx.g92	Do not move. Call the place where the machine stands by these numbers.
+@id	gcx.m0	Stop and wait for a person.
+@id	gcx.m1	Stop here if the optional stop is switched on.
+@id	gcx.m2	End of the program.
+@id	gcx.m30	End of the program, back to its start.
+@id	gcx.m3	Spindle on, turning clockwise.
+@id	gcx.m4	Spindle on, turning counterclockwise.
+@id	gcx.m5	Spindle off.
+@id	gcx.m7	Mist cooling on.
+@id	gcx.m8	Cooling liquid on.
+@id	gcx.m9	Cooling off.
+@id	gcx.m73	Tell the display how far the print is.
+@id	gcx.m82	Filament numbers count from the start.
+@id	gcx.m83	Filament numbers count from the last move.
+@id	gcx.m84	Motors off.
+@id	gcx.m104	Heat the nozzle and go on without waiting.
+@id	gcx.m105	Report the temperatures.
+@id	gcx.m106	Fan on.
+@id	gcx.m107	Fan off.
+@id	gcx.m109	Heat the nozzle and wait until it is hot.
+@id	gcx.m140	Heat the bed and go on without waiting.
+@id	gcx.m190	Heat the bed and wait until it is hot.
+@id	gcx.m201	Set the highest acceleration.
+@id	gcx.m203	Set the highest speed.
+@id	gcx.m204	Set the acceleration.
+@id	gcx.m205	Set how abruptly the direction may change.
+@id	gcx.m220	Change the speed of the whole print, in percent.
+@id	gcx.m221	Change the amount of filament, in percent.
+@id	gcx.x_to	Left to right: to the place {v} {unit}.
+@id	gcx.y_to	Front to back: to the place {v} {unit}.
+@id	gcx.z_to	Height: to {v} {unit}.
+@id	gcx.x_by	Left to right: {v} {unit} from here.
+@id	gcx.y_by	Front to back: {v} {unit} from here.
+@id	gcx.z_by	Height: {v} {unit} from here.
+@id	gcx.axis_home	This axis goes home.
+@id	gcx.axis_set	This place is now called {v}.
+@id	gcx.filament	Filament pushed into the nozzle, in {unit}.
+@id	gcx.feed	Speed: {v} {unit} per minute.
+@id	gcx.centre	Where the centre of the curve lies, seen from the start: {v} {unit}.
+@id	gcx.radius	Radius of the curve: {v} {unit}.
+@id	gcx.wait	How long to wait. Printers and mills count this differently.
+@id	gcx.rpm	{v} turns per minute.
+@id	gcx.celsius	{v} °C.
+@id	gcx.fan	Fan strength {v}, where 255 is full.
+@id	gcx.bare	No number: a switch, or the axis or motor this command is for.
+@id	gcx.m17	Switch the motors on.
+@id	gcx.m18	Switch the motors off.
+@id	gcx.m115	Tells the printer which firmware this file was made for.
+@id	gcx.m142	Target temperature of the cooler above the nozzle.
+@id	gcx.m302	How warm the nozzle must be before filament may be pushed.
+@id	gcx.m486	Marks which part the next lines belong to, so one part can be cancelled.
+@id	gcx.m555	The area of the bed this print uses.
+@id	gcx.m569	How quietly or strongly the motors are driven.
+@id	gcx.m572	Evens out the pressure in the nozzle, for cleaner corners.
+@id	gcx.m593	Reduces shaking at speed (input shaping).
+@id	gcx.m862	The printer checks that this file is meant for it: model, nozzle or firmware.
+@id	gc.binary	This is a packed (binary) G-code file. Switch off binary G-code in PrusaSlicer and export it again.
+@id	gc.nth	Large file: one layer in {n} is drawn.

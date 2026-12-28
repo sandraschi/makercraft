@@ -398,3 +398,115 @@
 @id	limits.record	‏[tnemerusaem droceR]‎
 @id	limits.err.number	‏[.orez evoba rebmun a ton si "{text}"]‎
 @id	limits.err.empty	‏[.eulav derusaem eno tsael ta retnE]‎
+@id	gc.title	‏[edoc-G]‎
+@id	gc.about	‏[?edoc-G si tahW]‎
+@id	gc.about_what_text	‏[.edoc-G dellac si tsil tahT .yaw eht no gnittuc ro gnitnirp ,tsaf siht ,ereht og :spets llams fo tsil a wollof yehT .sgniward ro sledom dnatsrednu ton od senihcam gnillim dna sretnirp D3]‎
+@id	gc.about_from_text	‏[.gniward a morf ti sekam egap gnilliM ehT .ledom D3 a morf ti sekam recilSasurP sa hcus recils A .flesruoy ti etirw ylerar uoY]‎
+@id	gc.about_do_text	‏[.enihcam eht ot elif eht dnes uoy erofeb seman ti tahw xiF .woleb tluser eht daer dna ,rof si ti enihcam eht kcip ,elif a nepO]‎
+@id	gc.open	‏[elif a nepO]‎
+@id	gc.save	‏[sa evaS]‎
+@id	gc.example	‏[elpmaxe na daoL]‎
+@id	gc.path	‏[htap eht wohS]‎
+@id	gc.path_hint	‏[sevom enihcam eht erehw swarD]‎
+@id	gc.check	‏[niaga kcehC]‎
+@id	gc.machine	‏[:enihcaM]‎
+@id	gc.kind_files	‏[selif edoc-G]‎
+@id	gc.kind_all	‏[selif llA]‎
+@id	gc.ok	‏[{machine} eht rof dnuof melborp oN]‎
+@id	gc.bad	‏[.{machine} eht no siht nur ton oD .smelborp {n}]‎
+@id	gc.bad_one	‏[.{machine} eht no siht nur ton oD .melborp 1]‎
+@id	gc.unread	‏[margorp siht daer ton dluoc kcehc ehT]‎
+@id	gc.none	‏[.elpmaxe eht daol ro elif a nepO .tey dedaol gnihtoN]‎
+@id	gc.facts	‏[{time} tsael ta ,levart fo m {metres} ,sevom {moves} ,senil {lines}]‎
+@id	gc.limits_of_check	‏[.trap esool a ro tniop orez gnorw a ,spmalc ees tonnac tI .serutarepmet dna segnulp ,enihcam eht fo ezis eht swonk kcehc ehT]‎
+@id	gc.notes	‏[seton {n}]‎
+@id	gc.more	‏[erom {n} dna]‎
+@id	gc.jump	‏[enil siht ot oG]‎
+@id	gc.minutes	‏[nim {n}]‎
+@id	gc.hours	‏[nim {m} h {h}]‎
+@id	gc.line	‏[sdrow nialp ni {n} eniL]‎
+@id	gc.line_hint	‏[.syas ti tahw ees ot tfel eht no enil a kcilC]‎
+@id	gc.line_empty	‏[.ti spiks enihcam ehT .enil ytpme nA]‎
+@id	gc.large	‏[.ti edam taht recils eht ni ti egnahC .ylno gnidaer rof nwohs si ti os ,senil {lines} sah elif sihT]‎
+@id	gcx.unit_mm	‏[mm]‎
+@id	gcx.unit_inch	‏[hcni]‎
+@id	gcx.comment	‏[.ti spiks enihcam ehT .elpoep rof tnemmoc A]‎
+@id	gcx.repeat	‏[:no seog evom fo dnik tsal ehT]‎
+@id	gcx.unreadable	‏[.ti nialpxe ton seod tfarCrekaM .ylno srebmun dna srettel fo edam ton si enil sihT]‎
+@id	gcx.unknown	‏[.enihcam ruoy fo launam eht ni pu ti kooL .eno siht rof noitanalpxe on sah tfarCrekaM]‎
+@id	gcx.value	‏[.enil siht no dnammoc eht rof rebmun A]‎
+@id	gcx.line_number	‏[.ecnerefer rof ylno ,rebmun eniL]‎
+@id	gcx.tool	‏[.{v} loot esU]‎
+@id	gcx.g0	‏[.gnitnirp ro gnittuc tuohtiw ,ylkciuq ereht oG]‎
+@id	gcx.g1	‏[.yaw eht no gnitnirp ro gnittuc ,enil thgiarts a ni ereht oG]‎
+@id	gcx.g2	‏[.esiwkcolc ,evruc a ni ereht oG]‎
+@id	gcx.g3	‏[.esiwkcolcretnuoc ,evruc a ni ereht oG]‎
+@id	gcx.g4	‏[.tnemom a rof tiaW]‎
+@id	gcx.g17	‏[.Y dna X ni ,talf eil sevruC]‎
+@id	gcx.g18	‏[.Z dna X ni ,thgirpu dnats sevruC]‎
+@id	gcx.g19	‏[.Z dna Y ni ,thgirpu dnats sevruC]‎
+@id	gcx.g20	‏[.sehcni era no ereh morf srebmun llA]‎
+@id	gcx.g21	‏[.sertemillim era no ereh morf srebmun llA]‎
+@id	gcx.g28	‏[.si ti erehw yltcaxe swonk enihcam eht erehw ,noitisop emoh eht ot oG]‎
+@id	gcx.g29	‏[.si deb eht level woh erusaeM]‎
+@id	gcx.g54	‏[.eceipkrow eht no tes uoy tniop orez eht esU]‎
+@id	gcx.g90	‏[.05 ecalp eht snaem 05X :secalp era srebmuN]‎
+@id	gcx.g91	‏[.rehtruf 05 snaem 05X :secnatsid era srebmuN]‎
+@id	gcx.g92	‏[.srebmun eseht yb sdnats enihcam eht erehw ecalp eht llaC .evom ton oD]‎
+@id	gcx.m0	‏[.nosrep a rof tiaw dna potS]‎
+@id	gcx.m1	‏[.no dehctiws si pots lanoitpo eht fi ereh potS]‎
+@id	gcx.m2	‏[.margorp eht fo dnE]‎
+@id	gcx.m30	‏[.trats sti ot kcab ,margorp eht fo dnE]‎
+@id	gcx.m3	‏[.esiwkcolc gninrut ,no eldnipS]‎
+@id	gcx.m4	‏[.esiwkcolcretnuoc gninrut ,no eldnipS]‎
+@id	gcx.m5	‏[.ffo eldnipS]‎
+@id	gcx.m7	‏[.no gnilooc tsiM]‎
+@id	gcx.m8	‏[.no diuqil gnilooC]‎
+@id	gcx.m9	‏[.ffo gnilooC]‎
+@id	gcx.m73	‏[.si tnirp eht raf woh yalpsid eht lleT]‎
+@id	gcx.m82	‏[.trats eht morf tnuoc srebmun tnemaliF]‎
+@id	gcx.m83	‏[.evom tsal eht morf tnuoc srebmun tnemaliF]‎
+@id	gcx.m84	‏[.ffo srotoM]‎
+@id	gcx.m104	‏[.gnitiaw tuohtiw no og dna elzzon eht taeH]‎
+@id	gcx.m105	‏[.serutarepmet eht tropeR]‎
+@id	gcx.m106	‏[.no naF]‎
+@id	gcx.m107	‏[.ffo naF]‎
+@id	gcx.m109	‏[.toh si ti litnu tiaw dna elzzon eht taeH]‎
+@id	gcx.m140	‏[.gnitiaw tuohtiw no og dna deb eht taeH]‎
+@id	gcx.m190	‏[.toh si ti litnu tiaw dna deb eht taeH]‎
+@id	gcx.m201	‏[.noitarelecca tsehgih eht teS]‎
+@id	gcx.m203	‏[.deeps tsehgih eht teS]‎
+@id	gcx.m204	‏[.noitarelecca eht teS]‎
+@id	gcx.m205	‏[.egnahc yam noitcerid eht yltpurba woh teS]‎
+@id	gcx.m220	‏[.tnecrep ni ,tnirp elohw eht fo deeps eht egnahC]‎
+@id	gcx.m221	‏[.tnecrep ni ,tnemalif fo tnuoma eht egnahC]‎
+@id	gcx.x_to	‏[.{unit} {v} ecalp eht ot :thgir ot tfeL]‎
+@id	gcx.y_to	‏[.{unit} {v} ecalp eht ot :kcab ot tnorF]‎
+@id	gcx.z_to	‏[.{unit} {v} ot :thgieH]‎
+@id	gcx.x_by	‏[.ereh morf {unit} {v} :thgir ot tfeL]‎
+@id	gcx.y_by	‏[.ereh morf {unit} {v} :kcab ot tnorF]‎
+@id	gcx.z_by	‏[.ereh morf {unit} {v} :thgieH]‎
+@id	gcx.axis_home	‏[.emoh seog sixa sihT]‎
+@id	gcx.axis_set	‏[.{v} dellac won si ecalp sihT]‎
+@id	gcx.filament	‏[.{unit} ni ,elzzon eht otni dehsup tnemaliF]‎
+@id	gcx.feed	‏[.etunim rep {unit} {v} :deepS]‎
+@id	gcx.centre	‏[.{unit} {v} :trats eht morf nees ,seil evruc eht fo ertnec eht erehW]‎
+@id	gcx.radius	‏[.{unit} {v} :evruc eht fo suidaR]‎
+@id	gcx.wait	‏[.yltnereffid siht tnuoc sllim dna sretnirP .tiaw ot gnol woH]‎
+@id	gcx.rpm	‏[.etunim rep snrut {v}]‎
+@id	gcx.celsius	‏[.C° {v}]‎
+@id	gcx.fan	‏[.lluf si 552 erehw ,{v} htgnerts naF]‎
+@id	gcx.bare	‏[.rof si dnammoc siht rotom ro sixa eht ro ,hctiws a :rebmun oN]‎
+@id	gcx.m17	‏[.no srotom eht hctiwS]‎
+@id	gcx.m18	‏[.ffo srotom eht hctiwS]‎
+@id	gcx.m115	‏[.rof edam saw elif siht erawmrif hcihw retnirp eht slleT]‎
+@id	gcx.m142	‏[.elzzon eht evoba relooc eht fo erutarepmet tegraT]‎
+@id	gcx.m302	‏[.dehsup eb yam tnemalif erofeb eb tsum elzzon eht mraw woH]‎
+@id	gcx.m486	‏[.dellecnac eb nac trap eno os ,ot gnoleb senil txen eht trap hcihw skraM]‎
+@id	gcx.m555	‏[.sesu tnirp siht deb eht fo aera ehT]‎
+@id	gcx.m569	‏[.nevird era srotom eht ylgnorts ro ylteiuq woH]‎
+@id	gcx.m572	‏[.srenroc renaelc rof ,elzzon eht ni erusserp eht tuo snevE]‎
+@id	gcx.m593	‏[.)gnipahs tupni( deeps ta gnikahs secudeR]‎
+@id	gcx.m862	‏[.erawmrif ro elzzon ,ledom :ti rof tnaem si elif siht taht skcehc retnirp ehT]‎
+@id	gc.binary	‏[.niaga ti tropxe dna recilSasurP ni edoc-G yranib ffo hctiwS .elif edoc-G )yranib( dekcap a si sihT]‎
+@id	gc.nth	‏[.nward si {n} ni reyal eno :elif egraL]‎

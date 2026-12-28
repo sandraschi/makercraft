@@ -315,6 +315,9 @@ fn try_place_on_plate(
 pub struct SlicedGcodeMeta {
     pub estimated_minutes: Option<f64>,
     pub filament_grams: Option<f64>,
+    /// Volume, which the slicer also knows when its filament has no density.
+    #[serde(default)]
+    pub filament_cm3: Option<f64>,
     pub layer_count: Option<u32>,
     pub slicer_banner: Option<String>,
 }
@@ -344,6 +347,17 @@ pub fn parse_sliced_gcode_meta(gcode: &str) -> SlicedGcodeMeta {
                 if let Some(mins) = parse_duration_minutes(val) {
                     meta.estimated_minutes = Some(mins);
                 }
+            }
+        } else if lower.starts_with("filament used [cm3]") {
+            let sum: f64 = body
+                .split(['=', ':'])
+                .nth(1)
+                .into_iter()
+                .flat_map(|v| v.split(','))
+                .filter_map(|s| s.trim().parse::<f64>().ok())
+                .sum();
+            if sum > 0.0 {
+                meta.filament_cm3 = Some(sum);
             }
         } else if lower.starts_with("filament used [g]")
             || lower.starts_with("total filament used [g]")

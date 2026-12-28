@@ -470,6 +470,25 @@ fn slice(root: &Path) -> Result<makercraft_core::plate_slicing::PlatesReport, St
     slice_plates_with(&p, "slicer", &|c, d| fake(SAFE, c, d))
 }
 
+/// PrusaSlicer 2.9.8 without a config writes the volume and a weight of 0.
+#[test]
+fn a_missing_filament_density_does_not_hide_the_weight() -> T {
+    let root = build("plates-weight", "", &box_stl(20.0, 20.0, 5.0), 1)?;
+    let p = PlateParams {
+        dir: root.display().to_string(),
+        confirm: true,
+        ..PlateParams::default()
+    };
+    let text = SAFE.replace(
+        "; filament used [g] = 12.50",
+        "; filament used [cm3] = 100.00\n; total filament used [g] = 0.00",
+    );
+    let rep = slice_plates_with(&p, "slicer", &|c, d| fake(&text, c, d))?;
+    assert_eq!(rep.total_filament_g, Some(124.0));
+    assert!(rep.notes.iter().any(|n| n.contains("counted as PLA")));
+    Ok(())
+}
+
 #[test]
 fn nothing_is_sliced_from_a_build_that_cannot_be_read_in_full() -> T {
     let root = build("plates-unread", "", &box_stl(20.0, 20.0, 5.0), 4)?;

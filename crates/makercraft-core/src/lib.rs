@@ -41,6 +41,7 @@ mod dispatch;
 pub mod dxf;
 mod filament;
 pub mod gates;
+pub mod gcode_explain;
 pub mod gcode_v2;
 pub mod geom2d;
 pub mod geometry_source;

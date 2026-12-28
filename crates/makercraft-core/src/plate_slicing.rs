@@ -58,6 +58,9 @@ pub struct SlicedPlate {
     /// ignores acceleration and is too short.
     pub hours_from: String,
     pub filament_g: Option<f64>,
+    /// `slicer`, or `volume_as_pla` when the slicer had no density for its filament.
+    #[serde(default)]
+    pub filament_from: String,
     pub safe: Option<bool>,
     pub errors: Vec<String>,
 }
@@ -235,6 +238,7 @@ pub fn slice_plates_with(
             hours: None,
             hours_from: String::new(),
             filament_g: None,
+            filament_from: String::new(),
             safe: None,
             errors: Vec::new(),
         });
@@ -308,6 +312,13 @@ pub fn slice_plates_with(
         save(&root, &report)?;
     }
     remove_leftovers(&root, &mut report)?;
+    if report
+        .plates
+        .iter()
+        .any(|p| p.filament_from == "volume_as_pla")
+    {
+        report.notes.push("The slicer had no density for its filament, so the weight is its volume counted as PLA.".to_string());
+    }
 
     let sum = |f: fn(&SlicedPlate) -> Option<f64>| {
         report
@@ -656,7 +667,14 @@ fn judge(root: &Path, plate: &mut SlicedPlate, printer: &MachineProfile) -> Resu
     };
     plate.hours = Some((minutes / 60.0 * 100.0).round() / 100.0);
     plate.hours_from = from.to_string();
-    plate.filament_g = meta.filament_grams;
+    (plate.filament_g, plate.filament_from) = match (meta.filament_grams, meta.filament_cm3) {
+        (Some(g), _) => (Some(g), "slicer".to_string()),
+        (None, Some(cm3)) => {
+            let g = cm3 * FilamentMaterial::Pla.density_g_cm3();
+            (Some((g * 10.0).round() / 10.0), "volume_as_pla".to_string())
+        }
+        _ => (None, String::new()),
+    };
     plate.safe = Some(lint.passes_safety && lint.errors.is_empty());
     plate.errors = lint.errors;
     Ok(())

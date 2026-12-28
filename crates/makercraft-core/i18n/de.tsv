@@ -398,3 +398,115 @@
 @id	limits.record	Messung eintragen
 @id	limits.err.number	„{text}“ ist keine Zahl über null.
 @id	limits.err.empty	Mindestens einen Messwert eingeben.
+@id	gc.title	G-Code
+@id	gc.about	Was ist G-Code?
+@id	gc.about_what_text	3D-Drucker und Fräsen verstehen keine Modelle oder Zeichnungen. Sie folgen einer Liste kleiner Schritte: dorthin, so schnell, dabei drucken oder schneiden. Diese Liste heißt G-Code.
+@id	gc.about_from_text	Du schreibst ihn selten selbst. Ein Slicer wie PrusaSlicer macht ihn aus einem 3D-Modell. Die Seite Fräsen macht ihn aus einer Zeichnung.
+@id	gc.about_do_text	Öffne eine Datei, wähle die Maschine dazu und lies das Ergebnis darunter. Behebe, was dort steht, bevor du die Datei an die Maschine schickst.
+@id	gc.open	Datei öffnen
+@id	gc.save	Speichern unter
+@id	gc.example	Beispiel laden
+@id	gc.path	Weg zeigen
+@id	gc.path_hint	Zeichnet, wohin die Maschine fährt
+@id	gc.check	Neu prüfen
+@id	gc.machine	Maschine:
+@id	gc.kind_files	G-Code-Dateien
+@id	gc.kind_all	Alle Dateien
+@id	gc.ok	Kein Problem gefunden für: {machine}
+@id	gc.bad	{n} Probleme. Nicht ausführen auf: {machine}.
+@id	gc.bad_one	1 Problem. Nicht ausführen auf: {machine}.
+@id	gc.unread	Die Prüfung konnte dieses Programm nicht lesen
+@id	gc.none	Noch nichts geladen. Öffne eine Datei oder lade das Beispiel.
+@id	gc.facts	{lines} Zeilen, {moves} Bewegungen, {metres} m Weg, mindestens {time}
+@id	gc.limits_of_check	Die Prüfung kennt die Größe der Maschine, Eintauchen und Temperaturen. Spannpratzen, einen falschen Nullpunkt oder ein loses Teil sieht sie nicht.
+@id	gc.notes	{n} Hinweise
+@id	gc.more	und {n} weitere
+@id	gc.jump	Zu dieser Zeile
+@id	gc.minutes	{n} min
+@id	gc.hours	{h} h {m} min
+@id	gc.line	Zeile {n} in einfachen Worten
+@id	gc.line_hint	Klicke links auf eine Zeile, um zu sehen, was sie sagt.
+@id	gc.line_empty	Eine leere Zeile. Die Maschine überspringt sie.
+@id	gc.large	Diese Datei hat {lines} Zeilen und wird deshalb nur zum Lesen gezeigt. Ändere sie in dem Slicer, der sie gemacht hat.
+@id	gcx.unit_mm	mm
+@id	gcx.unit_inch	Zoll
+@id	gcx.comment	Eine Notiz für Menschen. Die Maschine überspringt sie.
+@id	gcx.repeat	Die letzte Art der Bewegung geht weiter:
+@id	gcx.unreadable	Diese Zeile besteht nicht nur aus Buchstaben und Zahlen. MakerCraft erklärt sie nicht.
+@id	gcx.unknown	Dafür hat MakerCraft keine Erklärung. Sieh im Handbuch deiner Maschine nach.
+@id	gcx.value	Eine Zahl für den Befehl in dieser Zeile.
+@id	gcx.line_number	Zeilennummer, nur zur Orientierung.
+@id	gcx.tool	Werkzeug {v} verwenden.
+@id	gcx.g0	Schnell dorthin, ohne zu schneiden oder zu drucken.
+@id	gcx.g1	In gerader Linie dorthin, dabei schneiden oder drucken.
+@id	gcx.g2	Im Bogen dorthin, im Uhrzeigersinn.
+@id	gcx.g3	Im Bogen dorthin, gegen den Uhrzeigersinn.
+@id	gcx.g4	Einen Moment warten.
+@id	gcx.g17	Bögen liegen flach, in X und Y.
+@id	gcx.g18	Bögen stehen aufrecht, in X und Z.
+@id	gcx.g19	Bögen stehen aufrecht, in Y und Z.
+@id	gcx.g20	Alle Zahlen ab hier sind Zoll.
+@id	gcx.g21	Alle Zahlen ab hier sind Millimeter.
+@id	gcx.g28	Zur Ausgangsposition fahren. Dort weiß die Maschine genau, wo sie ist.
+@id	gcx.g29	Messen, wie eben das Druckbett liegt.
+@id	gcx.g54	Den Nullpunkt verwenden, den du am Werkstück gesetzt hast.
+@id	gcx.g90	Zahlen sind Orte: X50 heißt an die Stelle 50.
+@id	gcx.g91	Zahlen sind Strecken: X50 heißt 50 weiter.
+@id	gcx.g92	Nicht bewegen. Die Stelle, an der die Maschine steht, heißt ab jetzt so.
+@id	gcx.m0	Anhalten und auf einen Menschen warten.
+@id	gcx.m1	Hier anhalten, falls der wahlweise Halt eingeschaltet ist.
+@id	gcx.m2	Ende des Programms.
+@id	gcx.m30	Ende des Programms, zurück an den Anfang.
+@id	gcx.m3	Spindel ein, im Uhrzeigersinn.
+@id	gcx.m4	Spindel ein, gegen den Uhrzeigersinn.
+@id	gcx.m5	Spindel aus.
+@id	gcx.m7	Sprühnebel ein.
+@id	gcx.m8	Kühlflüssigkeit ein.
+@id	gcx.m9	Kühlung aus.
+@id	gcx.m73	Der Anzeige sagen, wie weit der Druck ist.
+@id	gcx.m82	Filamentzahlen zählen ab dem Start.
+@id	gcx.m83	Filamentzahlen zählen ab der letzten Bewegung.
+@id	gcx.m84	Motoren aus.
+@id	gcx.m104	Düse heizen und ohne Warten weitermachen.
+@id	gcx.m105	Temperaturen melden.
+@id	gcx.m106	Lüfter ein.
+@id	gcx.m107	Lüfter aus.
+@id	gcx.m109	Düse heizen und warten, bis sie heiß ist.
+@id	gcx.m140	Druckbett heizen und ohne Warten weitermachen.
+@id	gcx.m190	Druckbett heizen und warten, bis es heiß ist.
+@id	gcx.m201	Höchste Beschleunigung festlegen.
+@id	gcx.m203	Höchste Geschwindigkeit festlegen.
+@id	gcx.m204	Beschleunigung festlegen.
+@id	gcx.m205	Festlegen, wie abrupt die Richtung wechseln darf.
+@id	gcx.m220	Geschwindigkeit des ganzen Drucks ändern, in Prozent.
+@id	gcx.m221	Filamentmenge ändern, in Prozent.
+@id	gcx.x_to	Links nach rechts: an die Stelle {v} {unit}.
+@id	gcx.y_to	Vorne nach hinten: an die Stelle {v} {unit}.
+@id	gcx.z_to	Höhe: auf {v} {unit}.
+@id	gcx.x_by	Links nach rechts: {v} {unit} von hier.
+@id	gcx.y_by	Vorne nach hinten: {v} {unit} von hier.
+@id	gcx.z_by	Höhe: {v} {unit} von hier.
+@id	gcx.axis_home	Diese Achse fährt in die Ausgangsposition.
+@id	gcx.axis_set	Diese Stelle heißt ab jetzt {v}.
+@id	gcx.filament	Filament, das in die Düse geschoben wird, in {unit}.
+@id	gcx.feed	Tempo: {v} {unit} pro Minute.
+@id	gcx.centre	Wo die Mitte des Bogens liegt, vom Start aus: {v} {unit}.
+@id	gcx.radius	Radius des Bogens: {v} {unit}.
+@id	gcx.wait	Wie lange gewartet wird. Drucker und Fräsen zählen das verschieden.
+@id	gcx.rpm	{v} Umdrehungen pro Minute.
+@id	gcx.celsius	{v} °C.
+@id	gcx.fan	Lüfterstärke {v}, 255 ist voll.
+@id	gcx.bare	Ohne Zahl: ein Schalter, oder die Achse oder der Motor, für den der Befehl gilt.
+@id	gcx.m17	Motoren einschalten.
+@id	gcx.m18	Motoren ausschalten.
+@id	gcx.m115	Sagt dem Drucker, für welche Firmware die Datei gemacht ist.
+@id	gcx.m142	Zieltemperatur des Kühlers über der Düse.
+@id	gcx.m302	Wie warm die Düse sein muss, bevor Filament geschoben werden darf.
+@id	gcx.m486	Markiert, zu welchem Teil die nächsten Zeilen gehören, damit man ein einzelnes Teil abbrechen kann.
+@id	gcx.m555	Der Bereich des Druckbetts, den dieser Druck benutzt.
+@id	gcx.m569	Wie leise oder kräftig die Motoren angesteuert werden.
+@id	gcx.m572	Gleicht den Druck in der Düse aus, für saubere Ecken.
+@id	gcx.m593	Verringert das Zittern bei hohem Tempo (Input Shaping).
+@id	gcx.m862	Der Drucker prüft, ob die Datei für ihn gemacht ist: Modell, Düse oder Firmware.
+@id	gc.binary	Das ist eine gepackte (binäre) G-Code-Datei. Binären G-Code in PrusaSlicer ausschalten und neu exportieren.
+@id	gc.nth	Große Datei: Nur jede {n}. Schicht wird gezeichnet.

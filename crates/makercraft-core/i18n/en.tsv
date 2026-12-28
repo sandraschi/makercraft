@@ -592,3 +592,39 @@
 @id	ms.key.joining	Joining
 @id	ms.key.machine_rental	Renting machines
 @id	ms.key.other_machines	Other machines
+@id	ms.seen.intro	Were you there? Say what is still true and correct what is not. Your word counts more than the pack's, also in the planner.
+@id	ms.seen.day	Day of your visit:
+@id	ms.seen.true	Still true
+@id	ms.seen.true_tip	I saw it there on {day}, and it is as written here.
+@id	ms.seen.correct	Correct
+@id	ms.seen.back	Take back
+@id	ms.seen.add	Add something you saw
+@id	ms.seen.about	About:
+@id	ms.seen.choose	choose
+@id	ms.seen.value	What you saw
+@id	ms.seen.note	Note (optional). It goes along when you share the city.
+@id	ms.seen.save	Save
+@id	ms.seen.cancel	Cancel
+@id	ms.seen.pack_says	The pack says: {text} ({day})
+@id	ms.seen.by_you	by you
+@id	ms.seen.by_others	by someone who shared this city
+@id	ms.share	Share
+@id	ms.share.send	Write this city to a folder
+@id	ms.share.open	Take in a shared city
+@id	ms.share.sent	Written to {folder}. Facts seen on site in it, notes included: {n}. Pass the whole folder on.
+@id	ms.share.brings	What the shared pack brings: {name}
+@id	ms.share.nothing	There is nothing in it to take over.
+@id	ms.share.trust	This comes from someone else. Take it over only if you trust them.
+@id	ms.share.new	New makerspaces: {list}
+@id	ms.share.line	{space}, {key}: {text} (seen on {day})
+@id	ms.share.here	Here it says: {text} ({day})
+@id	ms.share.yours	You saw this yourself or have a later word, so it stays as it is here:
+@id	ms.share.take	Take over
+@id	ms.share.done	Taken over: {name}
+@id	ms.unreadable	This file cannot be read, so what it says is missing here: {error}
+@id	status.seen_saved	Saved what you saw.
+@id	ms.seen.busy	Save or cancel first what you are writing about {space}.
+@id	ms.source	source: {text}
+@id	ms.share.left	Left out ({n}): {list}
+@id	ms.seen.open	Not saved yet: {space} ({city}), {key}: {text}
+@id	ms.seen.discard	Discard

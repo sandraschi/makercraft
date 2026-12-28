@@ -2,6 +2,7 @@
 
 mod dialogs;
 mod frame;
+mod makerspaces_seen;
 mod menu_bar;
 mod nav;
 mod page_check;

@@ -592,3 +592,39 @@
 @id	ms.key.joining	‏[gninioJ]‎
 @id	ms.key.machine_rental	‏[senihcam gnitneR]‎
 @id	ms.key.other_machines	‏[senihcam rehtO]‎
+@id	ms.seen.intro	‏[.rennalp eht ni osla ,s'kcap eht naht erom stnuoc drow ruoY .ton si tahw tcerroc dna eurt llits si tahw yaS ?ereht uoy ereW]‎
+@id	ms.seen.day	‏[:tisiv ruoy fo yaD]‎
+@id	ms.seen.true	‏[eurt llitS]‎
+@id	ms.seen.true_tip	‏[.ereh nettirw sa si ti dna ,{day} no ereht ti was I]‎
+@id	ms.seen.correct	‏[tcerroC]‎
+@id	ms.seen.back	‏[kcab ekaT]‎
+@id	ms.seen.add	‏[was uoy gnihtemos ddA]‎
+@id	ms.seen.about	‏[:tuobA]‎
+@id	ms.seen.choose	‏[esoohc]‎
+@id	ms.seen.value	‏[was uoy tahW]‎
+@id	ms.seen.note	‏[.ytic eht erahs uoy nehw gnola seog tI .)lanoitpo( etoN]‎
+@id	ms.seen.save	‏[evaS]‎
+@id	ms.seen.cancel	‏[lecnaC]‎
+@id	ms.seen.pack_says	‏[){day}( {text} :syas kcap ehT]‎
+@id	ms.seen.by_you	‏[uoy yb]‎
+@id	ms.seen.by_others	‏[ytic siht derahs ohw enoemos yb]‎
+@id	ms.share	‏[erahS]‎
+@id	ms.share.send	‏[redlof a ot ytic siht etirW]‎
+@id	ms.share.open	‏[ytic derahs a ni ekaT]‎
+@id	ms.share.sent	‏[.no redlof elohw eht ssaP .{n} :dedulcni seton ,ti ni etis no nees stcaF .{folder} ot nettirW]‎
+@id	ms.share.brings	‏[{name} :sgnirb kcap derahs eht tahW]‎
+@id	ms.share.nothing	‏[.revo ekat ot ti ni gnihton si erehT]‎
+@id	ms.share.trust	‏[.meht tsurt uoy fi ylno revo ti ekaT .esle enoemos morf semoc sihT]‎
+@id	ms.share.new	‏[{list} :secapsrekam weN]‎
+@id	ms.share.line	‏[){day} no nees( {text} :{key} ,{space}]‎
+@id	ms.share.here	‏[){day}( {text} :syas ti ereH]‎
+@id	ms.share.yours	‏[:ereh si ti sa syats ti os ,drow retal a evah ro flesruoy siht was uoY]‎
+@id	ms.share.take	‏[revo ekaT]‎
+@id	ms.share.done	‏[{name} :revo nekaT]‎
+@id	ms.unreadable	‏[{error} :ereh gnissim si syas ti tahw os ,daer eb tonnac elif sihT]‎
+@id	status.seen_saved	‏[.was uoy tahw devaS]‎
+@id	ms.seen.busy	‏[.{space} tuoba gnitirw era uoy tahw tsrif lecnac ro evaS]‎
+@id	ms.source	‏[{text} :ecruos]‎
+@id	ms.share.left	‏[{list} :){n}( tuo tfeL]‎
+@id	ms.seen.open	‏[{text} :{key} ,){city}( {space} :tey devas toN]‎
+@id	ms.seen.discard	‏[dracsiD]‎

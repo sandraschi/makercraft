@@ -1,9 +1,11 @@
 //! The Makerspaces page: the home city, what its pack says, and the search for other cities.
 
+use super::makerspaces_seen::{Act, SeenForm, SharePart};
 use crate::reference_views::GuideSubTab;
 use crate::*;
 use makercraft_core::builds::Process;
 use makercraft_core::city_find::{self, Found, FoundSpace, Place};
+use makercraft_core::city_seen;
 use makercraft_core::home_city::{self, CityView, SpaceView};
 use makercraft_core::i18n::{fmt, tr};
 use makercraft_core::packs::{load_layers, Confidence, Fact, FactFile, PackKind};
@@ -48,9 +50,20 @@ pub(crate) struct MakerspacesPage {
     /// Id and title of the prepared pack of the city that was found.
     prepared: Option<(String, String)>,
     message: String,
+    pub(crate) seen: SeenForm,
+    pub(crate) share: SharePart,
 }
 
 impl MakerspacesPage {
+    /// Forget what was read, so that the next [`Self::follow`] reads the packs.
+    pub(crate) fn read_again(&mut self) {
+        self.read_for = None;
+    }
+
+    pub(crate) fn has_city(&self) -> bool {
+        self.city.is_some()
+    }
+
     /// Read the packs once, and again after the home city changed.
     pub(crate) fn follow(&mut self, home: &str) {
         if self.read_for.as_deref() == Some(home) {
@@ -131,7 +144,7 @@ impl MakerspacesPage {
     }
 }
 
-fn card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+pub(crate) fn card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     let palette = skin_bridge::palette(ui.ctx());
     craft_biz_ui::skins::skin_card(ui, &palette, |ui| {
         ui.set_width(ui.available_width());
@@ -140,16 +153,16 @@ fn card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     ui.add_space(8.0);
 }
 
-fn heading(ui: &mut egui::Ui, text: impl Into<String>) {
+pub(crate) fn heading(ui: &mut egui::Ui, text: impl Into<String>) {
     ui.label(egui::RichText::new(text).size(18.0).strong());
 }
 
-fn colored(ui: &mut egui::Ui, color: egui::Color32, text: impl Into<String>) {
+pub(crate) fn colored(ui: &mut egui::Ui, color: egui::Color32, text: impl Into<String>) {
     ui.label(egui::RichText::new(text).size(15.0).color(color));
 }
 
 /// The name of a fact in the active language, or its key in plain letters.
-fn key_label(key: &str) -> String {
+pub(crate) fn key_label(key: &str) -> String {
     let id = format!("ms.key.{key}");
     let label = tr(&id);
     if label != id {
@@ -197,11 +210,16 @@ fn fact_source(ui: &mut egui::Ui, fact: &Fact) {
         };
         ui.label(egui::RichText::new(tr(sure)).color(color));
         ui.label(&fact.checked);
-        if is_web(&fact.source) {
+        if fact.source == city_seen::SEEN && fact.confidence == Confidence::OnSite {
+            ui.label(tr("ms.seen.by_you"));
+        } else if fact.source == city_seen::SEEN_BY_OTHERS {
+            ui.label(tr("ms.seen.by_others"));
+        } else if is_web(&fact.source) {
             ui.hyperlink_to(site(&fact.source), &fact.source)
                 .on_hover_text(&fact.source);
         } else {
-            ui.label(&fact.source);
+            // In its own words, so that no text from a file passes for one of the app.
+            ui.label(fmt(&tr("ms.source"), &[("text", &fact.source)]));
         }
         if let Some(note) = &fact.note {
             ui.label(note);
@@ -219,7 +237,14 @@ fn machine_names(list: &[Process]) -> String {
     names.join(", ")
 }
 
-fn space_card(ui: &mut egui::Ui, id: &str, space: &SpaceView) {
+/// One place. With a form its facts can be confirmed and corrected.
+pub(crate) fn space_card(
+    ui: &mut egui::Ui,
+    id: &str,
+    space: &SpaceView,
+    mut form: Option<&mut SeenForm>,
+) -> Option<Act> {
+    let mut act = None;
     card(ui, |ui| {
         let ink = skin_bridge::ink(ui.ctx());
         heading(ui, &space.can.title);
@@ -251,13 +276,23 @@ fn space_card(ui: &mut egui::Ui, id: &str, space: &SpaceView) {
         egui::CollapsingHeader::new(fmt(&tr("ms.all_facts"), &[("n", &count)]))
             .id_salt(("ms_facts", id))
             .show(ui, |ui| {
+                if let Some(form) = &mut form {
+                    form.day_row(ui, id);
+                }
                 for fact in &space.facts {
                     fact_line(ui, fact);
                     fact_source(ui, fact);
+                    if let Some(form) = &mut form {
+                        act = form.fact_row(ui, space, fact).or(act.take());
+                    }
                     ui.add_space(4.0);
+                }
+                if let Some(form) = &mut form {
+                    act = form.add_row(ui, space).or(act.take());
                 }
             });
     });
+    act
 }
 
 fn found_view(space: &FoundSpace) -> SpaceView {
@@ -268,6 +303,7 @@ fn found_view(space: &FoundSpace) -> SpaceView {
     SpaceView {
         can: makercraft_core::planner::capabilities("", &file),
         facts: file.fact,
+        corrected: Vec::new(),
     }
 }
 
@@ -316,6 +352,8 @@ impl MakerCraftApp {
         ui.add_space(6.0);
         self.city_row(ui);
         ui.add_space(8.0);
+        self.makerspaces.seen.open_row(ui);
+        self.share_view(ui);
         if self.makerspaces.search_open {
             self.city_search(ui);
         }
@@ -343,9 +381,19 @@ impl MakerCraftApp {
         let counts: Vec<(&str, &str)> = counts.iter().map(|(k, v)| (*k, v.as_str())).collect();
         let ink = skin_bridge::ink(ui.ctx());
         colored(ui, ink.muted, fmt(&tr("ms.rests_on"), &counts));
+        for problem in &city.problems {
+            colored(
+                ui,
+                ink.warn,
+                fmt(&tr("ms.unreadable"), &[("error", problem)]),
+            );
+        }
         ui.add_space(8.0);
+        let mut act = None;
+        self.makerspaces.seen.city.clone_from(&city.id);
         for space in &city.spaces {
-            space_card(ui, &space.can.space_id, space);
+            let form = &mut self.makerspaces.seen;
+            act = space_card(ui, &space.can.space_id, space, Some(form)).or(act);
         }
         card(ui, |ui| {
             heading(ui, tr("ms.before"));
@@ -362,6 +410,9 @@ impl MakerCraftApp {
                     body_text(ui, rest.trim());
                 });
         }
+        if let Some(act) = act {
+            self.city_act(&act);
+        }
     }
 
     /// Choice of the home city, and the button that opens the search.
@@ -373,6 +424,7 @@ impl MakerCraftApp {
             if ui.button(tr("ms.find")).clicked() {
                 self.makerspaces.search_open = !self.makerspaces.search_open;
             }
+            self.share_menu(ui);
         });
         if let Some(id) = chosen {
             self.use_city(&id);
@@ -480,7 +532,7 @@ impl MakerCraftApp {
         }
         if let Some(found) = &self.makerspaces.found {
             for (i, space) in found.spaces.iter().enumerate() {
-                space_card(ui, &format!("found-{i}"), &found_view(space));
+                space_card(ui, &format!("found-{i}"), &found_view(space), None);
             }
             let ink = skin_bridge::ink(ui.ctx());
             colored(

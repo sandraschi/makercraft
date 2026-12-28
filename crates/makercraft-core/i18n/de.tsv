@@ -592,3 +592,39 @@
 @id	ms.key.joining	Mitglied werden
 @id	ms.key.machine_rental	Maschinen mieten
 @id	ms.key.other_machines	Weitere Maschinen
+@id	ms.seen.intro	Warst du dort? Sag, was noch stimmt, und berichtige, was nicht stimmt. Dein Wort zählt mehr als das Paket, auch im Planer.
+@id	ms.seen.day	Tag deines Besuchs:
+@id	ms.seen.true	Stimmt noch
+@id	ms.seen.true_tip	Ich habe es am {day} dort gesehen, und es ist so, wie es hier steht.
+@id	ms.seen.correct	Berichtigen
+@id	ms.seen.back	Zurücknehmen
+@id	ms.seen.add	Etwas ergänzen, das du gesehen hast
+@id	ms.seen.about	Worüber:
+@id	ms.seen.choose	auswählen
+@id	ms.seen.value	Was du gesehen hast
+@id	ms.seen.note	Notiz (freiwillig). Sie geht mit, wenn du die Stadt weitergibst.
+@id	ms.seen.save	Speichern
+@id	ms.seen.cancel	Abbrechen
+@id	ms.seen.pack_says	Im Paket steht: {text} ({day})
+@id	ms.seen.by_you	von dir
+@id	ms.seen.by_others	von jemandem, der diese Stadt weitergegeben hat
+@id	ms.share	Weitergeben
+@id	ms.share.send	Diese Stadt in einen Ordner schreiben
+@id	ms.share.open	Eine weitergegebene Stadt übernehmen
+@id	ms.share.sent	Geschrieben nach {folder}. Vor Ort gesehene Angaben darin, samt Notizen: {n}. Gib den ganzen Ordner weiter.
+@id	ms.share.brings	Was das weitergegebene Paket bringt: {name}
+@id	ms.share.nothing	Darin ist nichts, was man übernehmen könnte.
+@id	ms.share.trust	Das kommt von jemand anderem. Übernimm es nur, wenn du der Person vertraust.
+@id	ms.share.new	Neue Makerspaces: {list}
+@id	ms.share.line	{space}, {key}: {text} (gesehen am {day})
+@id	ms.share.here	Hier steht: {text} ({day})
+@id	ms.share.yours	Das hast du selbst gesehen oder später erfahren, darum bleibt es hier, wie es ist:
+@id	ms.share.take	Übernehmen
+@id	ms.share.done	Übernommen: {name}
+@id	ms.unreadable	Diese Datei ist nicht lesbar, darum fehlt hier, was in ihr steht: {error}
+@id	status.seen_saved	Gespeichert, was du gesehen hast.
+@id	ms.seen.busy	Speichere zuerst, was du gerade über {space} schreibst, oder brich es ab.
+@id	ms.source	Quelle: {text}
+@id	ms.share.left	Nicht dabei ({n}): {list}
+@id	ms.seen.open	Noch nicht gespeichert: {space} ({city}), {key}: {text}
+@id	ms.seen.discard	Verwerfen

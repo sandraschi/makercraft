@@ -13,7 +13,7 @@ serves. The roadmap keeps the reasoning, budgets and acceptance checks; this fil
 status.
 
 **Measured on 2026-12-28:** 53,669 lines of Rust under `crates/` (every `.rs` file, tests included), 443 passing
-workspace tests, 85 MCP tools, release v0.4.0 (2026-12-21).
+workspace tests, 89 MCP tools, release v0.4.0 (2026-12-21).
 
 **How status was set:** for tiers 13 to 17 a ticked box means the roadmap's progress log or the
 changelog records it and the module exists in the source today. Behaviour was not run again

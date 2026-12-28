@@ -1,0 +1,72 @@
+title = "NYC Resistor"
+
+[[fact]]
+key = "what_it_is"
+value = "Member-run hacker collective with a shared space in Boerum Hill, Brooklyn."
+source = "https://www.nycresistor.com/about/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "87 3rd Avenue, 4th Floor, Brooklyn, NY 11217"
+source = "https://www.nycresistor.com/participate/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://www.nycresistor.com/"
+source = "https://www.nycresistor.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Everyone is welcome at Craft Night, Monday and Thursday from 6:30pm. At other times only by appointment."
+source = "https://www.nycresistor.com/participate/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "joining"
+value = "Come to Craft Nights. Members may invite you when a place is free, and they vote on it."
+source = "https://www.nycresistor.com/join/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "Laser with an operator: $75 per hour plus $2 per minute. On your own after the class: $1 per minute. Membership $115 a month."
+source = "https://www.nycresistor.com/laser/"
+checked = "2026-12-28"
+confidence = "published"
+note = "The laser page has no date. The membership price is on the page join."
+
+[[fact]]
+key = "briefings"
+value = "A laser class of two hours, usually monthly, lets you run the laser yourself."
+source = "https://www.nycresistor.com/laser/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Bed size 32 x 20 inches."
+source = "https://www.nycresistor.com/laser/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser_materials"
+value = "Allowed: acrylic up to 1/4 inch, wood that is not pressure treated, paper and cardboard; aluminum and glass for etching only. Forbidden: any other metal, cut or etched; anything with chlorine, which means vinyl and many plastics. Their list is not complete, so ask about anything else."
+source = "https://www.nycresistor.com/laser/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Model and power of the laser, and what other machines there are."
+source = "https://www.nycresistor.com/laser/"
+checked = "2026-12-28"
+confidence = "published"

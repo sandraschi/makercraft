@@ -1,0 +1,88 @@
+title = "Hack Manhattan"
+
+[[fact]]
+key = "what_it_is"
+value = "Hackerspace with regular open houses."
+source = "https://hackmanhattan.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "34 West 37th Street, 2nd floor rear, New York, NY 10001"
+source = "https://wiki.hackmanhattan.com"
+checked = "2026-12-28"
+confidence = "published"
+note = "Older pages give an address on 14th Street. It has moved."
+
+[[fact]]
+key = "website"
+value = "https://hackmanhattan.com/"
+source = "https://hackmanhattan.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "Open house Tuesday and Thursday from 7pm until late."
+source = "https://hackmanhattan.com/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "joining"
+value = "Visit at least three times, then ask a member about applying."
+source = "https://hackmanhattan.com/membership"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "$110 a month, $55 for students and the underemployed."
+source = "https://wiki.hackmanhattan.com/index.php?title=MembershipInfo"
+checked = "2026-12-28"
+confidence = "published"
+note = "Page of August 2023."
+
+[[fact]]
+key = "briefings"
+value = "For the laser, get a walk-through from someone on the list of verified people."
+source = "https://wiki.hackmanhattan.com/index.php?title=Laser_Cutting_and_Etching"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "K40 laser cutter."
+source = "https://wiki.hackmanhattan.com/index.php?title=Laser_Cutting_and_Etching"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser_materials"
+value = "Metal and anything with chlorine, such as PVC or vinyl, are forbidden."
+source = "https://wiki.hackmanhattan.com/index.php?title=Laser_Cutting_and_Etching"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "cnc_mill"
+value = "Not working, according to the wiki."
+source = "https://wiki.hackmanhattan.com/index.php?title=CNC_Mill_Operations"
+checked = "2026-12-28"
+confidence = "published"
+note = "Page of November 2025."
+
+[[fact]]
+key = "printer_3d"
+value = "Prusa Mk4 (250 x 210 x 220 mm) and Prusa Mini (180 x 180 x 180 mm). Visitors may print at open houses and are asked to pay for the filament."
+source = "https://wiki.hackmanhattan.com/index.php?title=3D_Printing_for_Visitors"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Bed size and power of the laser."
+source = "https://wiki.hackmanhattan.com/index.php?title=Laser_Cutting_and_Etching"
+checked = "2026-12-28"
+confidence = "published"

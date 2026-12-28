@@ -1,0 +1,114 @@
+title = "MakerSpace NYC, Brooklyn"
+
+[[fact]]
+key = "what_it_is"
+value = "Non-profit community workshop in the Brooklyn Army Terminal, open since 2019. The first one is on Staten Island."
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "address"
+value = "140 58th St, Building B, Unit 1C, Brooklyn, NY 11220"
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "website"
+value = "https://www.makerspace.nyc/"
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "access"
+value = "You have to be a member or buy a day pass to use the equipment. Under 18 no industrial tools; from 13, with an adult, the 3D printers, laser cutters and electronics room."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "opening_hours"
+value = "Tuesday to Thursday 10am to 8pm, Friday to Sunday 10am to 6pm, closed on Monday."
+source = "https://www.makerspace.nyc/"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "pricing"
+value = "Associate $225 a year, Maker $225 a month (sewing, 3D printing, electronics, laser), Pro $325 a month (metal, wood and machine shops too)."
+source = "https://www.makerspace.nyc/memberships"
+checked = "2026-12-28"
+confidence = "published"
+note = "The page gives two different prices for day passes. Ask."
+
+[[fact]]
+key = "briefings"
+value = "You have to be checked out on every industrial machine, by a class or a test. Everyone takes the table saw class ($95)."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "laser"
+value = "Laser cutters, among them an xTool. Cutting costs $1 per minute."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "cnc"
+value = "ShopBot Alpha and ShopBot Desktop routers, two Tormach mills, a Flow Mach2 waterjet. Only the shop technicians run the mill, the large router and the waterjet; members can order work on them."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "printer_3d"
+value = "Ultimaker printers and a Formlabs 2 resin printer."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_shop"
+value = "SawStop table saw, panel saw, track saw, miter saw, bandsaw, planer, jointer, sanders."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "wood_rules"
+value = "Reclaimed wood stays out of machines and electric hand tools. Pine, fir and spruce stay out of jointer and planer. South American and African exotic woods are banned."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_shop"
+value = "MIG, TIG and oxy-acetylene welding, plasma cutting, induction forge, ironworker, bandsaws."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "metal_lathe"
+value = "3 manual lathes in the machine shop."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "electronics"
+value = "Soldering irons, oscilloscopes, multimeters, function generator, reflow oven."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"
+
+[[fact]]
+key = "not_known"
+value = "Bed sizes, laser power and laser material rules."
+source = "https://www.makerspace.nyc/equipment"
+checked = "2026-12-28"
+confidence = "published"

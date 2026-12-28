@@ -35,6 +35,7 @@ pub mod catalog;
 pub mod catalog_builtin;
 pub mod catalog_check;
 pub mod catalog_kinds;
+mod city_builtin;
 pub mod city_find;
 pub mod city_save;
 mod command;

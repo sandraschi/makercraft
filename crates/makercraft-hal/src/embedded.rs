@@ -455,7 +455,6 @@ pub fn grbl_stream_gcode(port_opt: Option<String>, gcode: &str, confirm: bool) -
     let _ = stream.read(&mut drain);
 
     let mut sent_count = 0usize;
-    let mut buf = [0u8; 256];
     for (idx, line) in lines.iter().enumerate() {
         let wire = format!("{line}\n");
         if let Err(e) = stream.write_all(wire.as_bytes()) {
@@ -468,8 +467,8 @@ pub fn grbl_stream_gcode(port_opt: Option<String>, gcode: &str, confirm: bool) -
                 "error": format!("write failed: {e}"),
             });
         }
-        let reply = match stream.read(&mut buf) {
-            Ok(n) => String::from_utf8_lossy(&buf[..n]).trim().to_string(),
+        let reply = match crate::live::read_grbl_reply(&mut stream) {
+            Ok(text) => text,
             Err(e) => {
                 return json!({
                     "streamed": false,
@@ -481,7 +480,7 @@ pub fn grbl_stream_gcode(port_opt: Option<String>, gcode: &str, confirm: bool) -
                 });
             }
         };
-        if reply.contains("error:") || reply.contains("ALARM:") {
+        if !crate::live::grbl_took_it(&reply) {
             return json!({
                 "streamed": false,
                 "confirmed": true,
@@ -489,7 +488,7 @@ pub fn grbl_stream_gcode(port_opt: Option<String>, gcode: &str, confirm: bool) -
                 "lines_sent": sent_count,
                 "failed_at_line": idx + 1,
                 "grbl_reply": reply,
-                "error": "GRBL reported error/alarm; streaming halted",
+                "error": "GRBL did not answer ok; streaming halted",
             });
         }
         sent_count += 1;

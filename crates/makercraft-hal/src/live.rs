@@ -769,12 +769,7 @@ pub fn grbl_jog(
             "error": "serial write failed",
         });
     }
-    let mut buf = [0u8; 256];
-    let reply = match stream.read(&mut buf) {
-        Ok(0) => String::new(),
-        Ok(n) => String::from_utf8_lossy(&buf[..n]).trim().to_string(),
-        Err(e) => format!("read timeout/err: {e}"),
-    };
+    let reply = read_grbl_reply(&mut stream).unwrap_or_else(|e| format!("read timeout/err: {e}"));
     json!({
         "live": true,
         "confirmed": true,
@@ -782,6 +777,71 @@ pub fn grbl_jog(
         "sent": gcode,
         "reply": reply,
     })
+}
+
+/// Read until GRBL has answered a line (`ok`, `error:` or `ALARM:`), however the bytes arrive.
+/// Returns what came if it stops before that; an error only when nothing came at all.
+pub(crate) fn read_grbl_reply(from: &mut dyn Read) -> std::io::Result<String> {
+    let mut got: Vec<u8> = Vec::new();
+    let mut buf = [0u8; 256];
+    while got.len() < 4096 {
+        match from.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => got.extend_from_slice(&buf[..n]),
+            Err(e) if got.is_empty() => return Err(e),
+            Err(_) => break,
+        }
+        let text = String::from_utf8_lossy(&got);
+        let whole = text.rfind('\n').map_or("", |end| &text[..end]);
+        if whole.lines().any(|l| {
+            let l = l.trim();
+            l == "ok" || l.starts_with("error:") || l.starts_with("ALARM:")
+        }) {
+            break;
+        }
+    }
+    Ok(String::from_utf8_lossy(&got).trim().to_string())
+}
+
+/// Whether a reply says that GRBL took the line.
+pub(crate) fn grbl_took_it(reply: &str) -> bool {
+    !reply.contains("error:")
+        && !reply.contains("ALARM:")
+        && reply.lines().any(|l| l.trim() == "ok")
+}
+
+#[cfg(test)]
+mod grbl_reply_tests {
+    use super::*;
+
+    /// Hands out one piece per read, then times out.
+    struct Pieces(Vec<&'static str>);
+
+    impl Read for Pieces {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0.is_empty() {
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
+            let piece = self.0.remove(0).as_bytes();
+            buf[..piece.len()].copy_from_slice(piece);
+            Ok(piece.len())
+        }
+    }
+
+    #[test]
+    fn a_reply_in_pieces_is_read_whole() {
+        let read = |pieces: Vec<&'static str>| read_grbl_reply(&mut Pieces(pieces));
+        let ok = read(vec!["Grbl 1.1h\r\n", "o", "k\r\n", "ok\r\n"]).unwrap_or_default();
+        assert_eq!(ok, "Grbl 1.1h\r\nok");
+        assert!(grbl_took_it(&ok));
+        let bad = read(vec!["er", "ror:9\r\n"]).unwrap_or_default();
+        assert_eq!(bad, "error:9");
+        assert!(!grbl_took_it(&bad));
+        assert!(!grbl_took_it(
+            &read(vec!["Grbl 1.1h\r\n"]).unwrap_or_default()
+        ));
+        assert!(read(vec![]).is_err());
+    }
 }
 
 // ---------------------------------------------------------------------------

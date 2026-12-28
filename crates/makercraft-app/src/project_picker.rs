@@ -6,12 +6,29 @@ use makercraft_core::bench::BenchConfig;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// Hardware projects of this fleet, offered on a first run when their folder is on disk.
-const KNOWN_PROJECTS: &[(&str, &str)] = &[
-    ("pedalboard", r"D:\Dev\repos\organcraft\hardware\pedalboard"),
-    ("clicker", r"D:\Dev\repos\organcraft\hardware\clicker"),
-    ("saschibot", r"D:\Dev\repos\robotcraft\assets\saschibot"),
-];
+/// Discover project folders from `MAKERCRAFT_PROJECTS_DIR` (if set) on a first run.
+fn discover_env_projects() -> Vec<Entry> {
+    let Ok(root) = std::env::var("MAKERCRAFT_PROJECTS_DIR") else {
+        return Vec::new();
+    };
+    let root_path = Path::new(root.trim());
+    let Ok(entries) = std::fs::read_dir(root_path) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.is_dir() && (p.join("build.toml").is_file() || p.join("pack.toml").is_file()) {
+            let path_str = p.to_string_lossy().to_string();
+            found.push(Entry {
+                name: folder_name(&path_str),
+                path: path_str,
+            });
+        }
+    }
+    found.sort_by(|a, b| a.name.cmp(&b.name));
+    found
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct Entry {
@@ -79,14 +96,7 @@ impl Default for ProjectPicker {
             .ok()
             .and_then(|raw| serde_json::from_str::<Store>(&raw).ok())
             .unwrap_or_else(|| Store {
-                projects: KNOWN_PROJECTS
-                    .iter()
-                    .filter(|(_, path)| Path::new(path).is_dir())
-                    .map(|(name, path)| Entry {
-                        name: (*name).to_string(),
-                        path: (*path).to_string(),
-                    })
-                    .collect(),
+                projects: discover_env_projects(),
                 last: None,
             });
         Self { store, file }

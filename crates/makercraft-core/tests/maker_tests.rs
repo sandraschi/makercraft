@@ -260,39 +260,41 @@ fn test_project_inspect_and_makerspace_profiles() {
     let ports = dispatch(Command::ListPorts);
     assert!(ports.get("ports").and_then(|p| p.as_array()).is_some());
 
-    // Live fixture check against OrganCraft DIY pedalboard when present on disk.
-    let pedal_dir = std::path::Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard");
-    if pedal_dir.is_dir() {
-        let rep = makercraft_core::project::inspect_project(
-            pedal_dir,
-            "printer",
-            makercraft_core::FilamentMaterial::Petg,
-        );
-        assert!(rep.is_ok(), "pedalboard inspect failed: {rep:?}");
-        if let Ok(r) = rep {
-            assert_eq!(r.total_stl_files, 11);
-            assert!(r.total_printed_parts >= 180);
-            assert!(
-                r.all_watertight,
-                "all pedalboard STLs should be closed solids"
+    // Live fixture check against OrganCraft DIY pedalboard when MAKERCRAFT_PEDALBOARD_DIR is set.
+    if let Ok(dir) = std::env::var("MAKERCRAFT_PEDALBOARD_DIR") {
+        let pedal_dir = std::path::Path::new(&dir);
+        if pedal_dir.is_dir() {
+            let rep = makercraft_core::project::inspect_project(
+                pedal_dir,
+                "printer",
+                makercraft_core::FilamentMaterial::Petg,
             );
-            assert!(r.all_fit_bed, "all pedalboard STLs should fit Ender-3 bed");
-            assert!(!r.bom_items.is_empty());
-            assert!(r.firmware_detected.is_some());
-        }
-
-        let dxf_path = pedal_dir.join("drawings").join("base_layout_30.dxf");
-        if let Ok(text) = std::fs::read_to_string(&dxf_path) {
-            let parsed =
-                makercraft_core::dxf::parse_dxf("base_layout_30.dxf", &text, "happylab-cnc");
-            assert!(parsed.is_ok());
-            if let Ok(d) = parsed {
-                assert!(d.width_mm > 1100.0 && d.height_mm > 750.0);
+            assert!(rep.is_ok(), "pedalboard inspect failed: {rep:?}");
+            if let Ok(r) = rep {
+                assert_eq!(r.total_stl_files, 11);
+                assert!(r.total_printed_parts >= 180);
                 assert!(
-                    d.fits_machine,
-                    "1134x780 base must fit Happylab 1300x2500 portal CNC"
+                    r.all_watertight,
+                    "all pedalboard STLs should be closed solids"
                 );
-                assert!(!d.hole_diameters.is_empty());
+                assert!(r.all_fit_bed, "all pedalboard STLs should fit Ender-3 bed");
+                assert!(!r.bom_items.is_empty());
+                assert!(r.firmware_detected.is_some());
+            }
+
+            let dxf_path = pedal_dir.join("drawings").join("base_layout_30.dxf");
+            if let Ok(text) = std::fs::read_to_string(&dxf_path) {
+                let parsed =
+                    makercraft_core::dxf::parse_dxf("base_layout_30.dxf", &text, "happylab-cnc");
+                assert!(parsed.is_ok());
+                if let Ok(d) = parsed {
+                    assert!(d.width_mm > 1100.0 && d.height_mm > 750.0);
+                    assert!(
+                        d.fits_machine,
+                        "1134x780 base must fit Happylab 1300x2500 portal CNC"
+                    );
+                    assert!(!d.hole_diameters.is_empty());
+                }
             }
         }
     }

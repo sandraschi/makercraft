@@ -69,13 +69,7 @@ pub struct ProjectTabState {
 impl Default for ProjectTabState {
     fn default() -> Self {
         let picker = ProjectPicker::default();
-        let default_dir = if let Some(recent) = picker.latest_existing() {
-            recent
-        } else if Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard").is_dir() {
-            r"d:\Dev\repos\organcraft\hardware\pedalboard".to_string()
-        } else {
-            String::new()
-        };
+        let default_dir = picker.latest_existing().unwrap_or_default();
         Self {
             view: ProjectView::Cards,
             catalog: project_cards::catalog(),
@@ -202,16 +196,9 @@ impl ProjectTabState {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.dir_input)
                             .desired_width(360.0)
-                            .hint_text(r"d:\Dev\repos\organcraft\hardware\pedalboard"),
+                            .hint_text("path/to/hardware-project"),
                     );
                     if ui.button("Scan Project").clicked() {
-                        self.scan();
-                    }
-                    if Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard").is_dir()
-                        && ui.small_button("Load OrganCraft Pedalboard").clicked()
-                    {
-                        self.dir_input =
-                            r"d:\Dev\repos\organcraft\hardware\pedalboard".to_string();
                         self.scan();
                     }
                 });

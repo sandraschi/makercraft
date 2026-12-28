@@ -34,22 +34,12 @@ pub struct DxfCalcState {
 
 impl Default for DxfCalcState {
     fn default() -> Self {
-        let default_dxf = if Path::new(
-            r"d:\Dev\repos\organcraft\hardware\pedalboard\drawings\base_layout_30.dxf",
-        )
-        .is_file()
-        {
-            r"d:\Dev\repos\organcraft\hardware\pedalboard\drawings\base_layout_30.dxf".to_string()
-        } else {
-            String::new()
-        };
-        let default_proj = if Path::new(r"d:\Dev\repos\organcraft\hardware\pedalboard").is_dir() {
-            r"d:\Dev\repos\organcraft\hardware\pedalboard".to_string()
-        } else {
-            String::new()
-        };
+        let default_proj = std::env::var("MAKERCRAFT_PROJECTS_DIR")
+            .ok()
+            .filter(|p| Path::new(p).is_dir())
+            .unwrap_or_default();
         Self {
-            dxf_path: default_dxf,
+            dxf_path: String::new(),
             dxf_profile: "happylab-cnc".to_string(),
             dxf_drawing: None,
             dxf_error: None,

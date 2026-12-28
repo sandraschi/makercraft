@@ -20,7 +20,7 @@
 - **Added: `printer-upload-gcode --profile`.** The upload was always checked for an Ender-3, so every
   MK4S file was refused. The app passes the chosen machine.
 - **Fixed: `slicer plates` showed no weight** when the slicer has no filament density. It now takes
-  the volume with the density of PLA and says so (`filament_from: volume_as_pla`).
+  the volume with the density of PLA and says so (`filament_from: volume_as_pla`): 812 g for the pedalboard.
 - **Fixed: the preview read the whole program again for every picture.** It is read once. Above
   100,000 moves only every n-th layer is drawn, and the page says so.
 - **Checked with PrusaSlicer 2.9.8:** `slicer plates` cut the pedalboard's 184 parts into 4 plates, all

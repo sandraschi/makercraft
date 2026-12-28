@@ -1,0 +1,630 @@
+@id	language.name	Français
+@id	menu.file	Fichier
+@id	menu.edit	Édition
+@id	menu.view	Affichage
+@id	menu.insert	Insérer
+@id	menu.modify	Modifier
+@id	menu.commands	Commandes
+@id	menu.window	Fenêtre
+@id	menu.help	Aide
+@id	tab.dashboard	Tableau de bord
+@id	tab.workshop	Atelier
+@id	tab.project	Projet et nomenclature
+@id	tab.dxf_calc	DXF et calculs
+@id	tab.embedded	Mise en route et tâches
+@id	tab.preview	Aperçu 2D
+@id	tab.safety	Contrôle sécurité
+@id	tab.machines	Machines
+@id	tab.gcode	G-code
+@id	tab.instruments	Instruments
+@id	tab.telemetry	Télémétrie
+@id	tab.new_project	Nouveau projet
+@id	ui.sidebar_toggle	Barre latérale
+@id	ui.chat_open	Chat (Ctrl+J)
+@id	ui.chat_on	Chat actif
+@id	ui.estop_active	ARRÊT D'URGENCE ACTIF
+@id	ui.bench_heading	Établi MakerCraft
+@id	ui.zoom_in	Agrandir l'interface (Ctrl+Molette haut)
+@id	ui.zoom_out	Réduire l'interface (Ctrl+Molette bas)
+@id	ui.zoom_reset	Réinitialiser le zoom (100 %)
+@id	ui.skin_heading	Thème :
+@id	ui.skin_settings	Thème, cartes et fond...
+@id	ui.bench_mode	Mode établi d'atelier (grandes cibles)
+@id	np.intro	Décrivez ce que vous voulez fabriquer. MakerCraft crée un dossier de projet avec une liste de pièces par assemblage, une nomenclature et un README. C'est un point de départ : chaque pièce est une ligne à vérifier, rien n'est marqué comme fabriqué.
+@id	np.choose	Choisir...
+@id	np.what.title	Ce que c'est
+@id	np.what.hint	Un nom et ce que fait l'objet.
+@id	np.name	Nom :
+@id	np.name.example	Station météo de balcon
+@id	np.what.example	Enregistre la température et l'humidité et les affiche sur un écran.
+@id	np.board.title	Carte processeur
+@id	np.board.hint	Les cartes à microcontrôleur exécutent un seul programme ; les Raspberry Pi Zero et 5 exécutent Linux.
+@id	np.power.title	Alimentation
+@id	np.power.hint	L'autonomie indique combien de temps doit durer une charge. Laissez vide pour le secteur ou l'USB.
+@id	np.runtime	Autonomie :
+@id	np.display.title	Écran
+@id	np.sensors.title	Capteurs
+@id	np.sensors.hint	Un par ligne ou séparés par des virgules. Laissez vide s'il n'y en a aucun.
+@id	np.sensors.example	BME280, capteur de mouvement PIR
+@id	np.actuators.title	Actionneurs
+@id	np.actuators.hint	Éléments mobiles ou de commutation : servos, moteurs pas à pas, relais, pompes. Un par ligne ou séparés par des virgules.
+@id	np.actuators.example	Servo SG90, relais 5 V
+@id	np.audio.title	Microphone et haut-parleur
+@id	np.robot.title	Robot
+@id	np.robot.hint	À roues, à pattes ou fixe, avec un mât et des appendices s'il en possède.
+@id	np.drive	Base motrice :
+@id	np.legs	Pattes :
+@id	np.mast	Mât :
+@id	np.appendages	Appendices :
+@id	np.appendage_end	chacun terminé par :
+@id	np.limits.title	Dimensions et poids
+@id	np.limits.hint	Limites que l'objet fini doit respecter. Laissez un champ vide s'il n'y a aucune limite. Elles sont enregistrées dans le projet et comparées à vos mesures réelles.
+@id	np.max_length	Longueur max :
+@id	np.max_width	Largeur max :
+@id	np.max_height	Hauteur max :
+@id	np.max_weight	Poids max :
+@id	np.case.title	Boîtier
+@id	np.decoration.title	Décoration
+@id	np.decoration.hint	Habillage de l'objet fini. Cochez ce qui s'applique ; ajoutez le reste par nom.
+@id	np.decoration.other	Autre :
+@id	np.decoration.example	autocollants vinyle, plaque en laiton
+@id	np.notes.title	Notes
+@id	np.notes.hint	Tout autre élément utile à conserver dans le README.
+@id	np.where.title	Emplacement
+@id	np.where.hint	Le projet obtient son propre sous-dossier dans celui-ci.
+@id	np.browse	Parcourir...
+@id	np.browse.title	Dossier pour les nouveaux projets
+@id	np.create	Créer le projet
+@id	np.err.no_folder	Choisissez un dossier pour le projet.
+@id	np.err.number	{label} : "{text}" n'est pas un entier supérieur à zéro. Laissez vide pour aucune limite.
+@id	np.board.esp32	ESP32 DevKit (WiFi + Bluetooth)
+@id	np.board.esp32-s3	ESP32-S3 DevKit (USB, plus de RAM)
+@id	np.board.esp32-c3	ESP32-C3 (compact, RISC-V)
+@id	np.board.pico	Raspberry Pi Pico (RP2040)
+@id	np.board.pico-w	Raspberry Pi Pico W (RP2040 + WiFi)
+@id	np.board.pi-zero-2w	Raspberry Pi Zero 2 W (Linux)
+@id	np.board.pi-5	Raspberry Pi 5 (Linux)
+@id	np.board.arduino-nano	Arduino Nano (ATmega328P)
+@id	np.board.stm32	Carte STM32 (Blue Pill / Nucleo)
+@id	np.board.other	Autre carte (précisez-la dans les notes)
+@id	np.case.printed	Boîtier imprimé en 3D
+@id	np.case.laser	Boîtier découpé au laser (contreplaqué ou acrylique)
+@id	np.case.bought	Boîtier acheté
+@id	np.case.none	Sans boîtier (carte nue)
+@id	np.power.usb	USB 5 V (câble ou batterie externe)
+@id	np.power.lipo	Cellule LiPo avec module de charge
+@id	np.power.battery	Support de piles AA / AAA
+@id	np.power.barrel-12v	Adaptateur secteur 12 V avec abaisseur
+@id	np.power.mains-psu	Module d'alimentation secteur
+@id	np.power.poe	Alimentation par Ethernet (PoE)
+@id	np.display.none	Sans écran
+@id	np.display.oled	Petit OLED (SSD1306, I2C)
+@id	np.display.tft	TFT couleur (SPI)
+@id	np.display.epaper	Écran e-paper
+@id	np.display.lcd1602	LCD alphanumérique 16x2
+@id	np.display.hdmi	Moniteur HDMI (cartes Linux)
+@id	np.display.leds	LED d'état uniquement
+@id	np.audio.none	Sans audio
+@id	np.audio.mic	Microphone
+@id	np.audio.speaker	Haut-parleur
+@id	np.audio.both	Microphone et haut-parleur
+@id	np.drive.none	Sans base motrice
+@id	np.drive.diff2	2 roues différentielles avec roulette
+@id	np.drive.wheels4	4 roues motrices
+@id	np.drive.mecanum	Roues Mecanum (déplacement latéral)
+@id	np.drive.tracked	Chenilles
+@id	np.mast.none	Sans mât
+@id	np.mast.fixed	Mât fixe
+@id	np.mast.telescopic	Mât télescopique (s'étend et se rétracte)
+@id	np.robot.none	Pas un robot
+@id	np.robot.wheeled	Robot à roues
+@id	np.robot.legged	Robot à pattes
+@id	np.robot.fixed	Robot fixe
+@id	np.end.hook	Crochet
+@id	np.end.gripper	Pince (deux mâchoires)
+@id	np.end.three-finger	Main à trois doigts
+@id	np.end.humanoid	Main humanoïde (cinq doigts)
+@id	np.deco.paint	Peinture en bombe
+@id	np.deco.shell	Coque extérieure
+@id	np.deco.textile	Housse textile
+@id	np.deco.tiles	Carreaux décoratifs
+@id	np.deco.leds	LED lumineuses
+@id	np.err.choose_board	choisissez une carte processeur
+@id	np.err.choose_case	choisissez un boîtier
+@id	np.err.choose_power	choisissez une alimentation
+@id	np.err.choose_display	choisissez un écran
+@id	np.err.unknown_audio	option audio inconnue
+@id	np.err.unknown_robot	type de robot inconnu
+@id	np.err.choose_drive	choisissez une base motrice pour le robot à roues
+@id	np.err.unknown_drive	base motrice inconnue
+@id	np.err.legs	un robot à pattes nécessite de 1 à {max} pattes
+@id	np.err.appendages	au maximum {max} appendices
+@id	np.err.choose_end	choisissez ce qui termine les appendices
+@id	np.err.unknown_mast	option de mât inconnue
+@id	np.err.name	donnez au projet un nom contenant au moins une lettre ou un chiffre
+@id	np.err.exists	{path} existe déjà et n'est pas vide
+@id	np.err.cannot_write	impossible d'écrire {path} : {error}
+@id	np.err.cannot_create	impossible de créer {path} : {error}
+@id	np.err.toml	impossible d'écrire le fichier TOML : {error}
+@id	ui.status_ready	Établi de fabrication prêt
+@id	ui.machine_profile	Profil machine
+@id	status.undo	Modification G-code annulée
+@id	status.redo	Modification G-code rétablie
+@id	status.executed	Exécuté : {label}
+@id	status.estop_latched	ARRÊT D'URGENCE VERROUILLÉ
+@id	status.estop_latched_esc	ARRÊT D'URGENCE VERROUILLÉ (Échap)
+@id	status.estop_cut	ARRÊT D'URGENCE : TOUS LES MOTEURS COUPÉS
+@id	status.estop_cleared	Arrêt d'urgence levé - machines PRÊTES
+@id	status.lint_pass	SUCCÈS : {segments} segs, {travel} mm de course, ~{minutes} min | {warnings} avertissements
+@id	status.lint_fail	ÉCHEC : {errors} erreurs, {warnings} avertissements - voir l'onglet Sécurité
+@id	status.lint_error	Erreur d'analyse : {error}
+@id	status.stl_loaded	STL chargé : {name} ({count} triangles)
+@id	status.stl_parse_failed	Échec d'analyse STL : {error}
+@id	status.stl_drop_failed	Échec du dépôt STL : {error}
+@id	status.dropped	Déposé et chargé : {path}
+@id	status.drop_failed	Échec du dépôt : {error}
+@id	status.copied	G-code copié dans le presse-papiers
+@id	status.g92	G92 X0 Y0 Z0 ajouté en tête
+@id	status.material	Matériau : {name}
+@id	status.loaded_safe_square	Carré CNC 3018 sûr chargé
+@id	status.loaded_klipper_frame	Cadre de calibration Klipper chargé
+@id	status.created_project	Projet créé dans {path}
+@id	status.selected	Sélectionné : {name}
+@id	status.stl3d_loaded	STL 3D chargé : {name}
+@id	status.stl_load_failed	Échec du chargement STL : {error}
+@id	status.bench_location	Emplacement de l'établi : {location} ({tier})
+@id	status.ports	{count} port(s) série détecté(s)
+@id	status.bench_saved	bench.json enregistré
+@id	status.save_failed	Échec de l'enregistrement : {error}
+@id	status.loaded_file	Chargé : {path}
+@id	status.open_failed	Échec de l'ouverture : {error}
+@id	status.saved_file	Enregistré : {path}
+@id	status.signed_in	Connecté en tant que {name}
+@id	status.welcome_project	Espace projet, jalons et Kanban prêts
+@id	status.welcome_laser	Établi de sécurité laser CO2 prêt
+@id	status.welcome_demo	Démo STL 3D de calibration + arc G2 chargée
+@id	status.book_written	Écrit : {path}
+@id	status.book_write_failed	Échec d'écriture : {error}
+@id	wb.tab.overview	Vue d'ensemble, jalons et nomenclature
+@id	wb.tab.kanban	Tableau Kanban (E15)
+@id	wb.tab.plan	Plan atelier et livret (E9/E11)
+@id	wb.kanban.title	Kanban verrouillé par jalons
+@id	wb.kanban.refresh	Actualiser le tableau
+@id	wb.kanban.rule	Les cartes n'avancent que par résultat de jalon
+@id	wb.kanban.empty_hint	Analysez un dossier de projet contenant build.toml pour remplir le Kanban.
+@id	wb.kanban.backlog	À faire
+@id	wb.kanban.in_progress	En cours
+@id	wb.kanban.blocked_or_stale	Bloqué / Obsolète
+@id	wb.kanban.done	Terminé (tous jalons validés)
+@id	wb.kanban.empty	Vide
+@id	wb.kanban.card	id : {id}  |  {pieces} pcs  |  jalons {pass}/{total}
+@id	wb.plan.title	Planificateur de capacités par ville (E9) et livret de montage (E11)
+@id	wb.plan.city	Pack ville :
+@id	wb.plan.gear	Niveau d'équipement :
+@id	wb.tier.apartment	Appartement
+@id	wb.tier.home_den	Atelier maison
+@id	wb.tier.makerspace_commuter	Navetteur fablab
+@id	wb.tier.full_lab	Laboratoire complet
+@id	wb.plan.preview	Planifier et prévisualiser le livret
+@id	wb.plan.write	Écrire BUILD_BOOK.md (Confirmer)
+@id	wb.plan.briefings	Formations à réserver d'abord
+@id	wb.plan.routing	Acheminement des pièces ({count} lignes)
+@id	wb.plan.col_assembly	Assemblage
+@id	wb.plan.col_part	Pièce
+@id	wb.plan.col_qty	Qté
+@id	wb.plan.col_process	Procédé
+@id	wb.plan.col_location	Lieu
+@id	wb.plan.book_preview	Aperçu du livret de montage (Markdown)
+@id	wb.laser.title	Sécurité laser CO2 et fiche de travail fablab (E12)
+@id	wb.laser.intro	Filtre strict des matériaux (refuse PVC, vinyle, ABS, polycarbonate, FR4, PTFE) + contrôle DXF/SVG.
+@id	wb.laser.material	Matériau :
+@id	wb.laser.check	Vérifier le matériau
+@id	wb.laser.allowed	AUTORISÉ
+@id	wb.laser.forbidden	INTERDIT - NE PAS DÉCOUPER
+@id	wb.laser.unverified	NON VÉRIFIÉ
+@id	wb.laser.kerf	Trait de coupe typique : ~{kerf} mm
+@id	wb.laser.preflight_title	Contrôle laser DXF / SVG et fiche de travail
+@id	wb.laser.file	Fichier :
+@id	wb.laser.file_hint	chemin/vers/dessin.dxf ou boite.svg
+@id	wb.laser.thickness	Épaisseur (mm) :
+@id	wb.laser.run	Lancer le contrôle laser
+@id	wb.laser.pass	CONTRÔLE VALIDÉ
+@id	wb.laser.blocked	CONTRÔLE BLOQUÉ
+@id	wb.studio.title	État des outils hôtes (E14) et flux agentiques (E16)
+@id	wb.studio.probe	Sonder les outils hôtes
+@id	wb.studio.load	Charger les flux
+@id	wb.studio.llm	LLM : {provider} ({model}) | Ports série : {ports} | Application utilisable sans LLM
+@id	wb.studio.model_set	modèle configuré
+@id	wb.studio.model_none	aucun modèle sélectionné
+@id	wb.studio.workflow_button	{title} ({steps} étapes)
+@id	wb.studio.plan_fallback	Plan de flux
+@id	wb.studio.confirm_gate	CONFIRMATION REQUISE
+@id	wb.lj.folder_title	Dossier de travail
+@id	wb.lj.folder	Dossier du projet :
+@id	wb.lj.folder_hint	chemin/vers/projet
+@id	wb.lj.machine	Machine :
+@id	wb.lj.folder_note	Les mesures de trait de coupe sont conservées dans le journal de ce dossier ; l'éprouvette, la boîte et les plaques vont dans son dossier laser.
+@id	wb.lj.need_folder	Indiquez un dossier de projet pour écrire des fichiers ou enregistrer une mesure.
+@id	wb.lj.kerf_title	Test de trait de coupe et d'emboîtement
+@id	wb.lj.kerf_intro	Découpez d'abord l'éprouvette dans la même plaque. Mesurez le carré de 20 mm et notez la fente du peigne qui serre une chute.
+@id	wb.lj.coupon_write	Écrire le SVG d'éprouvette
+@id	wb.lj.square	Carré mesuré (mm) :
+@id	wb.lj.slot	Fente qui tient (1-9) :
+@id	wb.lj.kerf_record	Enregistrer le trait de coupe
+@id	wb.lj.kerf_recorded	Trait de coupe {kerf} mm enregistré
+@id	wb.lj.written	Écrit : {path}
+@id	wb.lj.box_title	Boîte à assemblages crantés
+@id	wb.lj.box_w	Largeur :
+@id	wb.lj.box_d	Profondeur :
+@id	wb.lj.box_h	Hauteur :
+@id	wb.lj.box_finger	Créneau :
+@id	wb.lj.box_lid	Avec couvercle
+@id	wb.lj.box_write	Écrire le SVG de boîte
+@id	wb.lj.box_summary	{panels} panneaux, {length} mm de découpe
+@id	wb.lj.job_title	Tâche laser : du dessin à la plaque
+@id	wb.lj.job_intro	Répare le dessin, compense le trait de coupe, imbrique les exemplaires sur la plaque et rédige la fiche de travail. Une taille de plaque à 0 conserve la mise en page du dessin.
+@id	wb.lj.sheet_w	Largeur de plaque :
+@id	wb.lj.sheet_h	Hauteur de plaque :
+@id	wb.lj.copies	Exemplaires :
+@id	wb.lj.margin	Marge :
+@id	wb.lj.gap	Espace :
+@id	wb.lj.rotate	Autoriser la rotation des pièces
+@id	wb.lj.compensate	Compenser le trait de coupe
+@id	wb.lj.kerf_override	Trait de coupe (0 = mesuré ou typique) :
+@id	wb.lj.as_dxf	Écrire en DXF au lieu de SVG
+@id	wb.lj.plan	Planifier la tâche
+@id	wb.lj.write	Écrire les plaques et la fiche
+@id	wb.lj.ready	PRÊT
+@id	wb.lj.not_ready	NON PRÊT
+@id	wb.lj.size	{w} x {h} mm lus, {parts} pièce(s)
+@id	wb.lj.kerf_used	Trait de coupe {kerf} mm ({source}), compensé sur {parts} pièce(s)
+@id	wb.lj.kerf_none	Aucun trait de coupe connu pour ce matériau ; les pièces sont découpées telles que dessinées.
+@id	wb.lj.sheets	{sheets} plaque(s), environ {minutes} minutes, {used} % de surface utilisée
+@id	wb.lj.estimate_note	La durée est estimée à partir de vitesses indicatives ; le logiciel du laser connaît les vitesses réelles.
+@id	wb.lj.unconfirmed	Les couleurs de fichier (rouge coupe, bleu rainage, noir gravure) ne sont pas confirmées pour cet atelier. Vérifiez avant de couper.
+@id	tab.catalog	Catalogue
+@id	cat.title	Catalogue
+@id	cat.intro	Guides pratiques, recettes, références externes, flux et thèmes issus des packs chargés. Chaque page indique sur quoi elle s'appuie.
+@id	cat.search_hint	mots à rechercher
+@id	cat.search	Rechercher
+@id	cat.show_all	Tout afficher
+@id	cat.online	Ouvrir les liens web
+@id	cat.online_hint	Le contrôle interroge alors chaque adresse web une fois. Seule l'adresse est envoyée.
+@id	cat.check	Vérifier le catalogue
+@id	cat.project_dir	Dossier du projet :
+@id	cat.project_dir_hint	optionnel : inclure les packs de ce projet
+@id	cat.count	{n} entrées
+@id	cat.found	{n} entrées pour "{query}"
+@id	cat.nothing	Aucun résultat.
+@id	cat.pick	Choisissez une entrée à gauche pour la lire.
+@id	cat.kind_all	Tous les types
+@id	cat.kind_howto	Guide pratique
+@id	cat.kind_cookbook	Recette
+@id	cat.kind_reference	Référence
+@id	cat.kind_workflow	Flux de travail
+@id	cat.kind_skin	Thème
+@id	cat.kind_skill	Compétence
+@id	cat.kind_city	Ville
+@id	cat.kind_build	Montage
+@id	cat.level_sources	Rédigé à partir de sources publiées
+@id	cat.level_agent_checked	Vérifié par un agent avec les outils
+@id	cat.level_machine_done	Réalisé sur une vraie machine par une personne
+@id	cat.level_unstated	N'indique pas sur quoi il s'appuie
+@id	cat.from_pack	Issu de {pack} ({origin}), fichier {file}
+@id	cat.tags	Étiquettes : {tags}
+@id	cat.match_line	Ligne {line} : {text}
+@id	cat.link_note	Page externe. MakerCraft conserve le lien, pas une copie.
+@id	cat.workflow_note	Un plan à suivre étape par étape. Rien ici ne l'exécute.
+@id	cat.check_ok	Contrôle réussi : {packs} packs, {entries} entrées, {errors} erreurs, {warnings} avertissements
+@id	cat.check_bad	Contrôle échoué : {packs} packs, {entries} entrées, {errors} erreurs, {warnings} avertissements
+@id	cat.web_checked	{n} liens web ouverts, {dead} morts
+@id	cat.web_listed	{n} liens web listés, non ouverts
+@id	tab.mill	Fraisage
+@id	mill.title	Fraisage : du dessin au G-code
+@id	mill.intro	Les contours extérieurs sont usinés dehors, les ouvertures dedans, les chemins fermés du calque pocket sont évidés, et les trous au diamètre de l'outil sont percés.
+@id	mill.job_title	Dessin, machine et outil
+@id	mill.file	Dessin (DXF, SVG ou PDF) :
+@id	mill.file_hint	chemin/vers/plaque.dxf
+@id	mill.folder	Dossier du projet :
+@id	mill.folder_hint	chemin/vers/projet
+@id	mill.machine	Machine :
+@id	mill.tool	Outil :
+@id	mill.stock	Matériau :
+@id	mill.library_note	Vos propres outils et matériaux se placent dans cam_tools.toml dans le dossier du projet.
+@id	mill.cut_title	Usinage
+@id	mill.depth	Profondeur (mm) :
+@id	mill.finish	Surépaisseur de finition (mm, 0 = aucune) :
+@id	mill.safe_z	Hauteur de sécurité (mm) :
+@id	mill.ramp	Entrée en rampe dans la matière
+@id	mill.ramp_angle	Angle (degrés) :
+@id	mill.climb	Fraisage en avalant
+@id	mill.plunge_note	Sans rampe, l'outil plonge tout droit. Utilisez une fraise à coupe au centre.
+@id	mill.tabs	Attaches de maintien par contour :
+@id	mill.tab_width	Largeur (mm) :
+@id	mill.tab_height	Hauteur (mm) :
+@id	mill.pocket_layer	Calque de poche :
+@id	mill.stepover	Pas latéral (fraction du diamètre d'outil) :
+@id	mill.cut_note	Réglez la profondeur sur l'épaisseur du matériau pour traverser. Une surépaisseur de finition est laissée sur chaque paroi puis enlevée en une passe pleine profondeur.
+@id	mill.feeds_title	Vitesses et avances
+@id	mill.suggested	Valeurs de départ : {rpm} tr/min, avance {feed} mm/min, plongée {plunge} mm/min, {step} mm par passe
+@id	mill.rpm	Broche (tr/min) :
+@id	mill.feed	Avance (mm/min) :
+@id	mill.plunge	Plongée (mm/min) :
+@id	mill.stepdown	Profondeur par passe (mm) :
+@id	mill.feeds_note	0 utilise la valeur de départ. Les valeurs de départ sont des ordres de grandeur non testés sur cette machine.
+@id	mill.program_title	Programme
+@id	mill.out	Écrire vers :
+@id	mill.out_hint	chemin/vers/programme.nc, ou indiquez un dossier de projet
+@id	mill.plan	Planifier le programme
+@id	mill.write	Écrire le fichier G-code
+@id	mill.open	Ouvrir dans l'éditeur et l'aperçu
+@id	mill.lint_ok	CONTRÔLE VALIDÉ
+@id	mill.lint_bad	CONTRÔLE ÉCHOUÉ
+@id	mill.summary	{outside} extérieurs, {inside} intérieurs, {pockets} poches, {holes} perçages, {tabs} attaches
+@id	mill.work	{passes} passes, {finish} passes de finition, {length} mm de coupe, environ {minutes} minutes, {lines} lignes
+@id	mill.used	Broche {rpm} tr/min, avance {feed} mm/min, plongée {plunge} mm/min
+@id	mill.skipped	Ignoré
+@id	mill.lint_notes	{n} notes de contrôle
+@id	mill.written	Écrit : {path}
+@id	mill.check_note	Mettez la machine à zéro en bas à gauche du travail avec Z0 sur le dessus du matériau. Faites un premier essai à vide.
+@id	cat.copy	Copier
+@id	cat.link_missing	Ce lien pointe vers une page absente du catalogue : {target}
+@id	cat.skin_use	Utiliser ce thème
+@id	cat.skin_in_use	Ce thème est actif. Choisissez un thème intégré dans le menu Affichage pour revenir.
+@id	cat.skin_refused	Inutilisable, le texte serait difficile à lire : {why}
+@id	cat.skin_note	Lorsqu'un thème de pack est actif, l'arrière-plan est uni. Le choix est mémorisé.
+@id	ui.pack_skins	Thèmes des packs
+@id	status.skin_applied	Thème actif : {name}
+@id	status.skin_failed	Impossible d'appliquer le thème : {error}
+@id	limits.title	Limites de l'objet fini
+@id	limits.hint	Seule une mesure de l'objet fini valide une limite. Elle devient obsolète dès qu'une pièce change.
+@id	limits.col.limit	Limite
+@id	limits.col.target	Cible
+@id	limits.col.state	État
+@id	limits.col.measured	Mesuré
+@id	limits.name.max_length_mm	Longueur
+@id	limits.name.max_width_mm	Largeur
+@id	limits.name.max_height_mm	Hauteur
+@id	limits.name.max_weight_g	Poids
+@id	limits.name.runtime_h	Autonomie sur une charge
+@id	limits.at_most	au plus {value} {unit}
+@id	limits.at_least	au moins {value} {unit}
+@id	limits.state.pass	Respectée
+@id	limits.state.fail	Non respectée
+@id	limits.state.at_risk	À risque
+@id	limits.state.stale	Obsolète
+@id	limits.state.unmeasured	Non mesurée
+@id	limits.record	Enregistrer la mesure
+@id	limits.err.number	"{text}" n'est pas un nombre supérieur à zéro.
+@id	limits.err.empty	Saisissez au moins une valeur mesurée.
+@id	gc.title	G-code
+@id	gc.about	Qu'est-ce que le G-code ?
+@id	gc.about_what_text	Les imprimantes 3D et les fraiseuses ne comprennent ni modèles ni dessins. Elles suivent une liste de petites étapes : aller là, à cette vitesse, en imprimant ou en coupant. Cette liste s'appelle le G-code.
+@id	gc.about_from_text	On l'écrit rarement soi-même. Un trancheur comme PrusaSlicer le génère depuis un modèle 3D. La page Fraisage le génère depuis un dessin.
+@id	gc.about_do_text	Ouvrez un fichier, choisissez la machine visée et lisez le résultat ci-dessous. Corrigez ce qui est signalé avant d'envoyer le fichier à la machine.
+@id	gc.open	Ouvrir un fichier
+@id	gc.save	Enregistrer sous
+@id	gc.example	Charger un exemple
+@id	gc.path	Afficher la trajectoire
+@id	gc.path_hint	Trace les déplacements de la machine
+@id	gc.check	Vérifier à nouveau
+@id	gc.machine	Machine :
+@id	gc.kind_files	Fichiers G-code
+@id	gc.kind_all	Tous les fichiers
+@id	gc.ok	Aucun problème trouvé pour {machine}
+@id	gc.bad	{n} problèmes. Ne lancez pas ceci sur {machine}.
+@id	gc.bad_one	1 problème. Ne lancez pas ceci sur {machine}.
+@id	gc.unread	Le contrôle n'a pas pu lire ce programme
+@id	gc.none	Rien n'est encore chargé. Ouvrez un fichier ou chargez l'exemple.
+@id	gc.facts	{lines} lignes, {moves} mouvements, {metres} m de course, au moins {time}
+@id	gc.limits_of_check	Le contrôle connaît la taille de la machine, les plongées et les températures. Il ne voit ni les brides, ni un mauvais zéro, ni une pièce mal fixée.
+@id	gc.notes	{n} notes
+@id	gc.more	et {n} de plus
+@id	gc.jump	Aller à cette ligne
+@id	gc.minutes	{n} min
+@id	gc.hours	{h} h {m} min
+@id	gc.line	Ligne {n} en termes simples
+@id	gc.line_hint	Cliquez sur une ligne à gauche pour voir ce qu'elle signifie.
+@id	gc.line_empty	Ligne vide. La machine l'ignore.
+@id	gc.large	Ce fichier compte {lines} lignes ; il est affiché en lecture seule. Modifiez-le dans le trancheur qui l'a produit.
+@id	gcx.unit_mm	mm
+@id	gcx.unit_inch	pouce
+@id	gcx.comment	Commentaire pour humain. La machine l'ignore.
+@id	gcx.repeat	Le dernier type de déplacement continue :
+@id	gcx.unreadable	Cette ligne ne contient pas uniquement des lettres et des chiffres. MakerCraft ne l'explique pas.
+@id	gcx.unknown	MakerCraft n'a pas d'explication pour cette commande. Consultez le manuel de votre machine.
+@id	gcx.value	Nombre associé à la commande sur cette ligne.
+@id	gcx.line_number	Numéro de ligne, pour référence uniquement.
+@id	gcx.tool	Utiliser l'outil {v}.
+@id	gcx.g0	Aller rapidement là-bas, sans couper ni imprimer.
+@id	gcx.g1	Aller en ligne droite, en coupant ou en imprimant.
+@id	gcx.g2	Décrire un arc en sens horaire.
+@id	gcx.g3	Décrire un arc en sens antihoraire.
+@id	gcx.g4	Attendre un moment.
+@id	gcx.g17	Les arcs sont à plat, dans le plan X et Y.
+@id	gcx.g18	Les arcs sont verticaux, dans le plan X et Z.
+@id	gcx.g19	Les arcs sont verticaux, dans le plan Y et Z.
+@id	gcx.g20	Tous les nombres à partir d'ici sont en pouces.
+@id	gcx.g21	Tous les nombres à partir d'ici sont en millimètres.
+@id	gcx.g28	Revenir à l'origine machine, où la position exacte est connue.
+@id	gcx.g29	Mesurer le nivellement du plateau.
+@id	gcx.g54	Utiliser le zéro défini sur la pièce.
+@id	gcx.g90	Les nombres sont des positions : X50 signifie la position 50.
+@id	gcx.g91	Les nombres sont des distances : X50 signifie 50 plus loin.
+@id	gcx.g92	Ne pas bouger. Définir la position actuelle de la machine à ces valeurs.
+@id	gcx.m0	S'arrêter et attendre l'opérateur.
+@id	gcx.m1	S'arrêter ici si l'arrêt optionnel est activé.
+@id	gcx.m2	Fin du programme.
+@id	gcx.m30	Fin du programme, retour au début.
+@id	gcx.m3	Broche en marche, rotation horaire.
+@id	gcx.m4	Broche en marche, rotation antihoraire.
+@id	gcx.m5	Broche arrêtée.
+@id	gcx.m7	Brouillard de refroidissement activé.
+@id	gcx.m8	Liquide de refroidissement activé.
+@id	gcx.m9	Refroidissement coupé.
+@id	gcx.m73	Indiquer à l'écran l'avancement de l'impression.
+@id	gcx.m82	Les valeurs de filament comptent depuis le début.
+@id	gcx.m83	Les valeurs de filament comptent depuis le dernier mouvement.
+@id	gcx.m84	Moteurs coupés.
+@id	gcx.m104	Chauffer la buse et continuer sans attendre.
+@id	gcx.m105	Renvoyer les températures.
+@id	gcx.m106	Ventilateur allumé.
+@id	gcx.m107	Ventilateur éteint.
+@id	gcx.m109	Chauffer la buse et attendre qu'elle atteigne la consigne.
+@id	gcx.m140	Chauffer le plateau et continuer sans attendre.
+@id	gcx.m190	Chauffer le plateau et attendre qu'il atteigne la consigne.
+@id	gcx.m201	Définir l'accélération maximale.
+@id	gcx.m203	Définir la vitesse maximale.
+@id	gcx.m204	Définir l'accélération.
+@id	gcx.m205	Définir la brusquerie autorisée des changements de direction.
+@id	gcx.m220	Modifier la vitesse globale de l'impression, en pourcentage.
+@id	gcx.m221	Modifier le débit de filament, en pourcentage.
+@id	gcx.x_to	De gauche à droite : vers la position {v} {unit}.
+@id	gcx.y_to	D'avant en arrière : vers la position {v} {unit}.
+@id	gcx.z_to	Hauteur : vers {v} {unit}.
+@id	gcx.x_by	De gauche à droite : {v} {unit} depuis ici.
+@id	gcx.y_by	D'avant en arrière : {v} {unit} depuis ici.
+@id	gcx.z_by	Hauteur : {v} {unit} depuis ici.
+@id	gcx.axis_home	Cet axe retourne à l'origine.
+@id	gcx.axis_set	Cette position s'appelle désormais {v}.
+@id	gcx.filament	Filament poussé dans la buse, en {unit}.
+@id	gcx.feed	Vitesse : {v} {unit} par minute.
+@id	gcx.centre	Centre de l'arc vu depuis le départ : {v} {unit}.
+@id	gcx.radius	Rayon de l'arc : {v} {unit}.
+@id	gcx.wait	Durée d'attente. Les imprimantes et fraiseuses comptent différemment.
+@id	gcx.rpm	{v} tours par minute.
+@id	gcx.celsius	{v} °C.
+@id	gcx.fan	Puissance du ventilateur {v}, sur 255 au maximum.
+@id	gcx.bare	Aucun nombre : un interrupteur, ou l'axe ou le moteur concerné.
+@id	gcx.m17	Mettre les moteurs sous tension.
+@id	gcx.m18	Couper les moteurs.
+@id	gcx.m115	Indique à l'imprimante pour quel firmware ce fichier a été généré.
+@id	gcx.m142	Température cible du dissipateur au-dessus de la buse.
+@id	gcx.m302	Température minimale de la buse avant de pousser le filament.
+@id	gcx.m486	Marque à quelle pièce appartiennent les lignes suivantes pour pouvoir annuler un objet.
+@id	gcx.m555	Zone du plateau utilisée par cette impression.
+@id	gcx.m569	Règle le silence ou la puissance de pilotage des moteurs.
+@id	gcx.m572	Lisse la pression dans la buse pour des coins plus nets.
+@id	gcx.m593	Réduit les vibrations à haute vitesse (input shaping).
+@id	gcx.m862	L'imprimante vérifie que ce fichier lui correspond : modèle, buse ou firmware.
+@id	gc.binary	Ce fichier est un G-code compressé (binaire). Désactivez le G-code binaire dans PrusaSlicer et exportez-le à nouveau.
+@id	gc.nth	Gros fichier : une couche sur {n} est affichée.
+@id	ms.title	Makerspaces
+@id	ms.home	Ville principale :
+@id	ms.not_chosen	Pas encore choisie
+@id	ms.none	Aucune ville
+@id	ms.find	Trouver ma ville
+@id	ms.find_text	Saisissez une ville. MakerCraft interroge deux annuaires publics pour connaître les makerspaces locaux.
+@id	ms.privacy	La recherche passe par Internet vers {hosts}. Ils ne voient que le nom saisi et la zone, rien d'autre sur vous ou votre projet.
+@id	ms.name_hint	Ville, par exemple Lyon
+@id	ms.search	Rechercher
+@id	ms.searching	Interrogation des annuaires...
+@id	ms.which	Lequel voulez-vous dire ?
+@id	ms.no_place	Aucune ville nommée "{name}" n'a été trouvée. Essayez une autre orthographe.
+@id	ms.broke_off	La recherche a été interrompue. Réessayez.
+@id	ms.found	{name} : {n} trouvé(s)
+@id	ms.found_none	Les annuaires ne connaissent aucun makerspace ici. Les labos universitaires, bibliothèques et ateliers privés manquent souvent ; renseignez-vous aussi sur place.
+@id	ms.incomplete	La liste est incomplète. {error}
+@id	ms.unchecked	Personne n'a vérifié ces fiches. Renseignez-vous avant de vous déplacer.
+@id	ms.save	Enregistrer et définir comme ville principale
+@id	ms.no_folder	Aucun dossier disponible pour enregistrer.
+@id	ms.credit	Données : {names}
+@id	ms.start	Aucune ville principale
+@id	ms.start_text	Choisissez une ville préparée ci-dessus, ou cherchez la vôtre avec "Trouver ma ville". D'ici là, le planificateur n'envoie aucune pièce en makerspace.
+@id	ms.missing	Le pack ville "{name}" n'existe plus. Choisissez une autre ville ou relancez la recherche.
+@id	ms.rests_on	Faits dans ce pack : {on_site} vus sur place, {published} publiés par la source, {unconfirmed} non confirmés
+@id	ms.can	Disponible : {list}
+@id	ms.ask	Demander d'abord, non confirmé : {list}
+@id	ms.no_machines	Aucune information connue sur ses machines.
+@id	ms.all_facts	Les {n} faits avec source et date
+@id	ms.sure.on_site	vu sur place
+@id	ms.sure.published	publié
+@id	ms.sure.unconfirmed	non confirmé
+@id	ms.do.print	impression 3D
+@id	ms.do.mill	fraisage
+@id	ms.do.laser	découpe laser
+@id	ms.do.saw	atelier bois
+@id	ms.do.turn	tournage
+@id	ms.do.solder	électronique
+@id	ms.key.status	Statut
+@id	ms.key.address	Adresse
+@id	ms.key.website	Site web
+@id	ms.key.opening_hours	Horaires
+@id	ms.key.focus	Ce qu'on y trouve
+@id	ms.key.what_it_is	Nature du lieu
+@id	ms.key.access	Accès
+@id	ms.key.first_visit	Pour commencer
+@id	ms.key.good_for	Idéal pour
+@id	ms.key.listed_in	Référencé dans
+@id	ms.key.machine_list	Liste des machines
+@id	ms.key.printer_3d	Imprimantes 3D
+@id	ms.key.laser	Laser
+@id	ms.key.cnc_milling	Fraiseuse CNC
+@id	ms.key.electronics	Électronique
+@id	ms.key.vinyl_cutter	Découpeuse vinyle
+@id	ms.key.precision_work	Travail de précision
+@id	ms.before	Avant d'y aller
+@id	ms.before_1	1. Vérifiez vos fichiers chez vous afin de détecter les erreurs de taille et de profondeur avant d'être devant la machine.
+@id	ms.before_2	2. Pour une découpeuse laser : un DXF ou SVG propre en millimètres, traits fins, textes vectorisés. Ne découpez jamais de PVC, il dégage du chlore toxique.
+@id	ms.before_3	3. Apportez vos matériaux et outils (filament, contreplaqué ou acrylique propre, fraises, clé USB) et respectez les formations et l'aspiration.
+@id	ms.tab_buying	Quoi acheter
+@id	status.home_city	Ville principale : {name}
+@id	tab.makerspaces	Makerspaces et achats
+@id	wb.plan.city_hint	ville principale
+@id	wb.plan.no_city	Aucune ville principale choisie, aucun makerspace n'a donc été pris en compte. Choisissez-en une sur la page Makerspaces.
+@id	wb.plan.ask_first	{place} (demander d'abord)
+@id	ms.prepared	Un pack préparé existe sous ce nom et en sait plus que les annuaires :
+@id	ms.key.pricing	Tarifs
+@id	ms.key.briefings	Formations
+@id	ms.key.laser_materials	Matériaux laser
+@id	ms.key.laser_pricing	Tarifs laser
+@id	ms.key.cnc	Machines CNC
+@id	ms.key.cnc_mill	Fraiseuse CNC
+@id	ms.key.cnc_router	Défonceuse CNC
+@id	ms.key.cnc_desktop	Petite fraiseuse CNC
+@id	ms.key.wood_shop	Atelier bois
+@id	ms.key.wood_rules	Règles bois
+@id	ms.key.wood_lathe	Tour à bois
+@id	ms.key.metal_shop	Atelier métal
+@id	ms.key.metal_lathe	Tour à métaux
+@id	ms.key.age	Âge
+@id	ms.key.not_known	Inconnu
+@id	ms.key.joining	Adhésion
+@id	ms.key.machine_rental	Location de machines
+@id	ms.key.other_machines	Autres machines
+@id	ms.seen.intro	Vous y êtes allé ? Indiquez ce qui reste vrai et corrigez ce qui a changé. Votre observation prime sur le pack, y compris dans le planificateur.
+@id	ms.seen.day	Date de votre visite :
+@id	ms.seen.true	Toujours vrai
+@id	ms.seen.true_tip	Je l'ai constaté sur place le {day}, c'est conforme à ce qui est écrit ici.
+@id	ms.seen.correct	Corriger
+@id	ms.seen.back	Annuler
+@id	ms.seen.add	Ajouter une observation
+@id	ms.seen.about	À propos de :
+@id	ms.seen.choose	choisir
+@id	ms.seen.value	Ce que vous avez vu
+@id	ms.seen.note	Note (optionnelle). Elle est incluse quand vous partagez la ville.
+@id	ms.seen.save	Enregistrer
+@id	ms.seen.cancel	Annuler
+@id	ms.seen.pack_says	Le pack indique : {text} ({day})
+@id	ms.seen.by_you	par vous
+@id	ms.seen.by_others	par quelqu'un ayant partagé cette ville
+@id	ms.share	Partager
+@id	ms.share.send	Exporter cette ville vers un dossier
+@id	ms.share.open	Importer une ville partagée
+@id	ms.share.sent	Écrit dans {folder}. Faits vus sur place inclus, notes comprises : {n}. Transmettez le dossier complet.
+@id	ms.share.brings	Ce qu'apporte le pack partagé : {name}
+@id	ms.share.nothing	Il n'y a rien à reprendre dans ce pack.
+@id	ms.share.trust	Ceci provient d'une autre personne. Ne l'importez que si vous lui faites confiance.
+@id	ms.share.new	Nouveaux makerspaces : {list}
+@id	ms.share.line	{space}, {key} : {text} (vu le {day})
+@id	ms.share.here	Ici il est indiqué : {text} ({day})
+@id	ms.share.yours	Vous l'avez vu vous-même ou disposez d'une info plus récente ; elle est conservée telle quelle :
+@id	ms.share.take	Importer
+@id	ms.share.done	Importé : {name}
+@id	ms.unreadable	Ce fichier est illisible ; son contenu manque ici : {error}
+@id	status.seen_saved	Observation enregistrée.
+@id	ms.seen.busy	Enregistrez ou annulez d'abord ce que vous rédigez sur {space}.
+@id	ms.source	source : {text}
+@id	ms.share.left	Ignorés ({n}) : {list}
+@id	ms.seen.open	Pas encore enregistré : {space} ({city}), {key} : {text}
+@id	ms.seen.discard	Rejeter

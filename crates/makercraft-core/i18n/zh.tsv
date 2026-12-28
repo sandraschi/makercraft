@@ -1,0 +1,630 @@
+@id	language.name	中文
+@id	menu.file	文件
+@id	menu.edit	编辑
+@id	menu.view	视图
+@id	menu.insert	插入
+@id	menu.modify	修改
+@id	menu.commands	命令
+@id	menu.window	窗口
+@id	menu.help	帮助
+@id	tab.dashboard	仪表盘
+@id	tab.workshop	工坊
+@id	tab.project	项目与物料清单
+@id	tab.dxf_calc	DXF 与计算
+@id	tab.embedded	调试与任务
+@id	tab.preview	2D 预览
+@id	tab.safety	安全检查
+@id	tab.machines	设备
+@id	tab.gcode	G代码
+@id	tab.instruments	仪器
+@id	tab.telemetry	遥测
+@id	tab.new_project	新建项目
+@id	ui.sidebar_toggle	侧边栏
+@id	ui.chat_open	对话 (Ctrl+J)
+@id	ui.chat_on	对话已开启
+@id	ui.estop_active	急停已触发
+@id	ui.bench_heading	MakerCraft 工作台
+@id	ui.zoom_in	放大界面 (Ctrl+滚轮上)
+@id	ui.zoom_out	缩小界面 (Ctrl+滚轮下)
+@id	ui.zoom_reset	重置缩放 (100%)
+@id	ui.skin_heading	皮肤:
+@id	ui.skin_settings	皮肤、卡片与背景...
+@id	ui.bench_mode	工坊工作台模式 (大触控目标)
+@id	np.intro	描述你想制作的作品。MakerCraft 会创建一个项目文件夹，包含按组件整理的零件清单、物料清单 (BOM) 和 README。这是一个起点: 每个零件都需要核对，不会自动标记为已完成。
+@id	np.choose	选择...
+@id	np.what.title	项目概述
+@id	np.what.hint	名称以及作品的功能说明。
+@id	np.name	名称:
+@id	np.name.example	阳台气象站
+@id	np.what.example	记录温湿度并在屏幕上显示。
+@id	np.board.title	主控板
+@id	np.board.hint	微控制器板运行单一程序；Raspberry Pi Zero 和 5 运行 Linux。
+@id	np.power.title	供电方式
+@id	np.power.hint	续航表示单次充电需维持的时长。市电或 USB 供电请留空。
+@id	np.runtime	续航时长:
+@id	np.display.title	显示屏
+@id	np.sensors.title	传感器
+@id	np.sensors.hint	每行一个或用逗号分隔。没有请留空。
+@id	np.sensors.example	BME280、PIR 人体红外传感器
+@id	np.actuators.title	执行器
+@id	np.actuators.hint	运动或开关部件: 舵机、步进电机、继电器、水泵。每行一个或用逗号分隔。
+@id	np.actuators.example	SG90 舵机、5 V 继电器
+@id	np.audio.title	麦克风与扬声器
+@id	np.robot.title	机器人
+@id	np.robot.hint	轮式、足式或固定式，按需配置桅杆和机械臂等附件。
+@id	np.drive	底盘驱动:
+@id	np.legs	足数:
+@id	np.mast	桅杆:
+@id	np.appendages	附件数量:
+@id	np.appendage_end	末端执行器:
+@id	np.limits.title	尺寸与重量
+@id	np.limits.hint	成品必须满足的上限。不限制请留空。它们会写入项目并与成品实测值核对。
+@id	np.max_length	最大长度:
+@id	np.max_width	最大宽度:
+@id	np.max_height	最大高度:
+@id	np.max_weight	最大重量:
+@id	np.case.title	外壳
+@id	np.decoration.title	外观装饰
+@id	np.decoration.hint	成品的表面装饰方式。勾选适用项，其他可填写名称。
+@id	np.decoration.other	其他:
+@id	np.decoration.example	乙烯基贴纸、黄铜铭牌
+@id	np.notes.title	备注
+@id	np.notes.hint	其他值得写入 README 的说明。
+@id	np.where.title	保存位置
+@id	np.where.hint	项目将在此文件夹内建立独立子目录。
+@id	np.browse	浏览...
+@id	np.browse.title	新建项目所在目录
+@id	np.create	创建项目
+@id	np.err.no_folder	请为项目选择一个文件夹。
+@id	np.err.number	{label}: "{text}" 不是大于零的整数。不设限制请留空。
+@id	np.board.esp32	ESP32 开发板 (WiFi + 蓝牙)
+@id	np.board.esp32-s3	ESP32-S3 开发板 (USB，更大内存)
+@id	np.board.esp32-c3	ESP32-C3 (小巧，RISC-V)
+@id	np.board.pico	Raspberry Pi Pico (RP2040)
+@id	np.board.pico-w	Raspberry Pi Pico W (RP2040 + WiFi)
+@id	np.board.pi-zero-2w	Raspberry Pi Zero 2 W (Linux)
+@id	np.board.pi-5	Raspberry Pi 5 (Linux)
+@id	np.board.arduino-nano	Arduino Nano (ATmega328P)
+@id	np.board.stm32	STM32 开发板 (Blue Pill / Nucleo)
+@id	np.board.other	其他主控板 (请在备注中说明)
+@id	np.case.printed	3D 打印外壳
+@id	np.case.laser	激光切割外壳 (胶合板或亚克力)
+@id	np.case.bought	成品外壳
+@id	np.case.none	无外壳 (裸板)
+@id	np.power.usb	USB 5 V (线缆或充电宝)
+@id	np.power.lipo	锂电池配充电板
+@id	np.power.battery	5 号 / 7 号电池盒
+@id	np.power.barrel-12v	12 V 电源适配器配降压模块
+@id	np.power.mains-psu	市电电源模块
+@id	np.power.poe	以太网供电 (PoE)
+@id	np.display.none	无显示屏
+@id	np.display.oled	小型 OLED (SSD1306, I2C)
+@id	np.display.tft	彩色 TFT (SPI)
+@id	np.display.epaper	电子墨水屏
+@id	np.display.lcd1602	16x2 字符液晶屏
+@id	np.display.hdmi	HDMI 显示器 (Linux 开发板)
+@id	np.display.leds	仅状态指示灯
+@id	np.audio.none	无音频
+@id	np.audio.mic	麦克风
+@id	np.audio.speaker	扬声器
+@id	np.audio.both	麦克风和扬声器
+@id	np.drive.none	无驱动底盘
+@id	np.drive.diff2	两轮差速加万向轮
+@id	np.drive.wheels4	四轮驱动
+@id	np.drive.mecanum	麦克纳姆轮 (可横向移动)
+@id	np.drive.tracked	履带
+@id	np.mast.none	无桅杆
+@id	np.mast.fixed	固定桅杆
+@id	np.mast.telescopic	伸缩桅杆 (可伸展与收回)
+@id	np.robot.none	非机器人
+@id	np.robot.wheeled	轮式机器人
+@id	np.robot.legged	足式机器人
+@id	np.robot.fixed	固定式机器人
+@id	np.end.hook	挂钩
+@id	np.end.gripper	机械夹爪 (双指)
+@id	np.end.three-finger	三指机械手
+@id	np.end.humanoid	仿生五指手
+@id	np.deco.paint	喷漆
+@id	np.deco.shell	外罩壳
+@id	np.deco.textile	织物包覆
+@id	np.deco.tiles	装饰贴片
+@id	np.deco.leds	LED 灯效
+@id	np.err.choose_board	请选择主控板
+@id	np.err.choose_case	请选择外壳
+@id	np.err.choose_power	请选择供电方式
+@id	np.err.choose_display	请选择显示屏
+@id	np.err.unknown_audio	未知音频选项
+@id	np.err.unknown_robot	未知机器人类型
+@id	np.err.choose_drive	请为轮式机器人选择底盘驱动
+@id	np.err.unknown_drive	未知底盘驱动
+@id	np.err.legs	足式机器人需要 1 到 {max} 条腿
+@id	np.err.appendages	最多 {max} 个附件
+@id	np.err.choose_end	请选择附件末端执行器
+@id	np.err.unknown_mast	未知桅杆选项
+@id	np.err.name	项目名称须至少包含一个字母或数字
+@id	np.err.exists	{path} 已存在且不为空
+@id	np.err.cannot_write	无法写入 {path}: {error}
+@id	np.err.cannot_create	无法创建 {path}: {error}
+@id	np.err.toml	无法写入 TOML: {error}
+@id	ui.status_ready	制造工作台就绪
+@id	ui.machine_profile	设备配置
+@id	status.undo	已撤销 G代码编辑
+@id	status.redo	已重做 G代码编辑
+@id	status.executed	已执行 {label}
+@id	status.estop_latched	急停已锁定
+@id	status.estop_latched_esc	急停已锁定 (Esc)
+@id	status.estop_cut	急停: 所有电机已断电
+@id	status.estop_cleared	急停已解除 - 设备就绪
+@id	status.lint_pass	通过: {segments} 段，行程 {travel}mm，约 {minutes} 分钟 | {warnings} 条警告
+@id	status.lint_fail	失败: {errors} 个错误，{warnings} 条警告 - 请查看安全标签页
+@id	status.lint_error	检查出错: {error}
+@id	status.stl_loaded	已加载 STL {name} ({count} 个三角形)
+@id	status.stl_parse_failed	STL 解析失败: {error}
+@id	status.stl_drop_failed	拖放 STL 失败: {error}
+@id	status.dropped	已拖放并加载 {path}
+@id	status.drop_failed	拖放失败: {error}
+@id	status.copied	已复制 G代码到剪贴板
+@id	status.g92	已在开头添加 G92 X0 Y0 Z0
+@id	status.material	材料: {name}
+@id	status.loaded_safe_square	已加载安全 3018 CNC 方形示例
+@id	status.loaded_klipper_frame	已加载 Klipper 校准框
+@id	status.created_project	已在 {path} 创建项目
+@id	status.selected	已选择 {name}
+@id	status.stl3d_loaded	已加载 3D STL: {name}
+@id	status.stl_load_failed	STL 加载失败: {error}
+@id	status.bench_location	工作台位置: {location} ({tier})
+@id	status.ports	检测到 {count} 个串口
+@id	status.bench_saved	已保存 bench.json
+@id	status.save_failed	保存失败: {error}
+@id	status.loaded_file	已加载 {path}
+@id	status.open_failed	打开失败: {error}
+@id	status.saved_file	已保存 {path}
+@id	status.signed_in	已登录为 {name}
+@id	status.welcome_project	项目工作区、构建关卡与看板已就绪
+@id	status.welcome_laser	CO2 激光安全工作台已就绪
+@id	status.welcome_demo	已加载 3D 校准 STL + G2 圆弧演示
+@id	status.book_written	已写入 {path}
+@id	status.book_write_failed	写入失败: {error}
+@id	wb.tab.overview	总览、关卡与清单
+@id	wb.tab.kanban	看板 (E15)
+@id	wb.tab.plan	工坊规划与手册 (E9/E11)
+@id	wb.kanban.title	关卡驱动构建看板
+@id	wb.kanban.refresh	刷新看板
+@id	wb.kanban.rule	卡片仅随关卡结果流转
+@id	wb.kanban.empty_hint	扫描包含 build.toml 包的项目文件夹以填充看板。
+@id	wb.kanban.backlog	待办
+@id	wb.kanban.in_progress	进行中
+@id	wb.kanban.blocked_or_stale	阻塞 / 过期
+@id	wb.kanban.done	完成 (全部关卡通过)
+@id	wb.kanban.empty	空
+@id	wb.kanban.card	编号: {id}  |  {pieces} 件  |  关卡 {pass}/{total}
+@id	wb.plan.title	城市包能力规划器 (E9) 与构建手册 (E11)
+@id	wb.plan.city	城市包:
+@id	wb.plan.gear	装备等级:
+@id	wb.tier.apartment	公寓
+@id	wb.tier.home_den	家庭工作间
+@id	wb.tier.makerspace_commuter	创客空间通勤
+@id	wb.tier.full_lab	完整实验室
+@id	wb.plan.preview	规划并预览手册
+@id	wb.plan.write	写入 BUILD_BOOK.md (确认)
+@id	wb.plan.briefings	需先预约的培训
+@id	wb.plan.routing	零件加工路线 ({count} 行)
+@id	wb.plan.col_assembly	组件
+@id	wb.plan.col_part	零件
+@id	wb.plan.col_qty	数量
+@id	wb.plan.col_process	工艺
+@id	wb.plan.col_location	地点
+@id	wb.plan.book_preview	构建手册预览 (Markdown)
+@id	wb.laser.title	CO2 激光安全与创客空间作业卡工作台 (E12)
+@id	wb.laser.intro	严格材料准入控制 (拒绝 PVC、乙烯基、ABS、聚碳酸酯、FR4、PTFE) + DXF/SVG 预检。
+@id	wb.laser.material	材料:
+@id	wb.laser.check	检查材料
+@id	wb.laser.allowed	允许
+@id	wb.laser.forbidden	禁止 - 切勿切割
+@id	wb.laser.unverified	未验证
+@id	wb.laser.kerf	典型切缝: ~{kerf} mm
+@id	wb.laser.preflight_title	DXF / SVG 激光预检与作业卡
+@id	wb.laser.file	文件:
+@id	wb.laser.file_hint	path/to/drawing.dxf 或 box.svg
+@id	wb.laser.thickness	厚度 (mm):
+@id	wb.laser.run	运行激光预检
+@id	wb.laser.pass	预检通过
+@id	wb.laser.blocked	预检拦截
+@id	wb.studio.title	本机工具状态 (E14) 与智能体工作流 (E16)
+@id	wb.studio.probe	探测本机工具
+@id	wb.studio.load	加载工作流
+@id	wb.studio.llm	LLM: {provider} ({model}) | 串口: {ports} | 无 LLM 也可完整使用
+@id	wb.studio.model_set	已配置模型
+@id	wb.studio.model_none	未选择模型
+@id	wb.studio.workflow_button	{title} ({steps} 步)
+@id	wb.studio.plan_fallback	工作流计划
+@id	wb.studio.confirm_gate	需确认关卡
+@id	wb.lj.folder_title	工作文件夹
+@id	wb.lj.folder	项目文件夹:
+@id	wb.lj.folder_hint	path/to/project
+@id	wb.lj.machine	设备:
+@id	wb.lj.folder_note	切缝测量记录保存在此文件夹的日志中；试片、盒体和排版图输出到其 laser 子文件夹。
+@id	wb.lj.need_folder	请提供项目文件夹以写入文件或记录测量值。
+@id	wb.lj.kerf_title	切缝与配合测试
+@id	wb.lj.kerf_intro	先从同一块板材切割试片。测量 20 mm 方块并记下夹紧边角料的梳齿槽号。
+@id	wb.lj.coupon_write	生成试片 SVG
+@id	wb.lj.square	实测方块尺寸 (mm):
+@id	wb.lj.slot	夹紧槽号 (1-9):
+@id	wb.lj.kerf_record	记录切缝
+@id	wb.lj.kerf_recorded	已记录切缝 {kerf} mm
+@id	wb.lj.written	已写入: {path}
+@id	wb.lj.box_title	指接盒
+@id	wb.lj.box_w	宽度:
+@id	wb.lj.box_d	深度:
+@id	wb.lj.box_h	高度:
+@id	wb.lj.box_finger	指榫宽:
+@id	wb.lj.box_lid	带盖
+@id	wb.lj.box_write	生成盒体 SVG
+@id	wb.lj.box_summary	{panels} 块板，切割长度 {length} mm
+@id	wb.lj.job_title	激光作业: 从图纸到板材
+@id	wb.lj.job_intro	修复图纸、补偿切缝、在板材上排样并生成作业卡。板材尺寸填 0 则保持原图布局。
+@id	wb.lj.sheet_w	板材宽度:
+@id	wb.lj.sheet_h	板材高度:
+@id	wb.lj.copies	份数:
+@id	wb.lj.margin	边距:
+@id	wb.lj.gap	间距:
+@id	wb.lj.rotate	允许旋转零件
+@id	wb.lj.compensate	补偿切缝
+@id	wb.lj.kerf_override	切缝 (0 = 实测或典型值):
+@id	wb.lj.as_dxf	输出 DXF 而非 SVG
+@id	wb.lj.plan	规划作业
+@id	wb.lj.write	输出板材与作业卡
+@id	wb.lj.ready	就绪
+@id	wb.lj.not_ready	未就绪
+@id	wb.lj.size	读取尺寸 {w} x {h} mm，共 {parts} 个零件
+@id	wb.lj.kerf_used	切缝 {kerf} mm ({source})，已补偿 {parts} 个零件
+@id	wb.lj.kerf_none	该材料无已知切缝，将按原图切割。
+@id	wb.lj.sheets	{sheets} 张板，约 {minutes} 分钟，板材利用率 {used} %
+@id	wb.lj.estimate_note	时间为按估算速度推算；真实速度以激光机软件为准。
+@id	wb.lj.unconfirmed	文件颜色约定 (红切、蓝划、黑雕) 尚未针对该空间确认，切割前请核实。
+@id	tab.catalog	目录
+@id	cat.title	目录
+@id	cat.intro	已加载资源包中的操作指南、配方、外部参考、工作流和皮肤。每页都会标明依据来源。
+@id	cat.search_hint	输入搜索词
+@id	cat.search	搜索
+@id	cat.show_all	显示全部
+@id	cat.online	检查网页链接
+@id	cat.online_hint	检查时会向每个网址请求一次，仅发送网址本身。
+@id	cat.check	检查目录
+@id	cat.project_dir	项目文件夹:
+@id	cat.project_dir_hint	可选: 包含此项目的资源包
+@id	cat.count	{n} 条记录
+@id	cat.found	"{query}" 找到 {n} 条记录
+@id	cat.nothing	未找到内容。
+@id	cat.pick	在左侧选择一项以阅读。
+@id	cat.kind_all	全部类型
+@id	cat.kind_howto	操作指南
+@id	cat.kind_cookbook	配方
+@id	cat.kind_reference	参考资料
+@id	cat.kind_workflow	工作流
+@id	cat.kind_skin	皮肤
+@id	cat.kind_skill	技能
+@id	cat.kind_city	城市
+@id	cat.kind_build	构建
+@id	cat.level_sources	基于公开资料编写
+@id	cat.level_agent_checked	已由智能体通过工具核验
+@id	cat.level_machine_done	已由人工在真机验证
+@id	cat.level_unstated	未说明依据来源
+@id	cat.from_pack	来自 {pack} ({origin})，文件 {file}
+@id	cat.tags	标签: {tags}
+@id	cat.match_line	第 {line} 行: {text}
+@id	cat.link_note	外部页面。MakerCraft 仅保留链接，不保存副本。
+@id	cat.workflow_note	按步骤执行的计划，此处不会自动运行。
+@id	cat.check_ok	检查通过: {packs} 个包，{entries} 条目，{errors} 错误，{warnings} 警告
+@id	cat.check_bad	检查失败: {packs} 个包，{entries} 条目，{errors} 错误，{warnings} 警告
+@id	cat.web_checked	已打开 {n} 个网页链接，失效 {dead} 个
+@id	cat.web_listed	已列出 {n} 个网页链接，未打开
+@id	tab.mill	铣削
+@id	mill.title	铣削: 从图纸到 G代码
+@id	mill.intro	外轮廓沿外侧切割，开孔沿内侧切割，pocket 图层的闭合路径做型腔清除，与刀具等径的孔做钻孔。
+@id	mill.job_title	图纸、设备与刀具
+@id	mill.file	图纸 (DXF、SVG 或 PDF):
+@id	mill.file_hint	path/to/plate.dxf
+@id	mill.folder	项目文件夹:
+@id	mill.folder_hint	path/to/project
+@id	mill.machine	设备:
+@id	mill.tool	刀具:
+@id	mill.stock	材料:
+@id	mill.library_note	自定义刀具与材料可放在项目文件夹的 cam_tools.toml 中。
+@id	mill.cut_title	切削参数
+@id	mill.depth	深度 (mm):
+@id	mill.finish	精加工余量 (mm, 0 = 无):
+@id	mill.safe_z	安全高度 (mm):
+@id	mill.ramp	斜坡下刀切入材料
+@id	mill.ramp_angle	角度 (度):
+@id	mill.climb	顺铣
+@id	mill.plunge_note	不启用斜坡时刀具垂直下刀，请使用中心切削立铣刀。
+@id	mill.tabs	每个外轮廓的支撑桥数:
+@id	mill.tab_width	宽度 (mm):
+@id	mill.tab_height	高度 (mm):
+@id	mill.pocket_layer	型腔图层:
+@id	mill.stepover	步距 (刀具直径比例):
+@id	mill.cut_note	将深度设为材料厚度即可切透。精加工余量会留在各侧壁，最后以全深一刀清除。
+@id	mill.feeds_title	转速与进给
+@id	mill.suggested	参考初值: {rpm} rpm，进给 {feed} mm/min，下刀 {plunge} mm/min，每层 {step} mm
+@id	mill.rpm	主轴 (rpm):
+@id	mill.feed	进给 (mm/min):
+@id	mill.plunge	下刀 (mm/min):
+@id	mill.stepdown	每层切深 (mm):
+@id	mill.feeds_note	填 0 使用参考初值。初值为经验估算，尚未在该设备上实测。
+@id	mill.program_title	程序
+@id	mill.out	写入路径:
+@id	mill.out_hint	path/to/program.nc，或提供项目文件夹
+@id	mill.plan	规划程序
+@id	mill.write	写入 G代码文件
+@id	mill.open	在编辑器与预览中打开
+@id	mill.lint_ok	检查通过
+@id	mill.lint_bad	检查未通过
+@id	mill.summary	外轮廓 {outside}、内轮廓 {inside}、型腔 {pockets}、钻孔 {holes}、支撑桥 {tabs}
+@id	mill.work	{passes} 层，精加工 {finish} 刀，切削长 {length} mm，约 {minutes} 分钟，{lines} 行
+@id	mill.used	主轴 {rpm} rpm，进给 {feed} mm/min，下刀 {plunge} mm/min
+@id	mill.skipped	已跳过
+@id	mill.lint_notes	{n} 条检查说明
+@id	mill.written	已写入: {path}
+@id	mill.check_note	将工件左下角设为零点，Z0 设在材料顶面。首次请先空跑验证。
+@id	cat.copy	复制
+@id	cat.link_missing	此链接指向目录中不存在的页面: {target}
+@id	cat.skin_use	使用此皮肤
+@id	cat.skin_in_use	正在使用此皮肤。可在视图菜单中选择内置皮肤返回。
+@id	cat.skin_refused	不可用，文字难以阅读: {why}
+@id	cat.skin_note	使用资源包皮肤时背景为纯色，系统会记住您的选择。
+@id	ui.pack_skins	资源包皮肤
+@id	status.skin_applied	已应用皮肤: {name}
+@id	status.skin_failed	无法使用该皮肤: {error}
+@id	limits.title	成品指标限制
+@id	limits.hint	只有对成品的实测才能通过限制。零件更改后测量结果会过期。
+@id	limits.col.limit	限制项
+@id	limits.col.target	目标
+@id	limits.col.state	状态
+@id	limits.col.measured	实测值
+@id	limits.name.max_length_mm	长度
+@id	limits.name.max_width_mm	宽度
+@id	limits.name.max_height_mm	高度
+@id	limits.name.max_weight_g	重量
+@id	limits.name.runtime_h	单次充电续航
+@id	limits.at_most	最多 {value} {unit}
+@id	limits.at_least	至少 {value} {unit}
+@id	limits.state.pass	达标
+@id	limits.state.fail	未达标
+@id	limits.state.at_risk	有风险
+@id	limits.state.stale	已过期
+@id	limits.state.unmeasured	未测量
+@id	limits.record	记录测量值
+@id	limits.err.number	"{text}" 不是大于零的数字。
+@id	limits.err.empty	请至少输入一个实测值。
+@id	gc.title	G代码
+@id	gc.about	什么是 G代码?
+@id	gc.about_what_text	3D 打印机和铣床看不懂模型或图纸。它们按一连串小步骤执行: 去哪里、多快、沿途打印或切削。这份指令表就叫 G代码。
+@id	gc.about_from_text	通常无需手写。PrusaSlicer 等切片软件会从 3D 模型生成，铣削页面会从图纸生成。
+@id	gc.about_do_text	打开文件，选择对应设备并查看下方结果。在发送给设备前修正所有问题。
+@id	gc.open	打开文件
+@id	gc.save	另存为
+@id	gc.example	加载示例
+@id	gc.path	显示路径
+@id	gc.path_hint	绘制设备的移动轨迹
+@id	gc.check	重新检查
+@id	gc.machine	设备:
+@id	gc.kind_files	G代码文件
+@id	gc.kind_all	所有文件
+@id	gc.ok	未发现针对 {machine} 的问题
+@id	gc.bad	发现 {n} 个问题。请勿在 {machine} 上运行。
+@id	gc.bad_one	发现 1 个问题。请勿在 {machine} 上运行。
+@id	gc.unread	检查器无法读取此程序
+@id	gc.none	尚未加载任何文件。请打开文件或加载示例。
+@id	gc.facts	{lines} 行，{moves} 次移动，行程 {metres} m，至少 {time}
+@id	gc.limits_of_check	检查器了解设备行程、下刀与温度，但看不到压板、错误零点或未夹紧的工件。
+@id	gc.notes	{n} 条说明
+@id	gc.more	另有 {n} 条
+@id	gc.jump	跳到此行
+@id	gc.minutes	{n} 分钟
+@id	gc.hours	{h} 小时 {m} 分钟
+@id	gc.line	第 {n} 行白话解释
+@id	gc.line_hint	点击左侧任意一行查看其含义。
+@id	gc.line_empty	空行，设备会跳过。
+@id	gc.large	此文件共有 {lines} 行，仅以只读方式显示。请在生成它的切片软件中修改。
+@id	gcx.unit_mm	mm
+@id	gcx.unit_inch	英寸
+@id	gcx.comment	给人看的注释，设备会忽略。
+@id	gcx.repeat	延续上一种移动模式:
+@id	gcx.unreadable	此行不仅包含字母和数字，MakerCraft 无法解释。
+@id	gcx.unknown	MakerCraft 暂无此指令的解释，请查阅设备手册。
+@id	gcx.value	此行命令使用的数值参数。
+@id	gcx.line_number	行号，仅供参考。
+@id	gcx.tool	使用 {v} 号刀具。
+@id	gcx.g0	快速移动到该处，不切削也不打印。
+@id	gcx.g1	沿直线移动，同时切削或打印。
+@id	gcx.g2	顺时针圆弧移动。
+@id	gcx.g3	逆时针圆弧移动。
+@id	gcx.g4	暂停等待片刻。
+@id	gcx.g17	圆弧位于水平 XY 平面。
+@id	gcx.g18	圆弧位于竖直 XZ 平面。
+@id	gcx.g19	圆弧位于竖直 YZ 平面。
+@id	gcx.g20	此后所有数值单位为英寸。
+@id	gcx.g21	此后所有数值单位为毫米。
+@id	gcx.g28	回到机器原点，设备在此确认精确位置。
+@id	gcx.g29	测量热床调平高度。
+@id	gcx.g54	使用在工件上设定的工件零点。
+@id	gcx.g90	数值为绝对坐标: X50 表示位置 50。
+@id	gcx.g91	数值为相对距离: X50 表示前进 50。
+@id	gcx.g92	不移动，将当前位置设为这些坐标值。
+@id	gcx.m0	停止并等待人工操作。
+@id	gcx.m1	若启用可选停止，则在此暂停。
+@id	gcx.m2	程序结束。
+@id	gcx.m30	程序结束并回到开头。
+@id	gcx.m3	主轴开启，顺时针旋转。
+@id	gcx.m4	主轴开启，逆时针旋转。
+@id	gcx.m5	主轴停止。
+@id	gcx.m7	开启油雾冷却。
+@id	gcx.m8	开启冷却液。
+@id	gcx.m9	关闭冷却。
+@id	gcx.m73	在屏幕上显示打印进度。
+@id	gcx.m82	耗材数值从起点累计。
+@id	gcx.m83	耗材数值从上一次移动累计。
+@id	gcx.m84	关闭电机。
+@id	gcx.m104	加热喷嘴，不等待直接继续。
+@id	gcx.m105	汇报当前温度。
+@id	gcx.m106	开启风扇。
+@id	gcx.m107	关闭风扇。
+@id	gcx.m109	加热喷嘴并等待达到目标温度。
+@id	gcx.m140	加热热床，不等待直接继续。
+@id	gcx.m190	加热热床并等待达到目标温度。
+@id	gcx.m201	设置最大加速度。
+@id	gcx.m203	设置最大速度。
+@id	gcx.m204	设置加速度。
+@id	gcx.m205	设置转向突变容许值 (Jerk)。
+@id	gcx.m220	按百分比调整整体打印速度。
+@id	gcx.m221	按百分比调整耗材挤出量。
+@id	gcx.x_to	左右方向: 到位置 {v} {unit}。
+@id	gcx.y_to	前后方向: 到位置 {v} {unit}。
+@id	gcx.z_to	高度方向: 到 {v} {unit}。
+@id	gcx.x_by	左右方向: 从此处移动 {v} {unit}。
+@id	gcx.y_by	前后方向: 从此处移动 {v} {unit}。
+@id	gcx.z_by	高度方向: 从此处移动 {v} {unit}。
+@id	gcx.axis_home	该轴回原点。
+@id	gcx.axis_set	此位置现设为 {v}。
+@id	gcx.filament	送入喷嘴的耗材量 ({unit})。
+@id	gcx.feed	速度: 每分钟 {v} {unit}。
+@id	gcx.centre	相对于起点的圆弧圆心位置: {v} {unit}。
+@id	gcx.radius	圆弧半径: {v} {unit}。
+@id	gcx.wait	等待时长。打印机与铣床的计时单位可能不同。
+@id	gcx.rpm	每分钟 {v} 转。
+@id	gcx.celsius	{v} °C。
+@id	gcx.fan	风扇强度 {v} (满速为 255)。
+@id	gcx.bare	无数值: 开关或此指令作用的轴/电机。
+@id	gcx.m17	开启电机供电。
+@id	gcx.m18	关闭电机供电。
+@id	gcx.m115	告知打印机此文件面向的固件版本。
+@id	gcx.m142	喷嘴上方散热器的目标温度。
+@id	gcx.m302	允许挤出耗材前的最低喷嘴温度。
+@id	gcx.m486	标记后续行所属零件，以便单独取消某个对象。
+@id	gcx.m555	本次打印使用的热床区域。
+@id	gcx.m569	设置电机静音或强劲驱动模式。
+@id	gcx.m572	平滑喷嘴压力，让边角更利落。
+@id	gcx.m593	降低高速移动时的振动 (输入整形)。
+@id	gcx.m862	打印机校验此文件是否匹配机型、喷嘴或固件。
+@id	gc.binary	这是压缩 (二进制) G代码文件。请在 PrusaSlicer 中关闭二进制 G代码后重新导出。
+@id	gc.nth	大文件: 每 {n} 层绘制 1 层。
+@id	ms.title	创客空间
+@id	ms.home	所在城市:
+@id	ms.not_chosen	尚未选择
+@id	ms.none	无城市
+@id	ms.find	查找我的城市
+@id	ms.find_text	输入城市名。MakerCraft 会查询两个公开目录，列出该地已知的创客空间。
+@id	ms.privacy	搜索会经互联网发送到 {hosts}。对方仅看到您输入的名称与区域，不包含您或项目的其他信息。
+@id	ms.name_hint	城市名，例如 Lyon
+@id	ms.search	搜索
+@id	ms.searching	正在查询目录...
+@id	ms.which	您指的是哪一个?
+@id	ms.no_place	未找到名为 "{name}" 的城市，请尝试其他拼写。
+@id	ms.broke_off	搜索中断，请重试。
+@id	ms.found	{name}: 找到 {n} 个
+@id	ms.found_none	目录中未收录该地的创客空间。高校实验室、图书馆和商业工坊常有遗漏，建议同时在当地打听。
+@id	ms.incomplete	列表不完整。{error}
+@id	ms.unchecked	这些条目未经核实，前往前请先联系确认。
+@id	ms.save	保存并设为所在城市
+@id	ms.no_folder	没有可保存的文件夹。
+@id	ms.credit	数据来源: {names}
+@id	ms.start	尚未设置所在城市
+@id	ms.start_text	在上方选择一个预置城市，或点击"查找我的城市"搜索。在此之前，规划器不会将零件分配到创客空间。
+@id	ms.missing	城市包 "{name}" 已不存在。请选择其他城市或重新搜索。
+@id	ms.rests_on	本包事实统计: 实地所见 {on_site} 条，官方发布 {published} 条，未确认 {unconfirmed} 条
+@id	ms.can	可进行: {list}
+@id	ms.ask	请先询问 (未确认): {list}
+@id	ms.no_machines	暂无关于其设备的信息。
+@id	ms.all_facts	全部 {n} 条含来源与日期的事实
+@id	ms.sure.on_site	实地所见
+@id	ms.sure.published	官方发布
+@id	ms.sure.unconfirmed	未确认
+@id	ms.do.print	3D 打印
+@id	ms.do.mill	铣削
+@id	ms.do.laser	激光切割
+@id	ms.do.saw	木工
+@id	ms.do.turn	车削
+@id	ms.do.solder	电子制作
+@id	ms.key.status	状态
+@id	ms.key.address	地址
+@id	ms.key.website	网站
+@id	ms.key.opening_hours	开放时间
+@id	ms.key.focus	主要设备
+@id	ms.key.what_it_is	类型
+@id	ms.key.access	准入方式
+@id	ms.key.first_visit	首次到访
+@id	ms.key.good_for	适合项目
+@id	ms.key.listed_in	收录于
+@id	ms.key.machine_list	设备清单
+@id	ms.key.printer_3d	3D 打印机
+@id	ms.key.laser	激光机
+@id	ms.key.cnc_milling	CNC 铣床
+@id	ms.key.electronics	电子设备
+@id	ms.key.vinyl_cutter	刻字机
+@id	ms.key.precision_work	精密加工
+@id	ms.before	出发前须知
+@id	ms.before_1	1. 在家先检查文件，让尺寸和深度错误在上机前暴露出来。
+@id	ms.before_2	2. 激光切割机: 毫米单位的干净 DXF 或 SVG、细线、文字转轮廓。切勿切割 PVC，会释放有毒氯气。
+@id	ms.before_3	3. 自备材料和刀具 (耗材、干净的胶合板或亚克力、立铣刀、U 盘)，并遵守培训与除尘规定。
+@id	ms.tab_buying	选购指南
+@id	status.home_city	所在城市: {name}
+@id	tab.makerspaces	创客空间与选购
+@id	wb.plan.city_hint	所在城市
+@id	wb.plan.no_city	尚未选择所在城市，因此未纳入任何创客空间。请在创客空间页面选择。
+@id	wb.plan.ask_first	{place} (请先询问)
+@id	ms.prepared	存在同名的预置城市包，信息比公开目录更全:
+@id	ms.key.pricing	收费
+@id	ms.key.briefings	安全培训
+@id	ms.key.laser_materials	激光可用材料
+@id	ms.key.laser_pricing	激光收费
+@id	ms.key.cnc	CNC 设备
+@id	ms.key.cnc_mill	CNC 铣床
+@id	ms.key.cnc_router	CNC 雕刻机
+@id	ms.key.cnc_desktop	小型 CNC 铣床
+@id	ms.key.wood_shop	木工区
+@id	ms.key.wood_rules	木工规定
+@id	ms.key.wood_lathe	木工车床
+@id	ms.key.metal_shop	金工区
+@id	ms.key.metal_lathe	金属车床
+@id	ms.key.age	年龄要求
+@id	ms.key.not_known	未知
+@id	ms.key.joining	加入方式
+@id	ms.key.machine_rental	设备租赁
+@id	ms.key.other_machines	其他设备
+@id	ms.seen.intro	去过那里吗? 确认依然准确的信息并更正有变化的内容。您的记录优先级高于资源包，规划器也会优先采用。
+@id	ms.seen.day	到访日期:
+@id	ms.seen.true	依然准确
+@id	ms.seen.true_tip	我在 {day} 实地见过，与此处描述一致。
+@id	ms.seen.correct	更正
+@id	ms.seen.back	撤回
+@id	ms.seen.add	添加实地所见
+@id	ms.seen.about	项目:
+@id	ms.seen.choose	选择
+@id	ms.seen.value	您看到的情况
+@id	ms.seen.note	备注 (可选)。分享城市时会一并包含。
+@id	ms.seen.save	保存
+@id	ms.seen.cancel	取消
+@id	ms.seen.pack_says	资源包记录: {text} ({day})
+@id	ms.seen.by_you	由您记录
+@id	ms.seen.by_others	由分享此城市的人记录
+@id	ms.share	分享
+@id	ms.share.send	将此城市导出到文件夹
+@id	ms.share.open	导入共享的城市
+@id	ms.share.sent	已写入 {folder}。含备注的实地记录共 {n} 条。请将整个文件夹发给对方。
+@id	ms.share.brings	共享包内容: {name}
+@id	ms.share.nothing	此包中没有可导入的内容。
+@id	ms.share.trust	此内容来自他人，仅在信任对方时导入。
+@id	ms.share.new	新增创客空间: {list}
+@id	ms.share.line	{space}, {key}: {text} ({day} 实地所见)
+@id	ms.share.here	此处记录: {text} ({day})
+@id	ms.share.yours	您亲自见过或有更新记录，因此保留原样:
+@id	ms.share.take	导入
+@id	ms.share.done	已导入: {name}
+@id	ms.unreadable	无法读取此文件，其内容在此缺失: {error}
+@id	status.seen_saved	已保存您的实地记录。
+@id	ms.seen.busy	请先保存或取消关于 {space} 的编辑内容。
+@id	ms.source	来源: {text}
+@id	ms.share.left	已跳过 ({n}): {list}
+@id	ms.seen.open	尚未保存: {space} ({city}), {key}: {text}
+@id	ms.seen.discard	放弃

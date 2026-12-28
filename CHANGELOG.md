@@ -592,7 +592,7 @@
 - **Polish & Kanban:** Industrial Slate palette, G-code syntax highlighting (`LayoutJob`), telemetry sparklines, animated Workshop oscilloscope/LEDs + DUT PCB Bezier cables, and 1-click Kanban `Run` actions.
 - **Device Acquisition Matrices & 10-Item Help Menu:** Interactive fit-scored matrices for 3D printers, display-less & benchtop oscilloscopes, logic analyzers, and desktop CNCs; expanded Help menu with `Getting Started...`, `Usage...`, `Tips & Tricks...`, `Common Pitfalls & Safety...`, `Planned Extensions...`, and `Bundled Skills (8)...`.
 
-## 2026-11-18 - Tiers 4–7: Craft Menu Bar, Pictorial Studio, Skills & AI Chat, Vienna & Buying Guide
+## 2026-11-18 - Tiers 4-7: Craft Menu Bar, Pictorial Studio, Skills & AI Chat, Vienna & Buying Guide
 
 - **Tier 4 (Menu Bar & Help Suite):** Implemented the universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `egui::MenuBar` `switch_on_hover`, wired hotkeys (`Ctrl+K`, `Ctrl+J`, `F1`, `F5`, `Ctrl+N/O/S/Z/Y`, `Esc` E-stop), and the 5-item Help suite (`Command Palette...`, `Keyboard Shortcuts...`, `Project Files & Docs...`, `Licenses & Notices...`, `About MakerCraft`) backed by `HELP.md`.
 - **Tier 5 (Pictorial Hardware & Workshop Studio):** Added `hardware_viz.rs` rendering vector technical diagrams via `egui::Painter` for all 9 devices (Ender-3 Printer, 3018 CNC, Oscilloscope, Logic Analyzer, Bus Pirate v4, Digital Multimeter, Function Generator, Spectrum Analyzer, JTAG/SWD Probe) across the `Machines` and `Instruments` tabs, plus an interactive **Workshop & ESD Workbench Panorama** (`Workshop` tab) with clickable stations and E-stop mushroom button wired to `Command::dispatch`.

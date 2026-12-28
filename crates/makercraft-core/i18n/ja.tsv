@@ -1,0 +1,630 @@
+@id	language.name	日本語
+@id	menu.file	ファイル
+@id	menu.edit	編集
+@id	menu.view	表示
+@id	menu.insert	挿入
+@id	menu.modify	変更
+@id	menu.commands	コマンド
+@id	menu.window	ウィンドウ
+@id	menu.help	ヘルプ
+@id	tab.dashboard	ダッシュボード
+@id	tab.workshop	ワークショップ
+@id	tab.project	プロジェクトと部品表
+@id	tab.dxf_calc	DXFと計算
+@id	tab.embedded	立ち上げとジョブ
+@id	tab.preview	2Dプレビュー
+@id	tab.safety	安全チェック
+@id	tab.machines	マシン
+@id	tab.gcode	Gコード
+@id	tab.instruments	計測器
+@id	tab.telemetry	テレメトリ
+@id	tab.new_project	新規プロジェクト
+@id	ui.sidebar_toggle	サイドバー
+@id	ui.chat_open	チャット (Ctrl+J)
+@id	ui.chat_on	チャット表示中
+@id	ui.estop_active	緊急停止中
+@id	ui.bench_heading	MakerCraft 作業台
+@id	ui.zoom_in	UIを拡大 (Ctrl+ホイール上)
+@id	ui.zoom_out	UIを縮小 (Ctrl+ホイール下)
+@id	ui.zoom_reset	UI倍率をリセット (100%)
+@id	ui.skin_heading	スキン:
+@id	ui.skin_settings	スキン・カード・背景...
+@id	ui.bench_mode	作業台モード (大きめ操作)
+@id	np.intro	作りたいものを説明してください。MakerCraftはアセンブリごとの部品リスト、部品表(BOM)、READMEを含むプロジェクトフォルダを作成します。これは出発点であり、各部品は確認対象で、製作済みとはみなされません。
+@id	np.choose	選択...
+@id	np.what.title	概要
+@id	np.what.hint	名前と機能の説明。
+@id	np.name	名前:
+@id	np.name.example	ベランダ気象ステーション
+@id	np.what.example	温度と湿度を記録し、ディスプレイに表示します。
+@id	np.board.title	プロセッサボード
+@id	np.board.hint	マイコンボードは単一プログラムを実行し、Raspberry Pi Zeroや5はLinuxを実行します。
+@id	np.power.title	電源
+@id	np.power.hint	稼働時間は1回の充電で持たせたい時間です。商用電源やUSB給電の場合は空欄にしてください。
+@id	np.runtime	稼働時間:
+@id	np.display.title	ディスプレイ
+@id	np.sensors.title	センサー
+@id	np.sensors.hint	1行に1つ、またはカンマ区切り。不要な場合は空欄。
+@id	np.sensors.example	BME280、PIR人感センサー
+@id	np.actuators.title	アクチュエータ
+@id	np.actuators.hint	動作や開閉を行う部品: サーボ、ステッピングモータ、リレー、ポンプなど。1行に1つ、またはカンマ区切り。
+@id	np.actuators.example	SG90サーボ、5Vリレー
+@id	np.audio.title	マイクとスピーカー
+@id	np.robot.title	ロボット
+@id	np.robot.hint	車輪型、脚型、固定型の区別と、必要に応じてマストや付属機構を指定します。
+@id	np.drive	駆動ベース:
+@id	np.legs	脚の本数:
+@id	np.mast	マスト:
+@id	np.appendages	付属機構:
+@id	np.appendage_end	先端の形状:
+@id	np.limits.title	サイズと重量
+@id	np.limits.hint	完成品が収まるべき上限です。制限がない項目は空欄にしてください。プロジェクトに記録され、実測値と照合されます。
+@id	np.max_length	最大長さ:
+@id	np.max_width	最大幅:
+@id	np.max_height	最大高さ:
+@id	np.max_weight	最大重量:
+@id	np.case.title	筐体
+@id	np.decoration.title	外装・装飾
+@id	np.decoration.hint	完成品の仕上げ方法です。当てはまるものにチェックを入れ、その他は名称で追加します。
+@id	np.decoration.other	その他:
+@id	np.decoration.example	カッティングシート、真鍮銘板
+@id	np.notes.title	メモ
+@id	np.notes.hint	READMEに残しておきたいその他の情報。
+@id	np.where.title	保存先
+@id	np.where.hint	このフォルダ内にプロジェクト専用フォルダが作成されます。
+@id	np.browse	参照...
+@id	np.browse.title	新規プロジェクト用フォルダ
+@id	np.create	プロジェクトを作成
+@id	np.err.no_folder	プロジェクト用のフォルダを選択してください。
+@id	np.err.number	{label}: "{text}" は0より大きい整数ではありません。制限なしにする場合は空欄にしてください。
+@id	np.board.esp32	ESP32 DevKit (WiFi + Bluetooth)
+@id	np.board.esp32-s3	ESP32-S3 DevKit (USB・大容量RAM)
+@id	np.board.esp32-c3	ESP32-C3 (小型・RISC-V)
+@id	np.board.pico	Raspberry Pi Pico (RP2040)
+@id	np.board.pico-w	Raspberry Pi Pico W (RP2040 + WiFi)
+@id	np.board.pi-zero-2w	Raspberry Pi Zero 2 W (Linux)
+@id	np.board.pi-5	Raspberry Pi 5 (Linux)
+@id	np.board.arduino-nano	Arduino Nano (ATmega328P)
+@id	np.board.stm32	STM32ボード (Blue Pill / Nucleo)
+@id	np.board.other	その他のボード (メモに記載)
+@id	np.case.printed	3Dプリント筐体
+@id	np.case.laser	レーザーカット筐体 (合板またはアクリル)
+@id	np.case.bought	市販ケース
+@id	np.case.none	筐体なし (むき出し基板)
+@id	np.power.usb	USB 5V (ケーブルまたはモバイルバッテリー)
+@id	np.power.lipo	LiPoバッテリーと充電モジュール
+@id	np.power.battery	単3 / 単4電池ボックス
+@id	np.power.barrel-12v	12V ACアダプタと降圧回路
+@id	np.power.mains-psu	商用電源モジュール
+@id	np.power.poe	PoE給電 (Power over Ethernet)
+@id	np.display.none	ディスプレイなし
+@id	np.display.oled	小型OLED (SSD1306, I2C)
+@id	np.display.tft	カラーTFT (SPI)
+@id	np.display.epaper	電子ペーパーディスプレイ
+@id	np.display.lcd1602	キャラクタLCD 16x2
+@id	np.display.hdmi	HDMIモニター (Linuxボード向け)
+@id	np.display.leds	状態表示LEDのみ
+@id	np.audio.none	オーディオなし
+@id	np.audio.mic	マイク
+@id	np.audio.speaker	スピーカー
+@id	np.audio.both	マイクとスピーカー
+@id	np.drive.none	駆動ベースなし
+@id	np.drive.diff2	2輪差動駆動 + キャスター
+@id	np.drive.wheels4	4輪駆動
+@id	np.drive.mecanum	メカナムホイール (横移動対応)
+@id	np.drive.tracked	クローラー (履帯)
+@id	np.mast.none	マストなし
+@id	np.mast.fixed	固定マスト
+@id	np.mast.telescopic	伸縮式マスト
+@id	np.robot.none	ロボットではない
+@id	np.robot.wheeled	車輪型ロボット
+@id	np.robot.legged	脚型ロボット
+@id	np.robot.fixed	固定型ロボット
+@id	np.end.hook	フック
+@id	np.end.gripper	グリッパー (2本爪)
+@id	np.end.three-finger	3本指ハンド
+@id	np.end.humanoid	ヒューマノイドハンド (5本指)
+@id	np.deco.paint	スプレー塗装
+@id	np.deco.shell	外装シェル
+@id	np.deco.textile	布製カバー
+@id	np.deco.tiles	装飾タイル
+@id	np.deco.leds	装飾LED
+@id	np.err.choose_board	プロセッサボードを選択してください
+@id	np.err.choose_case	筐体を選択してください
+@id	np.err.choose_power	電源を選択してください
+@id	np.err.choose_display	ディスプレイを選択してください
+@id	np.err.unknown_audio	不明なオーディオ設定です
+@id	np.err.unknown_robot	不明なロボット種別です
+@id	np.err.choose_drive	車輪型ロボットの駆動ベースを選択してください
+@id	np.err.unknown_drive	不明な駆動ベースです
+@id	np.err.legs	脚型ロボットには1から{max}本の脚が必要です
+@id	np.err.appendages	付属機構は最大{max}個までです
+@id	np.err.choose_end	付属機構の先端形状を選択してください
+@id	np.err.unknown_mast	不明なマスト設定です
+@id	np.err.name	プロジェクト名には英数字または文字を1文字以上入れてください
+@id	np.err.exists	{path} は既に存在し、空ではありません
+@id	np.err.cannot_write	{path} に書き込めません: {error}
+@id	np.err.cannot_create	{path} を作成できません: {error}
+@id	np.err.toml	TOMLを書き込めません: {error}
+@id	ui.status_ready	工作ベンチ準備完了
+@id	ui.machine_profile	マシンプロファイル
+@id	status.undo	Gコードの編集を元に戻しました
+@id	status.redo	Gコードの編集をやり直しました
+@id	status.executed	実行完了: {label}
+@id	status.estop_latched	緊急停止がラッチされました
+@id	status.estop_latched_esc	緊急停止がラッチされました (Esc)
+@id	status.estop_cut	緊急停止: 全モーターを遮断しました
+@id	status.estop_cleared	緊急停止を解除しました - マシン準備完了
+@id	status.lint_pass	合格: {segments}区間、移動{travel}mm、約{minutes}分 | 警告{warnings}件
+@id	status.lint_fail	不合格: エラー{errors}件、警告{warnings}件 - 安全タブを確認してください
+@id	status.lint_error	チェックエラー: {error}
+@id	status.stl_loaded	STL読み込み完了: {name} ({count}三角形)
+@id	status.stl_parse_failed	STL解析失敗: {error}
+@id	status.stl_drop_failed	STLドロップ失敗: {error}
+@id	status.dropped	ドロップ読み込み完了: {path}
+@id	status.drop_failed	ドロップ失敗: {error}
+@id	status.copied	Gコードをクリップボードにコピーしました
+@id	status.g92	先頭に G92 X0 Y0 Z0 を追加しました
+@id	status.material	素材: {name}
+@id	status.loaded_safe_square	安全な3018 CNC正方形サンプルを読み込みました
+@id	status.loaded_klipper_frame	Klipperキャリブレーション枠を読み込みました
+@id	status.created_project	プロジェクトを作成しました: {path}
+@id	status.selected	選択中: {name}
+@id	status.stl3d_loaded	3D STL読み込み完了: {name}
+@id	status.stl_load_failed	STL読み込み失敗: {error}
+@id	status.bench_location	作業台ロケーション: {location} ({tier})
+@id	status.ports	シリアルポートを{count}件検出しました
+@id	status.bench_saved	bench.json を保存しました
+@id	status.save_failed	保存失敗: {error}
+@id	status.loaded_file	読み込み完了: {path}
+@id	status.open_failed	ファイルを開けませんでした: {error}
+@id	status.saved_file	保存完了: {path}
+@id	status.signed_in	{name} としてサインインしました
+@id	status.welcome_project	プロジェクト作業領域・ビルドゲート・かんばんの準備完了
+@id	status.welcome_laser	CO2レーザー安全作業台の準備完了
+@id	status.welcome_demo	3DキャリブレーションSTLとG2円弧デモを読み込みました
+@id	status.book_written	書き出し完了: {path}
+@id	status.book_write_failed	書き出し失敗: {error}
+@id	wb.tab.overview	概要・ゲート・部品表
+@id	wb.tab.kanban	かんばんボード (E15)
+@id	wb.tab.plan	工房プランと製作ブック (E9/E11)
+@id	wb.kanban.title	ゲート連動ビルドかんばん
+@id	wb.kanban.refresh	ボードを更新
+@id	wb.kanban.rule	カードはゲート結果のみで移動します
+@id	wb.kanban.empty_hint	build.toml パックを含むプロジェクトフォルダをスキャンするとかんばんが表示されます。
+@id	wb.kanban.backlog	バックログ
+@id	wb.kanban.in_progress	進行中
+@id	wb.kanban.blocked_or_stale	ブロック / 古い状態
+@id	wb.kanban.done	完了 (全ゲート合格)
+@id	wb.kanban.empty	空
+@id	wb.kanban.card	ID: {id}  |  {pieces}個  |  ゲート {pass}/{total}
+@id	wb.plan.title	都市パック設備プランナー (E9) と製作ブック (E11)
+@id	wb.plan.city	都市パック:
+@id	wb.plan.gear	機材レベル:
+@id	wb.tier.apartment	アパート
+@id	wb.tier.home_den	自宅作業部屋
+@id	wb.tier.makerspace_commuter	工房通い
+@id	wb.tier.full_lab	フルラボ
+@id	wb.plan.preview	計画してブックをプレビュー
+@id	wb.plan.write	BUILD_BOOK.md を書き出す (確定)
+@id	wb.plan.briefings	先に予約すべき講習
+@id	wb.plan.routing	部品加工ルート ({count}行)
+@id	wb.plan.col_assembly	アセンブリ
+@id	wb.plan.col_part	部品
+@id	wb.plan.col_qty	数量
+@id	wb.plan.col_process	加工工程
+@id	wb.plan.col_location	場所
+@id	wb.plan.book_preview	製作ブックプレビュー (Markdown)
+@id	wb.laser.title	CO2レーザー安全チェックと工房ジョブカード (E12)
+@id	wb.laser.intro	厳格な素材判定 (PVC・塩ビ・ABS・ポリカーボネート・FR4・PTFEを拒否) + DXF/SVG事前検証。
+@id	wb.laser.material	素材:
+@id	wb.laser.check	素材をチェック
+@id	wb.laser.allowed	許可
+@id	wb.laser.forbidden	禁止 - 切断不可
+@id	wb.laser.unverified	未検証
+@id	wb.laser.kerf	標準カーフ幅: 約{kerf} mm
+@id	wb.laser.preflight_title	DXF / SVG レーザー事前検証とジョブカード
+@id	wb.laser.file	ファイル:
+@id	wb.laser.file_hint	path/to/drawing.dxf または box.svg
+@id	wb.laser.thickness	板厚 (mm):
+@id	wb.laser.run	レーザー事前検証を実行
+@id	wb.laser.pass	事前検証合格
+@id	wb.laser.blocked	事前検証ブロック
+@id	wb.studio.title	ホストツール状態 (E14) とエージェントワークフロー (E16)
+@id	wb.studio.probe	ホストツールを検出
+@id	wb.studio.load	ワークフローを読み込む
+@id	wb.studio.llm	LLM: {provider} ({model}) | シリアルポート: {ports} | LLMなしでも全機能利用可能
+@id	wb.studio.model_set	モデル設定済み
+@id	wb.studio.model_none	モデル未選択
+@id	wb.studio.workflow_button	{title} ({steps}ステップ)
+@id	wb.studio.plan_fallback	ワークフロー計画
+@id	wb.studio.confirm_gate	確認ゲート
+@id	wb.lj.folder_title	作業フォルダ
+@id	wb.lj.folder	プロジェクトフォルダ:
+@id	wb.lj.folder_hint	path/to/project
+@id	wb.lj.machine	マシン:
+@id	wb.lj.folder_note	カーフ測定値はこのフォルダの日誌に保存され、テスト片・箱・シートはlaserフォルダに書き出されます。
+@id	wb.lj.need_folder	ファイル出力や測定記録のためプロジェクトフォルダを指定してください。
+@id	wb.lj.kerf_title	カーフ幅・はめ合いテスト
+@id	wb.lj.kerf_intro	最初に同じ板からテスト片を切ります。20mm角を実測し、端材がしっかりはまるスリット番号を記録します。
+@id	wb.lj.coupon_write	テスト片SVGを書き出す
+@id	wb.lj.square	実測した角サイズ (mm):
+@id	wb.lj.slot	保持したスリット (1-9):
+@id	wb.lj.kerf_record	カーフを記録
+@id	wb.lj.kerf_recorded	カーフ {kerf} mm を記録しました
+@id	wb.lj.written	書き出し済み: {path}
+@id	wb.lj.box_title	フィンガージョイント箱
+@id	wb.lj.box_w	幅:
+@id	wb.lj.box_d	奥行:
+@id	wb.lj.box_h	高さ:
+@id	wb.lj.box_finger	爪幅:
+@id	wb.lj.box_lid	フタあり
+@id	wb.lj.box_write	箱SVGを書き出す
+@id	wb.lj.box_summary	{panels}枚、切断長 {length} mm
+@id	wb.lj.job_title	レーザージョブ: 図面からシートへ
+@id	wb.lj.job_intro	図面を修復し、カーフ補正とネスティングを行ってジョブカードを作成します。シートサイズ0は元の配置を維持します。
+@id	wb.lj.sheet_w	シート幅:
+@id	wb.lj.sheet_h	シート高さ:
+@id	wb.lj.copies	部数:
+@id	wb.lj.margin	余白:
+@id	wb.lj.gap	部品間隔:
+@id	wb.lj.rotate	部品の回転を許可
+@id	wb.lj.compensate	カーフを補正
+@id	wb.lj.kerf_override	カーフ (0 = 実測または標準値):
+@id	wb.lj.as_dxf	SVGの代わりにDXFを出力
+@id	wb.lj.plan	ジョブを計画
+@id	wb.lj.write	シートとジョブカードを書き出す
+@id	wb.lj.ready	準備完了
+@id	wb.lj.not_ready	未準備
+@id	wb.lj.size	読込サイズ {w} x {h} mm、{parts}部品
+@id	wb.lj.kerf_used	カーフ {kerf} mm ({source})、{parts}部品を補正
+@id	wb.lj.kerf_none	この素材のカーフ情報がありません。図面どおりに切断されます。
+@id	wb.lj.sheets	{sheets}シート、約{minutes}分、面積利用率 {used} %
+@id	wb.lj.estimate_note	所要時間は仮定速度による概算です。実際の速度はレーザー制御ソフトで確認してください。
+@id	wb.lj.unconfirmed	ファイル色分け (赤=切断、青=けがき、黒=彫刻) はこの工房では未確認です。切断前に確認してください。
+@id	tab.catalog	カタログ
+@id	cat.title	カタログ
+@id	cat.intro	読み込み済みパックのハウツー、レシピ、外部リファレンス、ワークフロー、スキン一覧。各ページに根拠が表示されます。
+@id	cat.search_hint	検索キーワード
+@id	cat.search	検索
+@id	cat.show_all	すべて表示
+@id	cat.online	Webリンクを確認
+@id	cat.online_hint	検証時に各Webアドレスへ1回アクセスします。送信されるのはURLのみです。
+@id	cat.check	カタログを検証
+@id	cat.project_dir	プロジェクトフォルダ:
+@id	cat.project_dir_hint	任意: このプロジェクトのパックを含める
+@id	cat.count	{n}件
+@id	cat.found	"{query}" に一致する項目 {n}件
+@id	cat.nothing	見つかりませんでした。
+@id	cat.pick	左の一覧から項目を選んで閲覧してください。
+@id	cat.kind_all	すべて
+@id	cat.kind_howto	ハウツー
+@id	cat.kind_cookbook	クックブック
+@id	cat.kind_reference	リファレンス
+@id	cat.kind_workflow	ワークフロー
+@id	cat.kind_skin	スキン
+@id	cat.kind_skill	スキル
+@id	cat.kind_city	都市
+@id	cat.kind_build	ビルド
+@id	cat.level_sources	公開資料に基づいて記述
+@id	cat.level_agent_checked	エージェントがツールで検証済み
+@id	cat.level_machine_done	実機で人が実施済み
+@id	cat.level_unstated	根拠の記載なし
+@id	cat.from_pack	パック {pack} ({origin})、ファイル {file}
+@id	cat.tags	タグ: {tags}
+@id	cat.match_line	{line}行目: {text}
+@id	cat.link_note	外部ページです。MakerCraftはコピーではなくリンクのみを保持します。
+@id	cat.workflow_note	手順に従って進める計画です。ここからは自動実行されません。
+@id	cat.check_ok	検証合格: {packs}パック、{entries}項目、エラー{errors}件、警告{warnings}件
+@id	cat.check_bad	検証失敗: {packs}パック、{entries}項目、エラー{errors}件、警告{warnings}件
+@id	cat.web_checked	Webリンク {n}件確認、リンク切れ {dead}件
+@id	cat.web_listed	Webリンク {n}件を一覧化 (未確認)
+@id	tab.mill	フライス加工
+@id	mill.title	フライス加工: 図面からGコードへ
+@id	mill.intro	外形は外側加工、開口部は内側加工、pocketレイヤーの閉曲線はポケット加工、工具径の穴はドリル加工します。
+@id	mill.job_title	図面・マシン・工具
+@id	mill.file	図面 (DXF, SVG, PDF):
+@id	mill.file_hint	path/to/plate.dxf
+@id	mill.folder	プロジェクトフォルダ:
+@id	mill.folder_hint	path/to/project
+@id	mill.machine	マシン:
+@id	mill.tool	工具:
+@id	mill.stock	被削材:
+@id	mill.library_note	独自の工具や素材はプロジェクトフォルダ内の cam_tools.toml に記述します。
+@id	mill.cut_title	切削条件
+@id	mill.depth	加工深さ (mm):
+@id	mill.finish	仕上げ代 (mm, 0 = なし):
+@id	mill.safe_z	安全高さ (mm):
+@id	mill.ramp	ランプ進入を使用
+@id	mill.ramp_angle	角度 (度):
+@id	mill.climb	ダウンカット (クライムミル)
+@id	mill.plunge_note	ランプなしの場合、工具は垂直にプランジします。センターカット対応エンドミルを使用してください。
+@id	mill.tabs	外形ごとの保持タブ数:
+@id	mill.tab_width	タブ幅 (mm):
+@id	mill.tab_height	タブ高さ (mm):
+@id	mill.pocket_layer	ポケットレイヤー:
+@id	mill.stepover	ステップオーバー (工具径比):
+@id	mill.cut_note	貫通させる場合は板厚と同じ深さに設定します。仕上げ代は側壁に残り、最終パスで全深さ一括仕上げされます。
+@id	mill.feeds_title	回転数と送り速度
+@id	mill.suggested	初期目安: {rpm} rpm、送り {feed} mm/min、プランジ {plunge} mm/min、切込み {step} mm/パス
+@id	mill.rpm	スピンドル (rpm):
+@id	mill.feed	送り速度 (mm/min):
+@id	mill.plunge	プランジ速度 (mm/min):
+@id	mill.stepdown	1パスの切込み深さ (mm):
+@id	mill.feeds_note	0で初期目安を使用します。初期目安は経験則であり、この実機での検証値ではありません。
+@id	mill.program_title	プログラム
+@id	mill.out	出力先:
+@id	mill.out_hint	path/to/program.nc またはプロジェクトフォルダを指定
+@id	mill.plan	プログラムを計画
+@id	mill.write	Gコードファイルを書き出す
+@id	mill.open	エディタとプレビューで開く
+@id	mill.lint_ok	安全チェック合格
+@id	mill.lint_bad	安全チェック不合格
+@id	mill.summary	外側{outside}、内側{inside}、ポケット{pockets}、穴あけ{holes}、タブ{tabs}
+@id	mill.work	{passes}パス、仕上げ{finish}パス、切削長{length} mm、約{minutes}分、{lines}行
+@id	mill.used	スピンドル {rpm} rpm、送り {feed} mm/min、プランジ {plunge} mm/min
+@id	mill.skipped	省略
+@id	mill.lint_notes	チェック注記 {n}件
+@id	mill.written	書き出し済み: {path}
+@id	mill.check_note	素材上面をZ0とし、加工領域の左下を原点に合わせてください。最初は空運転で確認してください。
+@id	cat.copy	コピー
+@id	cat.link_missing	このリンク先はカタログに存在しません: {target}
+@id	cat.skin_use	このスキンを使用
+@id	cat.skin_in_use	このスキンを使用中です。戻すには表示メニューから標準スキンを選んでください。
+@id	cat.skin_refused	使用不可 (文字が読みにくくなります): {why}
+@id	cat.skin_note	パックスキン使用中は単色背景になります。選択内容は記憶されます。
+@id	ui.pack_skins	パックのスキン
+@id	status.skin_applied	適用中のスキン: {name}
+@id	status.skin_failed	スキンを適用できませんでした: {error}
+@id	limits.title	完成品の上限仕様
+@id	limits.hint	完成品の実測によってのみ上限チェックを通過できます。部品が変更されると古い状態になります。
+@id	limits.col.limit	項目
+@id	limits.col.target	目標
+@id	limits.col.state	状態
+@id	limits.col.measured	実測値
+@id	limits.name.max_length_mm	長さ
+@id	limits.name.max_width_mm	幅
+@id	limits.name.max_height_mm	高さ
+@id	limits.name.max_weight_g	重量
+@id	limits.name.runtime_h	1充電あたりの稼働時間
+@id	limits.at_most	最大 {value} {unit}
+@id	limits.at_least	最低 {value} {unit}
+@id	limits.state.pass	適合
+@id	limits.state.fail	不適合
+@id	limits.state.at_risk	注意
+@id	limits.state.stale	期限切れ
+@id	limits.state.unmeasured	未測定
+@id	limits.record	実測値を記録
+@id	limits.err.number	"{text}" は0より大きい数値ではありません。
+@id	limits.err.empty	実測値を1つ以上入力してください。
+@id	gc.title	Gコード
+@id	gc.about	Gコードとは?
+@id	gc.about_what_text	3Dプリンタやフライス盤は3Dモデルや図面を直接理解しません。どこへ、どの速さで、押し出しや切削をしながら動くかという小さな手順の並びを実行します。それがGコードです。
+@id	gc.about_from_text	通常は手書きしません。PrusaSlicerなどのスライサーが3Dモデルから生成し、フライス加工ページが図面から生成します。
+@id	gc.about_do_text	ファイルを開いて対象マシンを選び、下のチェック結果を確認してください。マシンへ送る前に指摘事項を修正します。
+@id	gc.open	ファイルを開く
+@id	gc.save	名前を付けて保存
+@id	gc.example	サンプルを読み込む
+@id	gc.path	パスを表示
+@id	gc.path_hint	マシンの移動軌跡を描画します
+@id	gc.check	再チェック
+@id	gc.machine	マシン:
+@id	gc.kind_files	Gコードファイル
+@id	gc.kind_all	すべてのファイル
+@id	gc.ok	{machine} に対する問題は見つかりませんでした
+@id	gc.bad	{n}件の問題があります。{machine} では実行しないでください。
+@id	gc.bad_one	1件の問題があります。{machine} では実行しないでください。
+@id	gc.unread	このプログラムを読み取れませんでした
+@id	gc.none	まだ読み込まれていません。ファイルを開くかサンプルを読み込んでください。
+@id	gc.facts	{lines}行、移動{moves}回、移動距離{metres} m、最短{time}
+@id	gc.limits_of_check	このチェックは機械サイズ・プランジ・温度を確認します。クランプ、原点ずれ、固定不良は検知できません。
+@id	gc.notes	注記 {n}件
+@id	gc.more	ほか {n}件
+@id	gc.jump	この行へ移動
+@id	gc.minutes	{n}分
+@id	gc.hours	{h}時間{m}分
+@id	gc.line	{n}行目のやさしい解説
+@id	gc.line_hint	左の行をクリックすると意味が表示されます。
+@id	gc.line_empty	空行です。マシンは読み飛ばします。
+@id	gc.large	このファイルは{lines}行あるため閲覧専用です。変更は生成元のスライサーで行ってください。
+@id	gcx.unit_mm	mm
+@id	gcx.unit_inch	インチ
+@id	gcx.comment	人間向けのコメントです。マシンは無視します。
+@id	gcx.repeat	直前の移動モードが継続されます:
+@id	gcx.unreadable	この行は英数字以外の要素を含むためMakerCraftでは解説できません。
+@id	gcx.unknown	MakerCraftにはこの命令の解説がありません。お使いのマシンの説明書を確認してください。
+@id	gcx.value	この行のコマンドに渡す数値です。
+@id	gcx.line_number	参照用の行番号です。
+@id	gcx.tool	工具 {v} を使用します。
+@id	gcx.g0	切削や印刷をせず高速移動します。
+@id	gcx.g1	切削や印刷をしながら直線移動します。
+@id	gcx.g2	時計回りの円弧を描いて移動します。
+@id	gcx.g3	反時計回りの円弧を描いて移動します。
+@id	gcx.g4	しばらく待機します。
+@id	gcx.g17	円弧は水平面 (XY平面) に配置されます。
+@id	gcx.g18	円弧は垂直面 (XZ平面) に配置されます。
+@id	gcx.g19	円弧は垂直面 (YZ平面) に配置されます。
+@id	gcx.g20	これ以降の数値はすべてインチ単位です。
+@id	gcx.g21	これ以降の数値はすべてミリメートル単位です。
+@id	gcx.g28	マシンが正確な位置を把握するホーム位置へ戻ります。
+@id	gcx.g29	ベッドの水平度を測定します。
+@id	gcx.g54	ワーク上に設定した作業原点を使用します。
+@id	gcx.g90	数値は絶対座標です: X50 は位置50を意味します。
+@id	gcx.g91	数値は相対距離です: X50 は現在地から+50を意味します。
+@id	gcx.g92	移動せず、現在位置をこの座標値として設定します。
+@id	gcx.m0	一時停止し、作業者の操作を待ちます。
+@id	gcx.m1	オプショナルストップが有効な場合にここで停止します。
+@id	gcx.m2	プログラムを終了します。
+@id	gcx.m30	プログラムを終了し、先頭へ戻ります。
+@id	gcx.m3	スピンドルを正転 (時計回り) で起動します。
+@id	gcx.m4	スピンドルを逆転 (反時計回り) で起動します。
+@id	gcx.m5	スピンドルを停止します。
+@id	gcx.m7	ミスト冷却をオンにします。
+@id	gcx.m8	クーラント液をオンにします。
+@id	gcx.m9	冷却をオフにします。
+@id	gcx.m73	印刷の進捗を画面に表示します。
+@id	gcx.m82	フィラメント量は開始位置からの絶対値です。
+@id	gcx.m83	フィラメント量は直前移動からの相対値です。
+@id	gcx.m84	モーター電源を切ります。
+@id	gcx.m104	ノズルを加熱し、到達を待たずに次へ進みます。
+@id	gcx.m105	現在の温度を報告します。
+@id	gcx.m106	冷却ファンをオンにします。
+@id	gcx.m107	冷却ファンをオフにします。
+@id	gcx.m109	ノズルを加熱し、目標温度に達するまで待機します。
+@id	gcx.m140	ベッドを加熱し、到達を待たずに次へ進みます。
+@id	gcx.m190	ベッドを加熱し、目標温度に達するまで待機します。
+@id	gcx.m201	最大加速度を設定します。
+@id	gcx.m203	最大速度を設定します。
+@id	gcx.m204	加速度を設定します。
+@id	gcx.m205	方向転換時の許容変化量 (ジャーク) を設定します。
+@id	gcx.m220	印刷全体の速度倍率をパーセントで変更します。
+@id	gcx.m221	フィラメント吐出量倍率をパーセントで変更します。
+@id	gcx.x_to	左右方向: 位置 {v} {unit} へ。
+@id	gcx.y_to	前後方向: 位置 {v} {unit} へ。
+@id	gcx.z_to	高さ方向: {v} {unit} へ。
+@id	gcx.x_by	左右方向: ここから {v} {unit}。
+@id	gcx.y_by	前後方向: ここから {v} {unit}。
+@id	gcx.z_by	高さ方向: ここから {v} {unit}。
+@id	gcx.axis_home	この軸をホーム位置へ戻します。
+@id	gcx.axis_set	この位置を {v} と設定します。
+@id	gcx.filament	ノズルへ押し出すフィラメント量 ({unit})。
+@id	gcx.feed	送り速度: 毎分 {v} {unit}。
+@id	gcx.centre	開始点から見た円弧中心の位置: {v} {unit}。
+@id	gcx.radius	円弧の半径: {v} {unit}。
+@id	gcx.wait	待機時間です。プリンタとフライス盤で単位が異なる場合があります。
+@id	gcx.rpm	毎分 {v} 回転。
+@id	gcx.celsius	{v} °C。
+@id	gcx.fan	ファン出力 {v} (最大255)。
+@id	gcx.bare	数値なし: スイッチまたは対象軸・モーターの指定です。
+@id	gcx.m17	モーターを有効化します。
+@id	gcx.m18	モーターを無効化します。
+@id	gcx.m115	このファイルが対象とするファームウェアをプリンタに通知します。
+@id	gcx.m142	ノズル上部クーラーの目標温度です。
+@id	gcx.m302	フィラメント押出を許可する最低ノズル温度です。
+@id	gcx.m486	後続行が属する部品を識別し、個別キャンセルを可能にします。
+@id	gcx.m555	この印刷が使用するベッド領域を指定します。
+@id	gcx.m569	モーターの静音・駆動モードを設定します。
+@id	gcx.m572	ノズル圧力を補正し、角をきれいに仕上げます。
+@id	gcx.m593	高速移動時の振動を抑えます (インプットシェイピング)。
+@id	gcx.m862	機種・ノズル・ファームウェアがこのファイルと一致するか確認します。
+@id	gc.binary	これは圧縮(バイナリ)Gコードファイルです。PrusaSlicerでバイナリGコードをオフにして再出力してください。
+@id	gc.nth	大容量ファイルのため、{n}層ごとに1層を表示しています。
+@id	ms.title	メイカースペース
+@id	ms.home	ホーム都市:
+@id	ms.not_chosen	未選択
+@id	ms.none	都市なし
+@id	ms.find	自分の都市を探す
+@id	ms.find_text	都市名を入力してください。MakerCraftは2つの公開ディレクトリから登録されているメイカースペースを検索します。
+@id	ms.privacy	検索はインターネット経由で {hosts} に送信されます。送信されるのは入力した都市名と地域のみで、プロジェクト情報は送られません。
+@id	ms.name_hint	都市名 (例: Lyon)
+@id	ms.search	検索
+@id	ms.searching	ディレクトリに問い合わせ中...
+@id	ms.which	どちらを指していますか?
+@id	ms.no_place	"{name}" という都市は見つかりませんでした。別の表記を試してください。
+@id	ms.broke_off	検索が中断されました。もう一度お試しください。
+@id	ms.found	{name}: {n}件見つかりました
+@id	ms.found_none	ディレクトリには該当地域のメイカースペースが登録されていません。大学ラボや図書館、商用工房は載っていないことも多いため現地でも確認してください。
+@id	ms.incomplete	一覧は不完全です。{error}
+@id	ms.unchecked	これらの情報は未検証です。訪問前に施設へ確認してください。
+@id	ms.save	保存してホーム都市に設定
+@id	ms.no_folder	保存先のフォルダがありません。
+@id	ms.credit	データ提供: {names}
+@id	ms.start	ホーム都市が未設定です
+@id	ms.start_text	上の用意済み都市を選ぶか、「自分の都市を探す」から検索してください。設定するまでプランナーは工房への割り当てを行いません。
+@id	ms.missing	都市パック "{name}" が見つかりません。別の都市を選ぶか、再検索してください。
+@id	ms.rests_on	このパックの情報内訳: 現地確認 {on_site}件、公式公開 {published}件、未確認 {unconfirmed}件
+@id	ms.can	利用可能: {list}
+@id	ms.ask	要事前確認 (未確定): {list}
+@id	ms.no_machines	設置されている機材情報は不明です。
+@id	ms.all_facts	出典・日付付きの全{n}件の情報
+@id	ms.sure.on_site	現地確認済み
+@id	ms.sure.published	公開情報
+@id	ms.sure.unconfirmed	未確認
+@id	ms.do.print	3Dプリント
+@id	ms.do.mill	フライス加工
+@id	ms.do.laser	レーザー加工
+@id	ms.do.saw	木工
+@id	ms.do.turn	旋盤加工
+@id	ms.do.solder	電子工作
+@id	ms.key.status	状況
+@id	ms.key.address	住所
+@id	ms.key.website	Webサイト
+@id	ms.key.opening_hours	営業時間
+@id	ms.key.focus	主な設備
+@id	ms.key.what_it_is	種別
+@id	ms.key.access	利用条件
+@id	ms.key.first_visit	初回利用
+@id	ms.key.good_for	向いている作業
+@id	ms.key.listed_in	掲載元
+@id	ms.key.machine_list	機材一覧
+@id	ms.key.printer_3d	3Dプリンタ
+@id	ms.key.laser	レーザー加工機
+@id	ms.key.cnc_milling	CNCフライス
+@id	ms.key.electronics	電子工作
+@id	ms.key.vinyl_cutter	カッティングプロッタ
+@id	ms.key.precision_work	精密加工
+@id	ms.before	訪問前の注意
+@id	ms.before_1	1. 機械の前に立つ前にサイズや深さの誤りを見つけられるよう、自宅でファイルを検証してください。
+@id	ms.before_2	2. レーザー加工機用: mm単位のきれいなDXF/SVG、細線、文字はアウトライン化。PVCは有毒な塩素ガスが出るため絶対に切断しないでください。
+@id	ms.before_3	3. 材料や工具 (フィラメント、きれいな合板やアクリル、エンドミル、USBメモリ) を持参し、安全講習と集塵ルールを守ってください。
+@id	ms.tab_buying	購入ガイド
+@id	status.home_city	ホーム都市: {name}
+@id	tab.makerspaces	工房と購入ガイド
+@id	wb.plan.city_hint	ホーム都市
+@id	wb.plan.no_city	ホーム都市が未選択のため、メイカースペースは考慮されませんでした。工房ページで選択してください。
+@id	wb.plan.ask_first	{place} (要事前確認)
+@id	ms.prepared	この名称にはディレクトリより詳しい用意済みパックがあります:
+@id	ms.key.pricing	料金
+@id	ms.key.briefings	安全講習
+@id	ms.key.laser_materials	レーザー対応素材
+@id	ms.key.laser_pricing	レーザー料金
+@id	ms.key.cnc	CNCマシン
+@id	ms.key.cnc_mill	CNCフライス
+@id	ms.key.cnc_router	CNCルーター
+@id	ms.key.cnc_desktop	小型CNCフライス
+@id	ms.key.wood_shop	木工エリア
+@id	ms.key.wood_rules	木工ルール
+@id	ms.key.wood_lathe	木工旋盤
+@id	ms.key.metal_shop	金工エリア
+@id	ms.key.metal_lathe	金属旋盤
+@id	ms.key.age	対象年齢
+@id	ms.key.not_known	不明
+@id	ms.key.joining	入会方法
+@id	ms.key.machine_rental	機材レンタル
+@id	ms.key.other_machines	その他の機材
+@id	ms.seen.intro	現地へ行きましたか? 今も正しい情報を確認し、変わった点を修正してください。あなたの記録はプランナーでもパックより優先されます。
+@id	ms.seen.day	訪問日:
+@id	ms.seen.true	現在も正しい
+@id	ms.seen.true_tip	{day} に現地で確認し、記載どおりでした。
+@id	ms.seen.correct	修正する
+@id	ms.seen.back	取り消す
+@id	ms.seen.add	現地で見た情報を追加
+@id	ms.seen.about	項目:
+@id	ms.seen.choose	選択
+@id	ms.seen.value	確認した内容
+@id	ms.seen.note	メモ (任意)。都市を共有すると一緒に渡されます。
+@id	ms.seen.save	保存
+@id	ms.seen.cancel	キャンセル
+@id	ms.seen.pack_says	パックの記載: {text} ({day})
+@id	ms.seen.by_you	あなたの記録
+@id	ms.seen.by_others	この都市を共有した人の記録
+@id	ms.share	共有
+@id	ms.share.send	この都市をフォルダに書き出す
+@id	ms.share.open	共有された都市を取り込む
+@id	ms.share.sent	{folder} に書き出しました。メモを含む現地確認情報: {n}件。フォルダごと渡してください。
+@id	ms.share.brings	共有パックの内容: {name}
+@id	ms.share.nothing	このパックから取り込む項目はありません。
+@id	ms.share.trust	他の人から受け取ったデータです。信頼できる場合のみ取り込んでください。
+@id	ms.share.new	新しいメイカースペース: {list}
+@id	ms.share.line	{space}, {key}: {text} ({day} 確認)
+@id	ms.share.here	現在の記載: {text} ({day})
+@id	ms.share.yours	あなた自身の確認、またはより新しい記録があるため現在の内容を維持します:
+@id	ms.share.take	取り込む
+@id	ms.share.done	取り込み完了: {name}
+@id	ms.unreadable	このファイルは読み取れないため内容が欠落しています: {error}
+@id	status.seen_saved	現地確認を保存しました。
+@id	ms.seen.busy	先に {space} について入力中の内容を保存またはキャンセルしてください。
+@id	ms.source	出典: {text}
+@id	ms.share.left	対象外 ({n}件): {list}
+@id	ms.seen.open	未保存: {space} ({city}), {key}: {text}
+@id	ms.seen.discard	破棄

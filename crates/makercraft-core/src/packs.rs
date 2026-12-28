@@ -234,7 +234,7 @@ pub(crate) fn valid_id(id: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
-fn parse_date(text: &str) -> Option<NaiveDate> {
+pub(crate) fn parse_date(text: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(text.trim(), "%Y-%m-%d").ok()
 }
 
@@ -427,6 +427,8 @@ pub struct Pack {
     pub manifest: PackManifest,
     pub origin: PackOrigin,
     source: PackSource,
+    /// Where the user's sightings about this city are; see [`crate::city_seen`].
+    corrections: Option<PathBuf>,
 }
 
 impl Pack {
@@ -437,7 +439,21 @@ impl Pack {
             manifest,
             origin,
             source: PackSource::Embedded(&[]),
+            corrections: None,
         }
+    }
+
+    /// The folder of the user's sightings about a city. Only packs of [`load_layers`] have one.
+    #[must_use]
+    pub fn corrections(&self) -> Option<&Path> {
+        self.corrections.as_deref()
+    }
+
+    /// The same pack with its sightings in `dir`.
+    #[must_use]
+    pub fn with_corrections(mut self, dir: PathBuf) -> Pack {
+        self.corrections = Some(dir);
+        self
     }
 
     /// The folder of a pack that lives on disk.
@@ -627,7 +643,8 @@ pub struct PackScan {
     pub problems: Vec<PackProblem>,
 }
 
-fn load_pack_dir(dir: &Path, origin: PackOrigin) -> Result<Pack, PackError> {
+/// A pack in any folder, whatever the folder is called.
+pub(crate) fn open_pack_dir(dir: &Path) -> Result<Pack, PackError> {
     let manifest_path = dir.join(MANIFEST_NAME);
     let meta = std::fs::metadata(&manifest_path).map_err(|e| PackError::Io(e.to_string()))?;
     if meta.len() > MAX_MANIFEST_BYTES as u64 {
@@ -637,22 +654,27 @@ fn load_pack_dir(dir: &Path, origin: PackOrigin) -> Result<Pack, PackError> {
         });
     }
     let text = std::fs::read_to_string(&manifest_path).map_err(|e| PackError::Io(e.to_string()))?;
-    let manifest = parse_manifest(&text)?;
+    Ok(Pack {
+        manifest: parse_manifest(&text)?,
+        origin: PackOrigin::User,
+        source: PackSource::Dir(dir.to_path_buf()),
+        corrections: None,
+    })
+}
+
+fn load_pack_dir(dir: &Path, origin: PackOrigin) -> Result<Pack, PackError> {
+    let pack = open_pack_dir(dir)?;
     let folder = dir
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
-    if folder != manifest.id {
+    if folder != pack.manifest.id {
         return Err(PackError::Toml(format!(
             "folder is named {folder:?} but the manifest id is {:?}; they must match",
-            manifest.id
+            pack.manifest.id
         )));
     }
-    Ok(Pack {
-        manifest,
-        origin,
-        source: PackSource::Dir(dir.to_path_buf()),
-    })
+    Ok(Pack { origin, ..pack })
 }
 
 fn scan_into(dir: &Path, origin: PackOrigin, depth: usize, scan: &mut PackScan) {
@@ -870,6 +892,7 @@ pub fn builtin_packs() -> Vec<Pack> {
                 manifest,
                 origin: PackOrigin::Builtin,
                 source: PackSource::Embedded(files),
+                corrections: None,
             })
         })
         .collect()
@@ -904,7 +927,13 @@ pub fn load_layers(project_dir: Option<&Path>) -> (PackRegistry, Vec<PackProblem
         problems.extend(scan.problems);
         layers.push(scan.packs);
     }
-    (resolve(layers), problems)
+    let mut registry = resolve(layers);
+    for pack in &mut registry.packs {
+        if pack.manifest.kind == PackKind::City {
+            pack.corrections = crate::city_seen::folder(&pack.manifest.id);
+        }
+    }
+    (registry, problems)
 }
 
 fn pack_json(pack: &Pack, today: NaiveDate) -> serde_json::Value {

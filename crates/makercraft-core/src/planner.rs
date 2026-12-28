@@ -5,9 +5,7 @@
 
 use crate::bench::GearTier;
 use crate::builds::{load_build, Build, Process};
-use crate::packs::{
-    load_layers, parse_fact_file, read_pack_file, Confidence, FactFile, Pack, PackKind,
-};
+use crate::packs::{load_layers, Confidence, FactFile, Pack, PackKind};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -53,16 +51,14 @@ pub struct CapabilityPlan {
     pub unresolved_parts: Vec<String>,
 }
 
-/// Makerspace capabilities and briefing notes from the `spaces/*.toml` of a city pack.
+/// Makerspace capabilities and briefing notes from the `spaces/*.toml` of a city pack, and from
+/// what the user saw there.
 #[must_use]
 pub fn extract_city_spaces(city: &Pack) -> Vec<SpaceCapability> {
-    city.files()
+    crate::city_seen::facts(city)
+        .spaces
         .iter()
-        .filter_map(|rel| {
-            let id = rel.strip_prefix("spaces/")?.strip_suffix(".toml")?;
-            let file = parse_fact_file(&read_pack_file(city, rel).ok()?).ok()?;
-            Some(capabilities(id, &file))
-        })
+        .map(|s| capabilities(&s.id, &s.file))
         .collect()
 }
 
@@ -159,7 +155,36 @@ const DOUBT: &[&str] = &[
     "defekt",
     "entfernt",
     "reparatur",
+    "dismantled",
+    "offline",
+    "disabled",
+    "faulty",
+    "inoperative",
+    "unusable",
+    "retired",
+    "stolen",
+    "abgebaut",
+    "gesperrt",
+    "stillgelegt",
+    "gestohlen",
+    "fehlt",
+    "panne",
 ];
+const DOUBT_PHRASES: &[&str] = &[
+    "out of order",
+    "out of service",
+    "out of use",
+    "is down",
+    "can't",
+    "can\u{2019}t",
+    "in storage",
+    "hors service",
+    "ausser betrieb",
+    "au\u{df}er betrieb",
+    "steht still",
+];
+/// Endings of keys with rules about a machine. They do not say that it is there.
+const RULES: &[&str] = &["_materials", "_pricing", "_rules"];
 
 /// What a "no" can be about besides the machine itself.
 const NOT_MACHINES: &[&str] = &[
@@ -186,7 +211,7 @@ fn statements(key: &str, value: &str) -> Vec<(Says, Vec<Process>)> {
     let value = value.replace(" but ", ";").replace(" aber ", ";");
     let begins_no = |t: &str| words(t).first().is_some_and(|w| NO.contains(w));
     let mut out = Vec::new();
-    let mut doubt = value.contains("out of order") || value.contains("ausser betrieb");
+    let mut doubt = DOUBT_PHRASES.iter().any(|p| value.contains(p));
     for (i, sentence) in value.split(['.', ';']).enumerate() {
         let parts: Vec<&str> = sentence.split([',', ':', '(']).collect();
         let first = parts.first().copied().unwrap_or("");
@@ -275,6 +300,11 @@ pub fn capabilities(space_id: &str, file: &FactFile) -> SpaceCapability {
     let mut sure = BTreeSet::new();
     let mut all = BTreeSet::new();
     let mut gone = BTreeSet::new();
+    // What a person found at the place itself: a yes, a doubt, a no.
+    let (mut seen, mut seen_doubt, mut seen_no) =
+        (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
+    // A no in the fact that is named after the machine.
+    let mut denied = BTreeSet::new();
     let mut briefings = Vec::new();
     let mut address = None;
     let mut shut = false;
@@ -295,6 +325,17 @@ pub fn capabilities(space_id: &str, file: &FactFile) -> SpaceCapability {
             k.contains("briefing") || v.contains("briefing") || v.contains("einschulung");
         let confirmed = fact.confidence != Confidence::Unconfirmed;
         for (says, procs) in statements(&k, &v) {
+            if fact.confidence == Confidence::OnSite && !RULES.iter().any(|r| k.ends_with(r)) {
+                match says {
+                    Says::Yes => seen.extend(procs.iter().copied()),
+                    Says::Unclear => seen_doubt.extend(procs.iter().copied()),
+                    Says::No => {
+                        let own = machines(&k, "");
+                        denied.extend(procs.iter().filter(|p| own.contains(p)).copied());
+                        seen_no.extend(procs.iter().copied());
+                    }
+                }
+            }
             match says {
                 Says::Yes if confirmed => sure.extend(procs.iter().copied()),
                 Says::No => {
@@ -314,6 +355,9 @@ pub fn capabilities(space_id: &str, file: &FactFile) -> SpaceCapability {
 
     // Someone who was there and found no laser outweighs a directory that lists one.
     all.retain(|p| sure.contains(p) || !gone.contains(p));
+    // It also outweighs a page that still has rules for that laser.
+    all.retain(|p| !denied.contains(p) && (seen.contains(p) || !seen_no.contains(p)));
+    sure.retain(|p| !seen_no.contains(p) && !seen_doubt.contains(p));
     SpaceCapability {
         space_id: space_id.to_string(),
         title,

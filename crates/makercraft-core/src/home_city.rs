@@ -4,10 +4,8 @@
 //! Lyon must not be sent to a workshop in Vienna.
 
 use crate::bench::BenchConfig;
-use crate::packs::{
-    fact_summary, load_layers, parse_fact_file, read_pack_file, Fact, FactSummary, Pack, PackKind,
-    PackRegistry,
-};
+use crate::city_seen::{self, Corrected};
+use crate::packs::{load_layers, read_pack_file, Fact, FactSummary, Pack, PackKind, PackRegistry};
 use crate::planner::{capabilities, SpaceCapability};
 use serde::Serialize;
 use std::path::Path;
@@ -79,6 +77,9 @@ pub struct SpaceView {
     #[serde(flatten)]
     pub can: SpaceCapability,
     pub facts: Vec<Fact>,
+    /// Which of the facts were seen on site by the user or came with a shared pack.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub corrected: Vec<Corrected>,
 }
 
 /// A city pack, read.
@@ -94,6 +95,9 @@ pub struct CityView {
     pub spaces: Vec<SpaceView>,
     /// The pack's how-to pages, as Markdown.
     pub howto: Vec<String>,
+    /// Files that could not be read, so what they say is missing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub problems: Vec<String>,
 }
 
 /// Read a city pack for showing it.
@@ -102,15 +106,15 @@ pub fn view(pack: &Pack) -> CityView {
     let files = pack.files();
     let read = |rel: &String| read_pack_file(pack, rel).ok();
     let m = &pack.manifest;
-    let mut spaces: Vec<SpaceView> = files
-        .iter()
-        .filter_map(|rel| {
-            let id = rel.strip_prefix("spaces/")?.strip_suffix(".toml")?;
-            let file = parse_fact_file(&read(rel)?).ok()?;
-            Some(SpaceView {
-                can: capabilities(id, &file),
-                facts: file.fact,
-            })
+    let city = city_seen::facts(pack);
+    let fact_summary = city.summary();
+    let mut spaces: Vec<SpaceView> = city
+        .spaces
+        .into_iter()
+        .map(|s| SpaceView {
+            can: capabilities(&s.id, &s.file),
+            facts: s.file.fact,
+            corrected: s.corrected,
         })
         .collect();
     // Places nobody can go to come last, ones with known machines first.
@@ -122,8 +126,9 @@ pub fn view(pack: &Pack) -> CityView {
         origin: pack.origin.as_str(),
         reviewed: m.reviewed.map(|d| d.to_string()),
         review_state: m.review_state(chrono::Local::now().date_naive()).as_str(),
-        fact_summary: fact_summary(pack),
+        fact_summary,
         spaces,
+        problems: city.problems,
         howto: files
             .iter()
             .filter(|rel| rel.starts_with("howto/") && rel.ends_with(".md"))

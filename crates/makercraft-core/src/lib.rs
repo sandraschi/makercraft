@@ -38,6 +38,8 @@ pub mod catalog_kinds;
 mod city_builtin;
 pub mod city_find;
 pub mod city_save;
+pub mod city_seen;
+pub mod city_share;
 mod command;
 pub mod device_bench;
 mod dispatch;

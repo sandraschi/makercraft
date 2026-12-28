@@ -354,6 +354,18 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             pick,
             confirm,
         } => city_find::find_json(&name, pick, confirm, &makercraft_hal::web::ask),
+        Command::CitySeen {
+            city,
+            sighting,
+            undo,
+            confirm,
+        } => crate::city_seen::seen_json(&city, &sighting, undo, confirm),
+        Command::CityExport {
+            id,
+            out_dir,
+            confirm,
+        } => crate::city_share::export_json(&id, &out_dir, confirm),
+        Command::CityImport { path, confirm } => crate::city_share::import_json(&path, confirm),
         Command::BuildKanban { dir, id } => kanban::kanban_json(&dir, &id),
         Command::LaserMaterialCheck { material } => laser::material_check_json(&material),
         Command::LaserPreflight {

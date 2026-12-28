@@ -16,13 +16,15 @@
 #![recursion_limit = "256"]
 
 use clap::{CommandFactory, Parser, Subcommand};
+use craft_biz::confine::Confinement;
 use craft_biz::mcp::ParamCheck;
-use craft_biz::mcp_setup::{run_setup, ClientKind, ServerEntry, SetupOptions};
+use craft_biz::mcp_setup::{run_setup, ClientKind, ServerEntry, SetupAction, SetupOptions};
 use makercraft_core::{dispatch, Command};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
 mod mcp_app;
+mod mcp_guard;
 mod mcp_host;
 mod tools_ext;
 
@@ -984,7 +986,7 @@ pub fn tools_list() -> Value {
             {"name": "scope_usb", "description": "USB scope via USBTMC *IDN? + best-effort Rigol waveform (Demo when missing; needs WinUSB via Zadig). Args: vid, pid (decimals)", "inputSchema": {"type": "object", "properties": {"vid": {"type": "integer"}, "pid": {"type": "integer"}}}},
             {"name": "logic_usb", "description": "USB logic analyzer via sigrok-cli (DOWN receipt when absent). Args: driver, hz, samples", "inputSchema": {"type": "object", "properties": {"driver": {"type": "string"}, "hz": {"type": "integer"}, "samples": {"type": "integer"}}}},
             {"name": "instrument_sources", "description": "The seven bench instruments folded into MakerCraft", "inputSchema": {"type": "object", "properties": {}}},
-            {"name": "instrument_capture", "description": "Write a labelled DEMO capture file. Does not drive hardware. Args: source, dir", "inputSchema": {"type": "object", "properties": {"source": {"type": "string"}, "dir": {"type": "string"}}, "required": ["source"]}},
+            {"name": "instrument_capture", "description": "Write a labelled DEMO capture file. Does not drive hardware. Preview by default; pass confirm=true to write. Args: source, dir, confirm", "inputSchema": {"type": "object", "properties": {"source": {"type": "string"}, "dir": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["source"]}},
             {"name": "printer_octoprint", "description": "Probe OctoPrint HTTP API (read-only, Demo when unreachable). Args: url, api_key", "inputSchema": {"type": "object", "properties": {"url": {"type": "string"}, "api_key": {"type": "string"}}}},
             {"name": "printer_prusalink", "description": "Probe PrusaLink HTTP API (read-only, Demo when unreachable). Args: url, api_key", "inputSchema": {"type": "object", "properties": {"url": {"type": "string"}, "api_key": {"type": "string"}}}},
             {"name": "printer_marlin", "description": "Probe Marlin over serial M105/M115 (read-only, Demo when missing). Args: port", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}}}},
@@ -995,11 +997,11 @@ pub fn tools_list() -> Value {
             {"name": "project_inspect", "description": "Inspect a multi-discipline hardware project folder (BOM CSV, STL batch audit, DXF/SVG drawings, firmware). Args: dir, profile, material", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["dir"]}},
             {"name": "batch_stl_audit", "description": "Audit all STLs in a folder for manifold watertightness, volume, mass, and bed fit. Args: dir, profile, material", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}, "profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["dir"]}},
             {"name": "dxf_inspect", "description": "Inspect an ASCII DXF 2D drawing for sheet dimensions, hole diameters, and CNC/laser bed fit. Args: path, profile", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "profile": {"type": "string"}}, "required": ["path"]}},
-            {"name": "makerspace_pack", "description": "Build a portable Makerspace USB-Stick Job Pack (STLs, DXFs, BOM, MAKERSPACE_CHECKLIST.md). Args: project_dir, out_dir, printer_profile, cnc_profile, material", "inputSchema": {"type": "object", "properties": {"project_dir": {"type": "string"}, "out_dir": {"type": "string"}, "printer_profile": {"type": "string"}, "cnc_profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["project_dir"]}},
+            {"name": "makerspace_pack", "description": "Build a portable Makerspace USB-Stick Job Pack (STLs, DXFs, BOM, MAKERSPACE_CHECKLIST.md). Preview by default; pass confirm=true to write. Args: project_dir, out_dir, printer_profile, cnc_profile, material, confirm", "inputSchema": {"type": "object", "properties": {"confirm": {"type": "boolean"}, "project_dir": {"type": "string"}, "out_dir": {"type": "string"}, "printer_profile": {"type": "string"}, "cnc_profile": {"type": "string"}, "material": {"type": "string"}}, "required": ["project_dir"]}},
             {"name": "calc_feeds_speeds", "description": "CNC feeds & speeds calculator for plywood/hardwood/mdf/acrylic/aluminum. Args: material, tool_dia_mm, flutes, rpm", "inputSchema": {"type": "object", "properties": {"material": {"type": "string"}, "tool_dia_mm": {"type": "number"}, "flutes": {"type": "integer"}, "rpm": {"type": "number"}}}},
             {"name": "calc_hall_magnet", "description": "Axial magnetic field B(z) in mT for a cylindrical disc magnet + DRV5023AJ Hall switch verdict. Args: diameter_mm, thickness_mm, br_mt, gap_mm", "inputSchema": {"type": "object", "properties": {"diameter_mm": {"type": "number"}, "thickness_mm": {"type": "number"}, "br_mt": {"type": "number"}, "gap_mm": {"type": "number"}}}},
             {"name": "calc_screw_drills", "description": "ISO metric M2-M8 tap/clearance drill table and wood screw pilot holes.", "inputSchema": {"type": "object", "properties": {}}},
-            {"name": "serial_exchange", "description": "Bounded USB-UART serial console exchange (optional send_line + read). Args: port, baud, send_line, read_ms", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "baud": {"type": "integer"}, "send_line": {"type": "string"}, "read_ms": {"type": "integer"}}}},
+            {"name": "serial_exchange", "description": "Bounded USB-UART serial console exchange (optional send_line + read). Reading needs no confirm; a send_line is only sent with confirm=true, since it can move a machine. Args: port, baud, send_line, read_ms, confirm", "inputSchema": {"type": "object", "properties": {"confirm": {"type": "boolean"}, "port": {"type": "string"}, "baud": {"type": "integer"}, "send_line": {"type": "string"}, "read_ms": {"type": "integer"}}}},
             {"name": "mcu_probe", "description": "Probe installed MCU flashers (probe-rs, elf2uf2-rs, picotool, esptool) and mounted RPI-RP2 UF2 bootloader drives.", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "mcu_flash_uf2", "description": "Confirm-gated RP2040/RP2350 UF2 flasher (requires INFO_UF2.TXT on target drive and confirm=true). Args: uf2_path, drive, confirm", "inputSchema": {"type": "object", "properties": {"uf2_path": {"type": "string"}, "drive": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["uf2_path"]}},
             {"name": "printer_upload_gcode", "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, profile (the printer it is checked for, such as mk4s; default Ender-3 class), start_print, confirm", "inputSchema": {"type": "object", "properties": {"firmware": {"type": "string"}, "url": {"type": "string"}, "api_key": {"type": "string"}, "filename": {"type": "string"}, "gcode": {"type": "string"}, "profile": {"type": "string"}, "start_print": {"type": "boolean"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
@@ -1102,6 +1104,9 @@ fn content_text(result: &Value) -> String {
 /// Pure raw tool dispatch returning the underlying JSON value without the MCP content wrapper.
 #[must_use]
 pub(crate) fn call_tool_value(name: &str, args: &Value) -> Value {
+    if let Some(preview) = mcp_guard::needs_confirm(name, args) {
+        return preview;
+    }
     let profile = {
         let p = arg_str(args, "profile");
         if p.is_empty() {
@@ -1160,7 +1165,8 @@ pub(crate) fn call_tool_value(name: &str, args: &Value) -> Value {
             driver: arg_str(args, "driver"),
             hz: arg_u32(args, "hz", 1000),
             samples: arg_usize(args, "samples", 32),
-            cli: arg_str(args, "cli"),
+            // The program to start is chosen by the person (SIGROK_CLI), never by a client.
+            cli: String::new(),
         }),
         "printer_octoprint" | "printer.octoprint" => run(Command::PrinterOctoprint {
             url: arg_str(args, "url"),
@@ -1653,12 +1659,44 @@ fn build_mcp_config(cli: &Cli) -> Result<mcp_host::McpRunConfig, String> {
     })
 }
 
+/// The start options a client is registered with: the same ones `mcp setup` was given, so a
+/// folder lock is not lost on the way.
+fn client_args(cli: &Cli) -> Result<Vec<String>, String> {
+    ParamCheck::parse(&cli.param_check)?;
+    let mut args = vec!["mcp".to_string()];
+    for (on, flag) in [
+        (cli.compact, "--compact"),
+        (cli.all_tools, "--all-tools"),
+        (cli.structured, "--structured"),
+        (cli.require_allow_path, "--require-allow-path"),
+    ] {
+        if on {
+            args.push(flag.to_string());
+        }
+    }
+    if cli.param_check != "off" {
+        args.push("--param-check".to_string());
+        args.push(cli.param_check.clone());
+    }
+    // Checked here, so a wrong folder is noticed now and not when the client starts.
+    let lock = if cli.require_allow_path {
+        Confinement::roots_required(&cli.allow_paths)?
+    } else {
+        Confinement::roots(&cli.allow_paths)?
+    };
+    for root in lock.0.unwrap_or_default() {
+        args.push("--allow-path".to_string());
+        args.push(root.display().to_string());
+    }
+    Ok(args)
+}
+
 fn run_mcp_setup(
     dry_run: bool,
     client: Option<String>,
     force: bool,
     remove: bool,
-    compact: bool,
+    args: Vec<String>,
 ) -> Result<(), String> {
     let filter = match client {
         Some(ref c) => Some(ClientKind::parse(c)?),
@@ -1667,10 +1705,6 @@ fn run_mcp_setup(
     let exe = std::env::current_exe()
         .map(|p| craft_biz::confine::plain(p).display().to_string())
         .unwrap_or_else(|_| "makercraft-mcp".to_string());
-    let mut args = vec!["mcp".to_string()];
-    if compact {
-        args.push("--compact".to_string());
-    }
     let entry = ServerEntry {
         server_name: "makercraft".to_string(),
         command: exe,
@@ -1682,19 +1716,31 @@ fn run_mcp_setup(
         remove,
     };
     let mut report = Vec::new();
+    let mut left = Vec::new();
     for res in run_setup(&entry, filter, &opts) {
         match res {
-            Ok(out) => report.push(json!({
-                "server": entry.server_name,
-                "client": out.client,
-                "config_path": out.config_path,
-                "action": out.action,
-                "detail": out.detail,
-            })),
-            Err(err) => report.push(json!({
-                "server": entry.server_name,
-                "error": err,
-            })),
+            Ok(out) => {
+                if matches!(
+                    out.action,
+                    SetupAction::SkippedCustom | SetupAction::SkippedUnparseable
+                ) {
+                    left.push(out.client.to_string());
+                }
+                report.push(json!({
+                    "server": entry.server_name,
+                    "client": out.client,
+                    "config_path": out.config_path,
+                    "action": out.action,
+                    "detail": out.detail,
+                }));
+            }
+            Err(err) => {
+                left.push(err.clone());
+                report.push(json!({
+                    "server": entry.server_name,
+                    "error": err,
+                }));
+            }
         }
     }
     println!(
@@ -1702,7 +1748,13 @@ fn run_mcp_setup(
         serde_json::to_string_pretty(&json!({ "dry_run": dry_run, "results": report }))
             .unwrap_or_default()
     );
-    Ok(())
+    if left.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "left as they were: {}. An entry with other options (such as another folder lock) is only replaced or removed with --force.",
+        left.join(", ")
+    ))
 }
 
 /// Live calls use sync I/O with timeouts (GUI-paint safe), so this binary
@@ -1748,9 +1800,16 @@ fn run_cli() {
                 force,
                 remove,
             }) => {
-                if let Err(e) =
-                    run_mcp_setup(*dry_run, client.clone(), *force, *remove, cli.compact)
-                {
+                // Removing needs no valid folders: the locked one may be gone by now.
+                let args = if *remove {
+                    Ok(vec!["mcp".to_string()])
+                } else {
+                    client_args(&cli)
+                };
+                let done = args.and_then(|args| {
+                    run_mcp_setup(*dry_run, client.clone(), *force, *remove, args)
+                });
+                if let Err(e) = done {
                     eprintln!("{e}");
                     std::process::exit(1);
                 }
@@ -2694,10 +2753,7 @@ mod tests {
                 json!({"port": "", "hz": 1000, "samples": 8}),
             ),
             ("scope_usb", json!({"vid": 65535, "pid": 65535})),
-            (
-                "logic_usb",
-                json!({"driver": "saleae-logic8", "cli": "DEMO_NO_SUCH_BIN_000"}),
-            ),
+            ("logic_usb", json!({"driver": "saleae-logic8"})),
             ("printer_octoprint", json!({"url": "http://127.0.0.1:9"})),
             ("printer_prusalink", json!({"url": "http://127.0.0.1:9"})),
             ("printer_marlin", json!({"port": "DEMO_DOES_NOT_EXIST_000"})),
@@ -2709,11 +2765,13 @@ mod tests {
         }
         let bad_scope = content_text(&call_tool("scope_idn", &json!({"addr": "127.0.0.1:9"})));
         assert!(bad_scope.contains("\"live\": false"));
-        let down = content_text(&call_tool(
-            "logic_usb",
-            &json!({"driver": "d", "cli": "DEMO_NO_SUCH_BIN_000"}),
-        ));
-        assert!(down.contains("\"engine\": \"down\""));
+        // A program named by the caller is ignored, not started.
+        let own = std::env::current_exe().unwrap_or_default();
+        let named = content_text(&call_tool("logic_usb", &json!({"driver": "d", "cli": own})));
+        assert_eq!(
+            named,
+            content_text(&call_tool("logic_usb", &json!({"driver": "d"})))
+        );
     }
 }
 

@@ -411,6 +411,18 @@ where
     }
 }
 
+/// The folder of the build a command would work on, chosen as `with_build` does. `None` when no
+/// build fits or it is not on disk, so nothing can be written.
+#[must_use]
+pub fn build_folder(dir: &str, id: &str) -> Option<std::path::PathBuf> {
+    let mut folder = None;
+    with_build(dir, id, |pack, _| {
+        folder = pack.root().map(Path::to_path_buf);
+        serde_json::Value::Null
+    });
+    folder
+}
+
 /// `build.show`: one build with its assemblies, totals and problems.
 ///
 /// With an empty `id` the build is chosen if exactly one is loaded; otherwise the ids are

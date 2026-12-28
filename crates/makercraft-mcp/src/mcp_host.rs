@@ -14,7 +14,7 @@
 //! - Synchronous loopback Streamable HTTP (`--http`) via `craft_mcp_connect::http`
 //!   (no Tokio runtime, keeping `reqwest::blocking` handlers safe).
 
-use crate::mcp_app;
+use crate::{mcp_app, mcp_guard};
 use craft_biz::confine::Confinement;
 use craft_biz::mcp::{
     annotate_tool, CompletionRef, ParamCheck, Server, ServerOptions, ToolEffect, ToolHost,
@@ -23,7 +23,7 @@ use craft_biz::mcp::{
 use craft_mcp_connect::http::{resolve_token, spawn_http, HttpConfig};
 use makercraft_core::{dispatch, skills, Command};
 use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// Runtime options for launching MakerCraft's MCP server (stdio or Streamable HTTP).
 #[derive(Debug, Clone, Default)]
@@ -159,48 +159,29 @@ impl MakerCraftHost {
         Self::known_tool_effect(name).unwrap_or(ToolEffect::Edits)
     }
 
-    fn check_path_arg(
-        &self,
-        raw: &str,
-        base: Option<&str>,
-        allow_new_target: bool,
-    ) -> Result<(), String> {
+    /// The call's arguments, checked against the folder lock, with their paths resolved.
+    fn locked(&self, name: &str, args: &Value) -> Result<Value, String> {
         if self.confinement.0.is_none() {
-            return Ok(());
+            return Ok(args.clone());
         }
-        let trimmed = raw.trim();
-        if trimmed.is_empty() || trimmed.starts_with("http://") || trimmed.starts_with("https://") {
-            return Ok(());
-        }
-        let joined = match base {
-            Some(b) if !b.trim().is_empty() && !Path::new(trimmed).is_absolute() => {
-                Path::new(b.trim()).join(trimmed)
-            }
-            _ => PathBuf::from(trimmed),
-        };
-        let candidate = joined.to_string_lossy();
-        let write_mode = allow_new_target && joined.file_name().is_some();
-        self.confinement.check(&candidate, write_mode).map(|_| ())
+        let listed = mcp_guard::listed_name(name);
+        let list = crate::tools_list();
+        let schema = list["tools"]
+            .as_array()
+            .and_then(|tools| tools.iter().find(|t| t["name"] == listed.as_str()))
+            .map(|t| &t["inputSchema"]);
+        mcp_guard::lock(&self.confinement, name, args, schema)
     }
 
-    fn run_tool(&mut self, name: &str, args: &Value) -> Result<Value, String> {
-        self.pre_call_check(name, args)?;
-        let value = crate::call_tool_value(name, args);
-        let is_pure_error = value.as_object().is_some_and(|obj| {
-            obj.len() == 1 && obj.get("error").and_then(Value::as_str).is_some()
-        });
-        if is_pure_error {
-            let msg = value["error"]
-                .as_str()
-                .unwrap_or("makercraft tool error")
-                .to_string();
-            return Err(msg);
-        }
-        if value.get("error").is_none() && !matches!(Self::tool_effect(name), ToolEffect::ReadOnly)
-        {
+    /// Run a tool. The flag says whether the answer is a failure; the answer keeps its details.
+    fn run_tool(&mut self, name: &str, args: &Value) -> Result<(Value, bool), String> {
+        let args = self.locked(name, args)?;
+        let value = crate::call_tool_value(name, &args);
+        let failed = mcp_guard::failed(name, &args, &value);
+        if !failed && !matches!(Self::tool_effect(name), ToolEffect::ReadOnly) {
             self.revision = self.revision.saturating_add(1);
         }
-        Ok(value)
+        Ok((value, failed))
     }
 }
 
@@ -215,7 +196,15 @@ pub fn annotated_tools() -> Vec<Value> {
                 .as_str()
                 .map(MakerCraftHost::tool_effect)
                 .unwrap_or(ToolEffect::Edits);
-            annotate_tool(def, eff)
+            let mut tool = annotate_tool(def, eff);
+            // Read only, but these reach the network or start other programs to ask their version.
+            if matches!(
+                tool["name"].as_str(),
+                Some("catalog_check" | "mcu_probe" | "device_bench_probe" | "onboarding_probe")
+            ) {
+                tool["annotations"]["openWorldHint"] = json!(true);
+            }
+            tool
         })
         .collect()
 }
@@ -239,8 +228,9 @@ impl ToolHost for MakerCraftHost {
              embedded MCU bring-up, and lab instruments). Start with status, project_inspect, \
              build_show, or gcode_lint. Meta-tools find_commands, describe_command, call_command, \
              and batch are callable by name in both full and --compact modes to search, inspect, \
-             and pipeline any of the 92 tools. Hardware motion, flashing, slicing, and file \
-             generators are dry-run by default and require confirm=true. Read bundled guides via \
+             and pipeline any of the 92 tools. Hardware motion, lines sent to a serial \
+             port, flashing, slicing, and file generators are dry-run by default and require \
+             confirm=true. Read bundled guides via \
              skill://makercraft-workflow/SKILL.md or makercraft://skill/{name}, or open the \
              interactive SEP-1865 bench UI with makercraft_dashboard."
                 .into(),
@@ -266,70 +256,7 @@ impl ToolHost for MakerCraftHost {
     }
 
     fn pre_call_check(&self, name: &str, args: &Value) -> Result<(), String> {
-        if self.confinement.0.is_none() {
-            return Ok(());
-        }
-        let dir_arg = args
-            .get("dir")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
-        let project_dir_arg = args
-            .get("project_dir")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
-        let base_dir = dir_arg.or(project_dir_arg);
-
-        if let Some(d) = dir_arg {
-            let allow_new = name == "instrument_capture" && !Path::new(d).exists();
-            self.check_path_arg(d, None, allow_new)?;
-        }
-        if let Some(pd) = project_dir_arg {
-            self.check_path_arg(pd, None, false)?;
-        }
-
-        for key in ["path", "file_path", "uf2_path", "vcd_file"] {
-            if let Some(raw) = args.get(key).and_then(Value::as_str) {
-                self.check_path_arg(raw, None, false)?;
-            }
-        }
-
-        // `pack_read.file` is pack-relative and validated inside makercraft-core.
-        if name != "pack_read" {
-            if let Some(raw) = args.get("file").and_then(Value::as_str) {
-                let cleaned = if matches!(name, "laser_job" | "cam_mill") {
-                    raw.split_once('#').map_or(raw, |(p, _)| p)
-                } else {
-                    raw
-                };
-                self.check_path_arg(cleaned, None, false)?;
-            }
-        }
-
-        for key in ["stl", "script", "firmware_dir", "config"] {
-            if let Some(raw) = args.get(key).and_then(Value::as_str) {
-                self.check_path_arg(raw, base_dir, false)?;
-            }
-        }
-
-        for key in ["out_dir", "out_gcode", "out", "out_rel", "drive"] {
-            if let Some(raw) = args.get(key).and_then(Value::as_str) {
-                self.check_path_arg(raw, base_dir, true)?;
-            }
-        }
-
-        // Tools that fall back to `.` when `dir` is omitted must still respect confinement.
-        if base_dir.is_none()
-            && matches!(
-                name,
-                "instrument_capture" | "job_queue_add" | "job_queue_list" | "job_queue_update"
-            )
-        {
-            self.check_path_arg(".", None, false)?;
-        }
-
-        Ok(())
+        self.locked(name, args).map(|_| ())
     }
 
     fn is_local_only(&self, name: &str) -> bool {
@@ -346,7 +273,15 @@ impl ToolHost for MakerCraftHost {
         if name == mcp_app::TOOL_NAME {
             return Ok(mcp_app::call_dashboard());
         }
-        self.run_tool(name, args)
+        let (value, failed) = self.run_tool(name, args)?;
+        if !failed {
+            return Ok(value);
+        }
+        // A bare message stays one; a failure with details keeps them.
+        Err(match (value["error"].as_str(), value.as_object()) {
+            (Some(message), Some(fields)) if fields.len() == 1 => message.to_string(),
+            _ => value.to_string(),
+        })
     }
 
     fn call_rich(&mut self, name: &str, args: &Value, opts: &ServerOptions) -> ToolOutput {
@@ -359,7 +294,12 @@ impl ToolHost for MakerCraftHost {
             };
         }
         match self.run_tool(name, args) {
-            Ok(v) => ToolOutput::json_value(&v, opts.compact_json, opts.structured_content),
+            Ok((v, failed)) => {
+                let mut out =
+                    ToolOutput::json_value(&v, opts.compact_json, opts.structured_content);
+                out.is_error = failed;
+                out
+            }
             Err(e) => ToolOutput::error_text(e),
         }
     }
@@ -380,7 +320,7 @@ impl ToolHost for MakerCraftHost {
         out.push(json!({
             "uri": "makercraft://status",
             "name": "MakerCraft Bench Status",
-            "description": "Live MakerCraft bench status and capability catalog (JSON).",
+            "description": "MakerCraft bench status and capability catalog (JSON). Not a reading from a machine.",
             "mimeType": "application/json"
         }));
         out

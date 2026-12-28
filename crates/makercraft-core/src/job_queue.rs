@@ -131,6 +131,10 @@ pub fn enqueue_job(
 
 /// List jobs from the SQLite queue, optionally filtered by state.
 pub fn list_jobs(db_path: &Path, state_filter: Option<JobState>) -> Result<Vec<JobRecord>, String> {
+    // Listing only reads: a queue nobody has written to yet is empty and is not created.
+    if !db_path.is_file() {
+        return Ok(Vec::new());
+    }
     let conn = open_db(db_path)?;
     let mut stmt = if state_filter.is_some() {
         conn.prepare(

@@ -95,7 +95,7 @@
     },
     {
       "name": "instrument_capture",
-      "description": "Write a labelled DEMO capture file. Does not drive hardware. Args: source, dir"
+      "description": "Write a labelled DEMO capture file. Does not drive hardware. Preview by default; pass confirm=true to write. Args: source, dir, confirm"
     },
     {
       "name": "printer_octoprint",
@@ -139,7 +139,7 @@
     },
     {
       "name": "makerspace_pack",
-      "description": "Build a portable Makerspace USB-Stick Job Pack (STLs, DXFs, BOM, MAKERSPACE_CHECKLIST.md). Args: project_dir, out_dir, printer_profile, cnc_profile, material"
+      "description": "Build a portable Makerspace USB-Stick Job Pack (STLs, DXFs, BOM, MAKERSPACE_CHECKLIST.md). Preview by default; pass confirm=true to write. Args: project_dir, out_dir, printer_profile, cnc_profile, material, confirm"
     },
     {
       "name": "calc_feeds_speeds",
@@ -155,7 +155,7 @@
     },
     {
       "name": "serial_exchange",
-      "description": "Bounded USB-UART serial console exchange (optional send_line + read). Args: port, baud, send_line, read_ms"
+      "description": "Bounded USB-UART serial console exchange (optional send_line + read). Reading needs no confirm; a send_line is only sent with confirm=true, since it can move a machine. Args: port, baud, send_line, read_ms, confirm"
     },
     {
       "name": "mcu_probe",

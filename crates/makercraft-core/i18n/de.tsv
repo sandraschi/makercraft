@@ -17,7 +17,6 @@
 @id	tab.machines	Maschinen
 @id	tab.gcode	G-Code
 @id	tab.instruments	Messgeräte
-@id	tab.vienna	Wien & Einkauf
 @id	tab.telemetry	Telemetrie
 @id	tab.new_project	Neues Projekt
 @id	ui.sidebar_toggle	Seitenleiste
@@ -510,3 +509,68 @@
 @id	gcx.m862	Der Drucker prüft, ob die Datei für ihn gemacht ist: Modell, Düse oder Firmware.
 @id	gc.binary	Das ist eine gepackte (binäre) G-Code-Datei. Binären G-Code in PrusaSlicer ausschalten und neu exportieren.
 @id	gc.nth	Große Datei: Nur jede {n}. Schicht wird gezeichnet.
+@id	ms.title	Makerspaces
+@id	ms.home	Heimatstadt:
+@id	ms.not_chosen	Noch nicht gewählt
+@id	ms.none	Keine Stadt
+@id	ms.find	Meine Stadt finden
+@id	ms.find_text	Gib eine Stadt ein. MakerCraft fragt zwei öffentliche Verzeichnisse, welche Makerspaces sie dort kennen.
+@id	ms.privacy	Die Suche geht über das Internet an {hosts}. Sie sehen den eingegebenen Namen und das Gebiet, sonst nichts über dich oder dein Projekt.
+@id	ms.name_hint	Stadt, zum Beispiel Lyon
+@id	ms.search	Suchen
+@id	ms.searching	Frage die Verzeichnisse ...
+@id	ms.which	Welche meinst du?
+@id	ms.no_place	Kein Ort namens "{name}" gefunden. Versuche eine andere Schreibweise.
+@id	ms.broke_off	Die Suche ist abgebrochen. Versuche es noch einmal.
+@id	ms.found	{name}: {n} gefunden
+@id	ms.found_none	Die Verzeichnisse kennen dort keinen Makerspace. Universitätslabore, Bibliotheken und gewerbliche Werkstätten fehlen oft, frag also auch vor Ort nach.
+@id	ms.incomplete	Die Liste ist unvollständig. {error}
+@id	ms.unchecked	Niemand hat diese Einträge geprüft. Frag nach, bevor du hingehst.
+@id	ms.save	Speichern und als Heimatstadt verwenden
+@id	ms.no_folder	Es gibt keinen Ordner zum Speichern.
+@id	ms.credit	Daten: {names}
+@id	ms.start	Noch keine Heimatstadt
+@id	ms.start_text	Wähle oben eine vorbereitete Stadt oder suche deine eigene mit "Meine Stadt finden". Bis dahin schickt der Bauplaner kein Teil in einen Makerspace.
+@id	ms.missing	Das Stadtpaket "{name}" gibt es nicht mehr. Wähle eine andere Stadt oder suche sie noch einmal.
+@id	ms.rests_on	Angaben in diesem Paket: {on_site} vor Ort gesehen, {published} von der Quelle veröffentlicht, {unconfirmed} unbestätigt
+@id	ms.can	Kann: {list}
+@id	ms.ask	Vorher fragen, nicht bestätigt: {list}
+@id	ms.no_machines	Über die Maschinen ist nichts bekannt.
+@id	ms.all_facts	Alle {n} Angaben mit Quelle und Datum
+@id	ms.sure.on_site	vor Ort gesehen
+@id	ms.sure.published	veröffentlicht
+@id	ms.sure.unconfirmed	unbestätigt
+@id	ms.do.print	3D-Druck
+@id	ms.do.mill	Fräsen
+@id	ms.do.laser	Laserschneiden
+@id	ms.do.saw	Holzwerkstatt
+@id	ms.do.turn	Drehen
+@id	ms.do.solder	Elektronik
+@id	ms.key.status	Status
+@id	ms.key.address	Adresse
+@id	ms.key.website	Website
+@id	ms.key.opening_hours	Geöffnet
+@id	ms.key.focus	Was es gibt
+@id	ms.key.what_it_is	Was es ist
+@id	ms.key.access	Zugang
+@id	ms.key.first_visit	So fängst du an
+@id	ms.key.good_for	Gut für
+@id	ms.key.listed_in	Eingetragen in
+@id	ms.key.machine_list	Maschinenliste
+@id	ms.key.printer_3d	3D-Drucker
+@id	ms.key.laser	Laser
+@id	ms.key.cnc_milling	CNC-Fräse
+@id	ms.key.electronics	Elektronik
+@id	ms.key.vinyl_cutter	Folienschneider
+@id	ms.key.precision_work	Feinarbeit
+@id	ms.before	Bevor du hingehst
+@id	ms.before_1	1. Prüfe deine Dateien zu Hause, damit Fehler bei Größe und Tiefe auffallen, bevor du an der Maschine stehst.
+@id	ms.before_2	2. Für einen Lasercutter: eine saubere DXF- oder SVG-Datei in Millimetern, dünne Linien, Text in Umrisse umgewandelt. Niemals PVC schneiden, dabei entsteht giftiges Chlorgas.
+@id	ms.before_3	3. Bring dein eigenes Material und Werkzeug mit (Filament, sauberes Sperrholz oder Acryl, Fräser, USB-Stick) und halte dich an Einweisungen und Absaugung.
+@id	ms.tab_buying	Was kaufen
+@id	status.home_city	Heimatstadt: {name}
+@id	tab.makerspaces	Makerspaces & Einkauf
+@id	wb.plan.city_hint	Heimatstadt
+@id	wb.plan.no_city	Es ist keine Heimatstadt gewählt, deshalb wurde kein Makerspace berücksichtigt. Wähle eine auf der Seite Makerspaces.
+@id	wb.plan.ask_first	{place} (vorher fragen)
+@id	ms.prepared	Es gibt ein vorbereitetes Paket dieses Namens, das mehr weiß als die Verzeichnisse:

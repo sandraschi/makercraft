@@ -28,3 +28,24 @@ source = "https://metalab.at/wiki"
 checked = "2026-10-18"
 confidence = "unconfirmed"
 note = "Ask on site or in the space's chat before relying on any machine being there."
+
+[[fact]]
+key = "focus"
+value = "Community hackerspace (founded 2006): electronics lab, soldering/SMD rework, 3D printers, CNC/laser, software & hardware hacking."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "first_visit"
+value = "Drop in during open evenings or weekly meetups and ask for a tour. Monthly membership grants 24/7 keycard access after intro."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "good_for"
+value = "Embedded debugging (Bus Pirate, logic analyzer, scope), Linux/Klipper builds, late-night prototyping."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"

@@ -17,7 +17,6 @@
 @id	tab.machines	‏[senihcaM]‎
 @id	tab.gcode	‏[edoc-G]‎
 @id	tab.instruments	‏[stnemurtsnI]‎
-@id	tab.vienna	‏[gniyuB & anneiV]‎
 @id	tab.telemetry	‏[yrtemeleT]‎
 @id	tab.new_project	‏[tcejorP weN]‎
 @id	ui.sidebar_toggle	‏[rabediS]‎
@@ -510,3 +509,68 @@
 @id	gcx.m862	‏[.erawmrif ro elzzon ,ledom :ti rof tnaem si elif siht taht skcehc retnirp ehT]‎
 @id	gc.binary	‏[.niaga ti tropxe dna recilSasurP ni edoc-G yranib ffo hctiwS .elif edoc-G )yranib( dekcap a si sihT]‎
 @id	gc.nth	‏[.nward si {n} ni reyal eno :elif egraL]‎
+@id	ms.title	‏[secapsrekaM]‎
+@id	ms.home	‏[:ytic emoH]‎
+@id	ms.not_chosen	‏[tey nesohc toN]‎
+@id	ms.none	‏[ytic oN]‎
+@id	ms.find	‏[ytic ym dniF]‎
+@id	ms.find_text	‏[.ereht wonk yeht secapsrekam hcihw seirotcerid cilbup owt sksa tfarCrekaM .ytic a epyT]‎
+@id	ms.privacy	‏[.tcejorp ruoy ro uoy tuoba esle gnihton ,aera eht dna epyt uoy eman eht ees yehT .{hosts} ot tenretni eht revo seog hcraes ehT]‎
+@id	ms.name_hint	‏[noyL elpmaxe rof ,ytiC]‎
+@id	ms.search	‏[hcraeS]‎
+@id	ms.searching	‏[... seirotcerid eht gniksA]‎
+@id	ms.which	‏[?naem uoy od eno hcihW]‎
+@id	ms.no_place	‏[.gnilleps rehtona yrT .dnuof saw "{name}" dellac nwot oN]‎
+@id	ms.broke_off	‏[.niaga yrT .ffo ekorb hcraes ehT]‎
+@id	ms.found	‏[dnuof {n} :{name}]‎
+@id	ms.found_none	‏[.oot yllacol ksa os ,gnissim netfo era spohskrow laicremmoc dna seirarbil ,sbal ytisrevinU .ereht ecapsrekam on wonk seirotcerid ehT]‎
+@id	ms.incomplete	‏[{error} .etelpmocni si tsil ehT]‎
+@id	ms.unchecked	‏[.og uoy erofeb ecalp eht ksA .seirtne eseht dekcehc sah ydoboN]‎
+@id	ms.save	‏[ytic emoh ym sa esu dna evaS]‎
+@id	ms.no_folder	‏[.ni evas ot redlof on si erehT]‎
+@id	ms.credit	‏[{names} :ataD]‎
+@id	ms.start	‏[tey ytic emoh oN]‎
+@id	ms.start_text	‏[.ecapsrekam a ot trap on sdnes rennalp dliub eht neht litnU ."ytic ym dniF" htiw nwo ruoy pu kool ro ,evoba ytic deraperp a esoohC]‎
+@id	ms.missing	‏[.niaga ti rof hcraes ro ,ytic rehtona esoohC .ereht regnol on si "{name}" kcap ytic ehT]‎
+@id	ms.rests_on	‏[demrifnocnu {unconfirmed} ,ecruos eht yb dehsilbup {published} ,etis no nees {on_site} :kcap siht ni stcaF]‎
+@id	ms.can	‏[{list} :od naC]‎
+@id	ms.ask	‏[{list} :demrifnoc ton ,tsrif ksA]‎
+@id	ms.no_machines	‏[.senihcam sti tuoba nwonk si gnihtoN]‎
+@id	ms.all_facts	‏[etad dna ecruos htiw stcaf {n} llA]‎
+@id	ms.sure.on_site	‏[etis no nees]‎
+@id	ms.sure.published	‏[dehsilbup]‎
+@id	ms.sure.unconfirmed	‏[demrifnocnu]‎
+@id	ms.do.print	‏[gnitnirp D3]‎
+@id	ms.do.mill	‏[gnillim]‎
+@id	ms.do.laser	‏[gnittuc resal]‎
+@id	ms.do.saw	‏[pohs doow]‎
+@id	ms.do.turn	‏[gninrut]‎
+@id	ms.do.solder	‏[scinortcele]‎
+@id	ms.key.status	‏[sutatS]‎
+@id	ms.key.address	‏[sserddA]‎
+@id	ms.key.website	‏[etisbeW]‎
+@id	ms.key.opening_hours	‏[nepO]‎
+@id	ms.key.focus	‏[ereht si tahW]‎
+@id	ms.key.what_it_is	‏[si ti tahW]‎
+@id	ms.key.access	‏[sseccA]‎
+@id	ms.key.first_visit	‏[trats ot woH]‎
+@id	ms.key.good_for	‏[rof dooG]‎
+@id	ms.key.listed_in	‏[ni detsiL]‎
+@id	ms.key.machine_list	‏[tsil enihcaM]‎
+@id	ms.key.printer_3d	‏[sretnirp D3]‎
+@id	ms.key.laser	‏[resaL]‎
+@id	ms.key.cnc_milling	‏[llim CNC]‎
+@id	ms.key.electronics	‏[scinortcelE]‎
+@id	ms.key.vinyl_cutter	‏[rettuc lyniV]‎
+@id	ms.key.precision_work	‏[krow eniF]‎
+@id	ms.before	‏[og uoy erofeB]‎
+@id	ms.before_1	‏[.enihcam eht ta era uoy erofeb pu wohs htped dna ezis ni srorre taht os ,emoh ta selif ruoy kcehC .1]‎
+@id	ms.before_2	‏[.sag enirolhc cixot ffo sevig ti ,CVP tuc reveN .seniltuo otni denrut txet ,senil niht ,sertemillim ni GVS ro FXD naelc a :rettuc resal a roF .2]‎
+@id	ms.before_3	‏[.noitcartxe tsud dna sgnifeirb ot peek dna ,)kcits BSU a ,sllim dne ,cilyrca ro doowylp naelc ,tnemalif( sloot dna lairetam nwo ruoy gnirB .3]‎
+@id	ms.tab_buying	‏[yub ot tahW]‎
+@id	status.home_city	‏[{name} :ytic emoH]‎
+@id	tab.makerspaces	‏[gniyuB & secapsrekaM]‎
+@id	wb.plan.city_hint	‏[ytic emoh]‎
+@id	wb.plan.no_city	‏[.egap secapsrekaM eht no eno esoohC .deredisnoc saw ecapsrekam on os ,nesohc si ytic emoh oN]‎
+@id	wb.plan.ask_first	‏[)tsrif ksa( {place}]‎
+@id	ms.prepared	‏[:seirotcerid eht naht erom swonk hcihw ,eman siht fo kcap deraperp a si erehT]‎

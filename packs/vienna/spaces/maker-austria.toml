@@ -21,3 +21,24 @@ value = "Not verified."
 source = "none found"
 checked = "2026-12-13"
 confidence = "unconfirmed"
+
+[[fact]]
+key = "focus"
+value = "800 m2 non-profit open workshop: wood, metal, ceramics/pottery, textiles, 3D printing, laser cutting, and electronics."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "first_visit"
+value = "Register for a workshop orientation and machine-specific safety briefings; day passes and memberships available."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "good_for"
+value = "Mixed-material builds (wood/metal enclosures + electronics), ceramics, collaborative craft."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"

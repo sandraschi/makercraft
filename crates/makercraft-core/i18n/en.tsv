@@ -17,7 +17,6 @@
 @id	tab.machines	Machines
 @id	tab.gcode	G-code
 @id	tab.instruments	Instruments
-@id	tab.vienna	Vienna & Buying
 @id	tab.telemetry	Telemetry
 @id	tab.new_project	New Project
 @id	ui.sidebar_toggle	Sidebar
@@ -510,3 +509,68 @@
 @id	gcx.m862	The printer checks that this file is meant for it: model, nozzle or firmware.
 @id	gc.binary	This is a packed (binary) G-code file. Switch off binary G-code in PrusaSlicer and export it again.
 @id	gc.nth	Large file: one layer in {n} is drawn.
+@id	ms.title	Makerspaces
+@id	ms.home	Home city:
+@id	ms.not_chosen	Not chosen yet
+@id	ms.none	No city
+@id	ms.find	Find my city
+@id	ms.find_text	Type a city. MakerCraft asks two public directories which makerspaces they know there.
+@id	ms.privacy	The search goes over the internet to {hosts}. They see the name you type and the area, nothing else about you or your project.
+@id	ms.name_hint	City, for example Lyon
+@id	ms.search	Search
+@id	ms.searching	Asking the directories ...
+@id	ms.which	Which one do you mean?
+@id	ms.no_place	No town called "{name}" was found. Try another spelling.
+@id	ms.broke_off	The search broke off. Try again.
+@id	ms.found	{name}: {n} found
+@id	ms.found_none	The directories know no makerspace there. University labs, libraries and commercial workshops are often missing, so ask locally too.
+@id	ms.incomplete	The list is incomplete. {error}
+@id	ms.unchecked	Nobody has checked these entries. Ask the place before you go.
+@id	ms.save	Save and use as my home city
+@id	ms.no_folder	There is no folder to save in.
+@id	ms.credit	Data: {names}
+@id	ms.start	No home city yet
+@id	ms.start_text	Choose a prepared city above, or look up your own with "Find my city". Until then the build planner sends no part to a makerspace.
+@id	ms.missing	The city pack "{name}" is no longer there. Choose another city, or search for it again.
+@id	ms.rests_on	Facts in this pack: {on_site} seen on site, {published} published by the source, {unconfirmed} unconfirmed
+@id	ms.can	Can do: {list}
+@id	ms.ask	Ask first, not confirmed: {list}
+@id	ms.no_machines	Nothing is known about its machines.
+@id	ms.all_facts	All {n} facts with source and date
+@id	ms.sure.on_site	seen on site
+@id	ms.sure.published	published
+@id	ms.sure.unconfirmed	unconfirmed
+@id	ms.do.print	3D printing
+@id	ms.do.mill	milling
+@id	ms.do.laser	laser cutting
+@id	ms.do.saw	wood shop
+@id	ms.do.turn	turning
+@id	ms.do.solder	electronics
+@id	ms.key.status	Status
+@id	ms.key.address	Address
+@id	ms.key.website	Website
+@id	ms.key.opening_hours	Open
+@id	ms.key.focus	What is there
+@id	ms.key.what_it_is	What it is
+@id	ms.key.access	Access
+@id	ms.key.first_visit	How to start
+@id	ms.key.good_for	Good for
+@id	ms.key.listed_in	Listed in
+@id	ms.key.machine_list	Machine list
+@id	ms.key.printer_3d	3D printers
+@id	ms.key.laser	Laser
+@id	ms.key.cnc_milling	CNC mill
+@id	ms.key.electronics	Electronics
+@id	ms.key.vinyl_cutter	Vinyl cutter
+@id	ms.key.precision_work	Fine work
+@id	ms.before	Before you go
+@id	ms.before_1	1. Check your files at home, so that errors in size and depth show up before you are at the machine.
+@id	ms.before_2	2. For a laser cutter: a clean DXF or SVG in millimetres, thin lines, text turned into outlines. Never cut PVC, it gives off toxic chlorine gas.
+@id	ms.before_3	3. Bring your own material and tools (filament, clean plywood or acrylic, end mills, a USB stick), and keep to briefings and dust extraction.
+@id	ms.tab_buying	What to buy
+@id	status.home_city	Home city: {name}
+@id	tab.makerspaces	Makerspaces & Buying
+@id	wb.plan.city_hint	home city
+@id	wb.plan.no_city	No home city is chosen, so no makerspace was considered. Choose one on the Makerspaces page.
+@id	wb.plan.ask_first	{place} (ask first)
+@id	ms.prepared	There is a prepared pack of this name, which knows more than the directories:

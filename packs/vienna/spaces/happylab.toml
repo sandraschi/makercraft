@@ -58,3 +58,24 @@ value = "The wood workshop needs the 'ASU Holz' safety briefing first."
 source = "MakerCraft docs/ORGANCRAFT.md (2026-12-03); origin not recorded"
 checked = "2026-12-03"
 confidence = "unconfirmed"
+
+[[fact]]
+key = "focus"
+value = "900+ m2 structured Fab Lab in the 2nd district (Stuwerviertel): industrial laser cutters, FDM/SLA 3D printers, CNC routers, wood & metal workshops, vinyl/textile."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "first_visit"
+value = "Book an online Einschulung (safety briefing) per machine class (Laser, CNC, Wood, 3D Print), then reserve machine slots via the member portal."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"
+
+[[fact]]
+key = "good_for"
+value = "Laser-cutting acrylic/birch plywood, repeatable CNC jobs, beginners wanting formal machine training."
+source = "MakerCraft app page Vienna & Buying (2026-11-18); origin not recorded"
+checked = "2026-11-18"
+confidence = "unconfirmed"

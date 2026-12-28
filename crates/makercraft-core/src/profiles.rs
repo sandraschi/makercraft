@@ -18,6 +18,10 @@ pub struct MachineProfile {
     pub bed_x_mm: f64,
     pub bed_y_mm: f64,
     pub max_z_mm: f64,
+    /// How far the tool can go in front of the bed (Y below zero), in mm. Some printers clean the
+    /// nozzle there.
+    #[serde(default)]
+    pub front_mm: f64,
     pub max_feedrate_mm_min: f64,
     /// Rapids at or above this Z are assumed crash-free.
     pub safe_z_mm: f64,
@@ -35,6 +39,7 @@ impl MachineProfile {
             bed_x_mm: 220.0,
             bed_y_mm: 220.0,
             max_z_mm: 250.0,
+            front_mm: 0.0,
             max_feedrate_mm_min: 6000.0,
             safe_z_mm: 10.0,
             max_cut_depth_mm: 0.0,
@@ -49,7 +54,10 @@ impl MachineProfile {
             bed_x_mm: 250.0,
             bed_y_mm: 210.0,
             max_z_mm: 220.0,
-            max_feedrate_mm_min: 12000.0,
+            // Prusa's own MK4S start code cleans the nozzle at Y-4 (profile in PrusaSlicer 2.9.8).
+            front_mm: 4.0,
+            // M203 X300 Y300 (mm per second) in the same profile.
+            max_feedrate_mm_min: 18000.0,
             safe_z_mm: 10.0,
             max_cut_depth_mm: 0.0,
             max_nozzle_temp_c: 290.0,
@@ -63,6 +71,7 @@ impl MachineProfile {
             bed_x_mm: 256.0,
             bed_y_mm: 256.0,
             max_z_mm: 256.0,
+            front_mm: 0.0,
             max_feedrate_mm_min: 18000.0,
             safe_z_mm: 10.0,
             max_cut_depth_mm: 0.0,
@@ -77,6 +86,7 @@ impl MachineProfile {
             bed_x_mm: 350.0,
             bed_y_mm: 350.0,
             max_z_mm: 330.0,
+            front_mm: 0.0,
             max_feedrate_mm_min: 18000.0,
             safe_z_mm: 10.0,
             max_cut_depth_mm: 0.0,
@@ -91,6 +101,7 @@ impl MachineProfile {
             bed_x_mm: 300.0,
             bed_y_mm: 180.0,
             max_z_mm: 45.0,
+            front_mm: 0.0,
             max_feedrate_mm_min: 2000.0,
             safe_z_mm: 5.0,
             max_cut_depth_mm: 12.0,
@@ -105,7 +116,9 @@ impl MachineProfile {
             bed_x_mm: 360.0,
             bed_y_mm: 360.0,
             max_z_mm: 360.0,
-            max_feedrate_mm_min: 18000.0,
+            // Y-8 and 400 mm per second in Prusa's own XL profile (PrusaSlicer 2.9.8).
+            front_mm: 8.0,
+            max_feedrate_mm_min: 24000.0,
             safe_z_mm: 10.0,
             max_cut_depth_mm: 0.0,
             max_nozzle_temp_c: 290.0,
@@ -119,6 +132,7 @@ impl MachineProfile {
             bed_x_mm: 1300.0,
             bed_y_mm: 2500.0,
             max_z_mm: 150.0,
+            front_mm: 0.0,
             max_feedrate_mm_min: 6000.0,
             safe_z_mm: 15.0,
             max_cut_depth_mm: 25.0,
@@ -133,6 +147,7 @@ impl MachineProfile {
             bed_x_mm: 1600.0,
             bed_y_mm: 1000.0,
             max_z_mm: 50.0,
+            front_mm: 0.0,
             max_feedrate_mm_min: 12000.0,
             safe_z_mm: 0.0,
             max_cut_depth_mm: 0.0,

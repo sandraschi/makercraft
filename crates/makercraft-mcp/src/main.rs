@@ -303,6 +303,9 @@ enum Commands {
         filename: String,
         #[arg(long, default_value = "")]
         path: String,
+        /// The printer the file is checked for, such as mk4s; without it the Ender-3 class
+        #[arg(long, default_value = "")]
+        profile: String,
         #[arg(long, default_value_t = false)]
         start_print: bool,
         #[arg(long, default_value_t = false)]
@@ -924,7 +927,7 @@ pub fn tools_list() -> Value {
             {"name": "serial_exchange", "description": "Bounded USB-UART serial console exchange (optional send_line + read). Args: port, baud, send_line, read_ms", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "baud": {"type": "integer"}, "send_line": {"type": "string"}, "read_ms": {"type": "integer"}}}},
             {"name": "mcu_probe", "description": "Probe installed MCU flashers (probe-rs, elf2uf2-rs, picotool, esptool) and mounted RPI-RP2 UF2 bootloader drives.", "inputSchema": {"type": "object", "properties": {}}},
             {"name": "mcu_flash_uf2", "description": "Confirm-gated RP2040/RP2350 UF2 flasher (requires INFO_UF2.TXT on target drive and confirm=true). Args: uf2_path, drive, confirm", "inputSchema": {"type": "object", "properties": {"uf2_path": {"type": "string"}, "drive": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["uf2_path"]}},
-            {"name": "printer_upload_gcode", "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, start_print, confirm", "inputSchema": {"type": "object", "properties": {"firmware": {"type": "string"}, "url": {"type": "string"}, "api_key": {"type": "string"}, "filename": {"type": "string"}, "gcode": {"type": "string"}, "start_print": {"type": "boolean"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
+            {"name": "printer_upload_gcode", "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, profile (the printer it is checked for, such as mk4s; default Ender-3 class), start_print, confirm", "inputSchema": {"type": "object", "properties": {"firmware": {"type": "string"}, "url": {"type": "string"}, "api_key": {"type": "string"}, "filename": {"type": "string"}, "gcode": {"type": "string"}, "profile": {"type": "string"}, "start_print": {"type": "boolean"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
             {"name": "grbl_stream_gcode", "description": "Safety-linted, confirm-gated line-by-line GRBL G-code streamer (aborts on error:/ALARM:). Args: port, gcode, confirm", "inputSchema": {"type": "object", "properties": {"port": {"type": "string"}, "gcode": {"type": "string"}, "confirm": {"type": "boolean"}}, "required": ["gcode"]}},
             {"name": "makercraft_skill_read", "description": "List bundled MakerCraft skills or read a specific skill by name. Args: name (optional)", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
             {"name": "packs_list", "description": "List the data packs in effect (city, machine, material, build, recipe, skill, howto, cookbook, reference, workflow, skin): built in, then the user's pack folder, then dir if given. Shows review state, overridden packs, packs that failed to load and unmet requirements. Args: dir (optional)", "inputSchema": {"type": "object", "properties": {"dir": {"type": "string"}}}},
@@ -1186,6 +1189,7 @@ pub(crate) fn call_tool_value(name: &str, args: &Value) -> Value {
             api_key: arg_str(args, "api_key"),
             filename: arg_str(args, "filename"),
             gcode: arg_str(args, "gcode"),
+            profile: arg_str(args, "profile"),
             start_print: arg_bool(args, "start_print", false),
             confirm: arg_bool(args, "confirm", false),
         }),
@@ -1875,6 +1879,7 @@ fn run_cli() {
             api_key,
             filename,
             path,
+            profile,
             start_print,
             confirm,
         } => {
@@ -1884,6 +1889,7 @@ fn run_cli() {
                 api_key,
                 filename,
                 gcode: read_gcode(&path),
+                profile,
                 start_print,
                 confirm,
             }));

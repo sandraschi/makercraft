@@ -15,8 +15,11 @@ pub(crate) struct Parsed {
     pub notes: Vec<String>,
     /// Lines whose movement cannot be checked.
     pub refusals: Vec<String>,
-    /// Lines that move from the home position, which only printers have at zero.
-    pub from_home: Vec<String>,
+    /// Lines that are only right for printers: a move from the home position, which printers have at
+    /// zero, and the texts and bare letters their firmware reads.
+    pub printer_only: Vec<String>,
+    /// Lines that go wrong on printers only.
+    pub printer_faults: Vec<String>,
     pub seen_units: bool,
     pub inches: bool,
 }
@@ -49,9 +52,46 @@ pub(crate) fn without_comments(gcode: &str) -> String {
         .join("\n")
 }
 
+/// What printer firmware reads beside letter and number words. None of it says where to move.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Extra {
+    None,
+    /// A letter without a number is a switch, as in `M84 E`, or names an axis, as in `G28 X`.
+    Bare,
+    /// The same, and a value can be a text in quotes, as in `M862.3 P "MK4S"`.
+    Quoted,
+    /// The rest of the line after this letter is a text: `M486 A` names an object, `M115 U` a
+    /// firmware version.
+    Text(char),
+}
+
+fn extra_of(words: &[(char, f64)]) -> Extra {
+    match words.first() {
+        Some(('G', v)) if [28.0, 29.0].contains(v) => Extra::Bare,
+        Some(('M', v)) if [17.0, 18.0, 84.0, 569.0, 591.0, 593.0].contains(v) => Extra::Bare,
+        Some(('M', v)) if v.trunc() == 862.0 => Extra::Quoted,
+        Some(('M', 486.0)) => Extra::Text('A'),
+        Some(('M', 115.0)) => Extra::Text('U'),
+        _ => Extra::None,
+    }
+}
+
 /// Splits a line into letter and number words. Spaces between and inside words are optional.
+/// A bare letter counts as zero, which is how `G28 X` and `G28 X0` mean the same.
 pub(crate) fn line_words(raw: &str, line_no: usize) -> Result<Vec<(char, f64)>, MakerError> {
+    read_words(raw, line_no).map(|(words, _)| words)
+}
+
+/// `M486 A` names an object, and that name may hold brackets, as in `cube.stl (Instance 1)`.
+pub(crate) fn names_object(raw: &str) -> bool {
+    let start = raw.split('(').next().unwrap_or(raw);
+    read_words(start, 0).is_ok_and(|(words, extra)| extra && words.first() == Some(&('M', 486.0)))
+}
+
+/// The words of a line, and whether it holds something that only printers read.
+fn read_words(raw: &str, line_no: usize) -> Result<(Vec<(char, f64)>, bool), MakerError> {
     let line = strip_comments(raw);
+    let mut extra_seen = false;
     let mut rest = line.trim_start();
     let mut words = Vec::new();
     while let Some(letter) = rest.chars().next() {
@@ -62,6 +102,30 @@ pub(crate) fn line_words(raw: &str, line_no: usize) -> Result<Vec<(char, f64)>, 
             )));
         }
         let tail = rest[1..].trim_start();
+        let extra = extra_of(&words);
+        if extra == Extra::Text(letter) {
+            extra_seen = true;
+            break;
+        }
+        if let Some((_, after)) = tail
+            .strip_prefix('"')
+            .filter(|_| extra == Extra::Quoted)
+            .and_then(|text| text.split_once('"'))
+        {
+            extra_seen = true;
+            rest = after.trim_start();
+            continue;
+        }
+        let bare = tail.is_empty() || tail.starts_with(|c: char| c.is_ascii_alphabetic());
+        if bare && matches!(extra, Extra::Bare | Extra::Quoted) {
+            extra_seen = true;
+            // `G29 G` is an option of G29 and not the command G0.
+            if !matches!(letter, 'G' | 'M') {
+                words.push((letter, 0.0));
+            }
+            rest = tail;
+            continue;
+        }
         let end = tail
             .char_indices()
             .find(|(i, c)| !(c.is_ascii_digit() || *c == '.' || (*i == 0 && "+-".contains(*c))))
@@ -72,7 +136,7 @@ pub(crate) fn line_words(raw: &str, line_no: usize) -> Result<Vec<(char, f64)>, 
         words.push((letter, value));
         rest = tail[end..].trim_start();
     }
-    Ok(words)
+    Ok((words, extra_seen))
 }
 
 /// The numbers of all `letter` words, in tenths, so that G38.2 is 382 and G1 is 10.
@@ -182,7 +246,14 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
     let mut segments: Vec<ToolpathSegment> = Vec::new();
     let mut notes = Vec::new();
     let mut refusals = Vec::new();
-    let mut from_home = Vec::new();
+    let mut printer_only = Vec::new();
+    let mut printer_faults = Vec::new();
+    // Axes whose place is not known here: where the last job ended, or after homing, probing,
+    // parking and changing tools. Printers often home over the bed centre. Start code lifts the
+    // nozzle before anything else, so the height counts as known at first.
+    let mut lost = [true, true, false];
+    // Probing ends just above the bed, so only going down from there is a risk.
+    let mut near_bed = false;
     // Axes that went home and have had no absolute position since.
     let mut at_home = [false; 3];
     let mut seen_units = false;
@@ -202,11 +273,26 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
                 "line {line_no}: a line break that only some controllers read as one"
             ));
         }
-        let words = line_words(raw, line_no)?;
+        let (words, extra) = read_words(raw, line_no)?;
+        if extra {
+            printer_only.push(format!(
+                "line {line_no}: a text or a letter without a number, which only printers read"
+            ));
+        }
         let param = |p: char| words.iter().find(|(k, _)| *k == p).map(|(_, v)| *v);
         let g_codes = codes(&words, 'G');
         let m_codes = codes(&words, 'M');
         let has_axes = words.iter().any(|(k, _)| matches!(k, 'X'..='Z'));
+        let numbered = matches!(words.first(), Some(('N', _)));
+        if words
+            .iter()
+            .skip(1 + usize::from(numbered))
+            .any(|(k, _)| matches!(k, 'G' | 'M'))
+        {
+            printer_faults.push(format!(
+                "line {line_no}: printers read only the first command on a line"
+            ));
+        }
 
         // Modes take effect before the move on the same line, wherever they stand.
         let mut moves: Vec<i64> = Vec::new();
@@ -312,11 +398,55 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
             refusals.push(format!("line {line_no}: more than one move on a line"));
         }
         for axis in ['X', 'Y', 'Z', 'I', 'J', 'R'] {
-            if !axes_taken && words.iter().filter(|(k, _)| *k == axis).count() > 1 {
+            if (!axes_taken || !moves.is_empty())
+                && words.iter().filter(|(k, _)| *k == axis).count() > 1
+            {
                 refusals.push(format!("line {line_no}: {axis} is given twice"));
             }
         }
         let follows = !homing && !axes_taken || !moves.is_empty();
+        let from_nowhere = lost[0] || lost[1];
+        if follows && has_axes {
+            for (i, p) in ['X', 'Y', 'Z'].into_iter().enumerate() {
+                let Some(v) = param(p) else { continue };
+                if modes.absolute {
+                    lost[i] = false;
+                    near_bed &= p != 'Z';
+                } else if lost[i] && v != 0.0 || near_bed && p == 'Z' && v < 0.0 {
+                    printer_faults.push(format!(
+                        "line {line_no}: a relative {p} move after homing or probing, from a place that is not known here"
+                    ));
+                }
+            }
+        }
+        if follows && has_axes && moves.is_empty() {
+            printer_faults.push(format!(
+                "line {line_no}: a move without G0 or G1, which many printers skip"
+            ));
+        }
+        if g_codes.contains(&920)
+            && ['X', 'Y', 'Z']
+                .into_iter()
+                .enumerate()
+                .any(|(i, p)| param(p).is_some() && (lost[i] || near_bed && p == 'Z'))
+        {
+            printer_faults.push(format!(
+                "line {line_no}: G92 names a place that is not known here, so it may move the origin"
+            ));
+        }
+        // Homing, parking, probing, levelling, going back to a saved place, changing the filament.
+        let wanders = g_codes
+            .iter()
+            .any(|g| matches!(g, 270 | 280..=309 | 340 | 420 | 610 | 800))
+            || m_codes.contains(&6000);
+        let tool = words.get(usize::from(numbered));
+        near_bed |= g_codes.iter().any(|g| (290..=309).contains(g));
+        if wanders || matches!(tool, Some(('T', _))) {
+            lost[0] = true;
+            lost[1] = true;
+            // With O the printer homes only when it has to, so even the height is open.
+            lost[2] |= param('O').is_some();
+        }
         let mut unknown = false;
         for (i, p) in ['X', 'Y', 'Z'].into_iter().enumerate() {
             if let Some(v) = param(p).filter(|_| homing || follows) {
@@ -324,7 +454,7 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
             }
         }
         if unknown {
-            from_home.push(format!(
+            printer_only.push(format!(
                 "line {line_no}: a relative move from the home position, which is not known here"
             ));
         }
@@ -376,8 +506,13 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
         };
         let to = (axis('X', pos.0), axis('Y', pos.1), axis('Z', pos.2));
         let mut points = vec![to];
+        if arc && from_nowhere {
+            printer_faults.push(format!(
+                "line {line_no}: an arc after homing or probing, from a place that is not known here"
+            ));
+        }
         if arc && (at_home[0] || at_home[1]) {
-            from_home.push(format!(
+            printer_only.push(format!(
                 "line {line_no}: an arc from the home position, which is not known here"
             ));
         }
@@ -434,7 +569,8 @@ pub(crate) fn parse(gcode: &str) -> Result<Parsed, MakerError> {
         },
         notes,
         refusals,
-        from_home,
+        printer_only,
+        printer_faults,
         seen_units,
         inches: modes.unit > 1.0,
     })

@@ -319,6 +319,7 @@ fn test_tier11_safety_gates_block_unsafe_gcode_even_when_confirmed() {
         api_key: String::new(),
         filename: "bad.gcode".to_string(),
         gcode: "G21\nG90\nG1 Z-2.0 F600\nM2".to_string(),
+        profile: String::new(),
         start_print: false,
         confirm: true,
     });

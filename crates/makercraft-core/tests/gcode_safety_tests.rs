@@ -265,12 +265,18 @@ fn a_mill_does_not_know_where_home_is() {
     assert!(!refused(
         "G28 G91 Z0\nG28 G91 X0 Y0\nG90\nG0 X20 Y20\nG91\nG1 X5"
     ));
-    // Printers have their zero at home.
-    let printer = MakerEngine::lint_gcode_with_profile(
-        "G21\nG28\nG91\nG1 Z5 F600\nG1 X20\n",
-        &MachineProfile::default_printer(),
-    );
-    assert!(printer.is_ok_and(|r| r.passes_safety));
+    // Printers have their zero height at home, but many of them home over the middle of the bed.
+    let printer = |line: &str| {
+        MakerEngine::lint_gcode_with_profile(
+            &format!("G21\nG28\nG91\nG1 Z5 F600\n{line}\n"),
+            &MachineProfile::default_printer(),
+        )
+        .is_ok_and(|r| r.passes_safety)
+    };
+    assert!(printer("G1 Z5"));
+    assert!(!printer("G1 X20"));
+    assert!(!printer("G90\nG2 X10 Y0 I5 J0"));
+    assert!(printer("G90\nG1 X5 Y5\nG91\nG1 X20"));
 }
 
 #[test]

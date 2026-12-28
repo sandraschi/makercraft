@@ -499,11 +499,27 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             api_key,
             filename,
             gcode,
+            profile,
             start_print,
             confirm,
         } => {
+            let name = if profile.trim().is_empty() {
+                "printer"
+            } else {
+                profile.as_str()
+            };
+            let printer = match crate::profiles::find_profile(name) {
+                Ok(p) if p.kind == crate::ProfileKind::Printer => p,
+                Ok(p) => {
+                    return serde_json::json!({
+                        "uploaded": false,
+                        "error": format!("{} is not a printer", p.name),
+                    })
+                }
+                Err(e) => return serde_json::json!({"uploaded": false, "error": e.to_string()}),
+            };
             // Safety gate: never upload unsafe printer G-code even if confirm=true.
-            match MakerEngine::lint_gcode_with_profile(&gcode, &MachineProfile::default_printer()) {
+            match MakerEngine::lint_gcode_with_profile(&gcode, &printer) {
                 Ok(rep) if !rep.passes_safety => serde_json::json!({
                     "uploaded": false,
                     "blocked_by_safety_lint": true,

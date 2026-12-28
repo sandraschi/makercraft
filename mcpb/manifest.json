@@ -167,7 +167,7 @@
     },
     {
       "name": "printer_upload_gcode",
-      "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, start_print, confirm"
+      "description": "Safety-linted, confirm-gated G-code upload to Moonraker, OctoPrint, or PrusaLink. Args: firmware, url, api_key, filename, gcode, profile (the printer it is checked for, such as mk4s; default Ender-3 class), start_print, confirm"
     },
     {
       "name": "grbl_stream_gcode",

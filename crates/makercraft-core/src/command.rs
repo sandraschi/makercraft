@@ -181,6 +181,8 @@ pub enum Command {
         api_key: String,
         filename: String,
         gcode: String,
+        /// The printer the file is checked for; empty means the Ender-3 class.
+        profile: String,
         start_print: bool,
         confirm: bool,
     },

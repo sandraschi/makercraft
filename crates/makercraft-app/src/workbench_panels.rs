@@ -126,6 +126,8 @@ impl BuildWorkbenchState {
     }
 
     pub fn ui_kanban(&mut self, ui: &mut egui::Ui, dir: &str, profile: &str) {
+        let pal = crate::skin_bridge::palette(ui.ctx());
+        let ink = crate::skin_bridge::ink(ui.ctx());
         ui.horizontal_wrapped(|ui| {
             ui.heading(wb_text("kanban.title"));
             if ui.button(wb_text("kanban.refresh")).clicked() {
@@ -133,8 +135,8 @@ impl BuildWorkbenchState {
             }
             pill_badge(
                 ui,
-                egui::Color32::from_rgb(35, 78, 130),
-                egui::Color32::WHITE,
+                pal.accent_a,
+                crate::skin_bridge::on_color(pal.accent_a),
                 &wb_text("kanban.rule"),
             );
         });
@@ -145,16 +147,16 @@ impl BuildWorkbenchState {
             return;
         };
         if let Some(err) = board["error"].as_str() {
-            ui.colored_label(egui::Color32::from_rgb(220, 140, 70), err);
+            ui.colored_label(ink.warn, err);
             return;
         }
 
         // Column keys are the board's JSON keys and the catalog rows `wb.kanban.<key>`.
         let cols = [
-            ("backlog", egui::Color32::from_rgb(120, 132, 150)),
-            ("in_progress", egui::Color32::from_rgb(56, 139, 253)),
-            ("blocked_or_stale", egui::Color32::from_rgb(220, 82, 82)),
-            ("done", egui::Color32::from_rgb(52, 178, 98)),
+            ("backlog", pal.text_secondary),
+            ("in_progress", pal.accent_a),
+            ("blocked_or_stale", ink.danger),
+            ("done", ink.ok),
         ];
 
         ui.columns(4, |columns| {
@@ -166,7 +168,7 @@ impl BuildWorkbenchState {
                     pill_badge(
                         ui,
                         *accent,
-                        egui::Color32::WHITE,
+                        crate::skin_bridge::on_color(*accent),
                         &format!("{}", cards.len()),
                     );
                 });
@@ -242,25 +244,24 @@ impl BuildWorkbenchState {
                 self.book_json = Some(res);
             }
         });
+        let pal = crate::skin_bridge::palette(ui.ctx());
+        let ink = crate::skin_bridge::ink(ui.ctx());
         if let Some(msg) = &self.status_msg {
-            ui.colored_label(egui::Color32::from_rgb(72, 206, 114), msg);
+            ui.colored_label(ink.ok, msg);
         }
         ui.add_space(6.0);
 
         if let Some(plan) = self.plan_json.clone() {
             if let Some(err) = plan["error"].as_str() {
-                ui.colored_label(egui::Color32::from_rgb(220, 140, 70), err);
+                ui.colored_label(ink.warn, err);
             } else {
                 if plan["city_note"].is_string() {
-                    ui.colored_label(
-                        crate::skin_bridge::ink(ui.ctx()).warn,
-                        wb_text("plan.no_city"),
-                    );
+                    ui.colored_label(ink.warn, wb_text("plan.no_city"));
                     ui.add_space(6.0);
                 }
                 if let Some(briefings) = plan["briefings_to_book"].as_array() {
                     if !briefings.is_empty() {
-                        styled_card(ui, egui::Color32::from_rgb(230, 170, 48), |ui| {
+                        styled_card(ui, pal.accent_warn, |ui| {
                             ui.strong(wb_text("plan.briefings"));
                             for b in briefings {
                                 if let Some(s) = b.as_str() {
@@ -307,7 +308,7 @@ impl BuildWorkbenchState {
         ui.add_space(8.0);
         if let Some(book) = self.book_json.clone() {
             if let Some(md) = book["markdown"].as_str() {
-                styled_card(ui, egui::Color32::from_rgb(76, 130, 210), |ui| {
+                styled_card(ui, pal.accent_a, |ui| {
                     ui.strong(wb_text("plan.book_preview"));
                     egui::ScrollArea::vertical()
                         .id_salt("build_book_preview_scroll")
@@ -360,7 +361,9 @@ impl LaserWorkbenchState {
         ui.small(wb_text("laser.intro"));
         ui.add_space(6.0);
 
-        styled_card(ui, egui::Color32::from_rgb(90, 120, 170), |ui| {
+        let pal = crate::skin_bridge::palette(ui.ctx());
+        let ink = crate::skin_bridge::ink(ui.ctx());
+        styled_card(ui, pal.accent_a, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(wb_text("laser.material"));
                 ui.add(egui::TextEdit::singleline(&mut self.material_query).desired_width(190.0));
@@ -383,12 +386,12 @@ impl LaserWorkbenchState {
                 ui.add_space(6.0);
                 let safety = rep["safety"].as_str().unwrap_or("unknown");
                 let (bg, badge) = match safety {
-                    "allowed" => (egui::Color32::from_rgb(30, 130, 65), "laser.allowed"),
-                    "forbidden" => (egui::Color32::from_rgb(190, 32, 32), "laser.forbidden"),
-                    _ => (egui::Color32::from_rgb(185, 118, 16), "laser.unverified"),
+                    "allowed" => (ink.ok, "laser.allowed"),
+                    "forbidden" => (ink.danger, "laser.forbidden"),
+                    _ => (ink.warn, "laser.unverified"),
                 };
                 ui.horizontal_wrapped(|ui| {
-                    pill_badge(ui, bg, egui::Color32::WHITE, &wb_text(badge));
+                    pill_badge(ui, bg, crate::skin_bridge::on_color(bg), &wb_text(badge));
                     ui.strong(rep["canonical_name"].as_str().unwrap_or(""));
                     if let Some(k) = rep["typical_kerf_mm"].as_f64() {
                         ui.small(wb_fmt("laser.kerf", &[("kerf", &format!("{k:.2}"))]));
@@ -400,7 +403,7 @@ impl LaserWorkbenchState {
         });
 
         ui.add_space(8.0);
-        styled_card(ui, egui::Color32::from_rgb(90, 120, 170), |ui| {
+        styled_card(ui, pal.accent_a, |ui| {
             ui.strong(wb_text("laser.preflight_title"));
             ui.horizontal_wrapped(|ui| {
                 ui.label(wb_text("laser.file"));
@@ -428,25 +431,22 @@ impl LaserWorkbenchState {
             if let Some(pre) = &self.preflight_report {
                 ui.add_space(6.0);
                 if let Some(err) = pre["error"].as_str() {
-                    ui.colored_label(egui::Color32::from_rgb(220, 75, 75), err);
+                    ui.colored_label(ink.danger, err);
                 } else {
                     let ok = pre["ok"].as_bool().unwrap_or(false);
                     let (bg, lbl) = if ok {
-                        (egui::Color32::from_rgb(30, 130, 65), "laser.pass")
+                        (ink.ok, "laser.pass")
                     } else {
-                        (egui::Color32::from_rgb(190, 32, 32), "laser.blocked")
+                        (ink.danger, "laser.blocked")
                     };
                     ui.horizontal_wrapped(|ui| {
-                        pill_badge(ui, bg, egui::Color32::WHITE, &wb_text(lbl));
+                        pill_badge(ui, bg, crate::skin_bridge::on_color(bg), &wb_text(lbl));
                         ui.small(pre["machine"].as_str().unwrap_or(""));
                     });
                     if let Some(errs) = pre["errors"].as_array() {
                         for e in errs {
                             if let Some(s) = e.as_str() {
-                                ui.colored_label(
-                                    egui::Color32::from_rgb(230, 80, 80),
-                                    format!("• {s}"),
-                                );
+                                ui.colored_label(ink.danger, format!("• {s}"));
                             }
                         }
                     }
@@ -482,7 +482,9 @@ pub struct StudioHomePanelsState {
 impl StudioHomePanelsState {
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         ui.add_space(8.0);
-        styled_card(ui, egui::Color32::from_rgb(64, 128, 210), |ui| {
+        let pal = crate::skin_bridge::palette(ui.ctx());
+        let ink = crate::skin_bridge::ink(ui.ctx());
+        styled_card(ui, pal.accent_a, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.strong(wb_text("studio.title"));
                 if ui.small_button(wb_text("studio.probe")).clicked() {
@@ -501,11 +503,8 @@ impl StudioHomePanelsState {
                             let name = t["name"].as_str().unwrap_or("?");
                             let avail = t["available"].as_bool().unwrap_or(false);
                             let hint = t["install_hint"].as_str().unwrap_or("");
-                            let (bg, fg) = if avail {
-                                (egui::Color32::from_rgb(28, 124, 64), egui::Color32::WHITE)
-                            } else {
-                                (egui::Color32::from_rgb(76, 84, 98), egui::Color32::WHITE)
-                            };
+                            let bg = if avail { ink.ok } else { pal.text_secondary };
+                            let fg = crate::skin_bridge::on_color(bg);
                             let resp = ui.scope(|ui| pill_badge(ui, bg, fg, name)).response;
                             if !hint.is_empty() {
                                 resp.on_hover_text(hint);
@@ -570,8 +569,8 @@ impl StudioHomePanelsState {
                                 if confirm {
                                     pill_badge(
                                         ui,
-                                        egui::Color32::from_rgb(190, 108, 18),
-                                        egui::Color32::WHITE,
+                                        ink.warn,
+                                        crate::skin_bridge::on_color(ink.warn),
                                         &wb_text("studio.confirm_gate"),
                                     );
                                 }

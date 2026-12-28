@@ -56,13 +56,6 @@ struct Args {
 }
 
 // Precision Lab / Industrial Slate palette.
-const INK_BG: egui::Color32 = egui::Color32::from_rgb(11, 16, 27);
-const GOLD: egui::Color32 = egui::Color32::from_rgb(255, 205, 105);
-const MIST: egui::Color32 = egui::Color32::from_rgb(186, 206, 232);
-const TEAL: egui::Color32 = egui::Color32::from_rgb(110, 240, 205);
-const ROSE: egui::Color32 = egui::Color32::from_rgb(255, 125, 125);
-const LINE_BRIGHT: egui::Color32 = egui::Color32::from_rgb(48, 72, 112);
-const OK_GREEN: egui::Color32 = egui::Color32::from_rgb(120, 255, 170);
 
 #[derive(PartialEq, Eq, Clone, Copy)]
 enum BenchTab {
@@ -698,7 +691,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     eframe::run_native(
         "MakerCraft",
         native_options,
-        Box::new(|_cc| Ok(Box::new(app))),
+        Box::new(|cc| {
+            craft_biz_ui::theme::install_fonts(&cc.egui_ctx);
+            Ok(Box::new(app))
+        }),
     )?;
     Ok(())
 }

@@ -127,8 +127,8 @@ impl WelcomeState {
                             );
                             pill_badge(
                                 ui,
-                                Color32::from_rgb(28, 118, 66),
-                                Color32::WHITE,
+                                p.accent_ok,
+                                crate::skin_bridge::on_color(p.accent_ok),
                                 &format!("{} MCP Tools", makercraft_core::MCP_TOOL_COUNT),
                             );
                         });
@@ -216,28 +216,29 @@ impl WelcomeState {
                     ui.horizontal_wrapped(|ui| {
                         pill_badge(
                             ui,
-                            Color32::from_rgb(28, 118, 66),
-                            Color32::WHITE,
+                            p.accent_ok,
+                            crate::skin_bridge::on_color(p.accent_ok),
                             &format!("Host Tools: {ready}/{total} ready"),
                         );
                         pill_badge(
                             ui,
-                            Color32::from_rgb(36, 98, 168),
-                            Color32::WHITE,
+                            p.accent_a,
+                            crate::skin_bridge::on_color(p.accent_a),
                             &format!(
                                 "{} {}",
                                 makercraft_core::i18n::tr("ms.home"),
                                 cities.home_title(home_city)
                             ),
                         );
+                        let llm_bg = if llm_ok {
+                            p.accent_ok
+                        } else {
+                            p.text_secondary
+                        };
                         pill_badge(
                             ui,
-                            if llm_ok {
-                                Color32::from_rgb(28, 118, 66)
-                            } else {
-                                Color32::from_rgb(86, 96, 112)
-                            },
-                            Color32::WHITE,
+                            llm_bg,
+                            crate::skin_bridge::on_color(llm_bg),
                             &llm_badge,
                         );
                     });
@@ -393,8 +394,9 @@ fn tallest_desc(ui: &egui::Ui, column_width: f32, texts: &[&str]) -> f32 {
 /// Vector MakerCraft emblem (gantry square + nozzle crosshair + arc).
 fn draw_emblem(ui: &mut egui::Ui, size: Vec2, accent: Color32, ok: Color32, warn: Color32) {
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+    let bg = crate::skin_bridge::palette(ui.ctx()).chassis;
     let p = ui.painter();
-    p.rect_filled(rect, 10.0, Color32::from_rgb(20, 28, 44));
+    p.rect_filled(rect, 10.0, bg);
     p.rect_stroke(
         rect,
         10.0,

@@ -81,11 +81,13 @@ impl GatesPanelState {
             }
         });
 
+        let pal = crate::skin_bridge::palette(ui.ctx());
+        let ink = crate::skin_bridge::ink(ui.ctx());
         if let Some(msg) = &self.last_run_msg {
-            ui.colored_label(egui::Color32::from_rgb(90, 200, 120), msg);
+            ui.colored_label(ink.ok, msg);
         }
         if let Some(err) = &self.error {
-            ui.colored_label(egui::Color32::from_rgb(220, 140, 70), err);
+            ui.colored_label(ink.warn, err);
         }
 
         let Some(rep) = self.report.clone() else {
@@ -99,7 +101,7 @@ impl GatesPanelState {
 
         let mut pending_run: Option<(String, String)> = None;
 
-        styled_card(ui, egui::Color32::from_rgb(76, 128, 200), |ui| {
+        styled_card(ui, pal.accent_a, |ui| {
             egui::Grid::new("project_gates_grid")
                 .striped(true)
                 .min_col_width(78.0)
@@ -122,11 +124,11 @@ impl GatesPanelState {
                             });
                             if let Some(g) = entry {
                                 let state = g["state"].as_str().unwrap_or("unrun");
-                                let (bg, badge) = state_badge(state);
+                                let (bg, badge) = state_badge(ui.ctx(), state);
                                 let tooltip = build_gate_tooltip(g);
                                 ui.horizontal(|ui| {
                                     ui.scope(|ui| {
-                                        pill_badge(ui, bg, egui::Color32::WHITE, badge);
+                                        pill_badge(ui, bg, crate::skin_bridge::on_color(bg), badge);
                                     })
                                     .response
                                     .on_hover_text(&tooltip);
@@ -188,13 +190,15 @@ fn is_runnable(gate: &str) -> bool {
     )
 }
 
-fn state_badge(state: &str) -> (egui::Color32, &'static str) {
+fn state_badge(ctx: &egui::Context, state: &str) -> (egui::Color32, &'static str) {
+    let pal = crate::skin_bridge::palette(ctx);
+    let ink = crate::skin_bridge::ink(ctx);
     match state {
-        "pass" => (egui::Color32::from_rgb(28, 126, 66), "PASS"),
-        "stale" => (egui::Color32::from_rgb(184, 118, 18), "STALE"),
-        "fail" => (egui::Color32::from_rgb(186, 36, 36), "FAIL"),
-        "inconclusive" => (egui::Color32::from_rgb(36, 108, 168), "INCONC"),
-        _ => (egui::Color32::from_rgb(88, 96, 110), "UNRUN"),
+        "pass" => (ink.ok, "PASS"),
+        "stale" => (ink.warn, "STALE"),
+        "fail" => (ink.danger, "FAIL"),
+        "inconclusive" => (pal.accent_a, "INCONC"),
+        _ => (pal.text_secondary, "UNRUN"),
     }
 }
 

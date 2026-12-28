@@ -23,10 +23,6 @@ fn mill_fmt(id: &str, args: &[(&str, &str)]) -> String {
     makercraft_core::i18n::fmt(&mill_text(id), args)
 }
 
-const ACCENT: egui::Color32 = egui::Color32::from_rgb(90, 120, 170);
-const GOOD: egui::Color32 = egui::Color32::from_rgb(30, 130, 65);
-const BAD: egui::Color32 = egui::Color32::from_rgb(190, 32, 32);
-
 /// Machines the page offers: name for [`pick_profile`].
 const MACHINES: [&str; 2] = ["happylab_cnc", "cnc"];
 
@@ -129,19 +125,20 @@ impl MillPage {
         }
         self.refresh_library();
         let mut open = None;
+        let accent = crate::skin_bridge::palette(ui.ctx()).accent_a;
         egui::ScrollArea::vertical()
             .id_salt("mill_page_scroll")
             .show(ui, |ui| {
                 ui.heading(mill_text("title"));
                 ui.small(mill_text("intro"));
                 ui.add_space(6.0);
-                styled_card(ui, ACCENT, |ui| self.job_card(ui));
+                styled_card(ui, accent, |ui| self.job_card(ui));
                 ui.add_space(8.0);
-                styled_card(ui, ACCENT, |ui| self.cut_card(ui));
+                styled_card(ui, accent, |ui| self.cut_card(ui));
                 ui.add_space(8.0);
-                styled_card(ui, ACCENT, |ui| self.feeds_card(ui));
+                styled_card(ui, accent, |ui| self.feeds_card(ui));
                 ui.add_space(8.0);
-                styled_card(ui, ACCENT, |ui| open = self.program_card(ui));
+                styled_card(ui, accent, |ui| open = self.program_card(ui));
             });
         open
     }
@@ -375,11 +372,11 @@ fn show_report(ui: &mut egui::Ui, r: &Value) {
     };
     ui.horizontal_wrapped(|ui| {
         let (bg, id) = if r["ok"].as_bool().unwrap_or(false) {
-            (GOOD, "lint_ok")
+            (ink.ok, "lint_ok")
         } else {
-            (BAD, "lint_bad")
+            (ink.danger, "lint_bad")
         };
-        pill_badge(ui, bg, egui::Color32::WHITE, &mill_text(id));
+        pill_badge(ui, bg, crate::skin_bridge::on_color(bg), &mill_text(id));
         ui.label(mill_fmt(
             "summary",
             &[

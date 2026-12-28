@@ -1,11 +1,11 @@
 //! Telemetry page (`BenchTab::Telemetry`): live/demo readings of the active hardware.
 //! Reached from the navigation sidebar; it used to be a fixed left panel.
 
-use crate::{GOLD, INK_BG, TEAL};
 use eframe::egui;
 use makercraft_core::MakerEngine;
 
 pub fn telemetry_page_ui(ui: &mut egui::Ui, estop: bool) {
+    let pal = crate::skin_bridge::palette(ui.ctx());
     egui::ScrollArea::vertical()
         .id_salt("telemetry_page_scroll")
         .show(ui, |ui| {
@@ -54,7 +54,7 @@ pub fn telemetry_page_ui(ui: &mut egui::Ui, estop: bool) {
                         210.0,
                         printer.extruder_or_spindle_temp as f32,
                     ],
-                    TEAL,
+                    pal.accent_ok,
                 );
             });
 
@@ -86,7 +86,7 @@ pub fn telemetry_page_ui(ui: &mut egui::Ui, estop: bool) {
                         10020.0,
                         cnc.extruder_or_spindle_temp as f32,
                     ],
-                    GOLD,
+                    pal.accent_warn,
                 );
             });
 
@@ -113,8 +113,9 @@ pub fn telemetry_page_ui(ui: &mut egui::Ui, estop: bool) {
 
 fn draw_mini_sparkline(ui: &mut egui::Ui, samples: &[f32], color: egui::Color32) {
     let (rect, _) = ui.allocate_exact_size(egui::vec2(250.0, 22.0), egui::Sense::hover());
+    let bg = crate::skin_bridge::palette(ui.ctx()).canvas;
     let p = ui.painter_at(rect);
-    p.rect_filled(rect, 3.0, INK_BG);
+    p.rect_filled(rect, 3.0, bg);
     if samples.len() < 2 {
         return;
     }

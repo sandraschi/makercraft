@@ -26,7 +26,8 @@ impl LimitsPanelState {
         ui.add_space(8.0);
         ui.strong(tr("limits.title"));
         ui.small(tr("limits.hint"));
-        styled_card(ui, egui::Color32::from_rgb(76, 128, 200), |ui| {
+        let pal = crate::skin_bridge::palette(ui.ctx());
+        styled_card(ui, pal.accent_a, |ui| {
             egui::Grid::new("project_limits_grid")
                 .striped(true)
                 .show(ui, |ui| {
@@ -50,11 +51,12 @@ impl LimitsPanelState {
                             &[("value", &target.to_string()), ("unit", unit)],
                         ));
                         let state = row["state"].as_str().unwrap_or("unmeasured");
+                        let bg = state_colour(ui.ctx(), state);
                         ui.scope(|ui| {
                             pill_badge(
                                 ui,
-                                state_colour(state),
-                                egui::Color32::WHITE,
+                                bg,
+                                crate::skin_bridge::on_color(bg),
                                 &tr(&format!("limits.state.{state}")),
                             );
                         })
@@ -147,12 +149,14 @@ fn read_inputs(inputs: &BTreeMap<String, String>) -> Result<Measured, String> {
     })
 }
 
-fn state_colour(state: &str) -> egui::Color32 {
+fn state_colour(ctx: &egui::Context, state: &str) -> egui::Color32 {
+    let pal = crate::skin_bridge::palette(ctx);
+    let ink = crate::skin_bridge::ink(ctx);
     match state {
-        "pass" => egui::Color32::from_rgb(28, 126, 66),
-        "fail" => egui::Color32::from_rgb(186, 36, 36),
-        "stale" | "at_risk" => egui::Color32::from_rgb(158, 96, 10),
-        _ => egui::Color32::from_rgb(88, 96, 110),
+        "pass" => ink.ok,
+        "fail" => ink.danger,
+        "stale" | "at_risk" => ink.warn,
+        _ => pal.text_secondary,
     }
 }
 

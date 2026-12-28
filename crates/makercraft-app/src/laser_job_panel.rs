@@ -22,11 +22,6 @@ fn lj_fmt(id: &str, args: &[(&str, &str)]) -> String {
     makercraft_core::i18n::fmt(&lj_text(id), args)
 }
 
-const ACCENT: egui::Color32 = egui::Color32::from_rgb(90, 120, 170);
-const GOOD: egui::Color32 = egui::Color32::from_rgb(30, 130, 65);
-const BAD: egui::Color32 = egui::Color32::from_rgb(190, 32, 32);
-const WARN: egui::Color32 = egui::Color32::from_rgb(185, 118, 16);
-
 pub struct LaserJobPanel {
     /// Folder for the kerf journal and for the coupon and box files.
     pub work_dir: String,
@@ -80,14 +75,15 @@ fn num(ui: &mut egui::Ui, label: &str, value: &mut f64, range: std::ops::RangeIn
 
 /// Show `{"ok": false, "errors": [...]}` or `{"error": ...}` answers; true when there was one.
 fn show_errors(ui: &mut egui::Ui, answer: &Value) -> bool {
+    let danger = crate::skin_bridge::ink(ui.ctx()).danger;
     let mut any = false;
     if let Some(e) = answer["error"].as_str() {
-        ui.colored_label(BAD, e);
+        ui.colored_label(danger, e);
         any = true;
     }
     for e in answer["errors"].as_array().into_iter().flatten() {
         if let Some(text) = e.as_str() {
-            ui.colored_label(BAD, text);
+            ui.colored_label(danger, text);
             any = true;
         }
     }
@@ -136,8 +132,9 @@ impl LaserJobPanel {
     /// Draw the three cards. `file` is shared with the preflight card and is set to a box
     /// this panel writes.
     pub fn ui(&mut self, ui: &mut egui::Ui, file: &mut String, material: &str, thickness_mm: f64) {
+        let accent = crate::skin_bridge::palette(ui.ctx()).accent_a;
         ui.add_space(8.0);
-        styled_card(ui, ACCENT, |ui| {
+        styled_card(ui, accent, |ui| {
             ui.strong(lj_text("folder_title"));
             ui.horizontal_wrapped(|ui| {
                 ui.label(lj_text("folder"));
@@ -154,15 +151,15 @@ impl LaserJobPanel {
         let has_dir = !self.work_dir.trim().is_empty();
 
         ui.add_space(8.0);
-        styled_card(ui, ACCENT, |ui| {
+        styled_card(ui, accent, |ui| {
             self.kerf_card(ui, material, thickness_mm, has_dir)
         });
         ui.add_space(8.0);
-        styled_card(ui, ACCENT, |ui| {
+        styled_card(ui, accent, |ui| {
             self.box_card(ui, file, thickness_mm, has_dir)
         });
         ui.add_space(8.0);
-        styled_card(ui, ACCENT, |ui| {
+        styled_card(ui, accent, |ui| {
             self.job_card(ui, file, material, thickness_mm)
         });
     }
@@ -339,19 +336,20 @@ impl LaserJobPanel {
 }
 
 fn show_job(ui: &mut egui::Ui, job: &Value) {
+    let ink = crate::skin_bridge::ink(ui.ctx());
     ui.add_space(6.0);
     if let Some(e) = job["error"].as_str() {
-        ui.colored_label(BAD, e);
+        ui.colored_label(ink.danger, e);
         return;
     }
     let ok = job["ok"].as_bool().unwrap_or(false);
     ui.horizontal_wrapped(|ui| {
         let (bg, id) = if ok {
-            (GOOD, "ready")
+            (ink.ok, "ready")
         } else {
-            (BAD, "not_ready")
+            (ink.danger, "not_ready")
         };
-        pill_badge(ui, bg, egui::Color32::WHITE, &lj_text(id));
+        pill_badge(ui, bg, crate::skin_bridge::on_color(bg), &lj_text(id));
         ui.small(lj_fmt(
             "size",
             &[
@@ -370,9 +368,9 @@ fn show_job(ui: &mut egui::Ui, job: &Value) {
     for finding in job["findings"].as_array().into_iter().flatten() {
         let text = finding["text"].as_str().unwrap_or("");
         match finding["level"].as_str().unwrap_or("") {
-            "error" => ui.colored_label(BAD, format!("• {text}")),
-            "warning" => ui.colored_label(WARN, format!("• {text}")),
-            "repaired" => ui.colored_label(GOOD, format!("• {text}")),
+            "error" => ui.colored_label(ink.danger, format!("• {text}")),
+            "warning" => ui.colored_label(ink.warn, format!("• {text}")),
+            "repaired" => ui.colored_label(ink.ok, format!("• {text}")),
             _ => ui.small(format!("• {text}")),
         };
     }
@@ -413,7 +411,7 @@ fn show_job(ui: &mut egui::Ui, job: &Value) {
         }
     }
     if job["convention"]["confirmed"].as_bool() == Some(false) {
-        ui.colored_label(WARN, lj_text("unconfirmed"));
+        ui.colored_label(ink.warn, lj_text("unconfirmed"));
     }
     if let Some(card) = job["job_card_markdown"].as_str() {
         ui.add_space(4.0);

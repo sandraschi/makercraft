@@ -45,22 +45,23 @@ pub fn ink(ctx: &egui::Context) -> Ink {
         return own;
     }
     let p = palette(ctx);
-    if p.is_light {
-        Ink {
-            heading: Color32::from_rgb(16, 86, 184),
-            muted: p.text_secondary,
-            ok: Color32::from_rgb(14, 116, 52),
-            warn: Color32::from_rgb(146, 84, 0),
-            danger: Color32::from_rgb(186, 28, 28),
-        }
+    let danger = ctx.global_style().visuals.error_fg_color;
+    Ink {
+        heading: p.accent_a,
+        muted: p.text_secondary,
+        ok: p.accent_ok,
+        warn: p.accent_warn,
+        danger,
+    }
+}
+
+/// High-contrast foreground (white or near-black) for text painted on `bg`.
+pub fn on_color(bg: Color32) -> Color32 {
+    let lum = 0.2126 * f32::from(bg.r()) + 0.7152 * f32::from(bg.g()) + 0.0722 * f32::from(bg.b());
+    if lum > 148.0 {
+        Color32::from_gray(18)
     } else {
-        Ink {
-            heading: p.accent_a,
-            muted: p.text_secondary,
-            ok: p.accent_ok,
-            warn: Color32::from_rgb(255, 205, 105),
-            danger: Color32::from_rgb(255, 125, 125),
-        }
+        Color32::WHITE
     }
 }
 

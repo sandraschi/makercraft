@@ -219,46 +219,52 @@ impl DashboardState {
                 ui.add_space(6.0);
 
                 // 1. Readiness KPI strip
+                let pal = crate::skin_bridge::palette(ui.ctx());
+                let ink = crate::skin_bridge::ink(ui.ctx());
                 ui.horizontal_wrapped(|ui| {
-                    ui.group(|ui| {
+                    craft_biz_ui::skins::skin_card(ui, &pal, |ui| {
                         ui.strong("Active Profile");
                         ui.label(profile_name);
                     });
-                    ui.group(|ui| {
+                    craft_biz_ui::skins::skin_card(ui, &pal, |ui| {
                         ui.strong("Safety Interlock");
-                        if estop {
-                            ui.colored_label(
-                                egui::Color32::from_rgb(255, 120, 120),
-                                "ESTOP LATCHED",
-                            );
-                        } else {
-                            ui.colored_label(
-                                egui::Color32::from_rgb(120, 255, 170),
-                                "READY",
-                            );
-                        }
+                        ui.horizontal(|ui| {
+                            if estop {
+                                craft_biz_ui::skins::status_led(ui, ink.danger);
+                                ui.colored_label(ink.danger, "ESTOP LATCHED");
+                            } else {
+                                craft_biz_ui::skins::status_led(ui, ink.ok);
+                                ui.colored_label(ink.ok, "READY");
+                            }
+                        });
                     });
-                    ui.group(|ui| {
+                    craft_biz_ui::skins::skin_card(ui, &pal, |ui| {
                         ui.strong("G-code Lint");
                         match lint {
                             Some(r) if r.passes_safety => {
-                                ui.colored_label(
-                                    egui::Color32::from_rgb(120, 255, 170),
-                                    format!(
-                                        "PASS ({} segs, ~{:.1} min)",
-                                        r.segment_count, r.estimated_minutes
-                                    ),
-                                );
+                                ui.horizontal(|ui| {
+                                    craft_biz_ui::skins::status_led(ui, ink.ok);
+                                    ui.colored_label(
+                                        ink.ok,
+                                        format!(
+                                            "PASS ({} segs, ~{:.1} min)",
+                                            r.segment_count, r.estimated_minutes
+                                        ),
+                                    );
+                                });
                             }
                             Some(r) => {
-                                ui.colored_label(
-                                    egui::Color32::from_rgb(255, 120, 120),
-                                    format!(
-                                        "FAIL ({} errs, {} warns)",
-                                        r.errors.len(),
-                                        r.warnings.len()
-                                    ),
-                                );
+                                ui.horizontal(|ui| {
+                                    craft_biz_ui::skins::status_led(ui, ink.danger);
+                                    ui.colored_label(
+                                        ink.danger,
+                                        format!(
+                                            "FAIL ({} errs, {} warns)",
+                                            r.errors.len(),
+                                            r.warnings.len()
+                                        ),
+                                    );
+                                });
                             }
                             None => {
                                 ui.label("Not run yet (F5)");

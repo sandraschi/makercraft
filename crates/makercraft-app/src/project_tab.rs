@@ -262,7 +262,7 @@ impl ProjectTabState {
 
                 if let Some(err) = &self.error {
                     ui.add_space(4.0);
-                    ui.colored_label(egui::Color32::from_rgb(220, 70, 70), err);
+                    ui.colored_label(crate::skin_bridge::ink(ui.ctx()).danger, err);
                 }
 
                 let Some(rep) = self.report.clone() else {

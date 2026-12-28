@@ -215,7 +215,7 @@ impl EmbeddedTabState {
                     });
                     if estop {
                         ui.colored_label(
-                            egui::Color32::from_rgb(235, 90, 90),
+                            crate::skin_bridge::ink(ui.ctx()).danger,
                             "ESTOP ACTIVE: Live job delivery is locked.",
                         );
                     }

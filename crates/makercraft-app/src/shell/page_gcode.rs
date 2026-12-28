@@ -89,14 +89,14 @@ impl GcodePage {
 }
 
 fn kind_color(ui: &egui::Ui, kind: WordKind) -> egui::Color32 {
-    let dark = ui.visuals().dark_mode;
-    let pick = |on_dark, on_light| if dark { on_dark } else { on_light };
+    let p = skin_bridge::palette(ui.ctx());
+    let ink = skin_bridge::ink(ui.ctx());
     match kind {
-        WordKind::Rapid => pick(GOLD, egui::Color32::from_rgb(140, 80, 0)),
-        WordKind::Move => pick(TEAL, egui::Color32::from_rgb(0, 105, 82)),
-        WordKind::Switch => pick(ROSE, egui::Color32::from_rgb(175, 25, 40)),
-        WordKind::Value => pick(MIST, egui::Color32::from_rgb(35, 70, 130)),
-        WordKind::Other => skin_bridge::ink(ui.ctx()).muted,
+        WordKind::Rapid => ink.warn,
+        WordKind::Move => ink.ok,
+        WordKind::Switch => ink.danger,
+        WordKind::Value => p.accent_a,
+        WordKind::Other => ink.muted,
     }
 }
 

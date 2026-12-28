@@ -111,12 +111,14 @@ impl MakerCraftApp {
             if response.dragged() {
                 self.preview_pan += response.drag_delta();
             }
+            let pal = skin_bridge::palette(ui.ctx());
+            let ink = skin_bridge::ink(ui.ctx());
             let painter = ui.painter();
-            painter.rect_filled(rect, 6.0, INK_BG);
+            painter.rect_filled(rect, 6.0, pal.canvas);
             painter.rect_stroke(
                 rect,
                 6.0,
-                egui::Stroke::new(1.5, LINE_BRIGHT),
+                egui::Stroke::new(1.5, pal.card_border),
                 egui::StrokeKind::Inside,
             );
             match &drawn.path {
@@ -138,7 +140,7 @@ impl MakerCraftApp {
                     let p = self.profile();
                     if self.show_grid {
                         let grid_stroke =
-                            egui::Stroke::new(0.7, egui::Color32::from_rgb(24, 34, 52));
+                            egui::Stroke::new(0.7, pal.card_border.gamma_multiply(0.45));
                         let mut gx = 0.0;
                         while gx <= p.bed_x_mm {
                             painter.line_segment(
@@ -165,7 +167,7 @@ impl MakerCraftApp {
                     ];
                     painter.add(egui::Shape::line(
                         bed.to_vec(),
-                        egui::Stroke::new(1.8, GOLD),
+                        egui::Stroke::new(1.8, pal.accent_warn),
                     ));
                     for seg in &path.segments {
                         if seg.rapid && !self.show_rapids {
@@ -177,9 +179,9 @@ impl MakerCraftApp {
                         let a = to_screen(seg.from_x_mm, seg.from_y_mm);
                         let b = to_screen(seg.to_x_mm, seg.to_y_mm);
                         let stroke = if seg.rapid {
-                            egui::Stroke::new(1.4, ROSE)
+                            egui::Stroke::new(1.4, ink.danger)
                         } else {
-                            egui::Stroke::new(2.4, TEAL)
+                            egui::Stroke::new(2.4, pal.accent_a)
                         };
                         painter.line_segment([a, b], stroke);
                     }
@@ -188,12 +190,12 @@ impl MakerCraftApp {
                         painter.circle_filled(
                             to_screen(first.from_x_mm, first.from_y_mm),
                             6.0,
-                            OK_GREEN,
+                            pal.accent_ok,
                         );
                         painter.circle_filled(
                             to_screen(last.to_x_mm, last.to_y_mm),
                             6.0,
-                            egui::Color32::WHITE,
+                            pal.text_primary,
                         );
                     }
                 }
@@ -203,7 +205,7 @@ impl MakerCraftApp {
                         egui::Align2::CENTER_CENTER,
                         "No motion commands - see G-code tab",
                         egui::FontId::proportional(18.0),
-                        MIST,
+                        pal.text_secondary,
                     );
                 }
             }

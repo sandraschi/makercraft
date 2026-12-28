@@ -366,13 +366,14 @@ pub fn render_buying_matrices(ui: &mut egui::Ui, st: &mut BuyingGuideState) {
             ui.strong("Key Tradeoffs");
             ui.end_row();
 
+            let ink = crate::skin_bridge::ink(ui.ctx());
             for (row, score) in ranked {
                 let col = if score >= 85 {
-                    egui::Color32::from_rgb(120, 255, 170)
+                    ink.ok
                 } else if score >= 65 {
-                    egui::Color32::from_rgb(255, 205, 105)
+                    ink.warn
                 } else {
-                    egui::Color32::from_rgb(255, 135, 135)
+                    ink.danger
                 };
                 ui.colored_label(col, format!("{score}/100"));
                 ui.strong(row.model);
@@ -449,7 +450,7 @@ pub fn render_help_docs_window(
                     }
                     HelpDocTab::Pitfalls => {
                         ui.heading("Common Pitfalls & Critical Safety");
-                        ui.colored_label(egui::Color32::from_rgb(255, 135, 135), "- Oscilloscope Ground Clip Short: Most benchtop scopes have earth-referenced BNC shields. Clipping GND to anything other than circuit ground (e.g. high-side shunt or mains-referenced node) creates a dead short!");
+                        ui.colored_label(crate::skin_bridge::ink(ui.ctx()).danger, "- Oscilloscope Ground Clip Short: Most benchtop scopes have earth-referenced BNC shields. Clipping GND to anything other than circuit ground (e.g. high-side shunt or mains-referenced node) creates a dead short!");
                         ui.label("- CNC Rapid Plunge: Never use G0 downward into stock (e.g. G0 Z-5). Always rapid to safe Z, then plunge with G1 F150..F300. MakerCraft flags rapid plunges as hard errors.");
                         ui.label("- Logic Analyzer Voltage Thresholds: Cheap 24 MHz FX2LP clones expect 2.0V-5.25V and are NOT 1.8V safe without a level shifter.");
                         ui.label("- PTFE Hotend Thermal Limit: Printing >260 C on PTFE-lined hotends (like stock Ender-3) degrades tubing and releases toxic fumes.");

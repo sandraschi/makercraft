@@ -277,7 +277,7 @@ impl MakerCraftApp {
                                 kind,
                                 egui::vec2(274.0, 150.0),
                                 self.estop,
-                                TEAL,
+                                skin_bridge::palette(ui.ctx()).accent_ok,
                             );
                         });
                     }

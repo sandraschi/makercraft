@@ -37,7 +37,7 @@ impl MakerCraftApp {
                                     kind,
                                     egui::vec2(260.0, 145.0),
                                     self.estop,
-                                    TEAL,
+                                    skin_bridge::palette(ui.ctx()).accent_ok,
                                 );
                                 ui.vertical(|ui| {
                                     ui.strong(kind.title());
@@ -157,7 +157,13 @@ impl MakerCraftApp {
                                 ui.set_width(280.0);
                                 ui.strong(kind.title());
                                 ui.small(kind.subtitle());
-                                draw_hardware_diagram(ui, kind, egui::vec2(264.0, 140.0), self.estop, GOLD);
+                                draw_hardware_diagram(
+                                    ui,
+                                    kind,
+                                    egui::vec2(264.0, 140.0),
+                                    self.estop,
+                                    skin_bridge::palette(ui.ctx()).accent_warn,
+                                );
                                 if let Some(s) = info {
                                     ui.small(format!("{} ({})", s.role, s.former_repo));
                                 }

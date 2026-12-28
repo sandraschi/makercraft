@@ -145,7 +145,7 @@ impl DxfCalcState {
                         }
                     });
                     if let Some(err) = &self.dxf_error {
-                        ui.colored_label(egui::Color32::from_rgb(220, 70, 70), err);
+                        ui.colored_label(crate::skin_bridge::ink(ui.ctx()).danger, err);
                     }
                     if let Some(d) = &self.dxf_drawing {
                         ui.small(format!(
@@ -200,7 +200,7 @@ impl DxfCalcState {
                         }
                     });
                     if let Some(err) = &self.pack_error {
-                        ui.colored_label(egui::Color32::from_rgb(220, 70, 70), err);
+                        ui.colored_label(crate::skin_bridge::ink(ui.ctx()).danger, err);
                     }
                     if let Some(rep) = &self.pack_report {
                         ui.small(format!(
@@ -352,11 +352,8 @@ pub fn draw_instrument_hud(ui: &mut egui::Ui, raw_json: &str) {
         return;
     };
     let live = val.get("live").and_then(|v| v.as_bool()).unwrap_or(false);
-    let badge_col = if live {
-        egui::Color32::from_rgb(65, 210, 140)
-    } else {
-        egui::Color32::from_rgb(245, 185, 70)
-    };
+    let ink = crate::skin_bridge::ink(ui.ctx());
+    let badge_col = if live { ink.ok } else { ink.warn };
 
     if let Some(v) = val.get("dc_volts").and_then(|x| x.as_f64()) {
         ui.group(|ui| {

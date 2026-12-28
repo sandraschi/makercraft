@@ -509,7 +509,7 @@ impl ChatDockState {
                     ui.group(|ui| {
                         if msg.is_error {
                             ui.colored_label(
-                                egui::Color32::from_rgb(255, 120, 120),
+                                crate::skin_bridge::ink(ui.ctx()).danger,
                                 format!("ERROR: {}", msg.text),
                             );
                             ui.horizontal(|ui| {

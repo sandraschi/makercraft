@@ -900,14 +900,18 @@ mod tests {
 
     #[test]
     fn confinement_blocks_paths_outside_allowed_roots() -> Result<(), String> {
-        let allowed = std::env::temp_dir();
+        // Not the temp folder: on GitHub its path holds a short name (RUNNER~1), which is refused.
+        let allowed = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let host = MakerCraftHost::new(Confinement::roots(&[allowed])?);
         assert!(host.pre_call_check("status", &json!({})).is_ok());
         let blocked = host.pre_call_check(
             "dxf_inspect",
             &json!({"path": "C:\\Windows\\System32\\drivers\\etc\\hosts"}),
         );
-        assert!(blocked.is_err(), "path outside temp_dir must be refused");
+        assert!(
+            blocked.is_err(),
+            "a path outside the folder must be refused"
+        );
         Ok(())
     }
 }

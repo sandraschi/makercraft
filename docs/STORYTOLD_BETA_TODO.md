@@ -66,7 +66,7 @@ Target intake: https://getartcraft.com/beta
 - [x] Eight menus and the Help suite
 - [x] `HELP.md` with the seven Help Center sections
 - [x] Chat dock with explicit no-model state
-- [ ] Real dark and light screenshots in `assets/` (no `assets/` folder at the root)
+- [x] Real dark and light screenshots in `assets/` (`assets/screenshot-dark.png`, `assets/screenshot-light.png`, captured live at v0.4.0)
 - [x] High-contrast light theme checked on every tab (zero hardcoded `Color32::from_rgb` in views/shell pages; all chrome derived from `SkinPalette`)
 - [x] Ctrl+mouse-wheel zoom (plus keyboard `Ctrl+=`/`Ctrl+-`/`Ctrl+0` UI zoom)
 - [x] i18n on catalog rows over `craft-i18n` at the fleet's pinned rev (`249a41bd`, full 7 locales `en`/`de`/`fr`/`es`/`ja`/`ko`/`zh` + CJK fonts + `en-XA`/`ar-XB` parity tests)
@@ -80,7 +80,7 @@ Target intake: https://getartcraft.com/beta
 ## Release gates
 
 - [x] `scripts\release.ps1`, plain `.exe` assets, per-user NSIS installer template
-- [ ] macOS and Linux packaging
+- [x] macOS and Linux packaging (`packaging/linux/build-linux.sh` + `.desktop`, `packaging/macos/build-macos.sh` `.app` bundle, `.github/workflows/release.yml` 3-OS release + `SHA256SUMS.txt`)
 - [x] CHANGELOG present; version below 1.0
 
 ## Order of work

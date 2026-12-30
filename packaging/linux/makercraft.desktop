@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MakerCraft
+Comment=Local-first digital fabrication, build gates, makerspace laser/CNC workbench, and electronics bench studio
+Exec=makercraft %f
+Icon=makercraft
+Terminal=false
+Categories=Development;Engineering;Graphics;3DGraphics;
+MimeType=text/x-gcode;model/stl;image/vnd.dxf;
+Keywords=gcode;cnc;3dprint;laser;makerspace;stl;dxf;

@@ -51,6 +51,9 @@ struct Args {
     /// Open this page at the start, by its name in the command palette, such as gcode or preview.
     #[arg(long)]
     page: Option<String>,
+    /// Start with a built-in skin matching this name (e.g. dark, light, paper, contrast).
+    #[arg(long)]
+    skin: Option<String>,
     /// A G-code file to open.
     file: Option<std::path::PathBuf>,
 }
@@ -677,6 +680,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if let Some(page) = &args.page {
         app.execute_palette_cmd(page);
+    }
+    if let Some(skin_arg) = args.skin {
+        let needle = skin_arg.trim().to_ascii_lowercase();
+        if let Some(found) = craft_biz_ui::skins::SkinId::ALL.iter().copied().find(|s| {
+            let lbl = s.label().to_ascii_lowercase();
+            let dbg = format!("{s:?}").to_ascii_lowercase();
+            lbl == needle || dbg == needle || lbl.contains(&needle) || dbg.contains(&needle)
+        }) {
+            app.skin.select(found);
+            app.builtin_skin = found;
+            app.pack_skin = None;
+        }
     }
     if args.file.is_some() || args.page.is_some() {
         app.welcome.open = false;

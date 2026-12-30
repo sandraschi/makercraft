@@ -4,9 +4,9 @@
 
 **[Download for Windows](https://github.com/sandraschi/makercraft/releases/latest)** (free, open source, no account; the `setup.exe` needs no admin rights)
 
-![MakerCraft 3D viewer: a calibration part and a toolpath on the bed of a 3018 CNC, page list on the left](docs/screenshots/02_toolpath_viewer.png)
+![MakerCraft 3D viewer in dark theme: calibration part and toolpath on a 3018 CNC bed](assets/screenshot-dark.png)
 
-*The built-in sample part and toolpath, v0.4.0.*
+*The built-in sample part and toolpath, v0.4.0 (dark theme; [light theme screenshot](assets/screenshot-light.png)).*
 
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)
 ![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange?logo=rust)

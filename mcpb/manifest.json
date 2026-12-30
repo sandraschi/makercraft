@@ -3,7 +3,7 @@
   "name": "makercraft",
   "display_name": "MakerCraft",
   "version": "__VERSION__",
-  "description": "MakerCraft MCP server (92 tools).",
+  "description": "MakerCraft MCP server (94 tools).",
   "author": {
     "name": "Sandra Schipal",
     "url": "https://github.com/sandraschi"
@@ -392,6 +392,14 @@
     {
       "name": "slicer_plates",
       "description": "Slice a whole project plate by plate with PrusaSlicer: quantities from the build manifest or the parts list, parts packed for the printer profile, one STL and one G-code file per plate, print hours and filament per plate, every G-code file through the safety check, and plates/plates.json as the record the sliced gate reads. Dry-run by default (shows plates and commands); confirm=true writes and slices. Args: dir, profile, config (PrusaSlicer .ini inside the project), layer_height_mm, infill_pct, confirm"
+    },
+    {
+      "name": "laser_waffle_slice",
+      "description": "Slice a 3D STL mesh into an interlocking laser-cut plywood kit board (waffle X/Y ribs with kerf-compensated half-lap slots, or Z-stacked contour slices with alignment dowel holes), packed onto plywood sheets with SVG, R12 DXF, and assembly steps. Dry-run by default; confirm=true with out_dir writes files. Args: stl_file (optional, defaults to sample part), mode (waffle|stacked), material_thickness_mm, kerf_mm, x_slices, y_slices, z_slices, sheet_w_mm, sheet_h_mm, fret_tabs, out_dir, confirm"
+    },
+    {
+      "name": "laser_kit_generate",
+      "description": "Compile a declarative laser-cut plywood kit specification (parametric tab-and-slot plates, living-hinge bend zones, and true involute spur gears) or a built-in preset (gear_clock|hinge_box) into kerf-compensated plywood fretboards (SVG, R12 DXF, and assembly guide). Dry-run by default; confirm=true with out_dir writes files. Args: preset (gear_clock|hinge_box), spec_json (optional KitSpec JSON string), out_dir, confirm"
     },
     {
       "name": "makercraft_dashboard",

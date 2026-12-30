@@ -199,7 +199,7 @@ makercraft-mcp geometry regenerate path\to\project cad/label.stencilcraft --out-
 - Circles become polylines in the DXF, so drill from the original DXF, not from this one.
 - Not yet tried on the real plotter. Force and speed are set on its panel.
 
-## MCP `2026-07-28` Stdio Server (92 Tools)
+## MCP `2026-07-28` Stdio Server (94 Tools)
 
 - Launch via `makercraft-mcp mcp` (JSON-RPC 2.0 over stdio) with `skill://` resource support.
 - Covers printer probes (Klipper/Moonraker, OctoPrint, PrusaLink, Marlin), confirm-gated GRBL jog & streaming, SCPI instrument probes, serial console & RP2040/MCU flasher, project/BOM/batch-STL inspection, DXF preflight, and Makerspace USB-stick pack building.

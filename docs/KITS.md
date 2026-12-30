@@ -1,6 +1,6 @@
 # Self-assembly kits (plywood, later metal) - subproject
 
-**Status:** plan v0.1, 2026-12-24. Docs only; no kit generator exists yet. Research basis:
+**Status:** v0.2, 2026-12-30. Core engines implemented in `makercraft-core` (`laser_waffle.rs` for STL-to-waffle/stacked plywood fretboards and `laser_kit.rs` for declarative tab-and-slot plates, living hinges, and true involute spur gears with `gear_clock` and `hinge_box` presets), exposed via MCP tools `laser_waffle_slice` and `laser_kit_generate`. Files only — not yet cut on a real laser. Research basis:
 the laser plywood kits research notes.
 
 ## What this is

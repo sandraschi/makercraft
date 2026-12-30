@@ -1,0 +1,7 @@
+kind = "build"
+id = "yahboom-dock"
+title = "Yahboom robot car charging dock"
+version = "0.1.0"
+language = "en"
+description = "A drive-in autonomous charging station for the Yahboom robot car with wheel-guide ramp, spring-pin contacts, optical alignment target, and charge monitor."
+reviewed = "2026-12-30"

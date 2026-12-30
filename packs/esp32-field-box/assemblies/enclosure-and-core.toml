@@ -1,0 +1,41 @@
+title = "Enclosure, front panel, battery, and dock contacts"
+summary = "3D-printed shell, laser-cut faceplate, ESP32 + display electronics, and bottom pogo pads."
+
+[[part]]
+name = "Main body shell with gasket groove and bottom pad recesses"
+qty = 1
+process = "print"
+material = "PETG"
+size = "105x70x38 mm"
+place = "home"
+note = "Check M3 heat-set insert hole diameter with a first-article test coupon."
+
+[[part]]
+name = "Front display and button faceplate"
+qty = 1
+process = "laser"
+material = "3 mm matte black acrylic"
+size = "101x66x3 mm"
+place = "makerspace"
+note = "Cutout for 1.3-inch OLED or 2.13-inch e-paper window plus three tactile buttons."
+
+[[part]]
+name = "ESP32-S3 DevKit + OLED/e-paper display + 18650 cell with BMS"
+qty = 1
+process = "solder"
+place = "home"
+note = "Wire battery through a 1 A resettable fuse and power switch; verify sleep current."
+
+[[part]]
+name = "Bottom brass dock pads and M3 fasteners"
+qty = 4
+process = "buy"
+place = "supplier"
+note = "Flush-mounted contacts mate with a desk cradle or robot charging dock."
+
+[[part]]
+name = "Field box display and battery monitor firmware"
+qty = 1
+process = "flash"
+place = "home"
+note = "Shows voltage, Wi-Fi status, and sensor readings; deep-sleeps between updates."

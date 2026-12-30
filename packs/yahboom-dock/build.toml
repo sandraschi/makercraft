@@ -1,0 +1,9 @@
+status = "design"
+summary = "Floor-level docking bay for the Yahboom rover: laser-cut baseplate, printed wheel guides and bumper stop, spring-loaded charge contacts with reverse-polarity protection, and current-sensing monitor."
+assemblies = ["dock-mechanics"]
+
+[limits]
+max_length_mm = 320
+max_width_mm = 260
+max_height_mm = 160
+max_weight_g = 1200

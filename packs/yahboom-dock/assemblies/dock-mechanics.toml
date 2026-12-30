@@ -1,0 +1,50 @@
+title = "Dock base, wheel guides, contacts, and charge electronics"
+summary = "Mechanical alignment ramp, spring-loaded charging interface, and charge-current sensing."
+
+[[part]]
+name = "Dock baseplate and backplane"
+qty = 1
+process = "laser"
+material = "6 mm birch plywood"
+size = "300x240x6 mm"
+place = "makerspace"
+note = "Measure kerf first; add non-slip rubber feet underneath so the rover cannot push the dock."
+
+[[part]]
+name = "Left and right wheel-guide funnel rails"
+qty = 2
+process = "print"
+material = "PETG"
+size = "220x35x28 mm"
+place = "home"
+note = "Gentle entry taper corrects up to 25 mm lateral misalignment."
+
+[[part]]
+name = "Spring-pin contact bumper block"
+qty = 1
+process = "print"
+material = "PETG"
+size = "110x45x42 mm"
+place = "home"
+note = "Holds two high-current pogo pins recessed 2 mm against accidental shorting."
+
+[[part]]
+name = "High-current spring pogo pins (5 A rated) and mating brass pads"
+qty = 2
+process = "buy"
+place = "supplier"
+note = "Plus Schottky diode or ideal-diode board for reverse-polarity protection."
+
+[[part]]
+name = "12.6 V 2 A lithium charger module + INA219 current sensor + ESP32"
+qty = 1
+process = "solder"
+place = "home"
+note = "Verify open-circuit voltage and current limit on the bench multimeter before docking the rover."
+
+[[part]]
+name = "Dock telemetry and charge-state firmware"
+qty = 1
+process = "flash"
+place = "home"
+note = "Reports docking contact, charge current, and full-charge cutoff over Wi-Fi."

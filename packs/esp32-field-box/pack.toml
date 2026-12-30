@@ -1,0 +1,7 @@
+kind = "build"
+id = "esp32-field-box"
+title = "ESP32 field box"
+version = "0.1.0"
+language = "en"
+description = "A compact battery-powered enclosure for an ESP32 with a front display panel, rechargeable cell, and bottom pogo-pin dock contacts."
+reviewed = "2026-12-30"

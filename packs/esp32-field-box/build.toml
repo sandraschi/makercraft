@@ -1,0 +1,10 @@
+status = "design"
+summary = "Splash-resistant printed housing with laser-cut display faceplate, 18650 lithium cell with protection board, and drop-in bottom charging contacts."
+assemblies = ["enclosure-and-core"]
+
+[limits]
+max_length_mm = 110
+max_width_mm = 75
+max_height_mm = 42
+max_weight_g = 220
+runtime_h = 24

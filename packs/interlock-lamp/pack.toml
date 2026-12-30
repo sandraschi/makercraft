@@ -1,0 +1,7 @@
+kind = "build"
+id = "interlock-lamp"
+title = "Puzzle lamp"
+version = "0.1.0"
+language = "en"
+description = "A glue-free interlocking lampshade built from identical laser-cut or plotter-cut flat rhomboid elements that bend into a sphere."
+reviewed = "2026-12-30"

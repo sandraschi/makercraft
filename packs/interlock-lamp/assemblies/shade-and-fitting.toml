@@ -1,0 +1,36 @@
+title = "Shade elements and LED lamp fitting"
+summary = "Identical flat flexible elements, test coupon, collar ring, and low-heat LED pendant cord."
+
+[[part]]
+name = "Hook-and-slot test pair (cardstock prototype)"
+qty = 4
+process = "laser"
+material = "300 gsm cardstock"
+size = "90x60x0.4 mm"
+place = "makerspace"
+note = "Cut and hook four elements first to confirm slot clearance before cutting polymer sheet."
+
+[[part]]
+name = "Interlocking shade element"
+qty = 30
+process = "laser"
+material = "0.5 mm polypropylene or PETG sheet (never PVC)"
+size = "110x70x0.5 mm"
+place = "makerspace"
+note = "Nest on 600x400 mm sheet; check material safety allowlist before cutting."
+
+[[part]]
+name = "Lamp holder retaining collar"
+qty = 1
+process = "print"
+material = "PETG"
+size = "56x56x14 mm"
+place = "home"
+note = "Center ring that seats on an E27 threaded lamp holder."
+
+[[part]]
+name = "E27 pendant cord set with low-heat LED bulb (max 7 W)"
+qty = 1
+process = "buy"
+place = "supplier"
+note = "Use a cool-running LED bulb only; never an incandescent or halogen bulb."

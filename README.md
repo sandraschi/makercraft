@@ -13,7 +13,7 @@
 ![MCP stdio](https://img.shields.io/badge/MCP-stdio-purple)
 ![ArtCraft harness](https://img.shields.io/badge/ArtCraft-harness-green)
 
-> **Owner's Manual (Read on iPhone / Tablet / Desktop)**: [**EPUB 3 e-book**](docs/booklet/makercraft-manual-v0.3.0.epub) (Apple Books, Kindle, Kobo, Calibre) · [**Print-Ready A5 PDF**](docs/booklet/makercraft-manual-v0.3.0.pdf) · [`.designcraft`](docs/booklet/makercraft-manual-v0.3.0.designcraft)
+> **User Guide & Owner's Manual**: Start with the task-oriented [**User Guide**](docs/guide/index.md), or download the offline [**EPUB 3 e-book**](docs/booklet/makercraft-manual-v0.3.0.epub) (Apple Books, Kindle, Kobo, Calibre) · [**Print-Ready A5 PDF**](docs/booklet/makercraft-manual-v0.3.0.pdf) · [`.designcraft`](docs/booklet/makercraft-manual-v0.3.0.designcraft)
 >
 > **Sub-Guides**: [Workshop & Machines](docs/01_workshop_and_machines.md) · [G-Code Safety & Preview](docs/02_gcode_safety_and_preview.md) · [Bench Instruments & Skills](docs/03_bench_instruments_and_skills.md) · [CLI & 92-Tool MCP](docs/04_cli_and_mcp.md)
 

@@ -15,7 +15,7 @@
 
 > **Owner's Manual (Read on iPhone / Tablet / Desktop)**: [**EPUB 3 e-book**](docs/booklet/makercraft-manual-v0.3.0.epub) (Apple Books, Kindle, Kobo, Calibre) · [**Print-Ready A5 PDF**](docs/booklet/makercraft-manual-v0.3.0.pdf) · [`.designcraft`](docs/booklet/makercraft-manual-v0.3.0.designcraft)
 >
-> **Sub-Guides**: [Workshop & Machines](docs/01_workshop_and_machines.md) · [G-Code Safety & Preview](docs/02_gcode_safety_and_preview.md) · [Bench Instruments & Skills](docs/03_bench_instruments_and_skills.md) · [CLI & 71-Tool MCP](docs/04_cli_and_mcp.md)
+> **Sub-Guides**: [Workshop & Machines](docs/01_workshop_and_machines.md) · [G-Code Safety & Preview](docs/02_gcode_safety_and_preview.md) · [Bench Instruments & Skills](docs/03_bench_instruments_and_skills.md) · [CLI & 92-Tool MCP](docs/04_cli_and_mcp.md)
 
 ## Install
 
@@ -26,6 +26,32 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1
 ```
 
 Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH). `-RegisterClients` also registers the MCP exe with the IDEs that are installed. `-Clients cursor,claude-desktop` limits that list. `-Mcpb` installs the Claude Desktop extension bundle.
+
+### macOS and Linux (build from source)
+
+Windows-specific tooling (`scripts/install-craft.ps1`, NSIS installer, Zadig/WinUSB drivers) applies only on Windows. On macOS and Linux, build the workspace directly with Rust 1.90+:
+
+```bash
+cargo build --release --workspace
+./target/release/makercraft          # native desktop GUI
+./target/release/makercraft-cli status
+./target/release/makercraft-mcp mcp  # JSON-RPC 2.0 stdio MCP server
+```
+
+- **Serial & USB access (Linux):** add your user to `dialout` (Debian/Ubuntu) or `uucp` (Arch) and install `udev` rules for USBTMC/sigrok devices instead of Zadig/WinUSB.
+- **Serial & USB access (macOS):** USB-serial devices appear under `/dev/cu.usb*`; install optional CLI tools (`prusa-slicer`, `sigrok-cli`, `uv`) via Homebrew.
+
+## Feature Matrix (v0.4.0)
+
+| Area | Status | Notes |
+|---|---|---|
+| G-code parser, 2D/3D preview & safety linter | **Real** | Modal G0/G1/G2/G3, envelope/plunge/feed/temp gates; tested in CI |
+| 3D print plate packing & PrusaSlicer CLI | **Real (slicer verified)** | Run against PrusaSlicer on 2026-12-28; not yet physically printed |
+| Laser workbench & 2.5D milling CAM | **Files only** | Generates nested sheets, kerf coupons, linted GRBL; not cut on live hardware yet |
+| Bench DSP (waveform, UART/SPI/I2C, VCD) | **Real (in Rust)** | Pure-Rust decode/measure/export; `instrument-capture` writes labelled demo files (Tier 11 simulated only) |
+| Live printer/CNC/SCPI probes & GRBL jog | **Real (confirm-gated)** | Motion/uploads require explicit `confirm: true`; CI runs offline/demo only |
+| MCP server (`makercraft-mcp`) | **Real (92 tools)** | Full MCP 2026-07-28, explicit tool annotations, folder lock, `--compact` core mode |
+| Desktop UI, skins, i18n & accessibility | **Real** | 7 locales (`en/de/fr/es/ja/ko/zh`) + CJK fonts, WCAG AA skins, `Ctrl`+wheel & `Ctrl+=/-` zoom, Bench Mode |
 
 **MakerCraft** is an ArtCraft-tier local-first digital fabrication bench and instrument studio connecting 3D printers, CNC routers, and hardware protocol debuggers into a unified desktop and agentic interface.
 
@@ -83,9 +109,9 @@ cargo test
 ./target/debug/makercraft-mcp.exe skills export --to .cursor\skills
 ```
 
-## Status - 3 December 2026
+## Status (v0.4.0 - 30 December 2026)
 
-**Does today:** G-code lint, printer probes (Moonraker/Klipper, OctoPrint, PrusaLink, Marlin), GRBL CNC probe & confirm-gated jog/zero, scope/DMM/function-generator SCPI probes, logic & Bus Pirate probes, demo capture files for seven bench sources, Universal 8-menu bar + 5-item Help suite (`HELP.md`), pictorial vector diagrams for all 9 hardware devices, 8 bundled skills (`skill://` MCP resources + `makercraft_skill_read`), local-first AI Chat Dock (`Ctrl+J`) with read-only tool calling, and the Vienna Makerspaces + Buying Guide tab.
+**Does today:** G-code lint, printer probes (Moonraker/Klipper, OctoPrint, PrusaLink, Marlin), GRBL CNC probe & confirm-gated jog/zero, scope/DMM/function-generator SCPI probes, logic & Bus Pirate probes, demo capture files for seven bench sources (simulated only), pure-Rust bench DSP (waveform, UART/SPI/I2C, VCD export), Universal 8-menu bar + 5-item Help suite (`HELP.md`), pictorial vector diagrams for all 9 hardware devices, 8 bundled skills (`skill://` MCP resources + `makercraft_skill_read`), local-first AI Chat Dock (`Ctrl+J`) with read-only tool calling, full 7-locale i18n with CJK fonts, WCAG AA skins + Bench Mode, and the Makerspaces + Buying Guide tab (Vienna, London, Paris, New York built-in packs + OpenStreetMap/fablabs.io city lookup).
 
 **Added on 27 December 2026:** slicing a whole project plate by plate through PrusaSlicer, regenerating geometry with an audit of what changed, checking the size, weight and runtime limits of a build, and I2C decode from a VCD capture. Slicing was run with a real PrusaSlicer on 28 December; nothing has been printed yet. Current status per tier: [docs/TIERED_PLAN.md](docs/TIERED_PLAN.md).
 

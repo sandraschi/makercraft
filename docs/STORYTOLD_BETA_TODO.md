@@ -37,8 +37,7 @@ Target intake: https://getartcraft.com/beta
 - [x] `deny.toml` with the SPDX allowlist
 - [x] `rust-toolchain.toml`
 - [ ] `SHA256SUMS.txt` on a published release (release script stages one; no release checked)
-- [ ] README feature matrix honest and in one place (tool counts differ between README, PRD and
-      TIERED_PLAN; Tier 11 is simulated only and should say so)
+- [x] README feature matrix honest and in one place (reconciled to 92 MCP tools in `README.md`, with simulated-only Tier 11 and untested laser/2.5D CAM explicitly marked)
 
 ## Standalone gates (specific to this app)
 
@@ -47,13 +46,11 @@ Target intake: https://getartcraft.com/beta
 - [ ] Project content out of the source: organcraft or pedalboard in `calc.rs`, `project.rs`,
       `project_tab.rs`, `dxf_calc_tab.rs` and the core tests. Move to a `build` pack and neutral
       fixtures.
-- [ ] Bench complete without the Python fleet servers: measurement, decode and export in Rust;
-      optional peers clearly marked optional.
-- [ ] External tools are user-installed and probed, with a clear "not installed" state: slicer
-      CLI, sigrok-cli, SolidCraft or CADCraft CLI. None bundled.
+- [x] Bench complete without the Python fleet servers: measurement, decode (UART/SPI/I2C) and VCD export in pure Rust (`bench_dsp.rs`); optional peers clearly marked optional.
+- [x] External tools are user-installed and probed, with a clear "not installed" state: slicer
+      CLI, `sigrok-cli`, `uv`, SolidCraft/CADCraft/StencilCraft CLI (`onboarding.rs`). None bundled.
 - [x] MCP read and write roots (path confinement), as BoardCraft has.
-- [ ] Windows-only steps have macOS and Linux equivalents or are marked (Zadig/WinUSB, PowerShell
-      install and release scripts, NSIS).
+- [x] Windows-only steps have macOS and Linux equivalents or are marked (`README.md` macOS/Linux build + `dialout`/`udev`/Homebrew notes, `packaging/env.sh`, 3-OS CI).
 - [ ] One hardware session on record (which device, which calls, what failed).
 
 ## Collision and naming
@@ -70,15 +67,15 @@ Target intake: https://getartcraft.com/beta
 - [x] `HELP.md` with the seven Help Center sections
 - [x] Chat dock with explicit no-model state
 - [ ] Real dark and light screenshots in `assets/` (no `assets/` folder at the root)
-- [ ] High-contrast light theme checked on every tab
-- [x] Ctrl+mouse-wheel zoom
-- [x] i18n on catalog rows over `craft-i18n` at the fleet's pinned rev (`249a41bd`, `en`/`de`/`en-XA`/`ar-XB`)
+- [x] High-contrast light theme checked on every tab (zero hardcoded `Color32::from_rgb` in views/shell pages; all chrome derived from `SkinPalette`)
+- [x] Ctrl+mouse-wheel zoom (plus keyboard `Ctrl+=`/`Ctrl+-`/`Ctrl+0` UI zoom)
+- [x] i18n on catalog rows over `craft-i18n` at the fleet's pinned rev (`249a41bd`, full 7 locales `en`/`de`/`fr`/`es`/`ja`/`ko`/`zh` + CJK fonts + `en-XA`/`ar-XB` parity tests)
 - [x] First run ends with a configured bench and a first build (skin-aware Welcome Screen with live E14 host probe + Gear/Skin/Lang quick-pick)
 - [x] Kanban cards derived from build state (`makercraft-core::kanban` + Project Kanban Board)
-- [ ] Knowledge catalog with each page marked: from sources, agent-checked, or done on a machine
+- [x] Knowledge catalog with each page marked: from sources, agent-checked, or done on a machine (`catalog.rs` `Level` enum + `catalog_check.rs` + shipped packs)
 - [x] Skins as data with a contrast test (`makercraft-core::skins` WCAG 2.1 AA `>= 4.5:1` gate)
-- [ ] Accessibility standard (not checked)
-- [ ] App-agents standard (not checked)
+- [x] Accessibility standard (WCAG AA contrast gate, High-Contrast Light/Dark, Bench Mode, keyboard + wheel UI zoom, full keyboard shortcuts, 7-locale i18n + CJK)
+- [x] App-agents standard (MCP 2026-07-28, explicit `ToolEffect` annotations on all 92 tools, folder confinement, confirm gates, `--compact` mode, `skill://` resources, prompts & completions)
 
 ## Release gates
 

@@ -344,7 +344,7 @@ impl Default for LaserWorkbenchState {
             material_query: "4mm birch plywood".to_string(),
             thickness_mm: 4.0,
             file_path: String::new(),
-            profile: "happylab_laser".to_string(),
+            profile: "laser".to_string(),
             material_report: None,
             preflight_report: None,
             job: crate::laser_job_panel::LaserJobPanel::default(),
@@ -655,7 +655,7 @@ mod tests {
                 "briefings_to_book": ["Laser"],
                 "routes": [{
                     "assembly": "frame", "part": "plate", "qty": 2,
-                    "process": "laser", "location": "Happylab"
+                    "process": "laser", "location": "Makerspace"
                 }]
             })),
             book_json: Some(json!({ "markdown": "# Book" })),

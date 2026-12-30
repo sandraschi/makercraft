@@ -135,11 +135,21 @@ impl MakerCraftApp {
             if (i.modifiers.ctrl || i.modifiers.mac_cmd) && i.key_pressed(egui::Key::S) {
                 self.file_modal_is_open = Some(false);
             }
-            if (i.modifiers.ctrl || i.modifiers.mac_cmd) && i.key_pressed(egui::Key::Equals) {
-                self.preview_zoom = (self.preview_zoom * 1.25).clamp(0.25, 8.0);
+            if (i.modifiers.ctrl || i.modifiers.mac_cmd)
+                && (i.key_pressed(egui::Key::Equals) || i.key_pressed(egui::Key::Plus))
+            {
+                if self.active_tab == BenchTab::Preview && !i.modifiers.shift {
+                    self.preview_zoom = (self.preview_zoom * 1.25).clamp(0.25, 8.0);
+                } else {
+                    self.ui_zoom = (self.ui_zoom * 1.1).clamp(0.8, 2.0);
+                }
             }
             if (i.modifiers.ctrl || i.modifiers.mac_cmd) && i.key_pressed(egui::Key::Minus) {
-                self.preview_zoom = (self.preview_zoom / 1.25).clamp(0.25, 8.0);
+                if self.active_tab == BenchTab::Preview && !i.modifiers.shift {
+                    self.preview_zoom = (self.preview_zoom / 1.25).clamp(0.25, 8.0);
+                } else {
+                    self.ui_zoom = (self.ui_zoom / 1.1).clamp(0.8, 2.0);
+                }
             }
             if (i.modifiers.ctrl || i.modifiers.mac_cmd) && i.key_pressed(egui::Key::Num0) {
                 self.preview_zoom = 1.0;

@@ -89,7 +89,7 @@ impl Default for ChatDockState {
             input: String::new(),
             messages: vec![ChatMessage {
                 role: "system".to_string(),
-                text: "MakerCraft AI Assistant ready. Grounded in 8 bundled skills on hardware, makerspaces (Vienna) and buying. Configure or scan a local Ollama/LM Studio model in Settings below to start.".to_string(),
+                text: "MakerCraft AI Assistant ready. Grounded in 8 bundled skills on hardware, local makerspaces, and buying. Configure or scan a local Ollama/LM Studio model in Settings below to start.".to_string(),
                 is_error: false,
             }],
             show_prompt_preview: false,

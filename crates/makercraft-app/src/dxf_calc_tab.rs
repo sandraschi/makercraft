@@ -40,7 +40,7 @@ impl Default for DxfCalcState {
             .unwrap_or_default();
         Self {
             dxf_path: String::new(),
-            dxf_profile: "happylab-cnc".to_string(),
+            dxf_profile: "portal-cnc".to_string(),
             dxf_drawing: None,
             dxf_error: None,
             pack_project_dir: default_proj,
@@ -132,8 +132,8 @@ impl DxfCalcState {
                             self.load_dxf();
                         }
                         for (id, lbl) in [
-                            ("happylab-cnc", "Happylab CNC (1300x2500)"),
-                            ("happylab-laser", "Happylab Laser (1600x1000)"),
+                            ("portal-cnc", "Portal CNC (1300x2500)"),
+                            ("laser", "CO2 Laser (1600x1000)"),
                             ("cnc", "3018 CNC (300x180)"),
                         ] {
                             if ui.selectable_label(self.dxf_profile == id, lbl).clicked() {

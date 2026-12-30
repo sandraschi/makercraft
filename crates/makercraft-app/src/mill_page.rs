@@ -24,7 +24,7 @@ fn mill_fmt(id: &str, args: &[(&str, &str)]) -> String {
 }
 
 /// Machines the page offers: name for [`pick_profile`].
-const MACHINES: [&str; 2] = ["happylab_cnc", "cnc"];
+const MACHINES: [&str; 2] = ["portal_cnc", "cnc"];
 
 pub struct MillPage {
     pub params: MillParams,

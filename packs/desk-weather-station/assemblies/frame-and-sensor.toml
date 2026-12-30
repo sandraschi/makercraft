@@ -1,0 +1,41 @@
+title = "Laser-cut frame, printed stand, e-paper display, and sensors"
+summary = "Wood front bezel, angled stand, ultra-low-power ESP32, and air-quality sensor."
+
+[[part]]
+name = "Finger-joint front bezel and back panel"
+qty = 1
+process = "laser"
+material = "3 mm birch or walnut plywood"
+size = "120x90x3 mm"
+place = "makerspace"
+note = "Measure kerf first so bezel joints press-fit cleanly; leave ventilation slots near the sensor."
+
+[[part]]
+name = "Angled rear desk stand and battery cradle"
+qty = 1
+process = "print"
+material = "PLA"
+size = "90x40x35 mm"
+place = "home"
+note = "15-degree viewing tilt; keeps the sensor isolated from battery charging warmth."
+
+[[part]]
+name = "4.2-inch SPI e-paper module, ESP32-C3 board, SHT40 + SCD41 sensor, 2000 mAh LiPo"
+qty = 1
+process = "buy"
+place = "supplier"
+note = "Choose a low-quiescent-current board (< 50 uA deep sleep) to hit multi-week runtime."
+
+[[part]]
+name = "SPI display and I2C sensor wiring harness"
+qty = 1
+process = "solder"
+place = "home"
+note = "Measure deep-sleep current on bench multimeter to confirm battery life target."
+
+[[part]]
+name = "Periodic wake, sensor sample, and partial-refresh display firmware"
+qty = 1
+process = "flash"
+place = "home"
+note = "Wakes every 15 minutes, updates e-paper, and returns to deep sleep."

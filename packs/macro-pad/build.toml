@@ -1,0 +1,9 @@
+status = "design"
+summary = "End-to-end multi-discipline build: CNC-milled hardwood or aluminum tray, 3D-printed switch plate tuned with first-article metrology, RP2040 controller, and USB HID/MIDI firmware."
+assemblies = ["case-and-switches"]
+
+[limits]
+max_length_mm = 115
+max_width_mm = 90
+max_height_mm = 32
+max_weight_g = 350

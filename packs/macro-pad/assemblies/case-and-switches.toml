@@ -1,0 +1,50 @@
+title = "Milled case, switch plate, electronics, and firmware"
+summary = "CNC tray, snap-fit switch plate, RP2040 wiring, and dual HID/MIDI firmware."
+
+[[part]]
+name = "Milled desktop tray case"
+qty = 1
+process = "mill"
+material = "18 mm walnut hardwood or 6061 aluminum"
+size = "110x85x18 mm"
+place = "makerspace"
+note = "2.5D pocket with 4 mm corner radii, 3 mm endmill, holding tabs on outer profile."
+
+[[part]]
+name = "12-switch mounting plate (14x14 mm cutouts)"
+qty = 1
+process = "print"
+material = "PLA or PETG"
+size = "102x77x1.5 mm"
+place = "home"
+note = "Print a 1-switch test coupon first and log cutout width in Metrology."
+
+[[part]]
+name = "Rotary encoder knob"
+qty = 1
+process = "print"
+material = "PETG"
+size = "22x22x14 mm"
+place = "home"
+note = "Press-fit onto 6 mm D-shaft EC11 encoder."
+
+[[part]]
+name = "12 mechanical switches, keycaps, EC11 encoder, 0.91-inch OLED, and RP2040 board"
+qty = 1
+process = "buy"
+place = "supplier"
+note = "Include 12x 1N4148 diodes for the 3x4 switch matrix."
+
+[[part]]
+name = "Hand-wired 3x4 diode matrix and OLED I2C harness"
+qty = 1
+process = "solder"
+place = "home"
+note = "Verify all 12 rows/columns with continuity test before flashing."
+
+[[part]]
+name = "RP2040 USB HID and MIDI controller firmware"
+qty = 1
+process = "flash"
+place = "home"
+note = "Flash over USB UF2 boot mode; verify keycodes and MIDI CC output."

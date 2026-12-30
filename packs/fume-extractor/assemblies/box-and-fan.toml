@@ -1,0 +1,44 @@
+title = "Laser-cut plywood housing, filter cassette, and 12 V fan"
+summary = "Interlocking plywood box, slide-in filter frame, and PWM speed-controlled fan."
+
+[[part]]
+name = "Kerf calibration comb (4 mm birch plywood)"
+qty = 1
+process = "laser"
+material = "4 mm birch plywood"
+size = "95x45x4 mm"
+place = "makerspace"
+note = "Cut and record kerf in journal/laser_kerf.jsonl before generating the finger-joint panels."
+
+[[part]]
+name = "Finger-joint housing panels and slide-in filter cassette"
+qty = 1
+process = "laser"
+material = "4 mm birch plywood"
+size = "450x300x4 mm"
+place = "makerspace"
+note = "Includes 116 mm circular fan aperture, rear exhaust grille, and top filter slot."
+
+[[part]]
+name = "Front fan finger guard and speed-dial bezel"
+qty = 1
+process = "print"
+material = "PETG"
+size = "122x122x6 mm"
+place = "home"
+note = "Optional printed grill if not laser-cutting a slotted front face."
+optional = true
+
+[[part]]
+name = "120 mm 12 V PWM quiet fan, PWM speed controller with knob, 12 V 1 A adapter, carbon + HEPA pads"
+qty = 1
+process = "buy"
+place = "supplier"
+note = "Standard 130x130 mm carbon foam pads cut to fit the cassette."
+
+[[part]]
+name = "DC barrel jack, power switch, and PWM fan wiring"
+qty = 1
+process = "solder"
+place = "home"
+note = "Verify airflow direction (pull through carbon filter first, exhaust out the rear)."

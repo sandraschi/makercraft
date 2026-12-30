@@ -1,0 +1,10 @@
+status = "design"
+summary = "4.2-inch e-paper display with temperature, humidity, and CO2/VOC sensing inside a finger-joint wood frame and printed angled desk stand."
+assemblies = ["frame-and-sensor"]
+
+[limits]
+max_length_mm = 125
+max_width_mm = 95
+max_height_mm = 45
+max_weight_g = 240
+runtime_h = 500

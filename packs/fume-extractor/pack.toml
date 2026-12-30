@@ -1,0 +1,7 @@
+kind = "build"
+id = "fume-extractor"
+title = "Bench solder fume extractor"
+version = "0.1.0"
+language = "en"
+description = "A quiet laser-cut plywood fume extractor with a 120 mm variable-speed fan and slide-in activated-carbon and HEPA filter cassette."
+reviewed = "2026-12-30"

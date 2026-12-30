@@ -1,0 +1,7 @@
+kind = "build"
+id = "desk-weather-station"
+title = "E-paper desk weather station"
+version = "0.1.0"
+language = "en"
+description = "A low-power room air-quality and weather display in a laser-cut wood frame running for weeks on one battery charge."
+reviewed = "2026-12-30"

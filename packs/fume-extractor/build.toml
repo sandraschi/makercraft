@@ -1,0 +1,9 @@
+status = "design"
+summary = "Ideal first laser-cutter project: kerf-compensated 4 mm birch plywood finger-joint housing, 120 mm 12 V PWM fan with front speed dial, and tool-free slide-in filter cassette."
+assemblies = ["box-and-fan"]
+
+[limits]
+max_length_mm = 150
+max_width_mm = 150
+max_height_mm = 150
+max_weight_g = 900

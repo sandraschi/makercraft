@@ -1,0 +1,7 @@
+kind = "build"
+id = "macro-pad"
+title = "12-key rotary macro pad"
+version = "0.1.0"
+language = "en"
+description = "A 2.5D-milled desktop keypad with twelve mechanical switches, a rotary encoder dial, OLED status display, and RP2040 USB HID/MIDI firmware."
+reviewed = "2026-12-30"

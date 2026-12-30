@@ -273,6 +273,11 @@ impl MakerCraftApp {
                         self.welcome.open = true;
                         ui.close();
                     }
+                    if ui.button("User Guide...").clicked() {
+                        let url = makercraft_user_guide_url();
+                        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+                        ui.close();
+                    }
                     if ui.button("Command Palette... (Ctrl+K)").clicked() {
                         self.show_command_palette = true;
                         ui.close();
@@ -357,4 +362,23 @@ impl MakerCraftApp {
             });
         });
     }
+}
+
+fn makercraft_user_guide_url() -> String {
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent();
+        for _ in 0..4 {
+            if let Some(d) = dir {
+                let candidate = d.join("docs").join("guide").join("index.md");
+                if candidate.is_file() {
+                    let normalized = candidate.to_string_lossy().replace('\\', "/");
+                    return format!("file:///{normalized}");
+                }
+                dir = d.parent();
+            } else {
+                break;
+            }
+        }
+    }
+    "https://github.com/sandraschi/makercraft/blob/master/docs/guide/index.md".to_string()
 }

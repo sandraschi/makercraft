@@ -28,10 +28,27 @@ pub struct CatalogProject {
 }
 
 impl CatalogProject {
-    /// The folder, when one is set and exists on this machine.
-    pub fn existing_folder(&self) -> Option<&str> {
+    /// The folder, when one is set and exists on this machine (checks cwd and exe ancestors for relative paths like `packs/<id>`).
+    pub fn existing_folder(&self) -> Option<String> {
         let f = self.folder.trim();
-        (!f.is_empty() && Path::new(f).is_dir()).then_some(f)
+        if f.is_empty() {
+            return None;
+        }
+        let direct = Path::new(f);
+        if direct.is_dir() {
+            return Some(f.to_string());
+        }
+        if direct.is_relative() {
+            if let Ok(exe) = std::env::current_exe() {
+                for ancestor in exe.ancestors().skip(1).take(4) {
+                    let cand = ancestor.join(direct);
+                    if cand.is_dir() {
+                        return Some(cand.display().to_string());
+                    }
+                }
+            }
+        }
+        None
     }
 
     fn status_label(&self) -> &'static str {
@@ -171,7 +188,7 @@ fn card(ui: &mut egui::Ui, p: &CatalogProject) -> Option<CardsAction> {
                         .on_hover_text(format!("Open {folder} in the workspace"))
                         .clicked()
                     {
-                        action = Some(CardsAction::OpenFolder(folder.to_string()));
+                        action = Some(CardsAction::OpenFolder(folder));
                     }
                 }
                 None => {
@@ -214,9 +231,9 @@ pub fn details_ui(ui: &mut egui::Ui, p: &CatalogProject) -> DetailsAction {
         match p.existing_folder() {
             Some(folder) => {
                 ui.horizontal(|ui| {
-                    ui.monospace(folder);
+                    ui.monospace(&folder);
                     if ui.button("Open in workspace").clicked() {
-                        action = DetailsAction::OpenFolder(folder.to_string());
+                        action = DetailsAction::OpenFolder(folder);
                     }
                 });
             }

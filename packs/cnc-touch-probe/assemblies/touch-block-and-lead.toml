@@ -1,0 +1,34 @@
+title = "Milled corner block, metrology check, and probe lead"
+summary = "Stepped conductive block, printed storage holder, and shielded probe cable."
+
+[[part]]
+name = "Stepped X/Y/Z corner touch block"
+qty = 1
+process = "mill"
+material = "15 mm 6061 aluminum or C360 brass plate"
+size = "60x60x15 mm"
+place = "makerspace"
+note = "Face top and step pocket flat; measure final Z thickness and X/Y lip widths to 0.01 mm and log in Metrology."
+
+[[part]]
+name = "Insulated storage dock and probe-lead clip"
+qty = 1
+process = "print"
+material = "PETG"
+size = "68x68x20 mm"
+place = "home"
+note = "Keeps the block clean and prevents accidental shorting on the CNC frame."
+
+[[part]]
+name = "2 mm banana jack, silicone test lead, magnetic collet clip, and M4 brass screw"
+qty = 1
+process = "buy"
+place = "supplier"
+note = "Connects between GRBL A5/Probe pin and ground."
+
+[[part]]
+name = "Continuity and GRBL G38.2 probe-pin wiring check"
+qty = 1
+process = "solder"
+place = "home"
+note = "Always test probe trigger by hand against the bit in mid-air before running a real G38.2 routine."

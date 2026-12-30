@@ -124,21 +124,21 @@
     {
       "id": "yahboom-dock",
       "title": "Yahboom robot car charging dock",
-      "status": "planned",
+      "status": "design",
       "area": "Robots",
       "summary": "A drive-in charging station for the Yahboom robot car: wheel-guide ramp, spring-pin contacts, alignment target and charge monitor.",
       "details": "A low ramp guides the rover's wheels straight into a laser-cut baseplate and 3D-printed bumper stop. Spring-loaded brass contact pins mate with recessed pads on the car's nose through a reverse-polarity diode and current sensor, while an optical marker on the backplate lets the rover's camera line itself up and drive home when the battery runs low.",
-      "folder": "",
+      "folder": "packs/yahboom-dock",
       "docs": []
     },
     {
       "id": "interlock-lamp",
       "title": "Puzzle lamp",
-      "status": "planned",
+      "status": "design",
       "area": "Lamps and kits",
       "summary": "A lampshade made of many identical flat pieces that hook into each other and bend into a ball, cut on a laser.",
       "details": "The classic puzzle lamp needs no glue: the way the pieces hook together sets the shape. The plan starts with cardstock prototypes and a classic sphere, then shapes from a 3D model, and as a stretch goal animal shapes such as a swan or a dog, which are research-level work.",
-      "folder": "",
+      "folder": "packs/interlock-lamp",
       "docs": ["docs/INTERLOCK_LAMPS.md"]
     },
     {
@@ -164,61 +164,61 @@
     {
       "id": "esp32-field-box",
       "title": "ESP32 field box",
-      "status": "idea",
+      "status": "design",
       "area": "Electronics",
       "summary": "A compact battery-powered enclosure for a small Wi-Fi microcontroller with a front display panel and drop-in dock contacts.",
       "details": "Combines a 3D-printed splash-resistant shell, a laser-cut or milled front panel for a small display and buttons, a rechargeable lithium cell with protection board, and bottom pogo-pin pads so the unit charges or connects to a robot dock without plugging in a cable.",
-      "folder": "",
+      "folder": "packs/esp32-field-box",
       "docs": []
     },
     {
       "id": "macro-pad",
       "title": "12-key rotary macro pad",
-      "status": "idea",
+      "status": "design",
       "area": "Electronics",
       "summary": "A milled hardwood or aluminum desktop keypad with twelve mechanical switches, a rotary dial and a small status screen.",
       "details": "A compact end-to-end build that touches almost every tool in MakerCraft: 2.5D milling for the case, a 3D-printed switch plate checked with calipers for tight fit, a small USB controller board, and firmware that sends keyboard shortcuts or music-instrument notes.",
-      "folder": "",
+      "folder": "packs/macro-pad",
       "docs": []
     },
     {
       "id": "desk-weather-station",
       "title": "E-paper desk weather station",
-      "status": "idea",
+      "status": "design",
       "area": "Electronics",
       "summary": "A low-power room air and weather display in a laser-cut wood frame that runs for weeks on one battery charge.",
       "details": "Pairs a 4.2-inch electronic-paper display (readable in sunlight without a backlight) with a temperature, humidity and air-quality sensor inside a finger-joint plywood frame and printed angled stand.",
-      "folder": "",
+      "folder": "packs/desk-weather-station",
       "docs": []
     },
     {
       "id": "fume-extractor",
       "title": "Bench solder fume extractor",
-      "status": "idea",
+      "status": "design",
       "area": "Workshop",
       "summary": "A quiet laser-cut plywood box with a 120 mm fan, speed knob and slide-in carbon and particle filter.",
       "details": "An ideal first laser-cutter build: measure the kerf with a test coupon, cut the interlocking finger-joint box from 4 mm birch plywood, wire a variable-speed 12 V fan with a front dial, and pull solder smoke away from your face.",
-      "folder": "",
+      "folder": "packs/fume-extractor",
       "docs": []
     },
     {
       "id": "filament-drybox",
       "title": "Smart filament drybox and scale",
-      "status": "idea",
+      "status": "design",
       "area": "Workshop",
       "summary": "A sealed spool box with drying beads, humidity readout and a built-in load cell that shows how many grams of filament remain.",
       "details": "Keeps moisture-sensitive 3D-printer filaments dry while feeding straight to the printer through a low-friction tube. A small weight sensor under the spool rollers and a front readout tell you before starting a long print whether the spool has enough plastic left.",
-      "folder": "",
+      "folder": "packs/filament-drybox",
       "docs": []
     },
     {
       "id": "cnc-touch-probe",
       "title": "3-axis CNC zeroing touch block",
-      "status": "idea",
+      "status": "design",
       "area": "Workshop",
       "summary": "A milled aluminum or brass corner block that finds the exact X, Y and Z corner of a workpiece on a CNC router.",
       "details": "Mill a flat step block, measure its exact thickness with calipers and record it in the metrology log, attach a clip lead to the router bit, and run a probe routine to set zero repeatably without eyeballing the bit.",
-      "folder": "",
+      "folder": "packs/cnc-touch-probe",
       "docs": []
     }
   ]

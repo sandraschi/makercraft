@@ -1,0 +1,41 @@
+title = "Spool rollers, desiccant tray, load-cell scale, and readout"
+summary = "Printed roller frame and desiccant cage, sealed feedthrough, HX711 weight sensor, and humidity display."
+
+[[part]]
+name = "Bearing roller cradle mounted on 5 kg load cell"
+qty = 1
+process = "print"
+material = "PETG"
+size = "180x78x32 mm"
+place = "home"
+note = "Uses four 608ZZ skate bearings; verify 22 mm bearing pocket clearance with calipers."
+
+[[part]]
+name = "Perforated silica gel desiccant tray and PTFE bulkhead nut"
+qty = 1
+process = "print"
+material = "PETG"
+size = "140x55x20 mm"
+place = "home"
+note = "Sits beneath the roller frame without touching the load-cell beam."
+
+[[part]]
+name = "4 L airtight drybox, 4x 608ZZ bearings, PC4-M6 PTFE fitting, 5 kg load cell + HX711, SHT40, ESP32-C3 + display"
+qty = 1
+process = "buy"
+place = "supplier"
+note = "Calibrate scale with a known 500 g test weight and record tare weight per spool brand."
+
+[[part]]
+name = "Load-cell amplifier and humidity sensor wiring"
+qty = 1
+process = "solder"
+place = "home"
+note = "Keep HX711 leads short and twisted to avoid weight drift."
+
+[[part]]
+name = "Spool tare, remaining-grams, and humidity alert firmware"
+qty = 1
+process = "flash"
+place = "home"
+note = "Displays remaining filament in grams and warns if relative humidity exceeds 25%."

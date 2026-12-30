@@ -1,0 +1,7 @@
+kind = "build"
+id = "filament-drybox"
+title = "Smart filament drybox and scale"
+version = "0.1.0"
+language = "en"
+description = "A sealed 3D-printer filament spool box with silica desiccant tray, humidity readout, and load-cell remaining-grams scale."
+reviewed = "2026-12-30"

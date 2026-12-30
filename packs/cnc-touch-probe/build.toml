@@ -1,0 +1,9 @@
+status = "design"
+summary = "Milled 6061 aluminum or C360 brass stepped corner block with caliper-verified thickness logged in Metrology, banana-plug lead, and magnetic spindle clip for GRBL G38.2 probing."
+assemblies = ["touch-block-and-lead"]
+
+[limits]
+max_length_mm = 70
+max_width_mm = 70
+max_height_mm = 25
+max_weight_g = 220

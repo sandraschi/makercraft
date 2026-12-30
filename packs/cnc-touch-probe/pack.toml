@@ -1,0 +1,7 @@
+kind = "build"
+id = "cnc-touch-probe"
+title = "3-axis CNC zeroing touch block"
+version = "0.1.0"
+language = "en"
+description = "A milled aluminum or brass corner block for repeatable X, Y, and Z workpiece zeroing on a GRBL CNC router."
+reviewed = "2026-12-30"

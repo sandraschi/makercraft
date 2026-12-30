@@ -1,0 +1,10 @@
+status = "design"
+summary = "Moisture-sealed 4 L cereal/drybox conversion with printed ball-bearing spool rollers, PTFE feedthrough, HX711 load-cell scale, and front humidity/weight readout."
+assemblies = ["rollers-and-scale"]
+
+[limits]
+max_length_mm = 260
+max_width_mm = 110
+max_height_mm = 250
+max_weight_g = 650
+runtime_h = 720

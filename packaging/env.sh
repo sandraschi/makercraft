@@ -6,5 +6,5 @@ export APP_SUMMARY="Local-first digital fabrication, build gates, makerspace las
 export BIN_NAME="makercraft"
 export CLI_BIN="makercraft-cli"
 export MCP_BIN="makercraft-mcp"
-export VERSION="0.4.0"
+export VERSION="0.4.1"
 export LICENSE="MIT OR Apache-2.0"

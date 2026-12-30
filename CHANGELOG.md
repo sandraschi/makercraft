@@ -1,5 +1,14 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-30 - v0.4.1: Storytold Community Beta readiness, plywood kit engines, and 8 starter builds
+
+- **Fixed (BUG-141): fresh Windows startup and console flash.** Release builds on Windows now statically link the C runtime (`+crt-static` in `.cargo/config.toml`) so `VCRUNTIME140.dll` is not required on a clean Windows PC, and `makercraft.exe` uses `windows_subsystem = "windows"` in release builds so no black console window opens beside the app.
+- **Added: 3D STL to interlocking plywood kit slicer (`laser_waffle.rs`, MCP tool `laser_waffle_slice`).** Slices any `.stl` into X/Y interlocking waffle ribs with kerf-compensated half-lap slots or Z-stacked contour slices with alignment dowel holes, packed onto plywood sheets with hairline SVG, R12 DXF, optional breakaway fret tabs, and an assembly guide.
+- **Added: declarative parametric plywood kit generator (`laser_kit.rs`, MCP tool `laser_kit_generate`).** Compiles tab-and-slot plates, living-hinge bend zones, and true involute spur gears (with `gear_clock` and `hinge_box` presets) into kerf-compensated fretboards (94 MCP tools total).
+- **Added: 8 starter build packs under `packs/`** linked from the Project page (`interlock-lamp`, `yahboom-dock`, `esp32-field-box`, `macro-pad`, `desk-weather-station`, `fume-extractor`, `filament-drybox`, `cnc-touch-probe`).
+- **Added: Storytold Beta repo gates and cross-platform packaging.** Added `cargo xtask ci`, `deny.toml` SPDX allowlist, live dark and light screenshots (`assets/screenshot-dark.png`, `assets/screenshot-light.png`), `--skin` CLI flag, keyboard UI zoom (`Ctrl+=`/`Ctrl+-`/`Ctrl+0`), Linux `.tar.gz`/`.desktop` and macOS `.app` packaging scripts, and `.github/workflows/release.yml` with `SHA256SUMS.txt`.
+- **Added: full 7-locale i18n (`en`, `de`, `fr`, `es`, `ja`, `ko`, `zh`) with CJK fonts** and unified `SkinPalette` chrome across all views.
+
 ## 2026-12-28 - MCP: the folder lock holds, sending needs a confirm
 
 - **Fixed: the folder lock (`--allow-path`) leaked.** A path starting with `http://`, text after `#` in a file name, a

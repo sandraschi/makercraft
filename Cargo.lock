@@ -2633,7 +2633,7 @@ dependencies = [
 
 [[package]]
 name = "makercraft-app"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "clap",
@@ -2654,7 +2654,7 @@ dependencies = [
 
 [[package]]
 name = "makercraft-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "craft-dxf",
@@ -2676,7 +2676,7 @@ dependencies = [
 
 [[package]]
 name = "makercraft-hal"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "reqwest",
  "rusb",
@@ -2689,7 +2689,7 @@ dependencies = [
 
 [[package]]
 name = "makercraft-mcp"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "clap",

@@ -235,7 +235,7 @@
     },
     {
       "name": "midi_verify",
-      "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. OrganCraft 30-key pedalboard ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)"
+      "description": "Verify captured MIDI Note-On events against a contiguous note-map plan (e.g. 30-key MIDI controller ch 4, notes 36..=65) and append a bring_up journal record when dir and assembly are supplied. Args: channel, start_note, count, events ([{channel, note, velocity}]), dir (optional), assembly (optional)"
     },
     {
       "name": "build_book",
@@ -255,7 +255,7 @@
     },
     {
       "name": "laser_preflight",
-      "description": "Run CO2 laser preflight on a DXF, SVG or PDF file (material allow/deny check, bed fit, unconverted SVG <text> detection, Trotec RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default happylab_laser)"
+      "description": "Run CO2 laser preflight on a DXF, SVG or PDF file (material allow/deny check, bed fit, unconverted SVG <text> detection, RGB color-mapping check) and emit a one-page Markdown makerspace job card when safe. Read only. Args: file, material, thickness_mm (optional, default 3.0), profile (optional, default laser)"
     },
     {
       "name": "workflows_list",

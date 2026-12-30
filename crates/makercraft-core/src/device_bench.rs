@@ -1,7 +1,7 @@
 //! Device test bench (roadmap E10 slice 1):
 //! - Probe embedded build/flash toolchain (`cargo`, `elf2uf2-rs`, `picotool`, `probe-rs`).
 //! - Confirm-gated Rust/Embassy firmware build wrapper (`build_firmware`).
-//! - USB MIDI note-map verifier (e.g. OrganCraft 30-key pedalboard on channel 4, C2=36..F4=65)
+//! - USB MIDI note-map verifier (e.g. 30-key MIDI controller on channel 4, C2=36..F4=65)
 //!   with append-only `journal/bring_up.jsonl` records backing `GateId::BringUp`.
 
 use crate::builds::JOURNAL_DIR;
@@ -171,7 +171,7 @@ pub struct MidiEvent {
     pub velocity: u8,
 }
 
-/// Expected contiguous MIDI note range (e.g. OrganCraft pedalboard: ch 4, notes 36..=65).
+/// Expected contiguous MIDI note range (e.g. 30-key MIDI controller: ch 4, notes 36..=65).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MidiNoteMapPlan {
     pub channel: u8,

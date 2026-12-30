@@ -296,7 +296,7 @@ pub fn parse_dxf(name: &str, text: &str, profile_name: &str) -> Result<DxfDrawin
         .collect();
 
     let profile = pick_profile(if profile_name.trim().is_empty() {
-        "happylab-cnc"
+        "portal-cnc"
     } else {
         profile_name
     });
@@ -436,7 +436,9 @@ pub fn export_makerspace_pack(
     md.push_str("\n## Before You Go Checklist\n\n");
     md.push_str("- [ ] Prototype 1 unit first before running full batch quantities.\n");
     if has_wood {
-        md.push_str("- [ ] Wood workshop safety briefing active (e.g. Happylab 'ASU Holz').\n");
+        md.push_str(
+            "- [ ] Wood workshop safety briefing active (e.g. makerspace woodshop induction).\n",
+        );
     }
     md.push_str("- [ ] Verify material thickness, clamps, and endmill/nozzle diameters.\n");
     md.push_str("- [ ] Bring calipers, felt pen (for magnet polarity), and spare fasteners.\n");

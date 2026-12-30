@@ -60,7 +60,7 @@ impl Default for MillParams {
     fn default() -> Self {
         Self {
             file: String::new(),
-            profile: "happylab_cnc".to_string(),
+            profile: "portal_cnc".to_string(),
             tool: "em6".to_string(),
             stock: "plywood".to_string(),
             project_dir: String::new(),

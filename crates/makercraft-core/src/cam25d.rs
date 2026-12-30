@@ -24,7 +24,7 @@ pub struct DrillParams {
 impl Default for DrillParams {
     fn default() -> Self {
         Self {
-            profile: "happylab_cnc".to_string(),
+            profile: "portal_cnc".to_string(),
             depth_mm: 6.0,
             peck_mm: 2.0,
             safe_z_mm: 10.0,

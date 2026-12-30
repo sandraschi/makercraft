@@ -134,7 +134,7 @@ pub fn parse_bom_csv(csv_text: &str) -> Vec<BomItem> {
 
 fn suggest_location(kind: &str, size_mm: &str) -> String {
     match kind.to_ascii_lowercase().as_str() {
-        "wood" | "plywood" | "timber" => "Makerspace (Happylab / Werksalon)".to_string(),
+        "wood" | "plywood" | "timber" => "Makerspace woodshop".to_string(),
         "steel" | "metal" | "aluminum" => {
             if size_mm.contains("1134") || size_mm.contains("1000") {
                 "Makerspace metal saw / supplier cut".to_string()
@@ -142,8 +142,8 @@ fn suggest_location(kind: &str, size_mm: &str) -> String {
                 "Home / Makerspace".to_string()
             }
         }
-        "printed" | "3d" | "stl" => "Home printer or Happylab Prusa".to_string(),
-        "electronics" | "pcb" => "Home bench or Metalab".to_string(),
+        "printed" | "3d" | "stl" => "Home printer or makerspace 3D printer".to_string(),
+        "electronics" | "pcb" => "Home bench or makerspace electronics lab".to_string(),
         "buy" | "hardware" | "fastener" => "Order / Hardware store".to_string(),
         _ => "Home / Makerspace".to_string(),
     }

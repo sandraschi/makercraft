@@ -1,6 +1,6 @@
 //! Slicer orchestration (roadmap E3 slice 1):
 //! - Probe PrusaSlicer / OrcaSlicer CLIs without panicking when absent.
-//! - Deterministic 2D shelf plate packing for multi-part builds (e.g. 184 pedalboard parts).
+//! - Deterministic 2D shelf plate packing for multi-part builds (e.g. 184 printed parts).
 //! - Parse real print time and filament grams from PrusaSlicer / OrcaSlicer G-code comments.
 //! - Confirm-gated slicing (`slice_stl`) feeding output through `MakerEngine::lint_gcode_with_profile`.
 

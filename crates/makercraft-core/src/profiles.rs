@@ -111,7 +111,7 @@ impl MachineProfile {
 
     pub fn prusa_xl() -> Self {
         Self {
-            name: "Prusa XL (Happylab / Multi-Tool)".to_string(),
+            name: "Prusa XL (Multi-Tool)".to_string(),
             kind: ProfileKind::Printer,
             bed_x_mm: 360.0,
             bed_y_mm: 360.0,
@@ -127,7 +127,7 @@ impl MachineProfile {
 
     pub fn happylab_portal_cnc() -> Self {
         Self {
-            name: "Portal CNC 1300x2500 (Happylab)".to_string(),
+            name: "Portal CNC 1300x2500 (Makerspace)".to_string(),
             kind: ProfileKind::Cnc,
             bed_x_mm: 1300.0,
             bed_y_mm: 2500.0,
@@ -142,7 +142,7 @@ impl MachineProfile {
 
     pub fn happylab_laser() -> Self {
         Self {
-            name: "CO2 Laser 1600x1000 (Happylab)".to_string(),
+            name: "CO2 Laser 1600x1000 (Makerspace)".to_string(),
             kind: ProfileKind::Laser,
             bed_x_mm: 1600.0,
             bed_y_mm: 1000.0,
@@ -179,7 +179,7 @@ pub fn find_profile(name: &str) -> Result<MachineProfile, MakerError> {
         "" | "cnc" | "3018" | "cnc-3018" | "cnc_3018" => MachineProfile::default_cnc(),
         _ => {
             return Err(MakerError::Parse(format!(
-                "unknown machine profile '{name}': use cnc, happylab-cnc, laser, printer, \
+                "unknown machine profile '{name}': use cnc, portal-cnc, laser, printer, \
                  prusa_mk4s, prusa_xl, bambu_x1c or voron_24"
             )))
         }

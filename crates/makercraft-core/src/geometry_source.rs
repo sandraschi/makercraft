@@ -95,7 +95,7 @@ pub trait GeometrySource {
     ) -> PlannedCommand;
 }
 
-/// Python CAD generator script adapter (e.g. OrganCraft's `cad/pedalboard.py` via `uv`).
+/// Python CAD generator script adapter (e.g. `cad/enclosure.py` via `uv`).
 pub struct GeneratorScriptAdapter;
 
 impl GeometrySource for GeneratorScriptAdapter {

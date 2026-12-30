@@ -142,6 +142,8 @@ impl MakerCraftHost {
             | "cam_drill_dxf"
             | "laser_job"
             | "laser_box"
+            | "laser_waffle_slice"
+            | "laser_kit_generate"
             | "laser_kerf_coupon"
             | "cam_mill"
             | "geometry_regenerate_audit"

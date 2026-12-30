@@ -5,7 +5,7 @@
 use crate::*;
 
 /// How many tools the MCP server offers. A test in makercraft-mcp holds it to `tools/list`.
-pub const MCP_TOOL_COUNT: usize = 92;
+pub const MCP_TOOL_COUNT: usize = 94;
 
 /// Canonical string IDs exposed over MCP `tools/list` and the CLI.
 pub const CMD_STATUS: &str = "status";
@@ -455,6 +455,20 @@ pub enum Command {
     /// Finger-joint box panels for the laser (E12).
     LaserBox {
         params: laser_box::BoxParams,
+        out_dir: String,
+        confirm: bool,
+    },
+    /// Slice an STL mesh into interlocking waffle ribs or stacked plywood contour plates.
+    LaserWaffle {
+        stl_file: String,
+        params: laser_waffle::WaffleParams,
+        out_dir: String,
+        confirm: bool,
+    },
+    /// Compile a declarative plywood kit spec (tab-and-slot, living hinge, involute gears) or preset.
+    LaserKit {
+        preset: String,
+        spec_json: String,
         out_dir: String,
         confirm: bool,
     },

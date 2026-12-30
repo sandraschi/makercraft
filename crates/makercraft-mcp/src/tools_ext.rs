@@ -9,6 +9,7 @@ use makercraft_core::i2c::I2cParams;
 use makercraft_core::laser_box::BoxParams;
 use makercraft_core::laser_job::LaserJobParams;
 use makercraft_core::laser_kerf::KerfMeasurement;
+use makercraft_core::laser_waffle::{WaffleMode, WaffleParams};
 use makercraft_core::limits_check::Measured;
 use makercraft_core::plate_slicing::PlateParams;
 use makercraft_core::regen_audit::RegenAuditParams;
@@ -200,6 +201,22 @@ pub fn specs() -> Vec<Value> {
                 "infill_pct": {"type": "integer"}, "confirm": boolean
             }), &["dir"]),
         }),
+        json!({
+            "name": "laser_waffle_slice",
+            "description": "Slice a 3D STL mesh into an interlocking laser-cut plywood kit board (waffle X/Y ribs with kerf-compensated half-lap slots, or Z-stacked contour slices with alignment dowel holes), packed onto plywood sheets with SVG, R12 DXF, and assembly steps. Dry-run by default; confirm=true with out_dir writes files. Args: stl_file (optional, defaults to sample part), mode (waffle|stacked), material_thickness_mm, kerf_mm, x_slices, y_slices, z_slices, sheet_w_mm, sheet_h_mm, fret_tabs, out_dir, confirm",
+            "inputSchema": obj(json!({
+                "stl_file": string, "mode": string, "material_thickness_mm": num, "kerf_mm": num,
+                "x_slices": {"type": "integer"}, "y_slices": {"type": "integer"}, "z_slices": {"type": "integer"},
+                "sheet_w_mm": num, "sheet_h_mm": num, "fret_tabs": boolean, "out_dir": string, "confirm": boolean
+            }), &[]),
+        }),
+        json!({
+            "name": "laser_kit_generate",
+            "description": "Compile a declarative laser-cut plywood kit specification (parametric tab-and-slot plates, living-hinge bend zones, and true involute spur gears) or a built-in preset (gear_clock|hinge_box) into kerf-compensated plywood fretboards (SVG, R12 DXF, and assembly guide). Dry-run by default; confirm=true with out_dir writes files. Args: preset (gear_clock|hinge_box), spec_json (optional KitSpec JSON string), out_dir, confirm",
+            "inputSchema": obj(json!({
+                "preset": string, "spec_json": string, "out_dir": string, "confirm": boolean
+            }), &[]),
+        }),
     ]
 }
 
@@ -212,6 +229,48 @@ pub fn call(name: &str, args: &Value) -> Option<Value> {
         }),
         "laser_box" | "laser.box" => params::<BoxParams>(args).map(|p| Command::LaserBox {
             params: p,
+            out_dir: text(args, "out_dir"),
+            confirm: flag(args, "confirm"),
+        }),
+        "laser_waffle_slice" | "laser.waffle_slice" => {
+            let mut p = WaffleParams::default();
+            if args.get("mode").and_then(Value::as_str) == Some("stacked") {
+                p.mode = WaffleMode::Stacked;
+            }
+            if let Some(v) = args.get("material_thickness_mm").and_then(Value::as_f64) {
+                p.material_thickness_mm = v;
+            }
+            if let Some(v) = args.get("kerf_mm").and_then(Value::as_f64) {
+                p.kerf_mm = v;
+            }
+            if let Some(v) = args.get("x_slices").and_then(Value::as_u64) {
+                p.x_slices = v as usize;
+            }
+            if let Some(v) = args.get("y_slices").and_then(Value::as_u64) {
+                p.y_slices = v as usize;
+            }
+            if let Some(v) = args.get("z_slices").and_then(Value::as_u64) {
+                p.z_slices = v as usize;
+            }
+            if let Some(v) = args.get("sheet_w_mm").and_then(Value::as_f64) {
+                p.sheet_w_mm = v;
+            }
+            if let Some(v) = args.get("sheet_h_mm").and_then(Value::as_f64) {
+                p.sheet_h_mm = v;
+            }
+            if let Some(v) = args.get("fret_tabs").and_then(Value::as_bool) {
+                p.fret_tabs = v;
+            }
+            Ok(Command::LaserWaffle {
+                stl_file: text(args, "stl_file"),
+                params: p,
+                out_dir: text(args, "out_dir"),
+                confirm: flag(args, "confirm"),
+            })
+        }
+        "laser_kit_generate" | "laser.kit_generate" => Ok(Command::LaserKit {
+            preset: text(args, "preset"),
+            spec_json: text(args, "spec_json"),
             out_dir: text(args, "out_dir"),
             confirm: flag(args, "confirm"),
         }),

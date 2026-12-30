@@ -1,6 +1,7 @@
 //! Runs one [`Command`]. Failures become JSON values, so the transports never branch.
 
 use crate::*;
+use serde_json::json;
 
 fn encode_report(op: &str, result: Result<ToolpathLintReport, MakerError>) -> serde_json::Value {
     match result {
@@ -380,6 +381,77 @@ pub fn dispatch(cmd: Command) -> serde_json::Value {
             out_dir,
             confirm,
         } => laser_tools::box_json(&params, &out_dir, confirm),
+        Command::LaserWaffle {
+            stl_file,
+            params,
+            out_dir,
+            confirm,
+        } => {
+            let mesh_res = if stl_file.trim().is_empty() {
+                Ok(sample_calibration_part_stl())
+            } else {
+                std::fs::read(&stl_file)
+                    .map_err(|e| MakerError::Parse(format!("read STL '{stl_file}': {e}")))
+                    .and_then(|bytes| parse_stl(&stl_file, &bytes))
+            };
+            match mesh_res.and_then(|m| laser_waffle::generate_waffle_kit(&m, &params)) {
+                Ok(rep) => {
+                    let mut written = Vec::new();
+                    if confirm && !out_dir.trim().is_empty() {
+                        match laser_waffle::write_waffle_outputs(
+                            &rep,
+                            std::path::Path::new(&out_dir),
+                        ) {
+                            Ok(files) => written = files,
+                            Err(e) => return json!({"ok": false, "error": e.to_string()}),
+                        }
+                    }
+                    json!({
+                        "ok": true,
+                        "dry_run": !(confirm && !out_dir.trim().is_empty()),
+                        "written_files": written,
+                        "report": rep,
+                    })
+                }
+                Err(e) => json!({"ok": false, "error": e.to_string()}),
+            }
+        }
+        Command::LaserKit {
+            preset,
+            spec_json,
+            out_dir,
+            confirm,
+        } => {
+            let spec_res = if !spec_json.trim().is_empty() {
+                serde_json::from_str::<laser_kit::KitSpec>(&spec_json)
+                    .map_err(|e| MakerError::Parse(format!("invalid kit spec JSON: {e}")))
+            } else {
+                let p = if preset.trim().is_empty() {
+                    "gear_clock"
+                } else {
+                    preset.as_str()
+                };
+                laser_kit::KitSpec::preset(p)
+            };
+            match spec_res.and_then(|s| laser_kit::generate_kit(&s)) {
+                Ok(rep) => {
+                    let mut written = Vec::new();
+                    if confirm && !out_dir.trim().is_empty() {
+                        match laser_kit::write_kit_outputs(&rep, std::path::Path::new(&out_dir)) {
+                            Ok(files) => written = files,
+                            Err(e) => return json!({"ok": false, "error": e.to_string()}),
+                        }
+                    }
+                    json!({
+                        "ok": true,
+                        "dry_run": !(confirm && !out_dir.trim().is_empty()),
+                        "written_files": written,
+                        "report": rep,
+                    })
+                }
+                Err(e) => json!({"ok": false, "error": e.to_string()}),
+            }
+        }
         Command::LaserKerfCoupon {
             thickness_mm,
             out_dir,

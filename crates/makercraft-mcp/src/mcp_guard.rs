@@ -412,7 +412,12 @@ pub fn failed(name: &str, args: &Value, value: &Value) -> bool {
     // These have no findings to report: `ok: false` means the request itself was wrong.
     if matches!(
         tool.as_str(),
-        "laser_box" | "laser_kerf_coupon" | "laser_kerf_record" | "cam_tools"
+        "laser_box"
+            | "laser_waffle_slice"
+            | "laser_kit_generate"
+            | "laser_kerf_coupon"
+            | "laser_kerf_record"
+            | "cam_tools"
     ) && value["ok"] == false
     {
         return true;

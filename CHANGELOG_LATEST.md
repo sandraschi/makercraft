@@ -1,26 +1,7 @@
-# MakerCraft 0.4.0 (2026-12-21)
-
-A month of work since the 0.1.0 alpha. Windows x64. Install with the setup exe (per user, no
-admin rights) or run the plain exes.
+# MakerCraft v0.4.2 (2026-12-31)
 
 ## New
 
-- **Project cards.** The Project page opens on cards for every build and idea (15), grouped by
-  area, each with a status and a Details view; projects with a folder open in the workspace.
-- **New Project page.** Start a project from a form: size and weight, drive, actuators, audio,
-  decoration.
-- **Build gates.** Each project tracks its steps (geometry ready, printable, sliced, fits,
-  brought up) and marks later steps stale when an earlier input changes.
-- **Packs.** Places, machines and builds are data folders, not code. The Vienna pack lists
-  makerspaces and their machines, now including Happylab's cutting plotter and CNC mills.
-- **Workbenches.** First slices of a laser workbench (material safety, file preflight, job card),
-  DXF drilling programs, a job queue, a build book generator, a bench for captured signals, and a
-  device test bench.
-- **Look and navigation.** Left sidebar, Telemetry page, shared skins with readable light themes.
-- **Installer.** Setup now asks you to close MakerCraft if it is running, instead of failing to
-  replace the program file.
-
-## Known limits
-
-- Many workbenches are first slices; see `docs/ANALYSIS_AND_ROADMAP_40K.md` for what is planned.
-- Nothing here has been checked against real hardware by an independent tester.
+- **Task-oriented User Guide (`docs/guide/`):** 8 chapters covering Getting Started, G-code preview & safety linter, Workshop & machines, Laser/2.5D milling/slicing, Bench instruments & DSP, Working headless (CLI & 94-tool MCP), and Troubleshooting/shortcuts.
+- **`Help -> User Guide...` menu item:** opens the local `docs/guide/index.md` next to the binary (with GitHub fallback).
+- **Offline PDF & EPUB 3 Owner's Manual:** rebuilt cleanly from `docs/guide/` (17 pages, zero dev specs mixed in).

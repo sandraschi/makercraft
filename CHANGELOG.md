@@ -1,5 +1,11 @@
 # CHANGELOG - MakerCraft
 
+## 2026-12-31 - v0.4.2: Task-oriented User Guide, Help -> User Guide wiring, and rebuilt manual
+
+- **Added:** task-oriented 8-chapter User Guide under `docs/guide/` covering G-code safety, workshop machines, laser/2.5D milling/slicing, bench DSP, CLI/MCP, and troubleshooting.
+- **Added:** `Help -> User Guide...` menu item in `makercraft-app` opening the local `docs/guide/index.md` (with GitHub fallback).
+- **Updated:** rebuilt the offline PDF and EPUB 3 Owner's Manual (`docs/booklet/`) directly from `docs/guide/`.
+
 ## 2026-12-30 - v0.4.1: Storytold Community Beta readiness, plywood kit engines, and 8 starter builds
 
 - **Fixed (BUG-141): fresh Windows startup and console flash.** Release builds on Windows now statically link the C runtime (`+crt-static` in `.cargo/config.toml`) so `VCRUNTIME140.dll` is not required on a clean Windows PC, and `makercraft.exe` uses `windows_subsystem = "windows"` in release builds so no black console window opens beside the app.

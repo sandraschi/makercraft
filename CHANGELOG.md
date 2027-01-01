@@ -1,5 +1,12 @@
 # CHANGELOG - MakerCraft
 
+## 2027-01-01 - Unreleased: `mcp setup` is careful with client files
+
+- **Fixed: `mcp setup` could break a Codex `config.toml`** in which the server was written with quotes or in an inline table.
+- **Fixed: on Linux and macOS a private client file stays private** and keeps its owner; a linked one stays a link.
+- **Fixed: a mapped network drive is refused as `--allow-path` at once.** Before, it was registered and the server could open nothing in it.
+- **Changed:** when an entry is left as it was, the message says what `--force` overwrites. Removing an entry that is not there succeeds, also in a file with comments.
+
 ## 2026-12-31 - v0.4.2: Task-oriented User Guide, Help -> User Guide wiring, and rebuilt manual
 
 - **Added:** task-oriented 8-chapter User Guide under `docs/guide/` covering G-code safety, workshop machines, laser/2.5D milling/slicing, bench DSP, CLI/MCP, and troubleshooting.

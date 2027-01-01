@@ -879,13 +879,14 @@ dependencies = [
 
 [[package]]
 name = "craft-biz"
-version = "0.3.11"
-source = "git+https://github.com/sandraschi/craft-biz?rev=77987aa97cf5a4dc7d3ab3f161d831f000d252b4#77987aa97cf5a4dc7d3ab3f161d831f000d252b4"
+version = "0.3.13"
+source = "git+https://github.com/sandraschi/craft-biz?rev=2d93fd7a5d556e1e627477d267f0b03f9bf07732#2d93fd7a5d556e1e627477d267f0b03f9bf07732"
 dependencies = [
  "chrono",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "toml_edit 0.25.18+spec-1.1.0",
  "uuid",
 ]
 
@@ -958,10 +959,10 @@ dependencies = [
 
 [[package]]
 name = "craft-mcp-connect"
-version = "0.3.11"
-source = "git+https://github.com/sandraschi/craft-biz?rev=77987aa97cf5a4dc7d3ab3f161d831f000d252b4#77987aa97cf5a4dc7d3ab3f161d831f000d252b4"
+version = "0.3.13"
+source = "git+https://github.com/sandraschi/craft-biz?rev=2d93fd7a5d556e1e627477d267f0b03f9bf07732#2d93fd7a5d556e1e627477d267f0b03f9bf07732"
 dependencies = [
- "craft-biz 0.3.11",
+ "craft-biz 0.3.13",
  "getrandom 0.4.3",
  "hex",
  "serde",
@@ -2693,7 +2694,7 @@ version = "0.4.2"
 dependencies = [
  "chrono",
  "clap",
- "craft-biz 0.3.11",
+ "craft-biz 0.3.13",
  "craft-mcp-connect",
  "makercraft-core",
  "makercraft-hal",
@@ -4664,6 +4665,7 @@ dependencies = [
  "indexmap",
  "toml_datetime 1.1.2+spec-1.1.0",
  "toml_parser",
+ "toml_writer",
  "winnow 1.0.4",
 ]
 
@@ -4681,6 +4683,12 @@ name = "toml_write"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d99f8c9a7727884afe522e9bd5edbfc91a3312b36a77b5fb8926e4c31a41801"
+
+[[package]]
+name = "toml_writer"
+version = "1.2.0+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tower"
